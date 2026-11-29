@@ -774,6 +774,53 @@ class IiifAuthService
      */
     /** digital_object.usage_id for a master. Derivatives are 141 (reference) and 142 (thumbnail). */
     private const MASTER_USAGE_ID = 140;
+    private const THUMBNAIL_USAGE_ID = 142;
+
+    /**
+     * Whether a reference or thumbnail copy of this record may be shown to the
+     * public: the record is published, is not withheld by classification, donor
+     * agreement, ICIP, ODRL or a full embargo (the same list the record page and
+     * search use), and no active embargo covers this kind of copy. Thumbnails are
+     * withheld by full and metadata-only embargoes; a reference copy by every
+     * active embargo except a partial one (as EmbargoService defines the types).
+     */
+    private function derivativeIsPublic(int $objectId, int $usageId): bool
+    {
+        if ($objectId <= 0) {
+            return false;
+        }
+        $published = DB::table('status')->where('object_id', $objectId)
+            ->where('type_id', 158)->where('status_id', 160)->exists();
+        if (!$published) {
+            return false;
+        }
+
+        // ponytail: the restricted list is rebuilt per check; the delegate caches each
+        // verdict (AUTH_CACHE_TTL), so tiles do not repeat it. Index it if it shows up.
+        $restricted = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->getRestrictedObjectIds(null);
+        if (in_array($objectId, array_map('intval', $restricted), true)) {
+            return false;
+        }
+
+        if (DB::schema()->hasTable('rights_embargo')) {
+            $today = date('Y-m-d');
+            $types = DB::table('rights_embargo')->where('object_id', $objectId)->where('status', 'active')
+                ->where(function ($q) use ($today) {
+                    $q->whereNull('start_date')->orWhere('start_date', '<=', $today);
+                })
+                ->where(function ($q) use ($today) {
+                    $q->whereNull('end_date')->orWhere('end_date', '>=', $today);
+                })
+                ->pluck('embargo_type')->all();
+            foreach ($types as $type) {
+                if (self::THUMBNAIL_USAGE_ID === $usageId ? in_array($type, ['full', 'metadata_only'], true) : 'partial' !== $type) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
 
     private static function grantKey(): string
     {
@@ -848,7 +895,7 @@ class IiifAuthService
         $digitalObject = DB::table('digital_object')
             ->where('path', $dirPath)
             ->where('name', $fileName)
-            ->first(['id', 'object_id', 'usage_id']);
+            ->first(['id', 'object_id', 'parent_id', 'usage_id']);
 
         if (!$digitalObject) {
             // A file the catalogue does not know as a digital object: refused.
@@ -857,7 +904,10 @@ class IiifAuthService
             return ['allowed' => false, 'status' => 403, 'reason' => 'Not a known digital object.'];
         }
 
-        $objectId = $digitalObject->object_id;
+        // A reference or thumbnail copy has no object_id of its own; its record is
+        // the one its master belongs to.
+        $objectId = (int) ($digitalObject->object_id
+            ?: DB::table('digital_object')->where('id', (int) $digitalObject->parent_id)->value('object_id'));
 
         // Masters are not served through the image server on the strength of
         // anything the image server itself can see.
@@ -889,6 +939,18 @@ class IiifAuthService
                 'allowed' => false,
                 'status' => 403,
                 'reason' => 'Masters are not served through the image server.',
+            ];
+        }
+
+        // Reference and thumbnail copies are only as public as their record. Before
+        // this the image server handed them out for drafts and embargoed records
+        // to anyone (28 Nov 2026). A signed master grant for the record, which only
+        // staff with readMaster receive, still opens them, so staff viewers work.
+        if (!self::masterGranted($objectId, $grants) && !$this->derivativeIsPublic($objectId, (int) $digitalObject->usage_id)) {
+            return [
+                'allowed' => false,
+                'status' => 403,
+                'reason' => 'The record is not open to the public.',
             ];
         }
 
