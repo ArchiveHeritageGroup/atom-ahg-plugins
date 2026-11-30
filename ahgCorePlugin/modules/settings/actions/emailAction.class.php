@@ -129,10 +129,13 @@ class SettingsEmailAction extends sfAction
                 return;
             }
 
+            // The Graph values live in their own group: Admin > AHG Settings > Email lists
+            // the smtp group and prints stored values into the page, which must never
+            // happen to the client secret. They are edited on this page only.
             DB::table('email_setting')->insert([
                 'setting_key' => $key,
                 'setting_value' => $value,
-                'setting_group' => 'smtp',
+                'setting_group' => 0 === strpos($key, 'graph_') ? 'graph' : 'smtp',
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
         } catch (\Throwable $e) {

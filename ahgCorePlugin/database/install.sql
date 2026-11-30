@@ -929,6 +929,7 @@ INSERT IGNORE INTO `email_setting` (`setting_key`, `setting_value`, `setting_typ
 ('smtp_password', '', 'password', 'smtp', 'SMTP password'),
 ('smtp_from_email', '', 'email', 'smtp', 'From email address'),
 ('smtp_from_name', 'AtoM Archive', 'text', 'smtp', 'From name'),
+('mail_transport', 'smtp', 'text', 'smtp', 'smtp, or graph for Microsoft 365: set its tenant, client, secret and mailbox at Admin > Settings > Email (/settings/email)'),
 ('notify_new_researcher', '', 'email', 'notifications', 'Email to notify of new researcher registrations'),
 ('notify_new_booking', '', 'email', 'notifications', 'Email to notify of new booking requests'),
 ('notify_errors', '', 'email', 'notifications', 'Admin email address to receive system error alerts'),

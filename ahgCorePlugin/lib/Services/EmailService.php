@@ -466,6 +466,16 @@ class EmailService
             return ['success' => false, 'message' => 'Email is disabled. Check SMTP Enabled setting.'];
         }
 
+        if ('graph' === self::getSetting('mail_transport', 'smtp')) {
+            try {
+                self::sendWithGraph($testEmail, 'Test Email from AtoM', 'This is a test email from the Archive system, sent through Microsoft 365. If you receive this, email is configured correctly.');
+
+                return ['success' => true, 'message' => 'Test email sent successfully via Microsoft 365 (Graph)'];
+            } catch (\Throwable $e) {
+                return ['success' => false, 'message' => 'Microsoft 365 (Graph): '.$e->getMessage()];
+            }
+        }
+
         $fromEmail = self::getSetting('smtp_from_email');
         $fromName = self::getSetting('smtp_from_name', 'AtoM Archive');
 
