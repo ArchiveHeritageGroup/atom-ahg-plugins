@@ -202,7 +202,9 @@ class digitalobjectEditAction extends AhgController
     {
         // Master file replacement
         $this->form->setValidator('file', new sfValidatorFile(['required' => false]));
-        $this->form->setWidget('file', new sfWidgetFormInputFile());
+        // The file input also offers minor or major and a note when versions are kept.
+        require_once __DIR__.'/../../../lib/form/ahgVersionedFileWidget.class.php';
+        $this->form->setWidget('file', new ahgVersionedFileWidget());
 
         // Media type
         $mediaTypes = [];
@@ -592,7 +594,8 @@ class digitalobjectEditAction extends AhgController
     protected function replaceMasterFile($uploadFile): void
     {
         $tempPath = $uploadFile->getTempName();
-        $originalName = $uploadFile->getOriginalName();
+        // The name a browser sends is not trusted: no folders, no control characters.
+        $originalName = self::safeFileName((string) $uploadFile->getOriginalName());
         $content = file_get_contents($tempPath);
         $mimeType = $uploadFile->getType();
 
@@ -623,16 +626,33 @@ class digitalobjectEditAction extends AhgController
             mkdir($fullDir, 0755, true);
         }
 
-        // Delete old file if exists
-        if ($this->resourceData->name) {
-            $oldPath = $fullDir . $this->resourceData->name;
-            if (file_exists($oldPath)) {
-                @unlink($oldPath);
+        // The outgoing master is kept as a version before it goes (records are never
+        // silently destroyed). ahgVersionControlPlugin answers this event; when it is
+        // not installed nobody does, and the file is replaced as before.
+        $userId = $this->getUser()->isAuthenticated() ? (int) $this->getUser()->getAttribute('user_id') : null;
+        $kept = null;
+        $oldPath = $this->resourceData->name ? $fullDir . $this->resourceData->name : null;
+        if ($oldPath && file_exists($oldPath)) {
+            $event = $this->dispatcher->notifyUntil(new sfEvent($this, 'ahg.digital_object.master_replacing', [
+                'digital_object_id' => (int) $this->resourceData->id,
+                'current_path' => $oldPath,
+                'user_id' => $userId,
+            ]));
+            if ($event->isProcessed()) {
+                $kept = $event->getReturnValue();
+                if (empty($kept['ok'])) {
+                    throw new sfException('The master was not replaced: the current file could not be kept as a version ('.($kept['error'] ?? 'unknown').').');
+                }
             }
         }
 
-        // Save new file
-        file_put_contents($fullDir . $originalName, $content);
+        // Save the new file first, then remove the old one if its name differs.
+        if (false === file_put_contents($fullDir . $originalName, $content)) {
+            throw new sfException('The new master file could not be written.');
+        }
+        if ($oldPath && file_exists($oldPath) && realpath($oldPath) !== realpath($fullDir . $originalName)) {
+            @unlink($oldPath);
+        }
 
         // Update digital object record via WriteService
         \AtomFramework\Services\Write\WriteServiceFactory::digitalObject()
@@ -645,6 +665,27 @@ class digitalobjectEditAction extends AhgController
                 'checksum' => md5($content),
                 'checksum_type' => 'md5',
             ]);
+
+        if ($kept) {
+            $this->dispatcher->notify(new sfEvent($this, 'ahg.digital_object.master_replaced', [
+                'digital_object_id' => (int) $this->resourceData->id,
+                'new_path' => $fullDir . $originalName,
+                'name' => $originalName,
+                'previous' => $kept['previous'],
+                'major' => 'major' === $this->getRequest()->getParameter('version_type'),
+                'note' => mb_substr((string) $this->getRequest()->getParameter('version_note', ''), 0, 1000),
+                'user_id' => $userId,
+            ]));
+        }
+    }
+
+    /** A bare file name: no folders, no control characters, never empty. */
+    private static function safeFileName(string $name): string
+    {
+        $name = basename(str_replace('\\', '/', $name));
+        $name = trim(preg_replace('/[\x00-\x1f\x7f]+/', '', $name), " .\t");
+
+        return '' === $name ? 'master' : $name;
     }
 
 }

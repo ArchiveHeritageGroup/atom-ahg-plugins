@@ -77,6 +77,22 @@ class versionControlActions extends sfActions
             ->offset(($page - 1) * self::PAGE_SIZE)
             ->limit(self::PAGE_SIZE)
             ->get();
+
+        // Master file versions of this description's digital objects.
+        $this->fileVersions = [];
+        $this->canReadMaster = false;
+        if ('information_object' === $entityType && \AhgVersionControl\Services\FileVersionService::available()) {
+            $io = \QubitInformationObject::getById($entityId);
+            $this->canReadMaster = null !== $io && \QubitAcl::check($io, 'readMaster');
+            if ($this->canReadMaster) {
+                foreach (\Illuminate\Database\Capsule\Manager::table('digital_object')->where('object_id', $entityId)->pluck('id') as $doId) {
+                    $rows = \AhgVersionControl\Services\FileVersionService::list((int) $doId);
+                    if ($rows) {
+                        $this->fileVersions[(int) $doId] = $rows;
+                    }
+                }
+            }
+        }
     }
 
     public function executeShow(sfWebRequest $request): void
@@ -245,6 +261,72 @@ class versionControlActions extends sfActions
     }
 
     // ------------------------------------------------------------------
+
+    /**
+     * Download one kept (or the current) version of a master file. Needs the right
+     * to read masters on the description the file belongs to.
+     */
+    public function executeFileDownload(sfWebRequest $request)
+    {
+        $this->requireAuthenticated();
+        [$version, $io] = $this->fileVersionContext((int) $request->getParameter('version'));
+        if (!\QubitAcl::check($io, 'readMaster')) {
+            \QubitAcl::forwardUnauthorized();
+        }
+        $path = $version->is_current
+            ? \AhgVersionControl\Services\FileVersionService::masterPath(\Illuminate\Database\Capsule\Manager::table('digital_object')->where('id', $version->digital_object_id)->first())
+            : $version->stored_path;
+        if (!$path || !is_file($path)) {
+            $this->forward404();
+        }
+        $name = 'v'.$version->version_major.'.'.$version->version_minor.'-'.basename((string) $version->name);
+        $response = $this->getResponse();
+        $response->clearHttpHeaders();
+        $response->setContentType($version->mime_type ?: 'application/octet-stream');
+        $response->setHttpHeader('Content-Disposition', 'attachment; filename="'.str_replace(['"', "\r", "\n"], '', $name).'"');
+        $response->setHttpHeader('Content-Length', (string) filesize($path));
+        $response->setHttpHeader('X-Content-Type-Options', 'nosniff');
+        $response->sendHttpHeaders();
+        readfile($path);
+
+        return sfView::NONE;
+    }
+
+    /** Make a kept version the current master again (as a new minor version). */
+    public function executeFileRestore(sfWebRequest $request): void
+    {
+        $this->requireAuthenticated();
+        $this->getContext()->getConfiguration()->loadHelpers(['I18N']);
+        if (!$request->isMethod('post')) {
+            $this->forward404();
+        }
+        $this->requireAclAction(\AhgVersionControl\Services\AclCheck::ACTION_RESTORE);
+        [$version, $io] = $this->fileVersionContext((int) $request->getParameter('version'));
+        if (!\QubitAcl::check($io, 'update') || !\QubitAcl::check($io, 'readMaster')) {
+            \QubitAcl::forwardUnauthorized();
+        }
+        try {
+            $new = \AhgVersionControl\Services\FileVersionService::restore((int) $version->id, (int) $this->getUser()->getAttribute('user_id'));
+            $this->getUser()->setFlash('notice', sprintf(__('Restored file version %1$s as version %2$s. Regenerate the reference image and thumbnail if they should show it.'),
+                $version->version_major.'.'.$version->version_minor, $new->version_major.'.'.$new->version_minor));
+        } catch (\Throwable $e) {
+            $this->getUser()->setFlash('error', __('Restore failed: ').$e->getMessage());
+        }
+        $this->redirect(['module' => 'versionControl', 'action' => 'list', 'entity' => 'information_object', 'id' => $io->id]);
+    }
+
+    /** @return array{0: object, 1: \QubitInformationObject} */
+    private function fileVersionContext(int $versionId): array
+    {
+        $version = \Illuminate\Database\Capsule\Manager::table(\AhgVersionControl\Services\FileVersionService::TABLE)->where('id', $versionId)->first();
+        $objectId = $version ? (int) \Illuminate\Database\Capsule\Manager::table('digital_object')->where('id', $version->digital_object_id)->value('object_id') : 0;
+        $io = $objectId ? \QubitInformationObject::getById($objectId) : null;
+        if (!$version || null === $io) {
+            $this->forward404();
+        }
+
+        return [$version, $io];
+    }
 
     private function requireAuthenticated(): void
     {

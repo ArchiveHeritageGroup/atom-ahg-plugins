@@ -152,3 +152,40 @@
 })();
 </script>
 <?php endif ?>
+
+<?php if (!empty($fileVersions)): ?>
+<h2 class="h4 mt-5"><?php echo __('File versions') ?></h2>
+<p class="text-muted"><?php echo __('Each time the master file is replaced, the file it replaced is kept here. Download any version, or make an older one current again (it becomes a new version, so nothing is lost).') ?></p>
+<?php foreach ($fileVersions as $doId => $rows): ?>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered table-sm align-middle">
+    <thead><tr>
+      <th><?php echo __('Version') ?></th><th><?php echo __('File') ?></th><th><?php echo __('Size') ?></th>
+      <th><?php echo __('Note') ?></th><th><?php echo __('By') ?></th><th><?php echo __('When') ?></th><th><?php echo __('SHA-256') ?></th><th></th>
+    </tr></thead>
+    <tbody>
+    <?php foreach ($rows as $v): ?>
+      <tr>
+        <td><?php echo (int) $v->version_major.'.'.(int) $v->version_minor ?>
+          <?php if ($v->is_current): ?><span class="badge bg-success ms-1"><?php echo __('Current') ?></span><?php endif ?></td>
+        <td><?php echo esc_entities($v->name) ?></td>
+        <td><?php echo null !== $v->byte_size ? esc_entities(number_format($v->byte_size / 1024, 1).' KB') : '' ?></td>
+        <td><?php echo esc_entities((string) $v->note) ?></td>
+        <td><?php echo esc_entities((string) ($v->username ?? '')) ?></td>
+        <td><?php echo esc_entities((string) $v->created_at) ?></td>
+        <td><code title="<?php echo esc_entities((string) $v->sha256) ?>"><?php echo esc_entities(substr((string) $v->sha256, 0, 12)) ?></code></td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="<?php echo url_for(['module' => 'versionControl', 'action' => 'fileDownload', 'version' => $v->id]) ?>"><i class="fas fa-download me-1"></i><?php echo __('Download') ?></a>
+          <?php if (!$v->is_current): ?>
+          <form method="post" class="d-inline" action="<?php echo url_for(['module' => 'versionControl', 'action' => 'fileRestore', 'version' => $v->id]) ?>">
+            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-undo me-1"></i><?php echo __('Make current') ?></button>
+          </form>
+          <?php endif ?>
+        </td>
+      </tr>
+    <?php endforeach ?>
+    </tbody>
+  </table>
+</div>
+<?php endforeach ?>
+<?php endif ?>
