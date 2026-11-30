@@ -198,12 +198,19 @@ class EmailService
             $message['message']['from'] = ['emailAddress' => ['address' => $sender, 'name' => $fromName]];
         }
 
-        $resp = \AtomFramework\Services\HttpClientService::post(
+        $post = fn () => \AtomFramework\Services\HttpClientService::post(
             'https://graph.microsoft.com/v1.0/users/'.rawurlencode($sender).'/sendMail',
             json_encode($message, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             ['Authorization' => 'Bearer '.self::graphToken(), 'Content-Type' => 'application/json'],
             ['timeout' => 20]
         );
+        $resp = $post();
+        if (429 === (int) $resp['status']) {
+            // Throttled: Graph says how long to wait. One retry, never more than 10 s.
+            $wait = (int) ($resp['headers']['retry-after'] ?? $resp['headers']['Retry-After'] ?? 5);
+            sleep(max(1, min(10, $wait)));
+            $resp = $post();
+        }
         if (202 === (int) $resp['status']) {
             return true;
         }
