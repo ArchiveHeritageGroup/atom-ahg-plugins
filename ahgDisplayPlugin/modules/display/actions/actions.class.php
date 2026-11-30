@@ -54,8 +54,8 @@ class displayActions extends AhgController
 
     public function executeBrowse($request)
     {
-        // Check if user is authenticated (can see drafts)
         $this->isAuthenticated = $this->getContext()->getUser()->isAuthenticated();
+        $this->seesDrafts = TreeviewVisibility::seesDrafts();
 
         // Get all filter parameters
         $this->typeFilter = $request->getParameter('type');
@@ -188,9 +188,9 @@ class displayActions extends AhgController
         $this->rangeTypeFilter = $request->getParameter('rangeType', 'inclusive');
 
         // Load facets: use dynamic counts when filters are active, cached counts otherwise
-        $sfx = $this->isAuthenticated ? '_all' : '';
+        $sfx = $this->seesDrafts ? '_all' : '';
         $facetOptions = [
-            'isAuthenticated' => $this->isAuthenticated,
+            'isAuthenticated' => $this->seesDrafts, // the facet service reads this as "counts include drafts"
             'hiddenIds' => $this->hiddenIds(),
             'typeFilter' => $this->typeFilter,
             'parentId' => $this->parentId,
@@ -515,8 +515,8 @@ class displayActions extends AhgController
     }
 
     /**
-     * The one visibility rule for browse, print and CSV export. Guests see
-     * published descriptions only; nobody but an administrator sees one that
+     * The one visibility rule for browse, print and CSV export. Guests, and
+     * signed-in users without "View draft", see published descriptions only; nobody but an administrator sees one that
      * SearchAccessFilterService hides (security classification above their
      * clearance, donor restriction, full embargo, ICIP, ODRL "use"
      * prohibition). Print and CSV export used to apply neither, so a guest
@@ -526,7 +526,7 @@ class displayActions extends AhgController
      */
     protected function applyVisibility($query): void
     {
-        if (!$this->getContext()->getUser()->isAuthenticated()) {
+        if (!TreeviewVisibility::seesDrafts()) {
             $query->whereExists(function ($q) {
                 $q->select(DB::raw(1))
                     ->from('status')
@@ -1666,12 +1666,12 @@ class displayActions extends AhgController
         ];
 
         // #184: this fuzzy-fallback path bypasses applyFilters(), so add the
-        // published-status filter here for guests (the ES index contains drafts).
-        // Staff (authenticated) keep the unfiltered fuzzy search.
+        // published-status filter here for anyone who may not see drafts (the index
+        // contains them). Staff keep the unfiltered fuzzy search.
         $body = [
             'size' => 200,
             '_source' => false,
-            'query' => $this->isAuthenticated
+            'query' => $this->seesDrafts
                 ? $multiMatch
                 : [
                     'bool' => [
@@ -1871,7 +1871,7 @@ class displayActions extends AhgController
 
         if (!$hasFilters) {
             // Publication status filter for guests
-            if (!$this->isAuthenticated) {
+            if (!$this->seesDrafts) {
                 $published = DB::table('information_object as io')
                     ->join('status as pub_st', function ($j) {
                         $j->on('pub_st.object_id', '=', 'io.id')
@@ -1893,7 +1893,7 @@ class displayActions extends AhgController
             ->whereIn('io.id', $ids)
             ->where('io.id', '>', 1);
 
-        if (!$this->isAuthenticated) {
+        if (!$this->seesDrafts) {
             $q->join('status as pub_st', function ($j) {
                 $j->on('pub_st.object_id', '=', 'io.id')
                   ->where('pub_st.type_id', '=', 158)
