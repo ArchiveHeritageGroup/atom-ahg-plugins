@@ -688,4 +688,4 @@ class digitalobjectEditAction extends AhgController
         return '' === $name ? 'master' : $name;
     }
 
-}
+}
