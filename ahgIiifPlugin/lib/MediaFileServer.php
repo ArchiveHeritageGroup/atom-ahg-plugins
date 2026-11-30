@@ -53,6 +53,7 @@ class MediaFileServer
             return null;
         }
         $isMaster = empty($digitalObject->parentId);
+        $usageId = (int) $digitalObject->usageId;
         $isAudioVideo = in_array((int) $digitalObject->mediaTypeId, [\QubitTerm::AUDIO_ID, \QubitTerm::VIDEO_ID], true);
         $isText = \QubitTerm::TEXT_ID === (int) $digitalObject->mediaTypeId;
 
@@ -85,7 +86,7 @@ class MediaFileServer
             }
         }
 
-        if (self::isWithheld((int) $resource->id)) {
+        if (self::isWithheld((int) $resource->id, $usageId)) {
             return null;
         }
 
@@ -163,7 +164,7 @@ class MediaFileServer
     }
 
     /** Fails closed: if the restriction check cannot run, the file is withheld. */
-    private static function isWithheld(int $objectId): bool
+    private static function isWithheld(int $objectId, int $usageId = \QubitTerm::MASTER_ID): bool
     {
         try {
             $user = \sfContext::getInstance()->getUser();
@@ -176,17 +177,14 @@ class MediaFileServer
                 return true;
             }
 
-            // The filter only covers full embargoes; these two types also withhold the file.
-            // ponytail: embargo exceptions are not honoured here for these types; holders use an administrator until the filter covers them.
-            $today = date('Y-m-d');
+            // Embargo types that leave the record open still withhold its files, here
+            // and on records below. Staff who may update the record keep them.
+            if (!$filter->isFileEmbargoed($objectId, $usageId, $userId ? (int) $userId : null)) {
+                return false;
+            }
+            $resource = \QubitInformationObject::getById($objectId);
 
-            return \Illuminate\Database\Capsule\Manager::table('rights_embargo')
-                ->where('object_id', $objectId)->where('status', 'active')
-                ->whereIn('embargo_type', ['metadata_only', 'digital_object'])
-                ->where('start_date', '<=', $today)
-                ->where(function ($q) use ($today) {
-                    $q->whereNull('end_date')->orWhere('end_date', '>=', $today);
-                })->exists();
+            return !$userId || null === $resource || !\QubitAcl::check($resource, 'update');
         } catch (\Throwable $e) {
             error_log('media.access.check_failed: ' . $e->getMessage());
 

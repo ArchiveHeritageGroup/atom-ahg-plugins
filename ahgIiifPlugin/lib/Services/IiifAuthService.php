@@ -774,7 +774,6 @@ class IiifAuthService
      */
     /** digital_object.usage_id for a master. Derivatives are 141 (reference) and 142 (thumbnail). */
     private const MASTER_USAGE_ID = 140;
-    private const THUMBNAIL_USAGE_ID = 142;
 
     /**
      * Whether a reference or thumbnail copy of this record may be shown to the
@@ -802,21 +801,9 @@ class IiifAuthService
             return false;
         }
 
-        if (DB::schema()->hasTable('rights_embargo')) {
-            $today = date('Y-m-d');
-            $types = DB::table('rights_embargo')->where('object_id', $objectId)->where('status', 'active')
-                ->where(function ($q) use ($today) {
-                    $q->whereNull('start_date')->orWhere('start_date', '<=', $today);
-                })
-                ->where(function ($q) use ($today) {
-                    $q->whereNull('end_date')->orWhere('end_date', '>=', $today);
-                })
-                ->pluck('embargo_type')->all();
-            foreach ($types as $type) {
-                if (self::THUMBNAIL_USAGE_ID === $usageId ? in_array($type, ['full', 'metadata_only'], true) : 'partial' !== $type) {
-                    return false;
-                }
-            }
+        // Includes an embargo on a record higher up (the framework's shared rule).
+        if (\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->isFileEmbargoed($objectId, $usageId)) {
+            return false;
         }
 
         return true;

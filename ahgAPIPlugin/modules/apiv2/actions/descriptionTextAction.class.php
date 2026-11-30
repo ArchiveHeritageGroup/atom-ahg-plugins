@@ -37,6 +37,13 @@ class apiv2DescriptionTextAction extends AhgApiController
             return $this->success(['slug' => $slug, 'texts' => [], 'note' => 'You may not view this record\'s files.']);
         }
 
+        // The text comes from the file, so an embargo that withholds the file withholds it.
+        $userId = $this->getUser()->getAttribute('user_id');
+        if (!\QubitAcl::check($resource, 'update')
+            && \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->isFileEmbargoed($ioId, \QubitTerm::REFERENCE_ID, $userId ? (int) $userId : null)) {
+            return $this->success(['slug' => $slug, 'texts' => [], 'note' => 'You may not view this record\'s files.']);
+        }
+
         // Own parameter names: "limit" and "offset" are taken over by the shared
         // API paging before they reach this action (any limit came back as 10).
         $offset = max(0, (int) $request->getParameter('start', 0));

@@ -45,7 +45,7 @@ class EmbargoService
                 $join->on('ei.id', '=', 'e.id')
                     ->where('ei.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
-            ->where('e.object_id', $objectId)
+            ->whereIn('e.object_id', $this->selfAndAncestors($objectId))
             ->where('e.status', 'active')
             ->where('e.start_date', '<=', $now)
             ->where(function ($q) use ($now) {
@@ -53,7 +53,27 @@ class EmbargoService
                     ->orWhere('e.end_date', '>=', $now);
             })
             ->select(['e.*', 'ei.reason_note as reason'])
+            // Several may apply: the strictest one decides.
+            ->orderByRaw("FIELD(e.embargo_type, 'full', 'metadata_only', 'digital_only', 'partial')")
             ->first();
+    }
+
+    /**
+     * An embargo covers the record and everything below it, so an embargo on an
+     * ancestor applies here too. The root never counts.
+     *
+     * @return int[]
+     */
+    private function selfAndAncestors(int $objectId): array
+    {
+        $node = DB::table('information_object')->where('id', $objectId)->first(['lft', 'rgt']);
+        if (!$node) {
+            return [$objectId];
+        }
+
+        return DB::table('information_object')->where('id', '<>', 1)
+            ->where('lft', '<=', $node->lft)->where('rgt', '>=', $node->rgt)
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
     }
 
     public function getActiveEmbargoes(): Collection

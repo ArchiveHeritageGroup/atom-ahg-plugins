@@ -38,7 +38,7 @@ try {
         ->leftJoin('digital_object as master', 'master.id', '=', 'd.parent_id')
         ->where('d.path', substr($uri, 0, $slash + 1))
         ->where('d.name', substr($uri, $slash + 1))
-        ->first(['d.object_id', 'master.object_id as master_object_id']);
+        ->first(['d.object_id', 'd.usage_id', 'master.object_id as master_object_id']);
     $objectId = (int) ($file->object_id ?? 0) ?: (int) ($file->master_object_id ?? 0);
     if ($objectId <= 1) {
         gate(403); // unknown or not a description's file: AtoM decides
@@ -63,7 +63,13 @@ try {
         }
     }
 
-    gate(isset($restricted[$objectId]) ? 403 : 200);
+    if (isset($restricted[$objectId])) {
+        gate(403);
+    }
+
+    // Embargo types that leave the record open still withhold its files.
+    $filter = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance();
+    gate($filter->isFileEmbargoed($objectId, (int) $file->usage_id) ? 403 : 200);
 } catch (\Throwable $e) {
     error_log('derivative-gate: '.$e->getMessage());
     gate(403); // fail to the full check, never open

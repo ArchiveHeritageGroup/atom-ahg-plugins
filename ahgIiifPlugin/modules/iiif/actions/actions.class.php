@@ -768,7 +768,9 @@ class iiifActions extends AhgController
                 ->first();
         }
 
-        if (!$result) {
+        // The page prints the title, so it follows the same rule as the manifest. A
+        // hidden record answers like one that does not exist.
+        if (!$result || !$this->canSeeRecord((int) $result->id)) {
             $this->forward404('Object not found');
         }
 
@@ -1633,6 +1635,12 @@ class iiifActions extends AhgController
             return $this->renderText(json_encode(['error' => 'Object ID required']));
         }
 
+        if (!$this->canSeeRecord($objectId)) {
+            $this->getResponse()->setStatusCode(404);
+
+            return $this->renderText(json_encode(['error' => 'Object not found']));
+        }
+
         $canvases = $this->aiExtractService()->listCanvases($objectId);
 
         return $this->renderText(json_encode([
@@ -1706,6 +1714,12 @@ class iiifActions extends AhgController
             $this->getResponse()->setStatusCode(400);
 
             return $this->renderText(json_encode(['error' => 'Object ID required']));
+        }
+
+        if (!$this->canSeeRecord($objectId)) {
+            $this->getResponse()->setStatusCode(404);
+
+            return $this->renderText(json_encode(['error' => 'Object not found']));
         }
 
         $rows = $this->aiExtractService()->listExtractions($objectId);

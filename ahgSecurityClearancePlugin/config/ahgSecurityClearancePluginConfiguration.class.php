@@ -261,15 +261,22 @@ class ahgSecurityClearancePluginConfiguration extends sfPluginConfiguration
                 ->leftJoin('digital_object as master', 'master.id', '=', 'd.parent_id')
                 ->where('d.path', substr($path, 0, $slash + 1))
                 ->where('d.name', substr($path, $slash + 1))
-                ->first(['d.object_id', 'master.object_id as master_object_id']);
+                ->first(['d.object_id', 'd.usage_id', 'master.object_id as master_object_id']);
             $objectId = (int) ($file->object_id ?? 0) ?: (int) ($file->master_object_id ?? 0);
             if ($objectId <= 1) {
                 return; // not a description's file (or unknown - base AtoM decides)
             }
 
             $userId = $context->getUser()->getAttribute('user_id');
-            $hidden = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()
-                ->isRestricted($objectId, $userId ? (int) $userId : null);
+            $filter = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance();
+            $hidden = $filter->isRestricted($objectId, $userId ? (int) $userId : null);
+
+            // Embargo types that leave the record open still withhold its files;
+            // staff who may update the record keep them (as EmbargoService does).
+            if (!$hidden && $filter->isFileEmbargoed($objectId, (int) $file->usage_id, $userId ? (int) $userId : null)) {
+                $resource = \QubitInformationObject::getById($objectId);
+                $hidden = !$userId || null === $resource || !\QubitAcl::check($resource, 'update');
+            }
 
             // Drafts: the record page refuses them without viewDraft, but their
             // reference images and thumbnails were still served.
