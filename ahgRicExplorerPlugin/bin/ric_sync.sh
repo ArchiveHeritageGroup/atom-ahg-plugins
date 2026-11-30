@@ -29,7 +29,7 @@ SHACL_SHAPES="${SCRIPT_DIR}/../tools/ric_shacl_shapes.ttl"
 FUSEKI_URL="http://192.168.0.112:3030"
 FUSEKI_DATASET="${FUSEKI_DATASET:-ric}"
 FUSEKI_USER="${FUSEKI_USER:-admin}"
-FUSEKI_PASS="${FUSEKI_PASS:-admin123}"
+FUSEKI_PASS="${FUSEKI_PASS:?set FUSEKI_PASS (the Fuseki admin password)}"
 
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/fuseki}"
 EXTRACT_DIR="${EXTRACT_DIR:-/tmp/ric_extract}"
