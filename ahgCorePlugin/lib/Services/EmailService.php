@@ -8,7 +8,9 @@ use Illuminate\Database\Capsule\Manager as DB;
  * Email Service for sending notifications.
  *
  * Provides centralized email functionality for all AHG plugins.
- * Supports both PHPMailer (SMTP) and native PHP mail().
+ * Sends through Microsoft Graph (mail_transport "graph": an Entra app with the
+ * Mail.Send application permission, sending as one mailbox), or through SMTP
+ * with PHPMailer, or native PHP mail() when PHPMailer is missing.
  */
 class EmailService
 {
@@ -116,6 +118,16 @@ class EmailService
             return false;
         }
 
+        if ('graph' === self::getSetting('mail_transport', 'smtp')) {
+            try {
+                return self::sendWithGraph($to, $subject, $body);
+            } catch (\Throwable $e) {
+                error_log('Email send failed (Graph): '.$e->getMessage());
+
+                return false;
+            }
+        }
+
         $host = self::getSetting('smtp_host');
         $port = (int) self::getSetting('smtp_port', 587);
         $encryption = self::getSetting('smtp_encryption', 'tls');
@@ -153,6 +165,85 @@ class EmailService
 
             return false;
         }
+    }
+
+    /** @var array{token: string, expires: int}|null app-only Graph token for this process */
+    private static ?array $graphToken = null;
+
+    /**
+     * Send through Microsoft Graph as the configured mailbox (POST /users/{mailbox}/sendMail).
+     *
+     * Client-credentials flow: graph_tenant_id, graph_client_id and the encrypted
+     * graph_client_secret in email_setting; graph_sender is the mailbox it sends as.
+     * The tenant should limit the app to that mailbox (an Exchange application
+     * access policy), so the Mail.Send permission cannot send as anyone else.
+     * Graph answers 202 Accepted with no body when the message is queued.
+     */
+    private static function sendWithGraph(string $to, string $subject, string $body): bool
+    {
+        $sender = trim((string) self::getSetting('graph_sender'));
+        if ('' === $sender) {
+            throw new \RuntimeException('graph_sender is not set');
+        }
+        $message = [
+            'message' => [
+                'subject' => $subject,
+                'body' => ['contentType' => 'Text', 'content' => $body],
+                'toRecipients' => [['emailAddress' => ['address' => $to]]],
+            ],
+            'saveToSentItems' => true,
+        ];
+        $fromName = trim((string) self::getSetting('smtp_from_name'));
+        if ('' !== $fromName) {
+            $message['message']['from'] = ['emailAddress' => ['address' => $sender, 'name' => $fromName]];
+        }
+
+        $resp = \AtomFramework\Services\HttpClientService::post(
+            'https://graph.microsoft.com/v1.0/users/'.rawurlencode($sender).'/sendMail',
+            json_encode($message, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            ['Authorization' => 'Bearer '.self::graphToken(), 'Content-Type' => 'application/json'],
+            ['timeout' => 20]
+        );
+        if (202 === (int) $resp['status']) {
+            return true;
+        }
+        if (401 === (int) $resp['status']) {
+            self::$graphToken = null; // expired or revoked: the next message asks again
+        }
+        throw new \RuntimeException('Graph sendMail answered HTTP '.$resp['status'].' '.substr((string) $resp['body'], 0, 300));
+    }
+
+    /** App-only token, reused until a minute before it expires. */
+    private static function graphToken(): string
+    {
+        if (null !== self::$graphToken && self::$graphToken['expires'] > time() + 60) {
+            return self::$graphToken['token'];
+        }
+        $tenant = trim((string) self::getSetting('graph_tenant_id'));
+        $client = trim((string) self::getSetting('graph_client_id'));
+        $secret = self::decryptSetting('graph_client_secret');
+        if ('' === $tenant || '' === $client || '' === $secret) {
+            throw new \RuntimeException('Graph tenant, client or secret is not set');
+        }
+        $resp = \AtomFramework\Services\HttpClientService::post(
+            'https://login.microsoftonline.com/'.rawurlencode($tenant).'/oauth2/v2.0/token',
+            http_build_query([
+                'client_id' => $client,
+                'client_secret' => $secret,
+                'scope' => 'https://graph.microsoft.com/.default',
+                'grant_type' => 'client_credentials',
+            ]),
+            ['Content-Type' => 'application/x-www-form-urlencoded'],
+            ['timeout' => 15]
+        );
+        $data = json_decode((string) $resp['body'], true);
+        if (200 !== (int) $resp['status'] || empty($data['access_token'])) {
+            // The error code only: the body can echo request details.
+            throw new \RuntimeException('Graph token request answered HTTP '.$resp['status'].' '.($data['error'] ?? ''));
+        }
+        self::$graphToken = ['token' => (string) $data['access_token'], 'expires' => time() + (int) ($data['expires_in'] ?? 3599)];
+
+        return self::$graphToken['token'];
     }
 
     /**
