@@ -48,6 +48,12 @@ class ahgVoiceSaveDescriptionAction extends sfAction
             return $this->renderJson(['success' => false, 'error' => 'Information object not found']);
         }
 
+        // Being signed in is not enough: a researcher can register an account.
+        $resource = QubitInformationObject::getById($ioId);
+        if (!$resource || QubitInformationObject::ROOT_ID == $ioId || !QubitAcl::check($resource, 'update')) {
+            return $this->renderJson(['success' => false, 'error' => 'You do not have permission to edit this record'], 403);
+        }
+
         $culture = sfConfig::get('sf_default_culture', 'en');
         $saved = [];
 

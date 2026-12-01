@@ -302,18 +302,6 @@ class InformationObjectEditRequestToPublishAction extends AhgEditController
             $this->resource->addRequestToPublish($requesttopublish);
         }
 
-        // Delete any marked relations if needed
-        if (isset($this->request->delete_relations)) {
-            foreach ($this->request->delete_relations as $item) {
-                $params = $this->context->routing->parse(Qubit::pathInfo($item));
-                if (class_exists('\\AtomFramework\\Services\\Delete\\EntityDeleteService')) {
-                    \AtomFramework\Services\Delete\EntityDeleteService::delete($params['_sf_route']->resource->id);
-                } else {
-                    $params['_sf_route']->resource->delete();
-                }
-            }
-        }
-
         // Send email
         $this->informationObject = $informationObj;
         $this->sendmail(

@@ -288,16 +288,5 @@ class InformationObjectEditFeedbackAction extends AhgEditController
             $this->sendmail($this->informationObj, $feed_name, $feed_surname, $feed_phone, $feed_email, $feed_relationship, $remarks, $feed_type);
         }
 
-        if (isset($this->request->delete_relations)) {
-            foreach ($this->request->delete_relations as $item) {
-                $params = $this->context->routing->parse(Qubit::pathInfo($item));
-                // Dual-mode: delete relation record
-                if (class_exists('\\AtomFramework\\Services\\Delete\\EntityDeleteService')) {
-                    \AtomFramework\Services\Delete\EntityDeleteService::delete($params['_sf_route']->resource->id);
-                } else {
-                    $params['_sf_route']->resource->delete();
-                }
-            }
-        }
     }
 }
