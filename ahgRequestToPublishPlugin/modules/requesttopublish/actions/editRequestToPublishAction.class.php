@@ -43,6 +43,10 @@ class RequestToPublishEditRequestToPublishAction extends AhgEditController {
 	);
 
 	protected function earlyExecute() {
+		// Same rule as the current edit page (requestToPublish/edit).
+		if (!$this->getUser()->hasCredential('administrator')) {
+			QubitAcl::forwardUnauthorized();
+		}
 		$this->form->getValidatorSchema()->setOption('allow_extra_fields', true);
 		$this->resource = $this->getRoute()->resource;	
 	}
@@ -235,17 +239,6 @@ class RequestToPublishEditRequestToPublishAction extends AhgEditController {
 				$requesttopublish->save();
 			}
 			$this->requesttopublish =  $requesttopublish->id;
-		}
-		
-		if (isset($this->request->delete_relations)) {
-			foreach ($this->request->delete_relations as $item) {
-				$params = $this->context->routing->parse(Qubit::pathInfo($item));
-				if (class_exists('\\AtomFramework\\Services\\Delete\\EntityDeleteService')) {
-					\AtomFramework\Services\Delete\EntityDeleteService::delete($params['_sf_route']->resource->id);
-				} else {
-					$params['_sf_route']->resource->delete();
-				}
-			}
 		}
 	}
 	

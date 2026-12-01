@@ -34,11 +34,6 @@ class ahgVoiceDescribeImageAction extends sfAction
         $infoObjectId = (int) $request->getParameter('information_object_id');
         $slug = trim($request->getParameter('slug', ''));
 
-        // Temporary debug log
-        $debugLog = '/tmp/voice_debug.log';
-        file_put_contents($debugLog, date('Y-m-d H:i:s') . " === describeImage request ===\n", FILE_APPEND);
-        file_put_contents($debugLog, "  doId=$doId, infoObjectId=$infoObjectId, slug=$slug\n", FILE_APPEND);
-
         $digitalObject = null;
         $informationObject = null;
         $objectId = null;
@@ -46,7 +41,6 @@ class ahgVoiceDescribeImageAction extends sfAction
         // Strategy 1: Direct digital object ID
         if ($doId > 0) {
             $digitalObject = DB::table('digital_object')->where('id', $doId)->first();
-            file_put_contents($debugLog, "  Strategy1: doId=$doId => " . ($digitalObject ? 'FOUND' : 'null') . "\n", FILE_APPEND);
         }
 
         // Strategy 2: Information object ID → find its digital object
@@ -58,7 +52,6 @@ class ahgVoiceDescribeImageAction extends sfAction
                     ->orderBy('id', 'asc')
                     ->first();
             }
-            file_put_contents($debugLog, "  Strategy2: infoObjectId=$infoObjectId => io=" . ($informationObject ? 'FOUND' : 'null') . ", do=" . ($digitalObject ? 'FOUND' : 'null') . "\n", FILE_APPEND);
         }
 
         // Strategy 3: Slug → resolve information object → find digital object
@@ -71,22 +64,17 @@ class ahgVoiceDescribeImageAction extends sfAction
                 $slugCandidates[] = end($slugParts); // Last segment
             }
 
-            file_put_contents($debugLog, "  Strategy3: candidates=" . json_encode($slugCandidates) . "\n", FILE_APPEND);
-
             foreach ($slugCandidates as $candidate) {
                 $slugRow = DB::table('slug')->where('slug', $candidate)->first();
-                file_put_contents($debugLog, "    candidate='$candidate' => slugRow=" . ($slugRow ? json_encode(['object_id' => $slugRow->object_id]) : 'null') . "\n", FILE_APPEND);
                 if ($slugRow) {
                     $informationObject = DB::table('information_object')
                         ->where('id', $slugRow->object_id)
                         ->first();
-                    file_put_contents($debugLog, "    io=" . ($informationObject ? 'FOUND(id=' . $informationObject->id . ')' : 'null') . "\n", FILE_APPEND);
                     if ($informationObject) {
                         $digitalObject = DB::table('digital_object')
                             ->where('object_id', $informationObject->id)
                             ->orderBy('id', 'asc')
                             ->first();
-                        file_put_contents($debugLog, "    do=" . ($digitalObject ? 'FOUND(id=' . $digitalObject->id . ', name=' . $digitalObject->name . ')' : 'null') . "\n", FILE_APPEND);
                         break;
                     }
                 }
@@ -94,11 +82,14 @@ class ahgVoiceDescribeImageAction extends sfAction
         }
 
         if (!$digitalObject) {
-            file_put_contents($debugLog, "  RESULT: Digital object not found!\n\n", FILE_APPEND);
             return $this->renderJson(['success' => false, 'error' => 'Digital object not found']);
         }
 
-        file_put_contents($debugLog, "  RESULT: Found DO id=" . $digitalObject->id . ", name=" . $digitalObject->name . "\n\n", FILE_APPEND);
+        // A file the user may not see gets the same answer as one that does not exist.
+        require_once sfConfig::get('sf_plugins_dir').'/ahgThemeB5Plugin/lib/VoiceFileAccess.php';
+        if (!VoiceFileAccess::allowed((int) $digitalObject->id)) {
+            return $this->renderJson(['success' => false, 'error' => 'Digital object not found']);
+        }
 
         $doId = $digitalObject->id;
         $objectId = $digitalObject->object_id ?? null;

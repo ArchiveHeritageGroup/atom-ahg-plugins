@@ -87,6 +87,12 @@ class ahgVoiceDescribeObjectAction extends sfAction
             return $this->renderJson(['success' => false, 'error' => 'Digital object not found']);
         }
 
+        // A file the user may not see gets the same answer as one that does not exist.
+        require_once sfConfig::get('sf_plugins_dir').'/ahgThemeB5Plugin/lib/VoiceFileAccess.php';
+        if (!VoiceFileAccess::allowed((int) $digitalObject->id)) {
+            return $this->renderJson(['success' => false, 'error' => 'Digital object not found']);
+        }
+
         $doId = $digitalObject->id;
         $objectId = $digitalObject->object_id ?? null;
         if (!$informationObject && $objectId) {
