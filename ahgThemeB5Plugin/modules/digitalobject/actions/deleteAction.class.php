@@ -71,6 +71,13 @@ class digitalobjectDeleteAction extends AhgController
             $objectId = $this->parent->object_id;
         }
 
+        // Being signed in is not enough: a researcher can register an account.
+        // Same check as base AtoM, so repository and record grants count.
+        $owner = $objectId ? QubitObject::getById((int) $objectId) : null;
+        if (!$owner || !QubitAcl::check($owner, 'delete')) {
+            QubitAcl::forwardUnauthorized();
+        }
+
         $this->redirectTarget = null;
         if ($objectId) {
             $objectClass = DB::table('object')

@@ -143,6 +143,14 @@ class digitalobjectEditAction extends AhgController
             $this->forward('admin', 'secure');
         }
 
+        // Being signed in is not enough: a researcher can register an account.
+        // Same check as base AtoM, so repository and record grants count.
+        $ownerId = $objectId ?: DB::table('digital_object')->where('id', $this->resourceData->parent_id)->value('object_id');
+        $owner = $ownerId ? QubitObject::getById((int) $ownerId) : null;
+        if (!$owner || (!QubitAcl::check($owner, 'update') && !$user->hasGroup(QubitAclGroup::EDITOR_ID))) {
+            QubitAcl::forwardUnauthorized();
+        }
+
         // Max upload size
         $this->maxUploadSize = min(
             $this->parseSize(ini_get('upload_max_filesize')),
