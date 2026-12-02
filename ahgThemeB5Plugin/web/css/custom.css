@@ -385,3 +385,14 @@ section {
 .field ul.ps-3 > li {
   padding-block: 4px;
 }
+
+/* Action-bar buttons: the darker accent carries white text at 5:1; the default accent
+   is 3.2:1 (WCAG 1.4.3, #235). Same rule as scss/main.scss, here until the bundle is rebuilt. */
+html body :is(.action-bar, .button-bar, .toolbar, .record-actions, .item-actions, div[class*="action"], div[class*="button-group"], .btn-toolbar, .action-buttons) :is(.btn, .button, input[type="submit"], input[type="button"]) {
+  background: var(--ahg-accent-dark) !important;
+  border-color: var(--ahg-accent-dark) !important;
+}
+html body :is(.action-bar, .button-bar, .toolbar, .record-actions, .item-actions, div[class*="action"], div[class*="button-group"], .btn-toolbar, .action-buttons) :is(.btn, .button, input[type="submit"], input[type="button"]):hover {
+  background: var(--ahg-primary-dark) !important;
+  border-color: var(--ahg-primary-dark) !important;
+}
