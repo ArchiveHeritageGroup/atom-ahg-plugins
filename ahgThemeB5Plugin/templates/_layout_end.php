@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // override in it - including the record-view carousel styling added in
       // v3.88.10 - had no effect on any page. Load it after the bundle so the
       // overrides win. ?>
-<link rel="stylesheet" href="/plugins/ahgThemeB5Plugin/web/css/custom.css?v=3.88.21" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
+<link rel="stylesheet" href="/plugins/ahgThemeB5Plugin/web/css/custom.css?v=3.88.22" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 
 <?php // Online help (ahgHelpPlugin). The plugin registers these through
       // $response->addJavascript()/addStylesheet(), but this theme never calls

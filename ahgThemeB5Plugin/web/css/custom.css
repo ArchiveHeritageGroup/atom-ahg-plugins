@@ -386,13 +386,14 @@ section {
   padding-block: 4px;
 }
 
-/* Action-bar buttons: the darker accent carries white text at 5:1; the default accent
-   is 3.2:1 (WCAG 1.4.3, #235). Same rule as scss/main.scss, here until the bundle is rebuilt. */
+/* Action-bar buttons: white text on the default accent is 3.2:1 (WCAG 1.4.3, #235).
+   The accent is mixed 60% with black, at least 5:1 even for a light accent. A computed
+   mix, because the settings colour block sets --ahg-accent-dark to the accent itself. */
 html body :is(.action-bar, .button-bar, .toolbar, .record-actions, .item-actions, div[class*="action"], div[class*="button-group"], .btn-toolbar, .action-buttons) :is(.btn, .button, input[type="submit"], input[type="button"]) {
-  background: var(--ahg-accent-dark) !important;
-  border-color: var(--ahg-accent-dark) !important;
+  background: color-mix(in srgb, var(--ahg-accent-color) 60%, #000) !important;
+  border-color: color-mix(in srgb, var(--ahg-accent-color) 60%, #000) !important;
 }
 html body :is(.action-bar, .button-bar, .toolbar, .record-actions, .item-actions, div[class*="action"], div[class*="button-group"], .btn-toolbar, .action-buttons) :is(.btn, .button, input[type="submit"], input[type="button"]):hover {
-  background: var(--ahg-primary-dark) !important;
-  border-color: var(--ahg-primary-dark) !important;
+  background: color-mix(in srgb, var(--ahg-accent-color) 45%, #000) !important;
+  border-color: color-mix(in srgb, var(--ahg-accent-color) 45%, #000) !important;
 }

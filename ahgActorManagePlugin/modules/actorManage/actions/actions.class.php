@@ -23,6 +23,10 @@ class actorManageActions extends AhgController
         $culture = $this->culture();
         $this->service = new \AhgActorManage\Services\ActorBrowseService($culture);
 
+        // Page title (WCAG 2.4.2): without it the tab shows only the site name.
+        $title = $this->config('app_ui_label_actor', 'Authority record');
+        $this->response->setTitle("{$title} browse - {$this->response->getTitle()}");
+
         // Collect all request params
         $params = [
             'page' => $request->getParameter('page', 1),

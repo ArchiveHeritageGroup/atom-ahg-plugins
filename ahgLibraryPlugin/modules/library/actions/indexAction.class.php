@@ -52,6 +52,12 @@ class libraryIndexAction extends AhgController
             return sfView::NONE;
         }
 
+        // Page title (WCAG 2.4.2): without it the tab shows only the site name.
+        $title = html_entity_decode((string) $this->resource->getTitle(['cultureFallback' => true]), ENT_QUOTES, 'UTF-8');
+        if ('' !== trim($title)) {
+            $this->response->setTitle("{$title} - {$this->response->getTitle()}");
+        }
+
         // Load library extended data
         $this->loadLibraryData($this->resource->id);
 

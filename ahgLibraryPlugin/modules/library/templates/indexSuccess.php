@@ -116,12 +116,12 @@ $rawResource = sfOutputEscaper::unescape($resource);
         <dl class="row mb-0">
           <?php if (!empty($libraryData['isbn'])): ?>
             <dt class="col-sm-4"><?php echo __('ISBN'); ?></dt>
-            <dd class="col-sm-8"><code><?php echo esc_entities($libraryData['isbn']); ?></code></dd>
+            <dd class="col-sm-8"><code class="text-body"><?php echo esc_entities($libraryData['isbn']); ?></code></dd>
           <?php endif; ?>
 
           <?php if (!empty($libraryData['issn'])): ?>
             <dt class="col-sm-4"><?php echo __('ISSN'); ?></dt>
-            <dd class="col-sm-8"><code><?php echo esc_entities($libraryData['issn']); ?></code></dd>
+            <dd class="col-sm-8"><code class="text-body"><?php echo esc_entities($libraryData['issn']); ?></code></dd>
           <?php endif; ?>
 
           <?php if (!empty($libraryData['doi'])): ?>
@@ -149,7 +149,7 @@ $rawResource = sfOutputEscaper::unescape($resource);
 
           <?php if (!empty($libraryData['barcode'])): ?>
             <dt class="col-sm-4"><?php echo __('Barcode'); ?></dt>
-            <dd class="col-sm-8"><code><?php echo esc_entities($libraryData['barcode']); ?></code></dd>
+            <dd class="col-sm-8"><code class="text-body"><?php echo esc_entities($libraryData['barcode']); ?></code></dd>
           <?php endif; ?>
 
           <?php if (!empty($libraryData['openlibrary_id'])): ?>
@@ -175,12 +175,12 @@ $rawResource = sfOutputEscaper::unescape($resource);
         <dl class="row mb-0">
           <?php if (!empty($libraryData['call_number'])): ?>
             <dt class="col-sm-4"><?php echo __('Call number'); ?></dt>
-            <dd class="col-sm-8"><code><?php echo esc_entities($libraryData['call_number']); ?></code></dd>
+            <dd class="col-sm-8"><code class="text-body"><?php echo esc_entities($libraryData['call_number']); ?></code></dd>
           <?php endif; ?>
 
           <?php if (!empty($libraryData['dewey_decimal'])): ?>
             <dt class="col-sm-4"><?php echo __('Dewey Decimal'); ?></dt>
-            <dd class="col-sm-8"><code><?php echo esc_entities($libraryData['dewey_decimal']); ?></code></dd>
+            <dd class="col-sm-8"><code class="text-body"><?php echo esc_entities($libraryData['dewey_decimal']); ?></code></dd>
           <?php endif; ?>
 
           <?php if (!empty($libraryData['classification_scheme'])): ?>
