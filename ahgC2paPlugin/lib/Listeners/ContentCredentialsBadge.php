@@ -127,10 +127,14 @@ final class ContentCredentialsBadge
         $verify = htmlspecialchars((string) __('Verify'), ENT_QUOTES, 'UTF-8');
         $title = htmlspecialchars((string) __('This record carries AHG-signed provenance. Click to check its signature.'), ENT_QUOTES, 'UTF-8');
 
-        return '<a id="' . self::MARKER . '" href="' . $href . '" class="btn btn-sm btn-outline-success ' . self::MARKER . '"'
+        // Not a .btn: the theme paints every .btn in an action bar with the site's accent
+        // colour and white text, which fails contrast with some accents (3.2:1 on PSIS). The
+        // bar itself is the primary colour, which carries white text.
+        return '<a id="' . self::MARKER . '" href="' . $href . '" class="' . self::MARKER
+            . ' d-inline-flex align-items-center px-2 py-1 small border border-white rounded text-white text-decoration-none"'
             . ' title="' . $title . '" data-bs-toggle="tooltip" data-io="' . $ioId . '">'
             . '<i class="fas fa-shield-alt me-1" aria-hidden="true"></i>' . $label
-            . ' <span class="opacity-75">&middot; ' . $verify . '</span></a>';
+            . '&nbsp;&middot; <span class="text-decoration-underline ms-1">' . $verify . '</span></a>';
     }
 
     private static function hasSignedCredentials(int $ioId): bool

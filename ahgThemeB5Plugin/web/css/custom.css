@@ -374,3 +374,14 @@ section {
   color: #c44e00 !important;
   opacity: 1 !important;
 }
+
+/* WCAG 2.1 AA, issue #235 */
+/* "read more" / "read less" links from the text expander are told apart by colour only (1.4.1). */
+.more-link,
+.less-link {
+  text-decoration: underline;
+}
+/* Access point and other field lists: give each link 24px of height (2.5.8). */
+.field ul.ps-3 > li {
+  padding-block: 4px;
+}

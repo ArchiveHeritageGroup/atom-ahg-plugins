@@ -72,6 +72,17 @@
             th.setAttribute('scope', 'row');
         });
 
+        // Base AtoM forms put buttons straight inside <ul class="actions">, which
+        // screen readers announce as a broken list (WCAG 1.3.1). Wrap each in an <li>.
+        document.querySelectorAll('ul.actions').forEach(function(ul) {
+            Array.prototype.slice.call(ul.children).forEach(function(child) {
+                if (child.tagName === 'LI' || child.tagName === 'SCRIPT' || child.tagName === 'TEMPLATE') return;
+                var li = document.createElement('li');
+                ul.insertBefore(li, child);
+                li.appendChild(child);
+            });
+        });
+
         // Auto-add aria-required on inputs with required attribute
         document.querySelectorAll('input[required]:not([aria-required]), select[required]:not([aria-required]), textarea[required]:not([aria-required])').forEach(function(el) {
             el.setAttribute('aria-required', 'true');

@@ -4,18 +4,18 @@ if (!$resourceId) return;
 ?>
 
 <section id="ric-explorer-panel" class="card mb-3">
-  <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-2">
+  <div class="card-header bg-success text-white d-flex flex-wrap gap-2 justify-content-between align-items-center py-2">
     <h2 class="h6 mb-0">
       <i class="fas fa-project-diagram me-2" aria-hidden="true"></i>RiC Explorer
     </h2>
     <div class="btn-group btn-group-sm">
       <button type="button" class="btn btn-light btn-sm" id="ric-load-btn">
-        <i class="fas fa-sync-alt me-1"></i>Load
+        <i class="fas fa-sync-alt me-1" aria-hidden="true"></i>Load
       </button>
       <button type="button" class="btn btn-light btn-sm ric-view-btn active" data-view="2d">2D</button>
       <button type="button" class="btn btn-outline-light btn-sm ric-view-btn" data-view="3d">3D</button>
-      <button type="button" class="btn btn-outline-light btn-sm" id="ric-fullscreen-btn" title="Fullscreen">
-        <i class="fas fa-expand"></i>
+      <button type="button" class="btn btn-outline-light btn-sm" id="ric-fullscreen-btn" title="Fullscreen" aria-label="Fullscreen">
+        <i class="fas fa-expand" aria-hidden="true"></i>
       </button>
     </div>
   </div>

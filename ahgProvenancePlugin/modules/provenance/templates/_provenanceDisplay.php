@@ -68,7 +68,7 @@ $certaintyClass = function ($c) {
     <!-- Quick Stats -->
     <div class="row g-2 small mb-3">
       <div class="col-auto">
-        <span class="badge bg-<?php echo $record->certainty_level === 'certain' ? 'success' : ($record->certainty_level === 'uncertain' ? 'warning' : 'secondary') ?>">
+        <span class="badge text-bg-<?php echo $record->certainty_level === 'certain' ? 'success' : ($record->certainty_level === 'uncertain' ? 'warning' : 'secondary') ?>">
           <?php echo __('Certainty') ?>: <?php echo ucfirst($record->certainty_level ?? 'unknown') ?>
         </span>
       </div>
@@ -86,7 +86,7 @@ $certaintyClass = function ($c) {
       <?php endif ?>
       <?php if ($record->nazi_era_provenance_checked): ?>
       <div class="col-auto">
-        <span class="badge bg-<?php echo $record->nazi_era_provenance_clear ? 'success' : 'danger' ?>">
+        <span class="badge text-bg-<?php echo $record->nazi_era_provenance_clear ? 'success' : 'danger' ?>">
           <i class="fas fa-shield-halved me-1"></i>Nazi-era <?php echo $record->nazi_era_provenance_clear ? 'Clear' : 'Flagged' ?>
         </span>
       </div>

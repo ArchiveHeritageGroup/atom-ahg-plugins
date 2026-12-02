@@ -355,7 +355,8 @@
         </div>
         <div class="card-body">
           <div class="mb-3">
-            <textarea name="notes" class="form-control" rows="4"><?php echo esc_entities($extendedData['notes'] ?? ''); ?></textarea>
+            <label class="visually-hidden" for="po-notes"><?php echo __('Notes'); ?></label>
+            <textarea id="po-notes" name="notes" class="form-control" rows="4"><?php echo esc_entities($extendedData['notes'] ?? ''); ?></textarea>
           </div>
         </div>
       </div>
