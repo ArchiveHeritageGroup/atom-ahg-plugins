@@ -454,9 +454,8 @@ function render_transcription_panel($digitalObject, array $options = []): string
     $html .= '<div class="btn-group btn-group-sm">';
     $html .= '<a href="/media/transcription/' . $id . '/vtt" class="btn btn-outline-secondary" title="Download VTT"><i class="fas fa-closed-captioning"></i> VTT</a>';
     $html .= '<a href="/media/transcription/' . $id . '/srt" class="btn btn-outline-secondary" title="Download SRT"><i class="fas fa-file-video"></i> SRT</a>';
-    if (!empty($transcription->txt_path)) {
-        $html .= '<a href="' . htmlspecialchars($transcription->txt_path) . '" class="btn btn-outline-secondary" title="Download Text"><i class="fas fa-file-alt"></i> TXT</a>';
-    }
+    // Through the checked route, not txt_path: /uploads/transcripts/ is refused by nginx.
+    $html .= '<a href="/media/transcription/' . $id . '/txt" class="btn btn-outline-secondary" title="Download Text"><i class="fas fa-file-alt"></i> TXT</a>';
     $html .= '</div></div>';
 
     // Info bar

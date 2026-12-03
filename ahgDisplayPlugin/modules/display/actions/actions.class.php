@@ -1008,6 +1008,8 @@ class displayActions extends AhgController
 
     public function executePrint($request)
     {
+        // Sign-in only: guests running these was the costly part of the Dec 2026 crawl.
+        if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
         $this->typeFilter = $request->getParameter('type');
         $this->parentId = $request->getParameter('parent');
         // Same default as executeBrowse — top-level only unless explicit ?topLevel=0
@@ -1081,6 +1083,8 @@ class displayActions extends AhgController
 
     public function executeExportCsv($request)
     {
+        // Sign-in only: guests running these was the costly part of the Dec 2026 crawl.
+        if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
         $typeFilter = $request->getParameter('type');
         $parentId = $request->getParameter('parent');
         // Same default as executeBrowse — top-level only unless explicit ?topLevel=0

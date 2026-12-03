@@ -696,8 +696,10 @@ function getItemUrl($obj) {
   <?php include_partial("displaySearch/glamAdvancedSearch"); ?>
   <!-- Toolbar -->
   <div class="d-flex flex-wrap gap-2 mb-3">
+    <?php if ($sf_user->isAuthenticated()): ?>
     <a href="<?php echo url_for(array_merge(['module' => 'display', 'action' => 'print'], array_filter($fp))) ?>" target="_blank" class="btn btn-success btn-sm"><i class="fas fa-print"></i> <?php echo __('Print'); ?></a>
     <a href="<?php echo url_for(array_merge(['module' => 'display', 'action' => 'exportCsv'], array_filter($fp))) ?>" class="btn btn-success btn-sm"><i class="fas fa-download"></i> <?php echo __('CSV'); ?></a>
+    <?php endif; ?>
     <a href="<?php echo buildUrl($fp, ['view' => 'card']) ?>" class="btn btn-sm <?php echo $viewMode === 'card' ? 'btn-success' : 'btn-outline-success' ?>" title="<?php echo __('Card view'); ?>" aria-label="<?php echo __('Card view'); ?>"><i class="fas fa-th-large"></i></a>
     <a href="<?php echo buildUrl($fp, ['view' => 'grid']) ?>" class="btn btn-sm <?php echo $viewMode === 'grid' ? 'btn-success' : 'btn-outline-success' ?>" title="<?php echo __('Grid view'); ?>" aria-label="<?php echo __('Grid view'); ?>"><i class="fas fa-th"></i></a>
     <a href="<?php echo buildUrl($fp, ['view' => 'table']) ?>" class="btn btn-sm <?php echo $viewMode === 'table' ? 'btn-success' : 'btn-outline-success' ?>" title="<?php echo __('Table view'); ?>" aria-label="<?php echo __('Table view'); ?>"><i class="fas fa-list"></i></a>
