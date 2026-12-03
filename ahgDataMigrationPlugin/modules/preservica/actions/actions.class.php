@@ -38,6 +38,9 @@ class preservicaActions extends AhgController
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('user/login');
         }
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
 
         $this->repositories = $this->getRepositories();
         $this->formats = [
@@ -73,13 +76,33 @@ class preservicaActions extends AhgController
             return;
         }
 
-        // Move to temp location
-        $tmpDir = $this->config('sf_upload_dir') . '/tmp';
-        if (!is_dir($tmpDir)) {
-            mkdir($tmpDir, 0755, true);
+        // Allow-list the extension and check the real content, not the client's claim.
+        $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+        $validation = \AtomExtensions\Services\FileValidationService::validateUpload($file, [
+            'allowed_extensions' => ['opex', 'xml', 'pax', 'zip'],
+            'validate_mime' => false,
+        ]);
+        $detected = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $mimeOk = in_array($ext, ['pax', 'zip'], true)
+            ? in_array($detected, ['application/zip', 'application/x-zip-compressed'], true)
+            : in_array($detected, ['text/xml', 'application/xml', 'text/plain'], true);
+        if (!$validation['valid'] || !$mimeOk) {
+            $this->getUser()->setFlash('error', 'Upload an OPEX/XML file or a PAX/ZIP package.');
+            return;
         }
-        $tempPath = $tmpDir . '/' . $file['name'];
-        move_uploaded_file($file['tmp_name'], $tempPath);
+
+        // Private, unguessable folder outside the web root, with a server-side filename.
+        $tmpDir = sys_get_temp_dir() . '/preservica_' . bin2hex(random_bytes(12));
+        if (!mkdir($tmpDir, 0700)) {
+            $this->getUser()->setFlash('error', 'Import failed: cannot create a private working folder.');
+            return;
+        }
+        $tempPath = $tmpDir . '/import.' . $ext;
+        if (!move_uploaded_file($file['tmp_name'], $tempPath)) {
+            @rmdir($tmpDir);
+            $this->getUser()->setFlash('error', 'Please upload a valid file.');
+            return;
+        }
 
         // Build options
         $options = [
@@ -101,7 +124,7 @@ class preservicaActions extends AhgController
             }
 
             // Import based on format
-            if ($format === 'xip' || pathinfo($file['name'], PATHINFO_EXTENSION) === 'pax') {
+            if ($format === 'xip' || $ext === 'pax') {
                 $result = $service->importPaxPackage($tempPath);
             } else {
                 $result = $service->importOpexFile($tempPath);
@@ -109,6 +132,7 @@ class preservicaActions extends AhgController
 
             // Cleanup
             @unlink($tempPath);
+            @rmdir($tmpDir);
 
             // Store result for display
             $this->importResult = $result;
@@ -126,6 +150,7 @@ class preservicaActions extends AhgController
 
         } catch (\Exception $e) {
             @unlink($tempPath);
+            @rmdir($tmpDir);
             $this->getUser()->setFlash('error', 'Import failed: ' . $e->getMessage());
         }
     }

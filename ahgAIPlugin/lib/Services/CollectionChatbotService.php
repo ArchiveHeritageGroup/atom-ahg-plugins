@@ -140,11 +140,17 @@ class CollectionChatbotService
                 \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->getRestrictedObjectIds($userId)
             ));
 
-            return array_values(array_filter($rows, static function ($r) use ($published, $restricted) {
+            $rows = array_values(array_filter($rows, static function ($r) use ($published, $restricted) {
                 $id = (int) $r->id;
 
                 return isset($published[$id]) && !isset($restricted[$id]);
             }));
+
+            // AtoM's own group and user permissions for the visitor (security
+            // review, 3 Dec 2026): published alone was not enough.
+            $readable = array_flip(\AtomExtensions\Services\RecordAccess::readableRecordIds(array_map(static fn ($r) => (int) $r->id, $rows)));
+
+            return array_values(array_filter($rows, static fn ($r) => isset($readable[(int) $r->id])));
         } catch (\Throwable $e) {
             error_log('chatbot.visibility_check_failed: ' . $e->getMessage());
 

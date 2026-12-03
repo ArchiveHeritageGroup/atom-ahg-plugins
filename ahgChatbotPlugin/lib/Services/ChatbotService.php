@@ -134,8 +134,7 @@ class ChatbotService
      * or null to proceed. Cheapest first: length, then per IP (10 a minute,
      * 100 a day, APCu), then the installation's daily cap from the log.
      *
-     * ponytail: without APCu only the daily cap applies; nginx limit_req on
-     * /chatbot/ask is the upgrade, and the answer for more than one host.
+     * Without APCu the per-IP counts are kept in temp files (see hit()).
      */
     public static function throttle(string $ip, string $question): ?string
     {
@@ -143,11 +142,9 @@ class ChatbotService
             return sprintf('Please keep your question under %d characters.', self::MAX_MESSAGE_CHARS);
         }
 
-        if ('' !== $ip && \function_exists('apcu_add')) {
+        if ('' !== $ip) {
             foreach (['m' => [60, 10], 'd' => [86400, 100]] as $window => [$ttl, $max]) {
-                $key = 'ahg_chatbot_'.$window.'_'.$ip;
-                \apcu_add($key, 0, $ttl);
-                if (\apcu_inc($key) > $max) {
+                if (self::hit('ahg_chatbot_'.$window.'_'.$ip, $ttl) > $max) {
                     return 'm' === $window
                         ? 'You are asking faster than the assistant can answer. Please wait a minute and try again.'
                         : 'You have reached today\'s limit for questions. Please come back tomorrow.';
@@ -166,6 +163,51 @@ class ChatbotService
         }
 
         return null;
+    }
+
+    /**
+     * The last turns of this conversation, from the log (masked as stored).
+     *
+     * @return array<int,array{role:string,content:string}>
+     */
+    public static function history(string $sessionId): array
+    {
+        try {
+            $rows = DB::table('ahg_chatbot_message')->where('session_id', $sessionId)
+                ->orderBy('id', 'desc')->limit(self::HISTORY_TURNS)->get(['role', 'content'])->all();
+
+            return array_map(static fn ($r) => ['role' => (string) $r->role, 'content' => (string) $r->content], array_reverse($rows));
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Per-IP count for a window, in APCu when present, else in a small file
+     * under the system temp directory (keyed by a hash, so no IP is stored).
+     * ponytail: the file fallback is per host; nginx limit_req is the upgrade.
+     */
+    private static function hit(string $key, int $ttl): int
+    {
+        if (\function_exists('apcu_add')) {
+            \apcu_add($key, 0, $ttl);
+
+            return (int) \apcu_inc($key);
+        }
+        $file = sys_get_temp_dir().'/ahg_chatbot_'.hash('sha256', $key.'|'.intdiv(time(), $ttl));
+        $fh = @fopen($file, 'c+');
+        if (false === $fh) {
+            return 0;
+        }
+        flock($fh, LOCK_EX);
+        $n = (int) stream_get_contents($fh) + 1;
+        ftruncate($fh, 0);
+        rewind($fh);
+        fwrite($fh, (string) $n);
+        flock($fh, LOCK_UN);
+        fclose($fh);
+
+        return $n;
     }
 
     public static function newSessionId(): string

@@ -59,6 +59,10 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
         // template, so opening it directly was a 500.
         $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'refuseDirectFullTreeView']);
 
+        // Cross-site POST guard for every action, not only AhgController ones
+        // (security review, 3 Dec 2026). See refuseCrossSitePost().
+        $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'refuseCrossSitePost']);
+
         // Sibling of the guard above, for the opposite case: no format asked for,
         // and the module can only answer in XML. /:slug;ead with no sf_format=xml
         // used to be a 500.
@@ -1204,6 +1208,40 @@ APPLIER;
      *
      * @param sfEvent $event
      */
+    /**
+     * Refuse a state-changing request that a browser says came from another
+     * site. The framework's token check only ran in AhgController, so actions
+     * built on sfAction/sfActions had no CSRF protection beyond what their own
+     * forms carried. Browsers always send Origin (or Referer) on such requests,
+     * and a page on another site cannot forge it. API clients (bearer token, API
+     * key) and the SAML sign-in reply are exempt, as in CsrfService::isExempt().
+     * Fails open on error, so a fault here cannot take the site down.
+     */
+    public static function refuseCrossSitePost($event)
+    {
+        static $checked = false;
+        if ($checked) {
+            return;
+        }
+        $checked = true;
+
+        try {
+            if (!class_exists('\\AtomFramework\\Services\\CsrfService')
+                || !\AtomFramework\Services\CsrfService::isCrossSite()
+                || \AtomFramework\Services\CsrfService::isExempt()) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            return;
+        }
+
+        error_log('csrf.cross_site_refused: '.($_SERVER['REQUEST_METHOD'] ?? '').' '.($_SERVER['REQUEST_URI'] ?? '').' from '.($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''));
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Request refused: it was sent from another site.';
+        exit;
+    }
+
     public static function refuseDirectFullTreeView($event)
     {
         if ('default' === ($event['module'] ?? null) && 'fullTreeView' === ($event['action'] ?? null)) {

@@ -1,0 +1,5 @@
+# Staff only: editors and administrators (double brackets = either group),
+# matching the dataMigration module. The actions also check sign-in in code.
+all:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]

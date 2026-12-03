@@ -84,7 +84,11 @@ class ChatbotRetriever
             $id = (int) $r->id;
             $r->title = self::maskPii($id, $r->title);
             $r->scope_and_content = self::maskPii($id, $r->scope_and_content);
-            $r->passages = array_map(static fn ($t) => self::maskPii($id, $t), $passages[$id] ?? []);
+            // Document text only where this visitor may open the document itself:
+            // a readable description can still have a master they may not see.
+            $r->passages = isset($passages[$id]) && self::canReadText($id)
+                ? array_values(array_filter(array_map(static fn ($t) => self::maskPii($id, $t), $passages[$id]), static fn ($t) => '' !== (string) $t))
+                : [];
         }
 
         return $rows;
@@ -110,7 +114,20 @@ class ChatbotRetriever
             // forceShow=true skips the administrator bypass: the chatbot is public.
             return \ahgPrivacyPlugin\Service\PiiMaskingService::mask($objectId, $text, true);
         } catch (\Throwable $e) {
-            return $text;
+            // Withhold rather than quote unmasked text.
+            return '';
+        }
+    }
+
+    /** Whether the visitor may read the master file whose text the passages come from. */
+    private static function canReadText(int $objectId): bool
+    {
+        try {
+            $masterId = (int) DB::table('digital_object')->where('object_id', $objectId)->whereNull('parent_id')->value('id');
+
+            return $masterId > 0 && \AtomExtensions\Services\RecordAccess::canReadFile($masterId);
+        } catch (\Throwable $e) {
+            return false;
         }
     }
 
@@ -145,7 +162,11 @@ class ChatbotRetriever
                 self::odrlBlocked($ids)
             )));
 
-            return array_values(array_filter($ids, static fn ($id) => isset($published[$id]) && !isset($restricted[$id])));
+            $kept = array_values(array_filter($ids, static fn ($id) => isset($published[$id]) && !isset($restricted[$id])));
+
+            // AtoM's own group and user permissions (security review, 3 Dec
+            // 2026): a published record denied to this visitor was still quoted.
+            return \AtomExtensions\Services\RecordAccess::readableRecordIds($kept);
         } catch (\Throwable $e) {
             error_log('chatbot.visibility_check_failed: '.$e->getMessage());
 

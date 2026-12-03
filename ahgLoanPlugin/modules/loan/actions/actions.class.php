@@ -473,10 +473,27 @@ class loanActions extends AhgController
                         mkdir($uploadDir, 0755, true);
                     }
 
-                    $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $file['name']);
+                    // Allow-listed document/image types only (no SVG/HTML), with a
+                    // server-side filename; the client name is kept as display metadata.
+                    $docExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp',
+                        'rtf', 'txt', 'csv', 'jpg', 'jpeg', 'png', 'gif', 'tif', 'tiff', 'webp', ];
+                    $validation = \AtomExtensions\Services\FileValidationService::validateUpload($file, ['allowed_extensions' => $docExts]);
+                    if (!$validation['valid']) {
+                        throw new \RuntimeException(implode(' ', $validation['errors']));
+                    }
+
+                    $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+                    $filename = 'loandoc_'.bin2hex(random_bytes(8)).'.'.$ext;
                     $filepath = $uploadDir.'/'.$filename;
 
-                    if (move_uploaded_file($file['tmp_name'], $filepath)) {
+                    $moved = move_uploaded_file($file['tmp_name'], $filepath);
+                    $mimeCheck = $moved ? \AtomExtensions\Services\FileValidationService::validateMime($filepath) : null;
+                    if ($moved && !$mimeCheck['valid']) {
+                        @unlink($filepath);
+                        throw new \RuntimeException(implode(' ', $mimeCheck['errors']));
+                    }
+
+                    if ($moved) {
                         $db = $this->getDatabase();
                         $db->table('ahg_loan_documents')->insert([
                             'loan_id' => $id,
@@ -485,7 +502,7 @@ class loanActions extends AhgController
                             'original_name' => $file['name'],
                             'file_path' => $filepath,
                             'file_size' => $file['size'],
-                            'mime_type' => $file['type'],
+                            'mime_type' => $mimeCheck['detected_mime'],
                             'description' => $request->getParameter('description'),
                             'uploaded_by' => $this->getUser()->getAttribute('user_id', 1),
                             'created_at' => date('Y-m-d H:i:s'),

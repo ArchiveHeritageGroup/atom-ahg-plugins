@@ -201,8 +201,8 @@ foreach ($digitalObjects as $do) {
             $width = $info['width'] ?? 1000;
             $height = $info['height'] ?? 1000;
         } else {
-            // Fallback - try via public URL with SSL context
-            $ctx = stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
+            // Fallback - try via public URL (certificate verified)
+            $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
             $publicInfoUrl = "{$imageApiBase}/info.json";
             $infoJson = @file_get_contents($publicInfoUrl, false, $ctx);
             if ($infoJson) {

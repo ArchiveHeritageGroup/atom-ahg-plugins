@@ -36,11 +36,14 @@ class chatbotActions extends sfActions
 
         $payload = json_decode((string) $request->getContent(), true) ?: [];
         $message = trim((string) ($payload['message'] ?? ''));
-        $history = is_array($payload['history'] ?? null) ? $payload['history'] : [];
         $sessionId = (string) ($payload['session_id'] ?? '');
         if (!preg_match('/^chat_[a-f0-9]{24}$/', $sessionId)) {
             $sessionId = ChatbotService::newSessionId();
         }
+        // The conversation so far comes from our own log, not from the browser:
+        // a client-supplied history let anyone put words in the assistant's
+        // mouth (security review, 3 Dec 2026). Read before this turn is logged.
+        $history = ChatbotService::history($sessionId);
         $pageSlug = preg_match('/^[a-z0-9-]{1,255}$/', (string) ($payload['page_slug'] ?? '')) ? $payload['page_slug'] : null;
 
         // Refused before anything is stored or any model is called.

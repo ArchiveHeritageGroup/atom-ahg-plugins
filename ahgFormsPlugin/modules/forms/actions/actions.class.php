@@ -607,6 +607,14 @@ class formsActions extends AhgController
             return $this->renderText(json_encode(['error' => 'Missing required fields']));
         }
 
+        // SECURITY (review 3 Dec 2026): a draft is data entry, so it takes the
+        // same rule as the form it comes from.
+        if (!$this->getUser()->isAuthenticated() || !$this->canEditTarget(!empty($data['object_id']) ? (int) $data['object_id'] : null)) {
+            $this->getResponse()->setStatusCode(403);
+
+            return $this->renderText(json_encode(['error' => 'Not authorized']));
+        }
+
         require_once $this->config('sf_root_dir') . '/plugins/ahgFormsPlugin/lib/Services/FormService.php';
         $service = new \ahgFormsPlugin\Services\FormService();
 
@@ -798,6 +806,10 @@ class formsActions extends AhgController
             $this->record = $obj;
         }
 
+        if (!$this->canEditTarget($objectId)) {
+            $this->forward('admin', 'secure');
+        }
+
         $service = new \ahgFormsPlugin\Services\FormService();
         $this->template = $service->resolveTemplate($formType, $repositoryId, $levelId, $objectId);
 
@@ -839,6 +851,10 @@ class formsActions extends AhgController
         $templateId = (int) $request->getParameter('template_id');
         $type = $request->getParameter('type', 'informationobject');
         $objectId = $request->getParameter('object_id') ? (int) $request->getParameter('object_id') : null;
+
+        if (!$this->canEditTarget($objectId)) {
+            $this->forward('admin', 'secure');
+        }
         $values = $request->getParameter('field', []);
         if (!is_array($values)) {
             $values = [];
@@ -941,6 +957,26 @@ class formsActions extends AhgController
     {
         if (!$this->getUser()->isAuthenticated()) {
             $this->forward('admin', 'secure');
+        }
+    }
+
+    /**
+     * Whether the user may edit this record, or create one when there is no id.
+     * Signed in alone was not enough: any account could open, autosave and
+     * submit over any description or accession (security review, 3 Dec 2026).
+     */
+    protected function canEditTarget(?int $objectId): bool
+    {
+        if (!$objectId) {
+            return $this->getUser()->hasCredential(['administrator', 'editor', 'contributor'], false);
+        }
+
+        try {
+            $object = \QubitObject::getById($objectId);
+
+            return null !== $object && \AtomExtensions\Services\AclService::check($object, 'update');
+        } catch (\Throwable $e) {
+            return false;
         }
     }
 

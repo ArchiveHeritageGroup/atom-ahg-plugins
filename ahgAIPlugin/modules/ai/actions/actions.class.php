@@ -11,6 +11,60 @@ require_once dirname(__FILE__).'/../../../lib/Services/PromptService.php';
 
 class aiActions extends AhgController
 {
+    /**
+     * Access for every action in this module (security review, 3 Dec 2026).
+     * security.yml only required a sign-in, so any account - including a
+     * self-registered researcher - could run AI tools on, read the AI output of,
+     * and write entities and descriptions to any record.
+     *  - The research assistant stays open to signed-in users; the answers it
+     *    builds apply record permissions themselves.
+     *  - Everything else is a cataloguing tool: contributors, editors, admins.
+     *  - Queues, batches, model settings and governance: editors and admins.
+     *  - A tool aimed at one record needs AtoM's "update" on that record.
+     */
+    public function boot(): void
+    {
+        $action = $this->getActionName();
+        $user = $this->getUser();
+
+        if (in_array($action, ['assistant', 'assistantAsk', 'health', 'translateLanguages'], true)) {
+            return;
+        }
+        if (!$user->hasCredential(['administrator', 'editor', 'contributor'], false)) {
+            \QubitAcl::forwardUnauthorized();
+        }
+        if (in_array($action, ['review', 'bulkSave', 'suggestReview', 'suggestDecision', 'relationshipReview', 'relationshipDecision',
+            'llmConfigs', 'llmHealth', 'templates', 'batch', 'batchCreate', 'batchView', 'batchProgress', 'batchAction', 'batchProcess',
+            'jobView', 'governance', 'governanceModels', 'governanceInferences'], true)
+            && !$user->hasCredential(['administrator', 'editor'], false)) {
+            \QubitAcl::forwardUnauthorized();
+        }
+
+        $request = $this->getRequest();
+        $objectId = null;
+        try {
+            if (in_array($action, ['extract', 'getEntities', 'summarize', 'translate', 'htr', 'suggest', 'describeObject',
+                'suggestObject', 'suggestPreview', 'getApprovedEntities', 'pdfOverlay'], true)) {
+                $objectId = (int) $request->getParameter('id');
+            } elseif (in_array($action, ['updateEntity', 'createActor', 'createPlace', 'createSubject', 'createDate'], true)) {
+                $objectId = (int) \Illuminate\Database\Capsule\Manager::table('ahg_ner_entity')
+                    ->where('id', (int) $request->getParameter('entity_id'))->value('object_id');
+            } elseif (in_array($action, ['suggestView', 'suggestDecision'], true)) {
+                $objectId = (int) \Illuminate\Database\Capsule\Manager::table('ahg_description_suggestion')
+                    ->where('id', (int) $request->getParameter('id'))->value('object_id');
+            } else {
+                return;
+            }
+        } catch (\Throwable $e) {
+            \QubitAcl::forwardUnauthorized();
+        }
+
+        $resource = $objectId > 1 ? \QubitInformationObject::getById($objectId) : null;
+        if (null === $resource || !\QubitAcl::check($resource, 'update')) {
+            \QubitAcl::forwardUnauthorized();
+        }
+    }
+
     // ─── Propel-free constants ──────────────────────────────────────
     private const CORPORATE_BODY_ID = 131;
     private const PERSON_ID = 132;

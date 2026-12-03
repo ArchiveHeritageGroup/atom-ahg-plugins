@@ -63,8 +63,10 @@ class ttsActions extends AhgController
             ]));
         }
 
-        // Get the digital object
-        $digitalObject = QubitDigitalObject::getById($objectId);
+        // Same answer for "missing" and "not yours", so ids cannot be probed.
+        // Security review 3 Dec 2026: this returned any PDF's text with no checks.
+        $digitalObject = \AtomExtensions\Services\RecordAccess::canReadFile((int) $objectId)
+            ? QubitDigitalObject::getById((int) $objectId) : null;
         if (!$digitalObject) {
             return $this->renderText(json_encode([
                 'success' => false,
@@ -114,12 +116,18 @@ class ttsActions extends AhgController
                 if ($result['success'] && !empty($result['path']) && file_exists($result['path'])) {
                     $filePath = $result['path'];
                     $isRedacted = true;
+                } else {
+                    // Never fall back to the unredacted original.
+                    return $this->renderText(json_encode([
+                        'success' => false,
+                        'error' => 'Failed to extract text from PDF'
+                    ]));
                 }
             }
         }
 
         // Extract text using pdftotext
-        $maxPages = (int) $request->getParameter('max_pages', 50);
+        $maxPages = max(1, min(50, (int) $request->getParameter('max_pages', 50)));
         $text = $this->extractPdfText($filePath, $maxPages);
 
         if ($text === false) {

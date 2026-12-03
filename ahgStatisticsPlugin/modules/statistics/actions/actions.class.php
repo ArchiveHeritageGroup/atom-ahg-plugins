@@ -114,7 +114,14 @@ class statisticsActions extends AhgController
 
     public function executeItem($request)
     {
+        // SECURITY (review 3 Dec 2026): signed-in users only, as for repository
+        // statistics, and only for a record the user may read.
+        $this->requireAuth();
+
         $objectId = (int) $request->getParameter('object_id');
+        if (!\AtomExtensions\Services\RecordAccess::canReadRecord($objectId)) {
+            $this->forward404('Object not found');
+        }
 
         $this->startDate = $request->getParameter('start', date('Y-m-d', strtotime('-30 days')));
         $this->endDate = $request->getParameter('end', date('Y-m-d'));
@@ -163,6 +170,10 @@ class statisticsActions extends AhgController
         }
 
         $this->stats = $this->getService()->getRepositoryStats($repositoryId, $this->startDate, $this->endDate);
+
+        // Top items name records: leave out those the user may not read.
+        $readable = array_flip(\AtomExtensions\Services\RecordAccess::readableRecordIds(array_map(static fn ($i) => (int) $i->object_id, $this->stats['top_items'])));
+        $this->stats['top_items'] = array_values(array_filter($this->stats['top_items'], static fn ($i) => isset($readable[(int) $i->object_id])));
     }
 
     // =========================================================================

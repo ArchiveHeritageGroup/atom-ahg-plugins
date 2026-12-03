@@ -214,8 +214,6 @@ class HelpArticleService
     public static function search(string $query, int $limit = 20): array
     {
         try {
-            $escaped = addslashes($query);
-
             $q = DB::table('help_article')
                 ->where('is_published', 1)
                 ->whereRaw('MATCH(title, body_text) AGAINST(? IN BOOLEAN MODE)', [$query . '*']);
@@ -230,9 +228,9 @@ class HelpArticleService
                     'category',
                     'subcategory',
                     'word_count',
-                    DB::raw("MATCH(title, body_text) AGAINST('{$escaped}*' IN BOOLEAN MODE) AS relevance"),
                     DB::raw('SUBSTRING(body_text, 1, 300) AS snippet')
                 )
+                ->selectRaw('MATCH(title, body_text) AGAINST(? IN BOOLEAN MODE) AS relevance', [$query . '*'])
                 ->orderByDesc('relevance')
                 ->limit($limit)
                 ->get()
@@ -251,8 +249,6 @@ class HelpArticleService
     public static function searchSections(string $query, int $limit = 30): array
     {
         try {
-            $escaped = addslashes($query);
-
             $q = DB::table('help_section as hs')
                 ->join('help_article as ha', 'hs.article_id', '=', 'ha.id')
                 ->where('ha.is_published', 1)
@@ -278,9 +274,9 @@ class HelpArticleService
                     'hs.heading',
                     'hs.anchor',
                     'hs.level',
-                    DB::raw("MATCH(hs.heading, hs.body_text) AGAINST('{$escaped}*' IN BOOLEAN MODE) AS relevance"),
                     DB::raw('SUBSTRING(hs.body_text, 1, 200) AS snippet')
                 )
+                ->selectRaw('MATCH(hs.heading, hs.body_text) AGAINST(? IN BOOLEAN MODE) AS relevance', [$query . '*'])
                 ->orderByDesc('relevance')
                 ->limit($limit)
                 ->get()

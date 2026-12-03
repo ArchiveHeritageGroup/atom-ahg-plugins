@@ -142,13 +142,69 @@ class customFieldActions extends AhgController
             return $this->jsonResponse(['success' => false, 'error' => 'Missing entityType or objectId.']);
         }
 
+        // SECURITY (review 3 Dec 2026): the values belong to a record, so the
+        // record's own read rule applies, and only users who may edit it see
+        // fields not marked visible to the public.
+        $access = $this->valueAccess($entityType, $objectId);
+        if (null === $access) {
+            return $this->jsonResponse(['success' => false, 'error' => 'Not authorized to view this record.']);
+        }
+
         try {
             $service = $this->getService();
             $values = $service->getValuesForObject($objectId, $entityType);
+            if ('public' === $access) {
+                $public = [];
+                foreach ($service->getRawValuesForObject($objectId, $entityType) as $row) {
+                    if ($row->is_visible_public) {
+                        $public[$row->field_key] = true;
+                    }
+                }
+                $values = array_intersect_key($values, $public);
+            }
 
             return $this->jsonResponse(['success' => true, 'values' => $values]);
         } catch (\Exception $e) {
             return $this->jsonResponse(['success' => false, 'error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * 'all' when the user may edit the record, 'public' when they may only read
+     * it, null when they may not see it. The object must be of the entity type
+     * asked for. Accessions and donors are staff records in AtoM, so they need
+     * a signed-in user as well as ACL read.
+     */
+    protected function valueAccess(string $entityType, int $objectId): ?string
+    {
+        $classes = [
+            'informationobject' => '\QubitInformationObject',
+            'actor' => '\QubitActor',
+            'accession' => '\QubitAccession',
+            'repository' => '\QubitRepository',
+            'donor' => '\QubitDonor',
+            'function' => '\QubitFunctionObject',
+        ];
+
+        try {
+            $object = \QubitObject::getById($objectId);
+            if (!isset($classes[$entityType]) || !$object instanceof $classes[$entityType]
+                || ('actor' === $entityType && $object instanceof \QubitDonor)) {
+                return null;
+            }
+            if (\AtomExtensions\Services\AclService::check($object, 'update')) {
+                return 'all';
+            }
+            if ('informationobject' === $entityType) {
+                return \AtomExtensions\Services\RecordAccess::canReadRecord($objectId) ? 'public' : null;
+            }
+            if (in_array($entityType, ['accession', 'donor'], true) && !$this->getUser()->isAuthenticated()) {
+                return null;
+            }
+
+            return \AtomExtensions\Services\AclService::check($object, 'read') ? 'public' : null;
+        } catch (\Throwable $e) {
+            return null;
         }
     }
 
@@ -170,6 +226,14 @@ class customFieldActions extends AhgController
         $this->fields = $service->getFilterableFields();
         $this->service = $service;
 
+        // SECURITY (review 3 Dec 2026): visitors who are not staff may filter only
+        // on fields marked visible to the public, and see only records they may
+        // read, or a hidden field (site coordinates) or a draft title leaks.
+        $isStaff = $this->getUser()->hasCredential(['administrator', 'editor', 'contributor', 'translator'], false);
+        if (!$isStaff) {
+            $this->fields = array_values(array_filter($this->fields, static fn ($f) => (bool) $f->is_visible_public));
+        }
+
         // Taxonomies whose terms are attached to records, offered as filters.
         $this->termTaxonomies = \Illuminate\Database\Capsule\Manager::table('taxonomy_i18n as ti')
             ->where('ti.culture', 'en')
@@ -184,6 +248,10 @@ class customFieldActions extends AhgController
             ->get();
 
         $this->filters = (array) $request->getParameter('cf', []);
+        if (!$isStaff) {
+            $publicKeys = array_flip(array_map(static fn ($f) => $f->field_key, $this->fields));
+            $this->filters = array_filter($this->filters, static fn ($k) => isset($publicKeys[preg_replace('/_(min|max)$/', '', (string) $k)]), ARRAY_FILTER_USE_KEY);
+        }
         $this->termIds = array_filter((array) $request->getParameter('term', []));
         $this->keywords = trim((string) $request->getParameter('q', ''));
         $this->submitted = $request->hasParameter('cf') || $request->hasParameter('term') || '' !== $this->keywords;
@@ -193,8 +261,11 @@ class customFieldActions extends AhgController
 
         if ($this->submitted) {
             $found = $service->search($this->filters, $this->termIds, $this->keywords);
-            $this->results = $found['results'];
-            $this->total = $found['total'];
+            $readable = array_flip(\AtomExtensions\Services\RecordAccess::readableRecordIds(array_map(static fn ($r) => (int) $r->id, $found['results'])));
+            $this->results = array_values(array_filter($found['results'], static fn ($r) => isset($readable[(int) $r->id])));
+            // ponytail: the total still counts unreadable records beyond the
+            // first page of 100; filter in the query if that count matters.
+            $this->total = $found['total'] - (count($found['results']) - count($this->results));
         }
     }
 

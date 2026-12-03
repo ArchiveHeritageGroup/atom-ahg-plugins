@@ -328,12 +328,14 @@ class EquipmentService
         if ($updated && $conditionOnReturn === 'damaged') {
             $booking = $this->getBooking($bookingId);
             if ($booking) {
+                // Append in PHP so the free-text return note is a bound value, never SQL.
+                $notes = (string) DB::table('research_equipment')->where('id', $booking->equipment_id)->value('notes');
                 DB::table('research_equipment')
                     ->where('id', $booking->equipment_id)
                     ->update([
                         'condition_status' => 'needs_repair',
                         'is_available' => 0,
-                        'notes' => DB::raw("CONCAT(IFNULL(notes, ''), '\n[Damaged on " . date('Y-m-d') . ": " . ($returnNotes ?? 'No details') . "]')"),
+                        'notes' => $notes . "\n[Damaged on " . date('Y-m-d') . ': ' . ($returnNotes ?? 'No details') . ']',
                         'updated_at' => date('Y-m-d H:i:s'),
                     ]);
             }

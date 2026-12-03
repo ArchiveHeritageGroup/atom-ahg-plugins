@@ -502,6 +502,12 @@ class dedupeActions extends AhgController
     {
         $this->getResponse()->setContentType('application/json');
 
+        if (!$this->canUseDedupeApi()) {
+            $this->getResponse()->setStatusCode(403);
+
+            return $this->renderText(json_encode(['error' => 'Not authorized', 'duplicates' => [], 'count' => 0]));
+        }
+
         $title = $request->getParameter('title');
         $identifier = $request->getParameter('identifier');
         $repositoryId = $request->getParameter('repository_id');
@@ -519,7 +525,7 @@ class dedupeActions extends AhgController
             'repository_id' => $repositoryId,
         ];
 
-        $duplicates = $service->realtimeCheck($data);
+        $duplicates = $this->onlyReadable($service->realtimeCheck($data));
 
         return $this->renderText(json_encode([
             'duplicates' => $duplicates,
@@ -534,6 +540,12 @@ class dedupeActions extends AhgController
     {
         $this->getResponse()->setContentType('application/json');
 
+        if (!$this->canUseDedupeApi()) {
+            $this->getResponse()->setStatusCode(403);
+
+            return $this->renderText(json_encode(['error' => 'Not authorized', 'matches' => []]));
+        }
+
         $title = $request->getParameter('title', '');
 
         if (strlen($title) < 5) {
@@ -543,9 +555,31 @@ class dedupeActions extends AhgController
         require_once $this->config('sf_root_dir') . '/plugins/ahgDedupePlugin/lib/Services/DedupeService.php';
         $service = new \ahgDedupePlugin\Services\DedupeService();
 
-        $matches = $service->realtimeCheck($title);
+        $matches = $this->onlyReadable($service->realtimeCheck($title));
 
         return $this->renderText(json_encode(['matches' => $matches]));
+    }
+
+    /**
+     * The duplicate check is a data-entry aid: only signed-in users who may
+     * create or edit descriptions get it (security review, 3 Dec 2026).
+     */
+    protected function canUseDedupeApi(): bool
+    {
+        $user = $this->getUser();
+
+        return $user->isAuthenticated()
+            && $user->hasCredential(['administrator', 'editor', 'contributor'], false);
+    }
+
+    /**
+     * Drop matches the current user may not read (drafts, restricted records).
+     */
+    protected function onlyReadable(array $matches): array
+    {
+        $readable = array_flip(\AtomExtensions\Services\RecordAccess::readableRecordIds(array_column($matches, 'record_id')));
+
+        return array_values(array_filter($matches, static fn ($m) => isset($readable[(int) ($m['record_id'] ?? 0)])));
     }
 
     /**

@@ -287,6 +287,7 @@
     }
     state.mode = m;
     state.turns = [];
+    state.session_id = null; // the server keeps the history per session
     save();
     renderAll();
     input.focus();

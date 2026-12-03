@@ -86,7 +86,7 @@
         <p class="mb-1">{{ __('That installs:') }}</p>
         <pre class="bg-light p-2 border rounded"><code>{{ $cronLine }}</code></pre>
 
-        <p class="mt-3">{{ __('Run on demand from a shell:') }}</p>
+        <p class="mt-3">{{ __('Run on demand from a shell, as the owner of the code (the script refuses to run as root):') }}</p>
         <pre class="bg-light p-2 border rounded"><code>cd {{ $frameworkPath }}
 bash bin/auto-update --check    # report available updates (no changes)
 bash bin/auto-update            # pull, clear cache, validate (rolls back on failure)</code></pre>

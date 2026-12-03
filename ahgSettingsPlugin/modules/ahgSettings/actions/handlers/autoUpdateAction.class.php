@@ -41,6 +41,13 @@ class SettingsAutoUpdateAction extends AhgController
             $enabled = $request->getParameter('auto_update_enabled') ? '1' : '0';
             $frequency = ('weekly' === $request->getParameter('auto_update_frequency')) ? 'weekly' : 'daily';
             $email = trim((string) $request->getParameter('auto_update_notify_email'));
+            // The file is read by a shell script: one plain address or nothing
+            // (security review, 3 Dec 2026). The script re-checks the shape.
+            if ('' !== $email && (false === filter_var($email, FILTER_VALIDATE_EMAIL)
+                || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/', $email))) {
+                $this->getUser()->setFlash('error', 'Enter a single plain e-mail address, or leave the field empty.');
+                $this->redirect(['module' => 'ahgSettings', 'action' => 'autoUpdate']);
+            }
 
             $conf = "# Managed by Admin > AHG Settings > Auto-Update\n"
                 . "AUTO_UPDATE_ENABLED={$enabled}\n"
@@ -83,7 +90,8 @@ class SettingsAutoUpdateAction extends AhgController
         $this->confExists = is_file($confFile);
 
         $schedule = ('weekly' === $config['AUTO_UPDATE_FREQUENCY']) ? '0 2 * * 0' : '0 2 * * *';
-        $this->cronLine = $schedule . ' root cd ' . $this->frameworkPath
+        $owner = function_exists('posix_getpwuid') ? (posix_getpwuid((int) @fileowner($this->frameworkPath))['name'] ?? 'www-data') : 'www-data';
+        $this->cronLine = $schedule . ' ' . $owner . ' cd ' . $this->frameworkPath
             . ' && bash bin/auto-update --cron >> ' . $this->logFile . ' 2>&1';
     }
 

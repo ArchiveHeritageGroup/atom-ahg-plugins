@@ -1014,15 +1014,19 @@ class heritageActions extends AhgController
      */
     protected function handleHeroImageUpload(array $file): ?string
     {
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-        $maxSize = 10 * 1024 * 1024; // 10MB
-
-        if (!in_array($file['type'], $allowedTypes)) {
-            throw new \Exception('Invalid file type. Allowed: JPG, PNG, WebP, GIF');
+        // Extension allow-list and real content type (magic bytes), not the browser's claim.
+        $mimeToExt = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        $validation = \AtomExtensions\Services\FileValidationService::validateUpload($file, [
+            'allowed_extensions' => ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+            'max_size' => 10 * 1024 * 1024, // 10MB
+            'validate_mime' => false,
+        ]);
+        if (!$validation['valid']) {
+            throw new \Exception('Invalid file. Allowed: JPG, PNG, WebP, GIF up to 10MB');
         }
-
-        if ($file['size'] > $maxSize) {
-            throw new \Exception('File too large. Maximum size: 10MB');
+        $detectedMime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        if (!isset($mimeToExt[$detectedMime])) {
+            throw new \Exception('Invalid file type. Allowed: JPG, PNG, WebP, GIF');
         }
 
         // Create upload directory
@@ -1032,7 +1036,7 @@ class heritageActions extends AhgController
         }
 
         // Generate unique filename
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $extension = $mimeToExt[$detectedMime];
         $filename = 'hero_' . time() . '_' . bin2hex(random_bytes(8)) . '.' . $extension;
         $targetPath = $uploadDir . '/' . $filename;
 

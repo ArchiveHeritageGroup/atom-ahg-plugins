@@ -452,10 +452,10 @@ class BackupService
         $tarFile = $backupDir . '/uploads_incremental.tar.gz';
 
         $cmd = sprintf(
-            "tar -czf '%s' -C '%s' --newer='%s' . --exclude='backups' --warning=no-file-changed 2>/dev/null || true",
-            $tarFile,
-            $uploadsDir,
-            $sinceDate
+            "tar -czf %s -C %s --newer=%s . --exclude='backups' --warning=no-file-changed 2>/dev/null || true",
+            escapeshellarg($tarFile),
+            escapeshellarg($uploadsDir),
+            escapeshellarg($sinceDate)
         );
         exec($cmd, $output, $returnCode);
 
@@ -485,10 +485,10 @@ class BackupService
         $tarFile = $backupDir . '/plugins_incremental.tar.gz';
 
         $cmd = sprintf(
-            "tar -czf '%s' -C '%s' --newer='%s' . --exclude='.git' --exclude='vendor' --warning=no-file-changed 2>/dev/null || true",
-            $tarFile,
-            $ahgPluginsDir,
-            $sinceDate
+            "tar -czf %s -C %s --newer=%s . --exclude='.git' --exclude='vendor' --warning=no-file-changed 2>/dev/null || true",
+            escapeshellarg($tarFile),
+            escapeshellarg($ahgPluginsDir),
+            escapeshellarg($sinceDate)
         );
         exec($cmd, $output, $returnCode);
 
@@ -518,10 +518,10 @@ class BackupService
         $tarFile = $backupDir . '/framework_incremental.tar.gz';
 
         $cmd = sprintf(
-            "tar -czf '%s' -C '%s' --newer='%s' . --exclude='.git' --exclude='vendor' --warning=no-file-changed 2>/dev/null || true",
-            $tarFile,
-            $frameworkDir,
-            $sinceDate
+            "tar -czf %s -C %s --newer=%s . --exclude='.git' --exclude='vendor' --warning=no-file-changed 2>/dev/null || true",
+            escapeshellarg($tarFile),
+            escapeshellarg($frameworkDir),
+            escapeshellarg($sinceDate)
         );
         exec($cmd, $output, $returnCode);
 
@@ -548,9 +548,9 @@ class BackupService
         
         // Use system zip command for better performance
         $cmd = sprintf(
-            "cd '%s' && zip -r '%s' . -x '*.zip' 2>/dev/null",
-            $backupDir,
-            $zipFile
+            "cd %s && zip -r %s . -x '*.zip' 2>/dev/null",
+            escapeshellarg($backupDir),
+            escapeshellarg($zipFile)
         );
         
         exec($cmd, $output, $returnCode);
@@ -579,9 +579,9 @@ class BackupService
         $tarFile = $backupDir . '/digital_objects.tar.gz';
         
         $cmd = sprintf(
-            "tar -czf '%s' -C '%s' . --warning=no-file-changed 2>/dev/null || true",
-            $tarFile,
-            $uploadsR
+            "tar -czf %s -C %s . --warning=no-file-changed 2>/dev/null || true",
+            escapeshellarg($tarFile),
+            escapeshellarg($uploadsR)
         );
         exec($cmd, $output, $returnCode);
         
@@ -612,13 +612,13 @@ class BackupService
             '--exclude=atom-ahg-plugins',
         ];
         
-        $includeArgs = implode(' ', array_map(fn($d) => "'{$d}'", $includes));
+        $includeArgs = implode(' ', array_map('escapeshellarg', $includes));
         $excludeArgs = implode(' ', $excludes);
         
         $cmd = sprintf(
-            "tar -czf '%s' -C '%s' %s %s --warning=no-file-changed 2>/dev/null || true",
-            $tarFile,
-            $atomRoot,
+            "tar -czf %s -C %s %s %s --warning=no-file-changed 2>/dev/null || true",
+            escapeshellarg($tarFile),
+            escapeshellarg($atomRoot),
             $excludeArgs,
             $includeArgs
         );
@@ -648,18 +648,13 @@ class BackupService
         $sqlFile = $dbDir . '/' . $database . '.sql';
         $errorFile = $dbDir . '/mysqldump_errors.log';
         
-        $passwordArg = '';
-        if (!empty($password)) {
-            $passwordArg = "-p'" . addslashes($password) . "'";
-        }
-        
-        $cmd = sprintf(
-            "mysqldump -h '%s' -P '%s' -u '%s' %s --single-transaction --routines --triggers --events --opt --quick --max_allowed_packet=512M '%s' > '%s' 2>'%s'",
-            addslashes($host),
-            addslashes($port),
-            addslashes($username),
-            $passwordArg,
-            addslashes($database),
+        // Escaped arguments; the password goes in a 0600 option file, not on the command line.
+        $cmd = \AtomFramework\Services\ShellCommandService::buildMysqldumpCommand(
+            (string) $host,
+            (string) $port,
+            (string) $username,
+            (string) $password,
+            (string) $database,
             $sqlFile,
             $errorFile
         );
@@ -674,7 +669,7 @@ class BackupService
         
         // Compress
         $gzFile = $sqlFile . '.gz';
-        $cmd = sprintf("gzip -f '%s'", $sqlFile);
+        $cmd = 'gzip -f ' . escapeshellarg($sqlFile);
         exec($cmd, $output, $returnCode);
         
         return [
@@ -696,9 +691,9 @@ class BackupService
         $tarFile = $backupDir . '/uploads.tar.gz';
         
         $cmd = sprintf(
-            "tar -czf '%s' -C '%s' . --exclude='backups' --exclude='backups/*' --warning=no-file-changed 2>/dev/null || true",
-            $tarFile,
-            $uploadsDir
+            "tar -czf %s -C %s . --exclude='backups' --exclude='backups/*' --warning=no-file-changed 2>/dev/null || true",
+            escapeshellarg($tarFile),
+            escapeshellarg($uploadsDir)
         );
         exec($cmd, $output, $returnCode);
 
@@ -723,9 +718,9 @@ class BackupService
         }
         
         $cmd = sprintf(
-            "tar -czf '%s' -C '%s' . --exclude='.git' --exclude='vendor' --warning=no-file-changed 2>/dev/null || true",
-            $tarFile,
-            $ahgPluginsDir
+            "tar -czf %s -C %s . --exclude='.git' --exclude='vendor' --warning=no-file-changed 2>/dev/null || true",
+            escapeshellarg($tarFile),
+            escapeshellarg($ahgPluginsDir)
         );
         exec($cmd, $output, $returnCode);
         
@@ -751,7 +746,7 @@ class BackupService
         $includeArgs = '';
         foreach ($customPlugins as $plugin) {
             if (is_dir($pluginsDir . '/' . $plugin)) {
-                $includeArgs .= " '" . addslashes($plugin) . "'";
+                $includeArgs .= ' ' . escapeshellarg((string) $plugin);
             }
         }
 
@@ -759,7 +754,7 @@ class BackupService
             return ['status' => 'skipped', 'reason' => 'no custom plugins found'];
         }
 
-        $cmd = "tar -czf '{$tarFile}' -C '{$pluginsDir}' {$includeArgs} 2>/dev/null";
+        $cmd = 'tar -czf ' . escapeshellarg($tarFile) . ' -C ' . escapeshellarg($pluginsDir) . " {$includeArgs} 2>/dev/null";
         exec($cmd, $output, $returnCode);
 
         return [
@@ -780,7 +775,7 @@ class BackupService
             return ['status' => 'skipped', 'reason' => 'framework directory not found'];
         }
 
-        $cmd = "tar -czf '{$tarFile}' -C '{$frameworkDir}' --exclude=vendor . 2>/dev/null";
+        $cmd = 'tar -czf ' . escapeshellarg($tarFile) . ' -C ' . escapeshellarg($frameworkDir) . ' --exclude=vendor . 2>/dev/null';
         exec($cmd, $output, $returnCode);
 
         return [
@@ -823,7 +818,7 @@ class BackupService
         }
 
         $this->log("Deleting backup: {$backupId}");
-        exec("rm -rf '" . addslashes($backupDir) . "'", $output, $returnCode);
+        exec('rm -rf ' . escapeshellarg($backupDir), $output, $returnCode);
         
         try {
             DB::table('backup_history')->where('backup_id', $backupId)->delete();
@@ -869,19 +864,14 @@ class BackupService
         $password = $this->settings->get('db_password', '');
         $port = $this->settings->get('db_port', 3306);
 
-        $passwordArg = '';
-        if (!empty($password)) {
-            $passwordArg = "-p'" . addslashes($password) . "'";
-        }
-
-        $cmd = sprintf(
-            "gunzip -c '%s' | mysql -h '%s' -P '%s' -u '%s' %s '%s' 2>&1",
+        $cmd = \AtomFramework\Services\ShellCommandService::buildMysqlRestoreCommand(
+            (string) $host,
+            (string) $port,
+            (string) $username,
+            (string) $password,
+            (string) $database,
             $sqlGzFile,
-            addslashes($host),
-            addslashes($port),
-            addslashes($username),
-            $passwordArg,
-            addslashes($database)
+            true
         );
 
         exec($cmd, $output, $returnCode);
@@ -966,35 +956,15 @@ class BackupService
         $password = $dbConfig['db_password'] ?? '';
         $port = $dbConfig['db_port'] ?? 3306;
 
-        $passwordArg = '';
-        if (!empty($password)) {
-            $passwordArg = "-p'" . addslashes($password) . "'";
-        }
-
-        // Check if gzipped
-        $isGzipped = preg_match('/\.gz$/i', $sqlFile);
-
-        if ($isGzipped) {
-            $cmd = sprintf(
-                "gunzip -c %s | mysql -h %s -P %s -u %s %s %s 2>&1",
-                escapeshellarg($sqlFile),
-                escapeshellarg($host),
-                escapeshellarg($port),
-                escapeshellarg($username),
-                $passwordArg,
-                escapeshellarg($database)
-            );
-        } else {
-            $cmd = sprintf(
-                "mysql -h %s -P %s -u %s %s %s < %s 2>&1",
-                escapeshellarg($host),
-                escapeshellarg($port),
-                escapeshellarg($username),
-                $passwordArg,
-                escapeshellarg($database),
-                escapeshellarg($sqlFile)
-            );
-        }
+        $cmd = \AtomFramework\Services\ShellCommandService::buildMysqlRestoreCommand(
+            (string) $host,
+            (string) $port,
+            (string) $username,
+            (string) $password,
+            (string) $database,
+            $sqlFile,
+            (bool) preg_match('/\.gz$/i', $sqlFile)
+        );
 
         exec($cmd, $output, $returnCode);
 
@@ -1184,19 +1154,19 @@ private function restoreFuseki(string $backupDir): void
         if (file_exists($nqFile)) {
             $this->log("Restoring Fuseki from N-Quads export...");
             
-            exec("gunzip -k '{$nqFile}'");
+            exec('gunzip -k ' . escapeshellarg($nqFile));
             $unzippedFile = str_replace('.gz', '', $nqFile);
             
             // Clear existing data
             $clearUrl = rtrim($fusekiUrl, '/') . '/' . $dataset . '/update';
-            exec("curl -s -X POST -d 'update=CLEAR ALL' '{$clearUrl}'");
+            exec("curl -s -X POST -d 'update=CLEAR ALL' " . escapeshellarg($clearUrl));
             
             // Upload data
             $uploadUrl = rtrim($fusekiUrl, '/') . '/' . $dataset . '/data';
             $cmd = sprintf(
-                "curl -s -X POST -H 'Content-Type: application/n-quads' --data-binary '@%s' '%s'",
-                $unzippedFile,
-                $uploadUrl
+                "curl -s -X POST -H 'Content-Type: application/n-quads' --data-binary %s %s",
+                escapeshellarg('@' . $unzippedFile),
+                escapeshellarg($uploadUrl)
             );
             exec($cmd, $output, $returnCode);
             
