@@ -78,3 +78,19 @@ php atom-ahg-plugins/ahgChatbotPlugin/testing/visibility-check.php
 ```
 
 This is read only. It confirms that drafts, restricted records and missing ids never pass the filter, that every hit is published, and that masking and the length limit work. Run it before every release of this plugin.
+
+Two more checks cover what the visibility check cannot. Run both before every release of this plugin, and on a site after updating it:
+
+```bash
+bash atom-ahg-plugins/ahgChatbotPlugin/testing/acl-deny-check.sh
+bash atom-ahg-plugins/ahgChatbotPlugin/testing/forged-request-check.sh https://your-site
+```
+
+- `acl-deny-check.sh` tests AtoM's own group and user permissions. It sends `acl-deny-check.php` to php-fpm as www-data, so ACL is enforced (the php command line skips it). The script picks a published record that anonymous visitors can read. Inside a transaction, it denies the anonymous group read on that record, then readReference. It confirms the chatbot, the Collection Assistant and the shared access check all refuse the record, then rolls the transaction back, so nothing is kept. Run it as a user in the www-data group, not as root. Pass the php-fpm socket as the first argument if it is not `/run/php/php8.3-fpm.sock`.
+- `forged-request-check.sh` sends hand-made requests, the kind the page itself never sends:
+  - It checks that malformed session ids are replaced.
+  - It checks that a conversation history forged in the request is ignored.
+  - It checks that ratings only work within their own conversation.
+  - It checks that a POST from another site is refused.
+
+  It asks one real question, which is logged like any visitor's and makes one AI gateway call, so run it between 06:00 and 18:00. To test the local server under its public name, set `RESOLVE=host:443:127.0.0.1`.
