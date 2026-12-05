@@ -260,9 +260,7 @@ class FieldProvenanceWriter
     private function loadGraphUri(): string
     {
         try {
-            $row = DB::table('ahg_settings')
-                ->where('setting_key', 'authority_resolution.field_provenance_graph_uri')
-                ->value('setting_value');
+            $row = \AtomExtensions\Services\AhgSettingsService::get('authority_resolution.field_provenance_graph_uri');
             if (is_string($row) && trim($row) !== '') {
                 return $row;
             }
@@ -276,7 +274,7 @@ class FieldProvenanceWriter
     private function siteBaseUrl(): string
     {
         try {
-            $row = DB::table('ahg_settings')->where('setting_key', 'site_base_url')->value('setting_value');
+            $row = \AtomExtensions\Services\AhgSettingsService::get('site_base_url');
             if (is_string($row) && trim($row) !== '') {
                 return $row;
             }

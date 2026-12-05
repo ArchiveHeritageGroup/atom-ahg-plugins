@@ -50,6 +50,12 @@ class GalleryExporter extends BaseExporter
      */
     protected function loadGalleryMetadata(int $id): ?array
     {
+        // gallery_metadata is optional: no plugin creates it (gallery records keep
+        // their fields in the galleryData property), so skip quietly without it.
+        if (!DB::schema()->hasTable('gallery_metadata')) {
+            return null;
+        }
+
         try {
             $meta = DB::table('gallery_metadata')
                 ->where('information_object_id', $id)

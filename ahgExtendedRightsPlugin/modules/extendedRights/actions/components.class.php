@@ -106,7 +106,8 @@ class extendedRightsComponents extends AhgComponents
 
         if ($this->provenance && isset($this->provenance->donor_id)) {
             $this->donor = Capsule::table('donor')
-                ->leftJoin('donor_i18n', function ($join) {
+                // A donor is an actor: its name is in actor_i18n (there is no donor_i18n).
+                ->leftJoin('actor_i18n as donor_i18n', function ($join) {
                     $join->on('donor_i18n.id', '=', 'donor.id')
                          ->where('donor_i18n.culture', '=', 'en');
                 })

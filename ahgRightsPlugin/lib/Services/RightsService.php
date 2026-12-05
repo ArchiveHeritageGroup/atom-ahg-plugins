@@ -62,6 +62,18 @@ class RightsService
      */
     public function getRightsForObject(int $objectId): Collection
     {
+        return $this->getRightsForObjectQuery()
+            ->where('r.object_id', $objectId)
+            ->orderBy('r.created_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Base query for rights records with their i18n notes, rights statement
+     * and CC licence joined in.
+     */
+    protected function getRightsForObjectQuery(): \Illuminate\Database\Query\Builder
+    {
         return DB::table('rights_record as r')
             ->leftJoin('rights_record_i18n as ri', function ($join) {
                 $join->on('r.id', '=', 'ri.id')
@@ -77,7 +89,6 @@ class RightsService
                 $join->on('cc.id', '=', 'cci.id')
                     ->where('cci.culture', '=', $this->culture);
             })
-            ->where('r.object_id', $objectId)
             ->select([
                 'r.*',
                 'ri.rights_note',
@@ -89,9 +100,7 @@ class RightsService
                 'cc.uri as cc_license_uri',
                 'cc.badge_url as cc_badge_url',
                 'cci.name as cc_license_name',
-            ])
-            ->orderBy('r.created_at', 'desc')
-            ->get();
+            ]);
     }
 
     /**
@@ -216,7 +225,260 @@ class RightsService
      */
     public function deleteRightsRecord(int $id): bool
     {
-        return DB::table('rights_record')->where('id', $id)->delete() > 0;
+        $old = $this->getRightsRecordAsArray($id);
+
+        // rights_grant, rights_grant_i18n, rights_record_i18n and rights_territory
+        // rows go with it through their ON DELETE CASCADE foreign keys.
+        $deleted = DB::table('rights_record')->where('id', $id)->delete() > 0;
+
+        if ($deleted) {
+            $this->logAudit('delete', 'RightsRecord', $id, $old ?? [], []);
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * Create or update a rights record from the rights edit form, with its
+     * granted rights, and write an audit entry.
+     *
+     * $data uses the form field names (see recordColumnsFromForm()). When
+     * $data['id'] is set the record is updated, otherwise it is created.
+     * $data['granted_rights'] replaces every grant on the record.
+     */
+    public function saveRightsRecord(array $data, ?int $userId = null): int
+    {
+        $id = empty($data['id']) ? 0 : (int) $data['id'];
+        $old = $id ? ($this->getRightsRecordAsArray($id) ?? []) : [];
+        $now = date('Y-m-d H:i:s');
+
+        $columns = self::recordColumnsFromForm($data);
+        $columns['updated_at'] = $now;
+        $columns['updated_by'] = $userId;
+
+        // ponytail: no explicit transaction - the Capsule connection may share
+        // AtoM's Propel request transaction. Upgrade path: wrap in
+        // DB::transaction() once that sharing is ruled out.
+        if ($id) {
+            DB::table('rights_record')->where('id', $id)->update($columns);
+        } else {
+            $columns['created_at'] = $now;
+            $columns['created_by'] = $userId;
+            $id = (int) DB::table('rights_record')->insertGetId($columns);
+        }
+
+        DB::table('rights_record_i18n')->updateOrInsert(
+            ['id' => $id, 'culture' => $this->culture],
+            [
+                'rights_note' => self::blankToNull($data['rights_note'] ?? null),
+                'restriction_note' => self::blankToNull($data['restriction_note'] ?? null),
+            ]
+        );
+
+        $this->replaceGrants($id, $data['granted_rights'] ?? []);
+
+        $this->logAudit($old ? 'update' : 'create', 'RightsRecord', $id, $old, $this->getRightsRecordAsArray($id) ?? []);
+
+        return $id;
+    }
+
+    /**
+     * Replace all grants (PREMIS acts) on a rights record.
+     */
+    public function replaceGrants(int $recordId, array $grants): void
+    {
+        // rights_grant_i18n rows cascade with their grant.
+        DB::table('rights_grant')->where('rights_record_id', $recordId)->delete();
+
+        foreach (self::normaliseGrants($grants) as $grant) {
+            $this->createGrant($recordId, $grant);
+        }
+    }
+
+    /**
+     * One rights record as the array shape the rights templates read.
+     */
+    public function getRightsRecordAsArray(int $id): ?array
+    {
+        $row = $this->getRightsForObjectQuery()->where('r.id', $id)->first();
+
+        return $row ? self::recordToViewArray($row, $this->getGrantsForRecord($id)) : null;
+    }
+
+    /**
+     * All rights records of an object as the array shape the rights panel,
+     * the display section and the edit form read.
+     */
+    public function getRightsForObjectAsArrays(int $objectId): array
+    {
+        $out = [];
+        foreach ($this->getRightsForObject($objectId) as $row) {
+            $out[] = self::recordToViewArray($row, $this->getGrantsForRecord((int) $row->id));
+        }
+
+        return $out;
+    }
+
+    // =========================================================================
+    // FORM / VIEW MAPPING (pure - no database; see testing/check-rights-mapping.php)
+    // =========================================================================
+
+    /**
+     * Map rights edit form fields onto real rights_record columns.
+     *
+     * Form aliases: copyright_status_date -> copyright_determination_date;
+     * end_date_open (checked) -> end_date NULL. Fields with no column
+     * (license_type, which only toggles the licence picker) are dropped.
+     */
+    public static function recordColumnsFromForm(array $data): array
+    {
+        $text = [
+            'copyright_holder', 'copyright_jurisdiction', 'copyright_note',
+            'license_identifier', 'license_terms', 'license_note',
+            'statute_citation', 'statute_jurisdiction', 'statute_note',
+            'donor_name', 'donor_note', 'policy_identifier', 'policy_note',
+            'documentation_identifier', 'documentation_role',
+        ];
+        $dates = [
+            'copyright_determination_date', 'statute_determination_date',
+            'donor_agreement_date', 'start_date', 'end_date',
+        ];
+        $ids = ['rights_statement_id', 'cc_license_id', 'copyright_holder_actor_id', 'donor_actor_id'];
+
+        if (!isset($data['copyright_determination_date']) && isset($data['copyright_status_date'])) {
+            $data['copyright_determination_date'] = $data['copyright_status_date'];
+        }
+
+        $columns = [
+            'object_id' => (int) $data['object_id'],
+            'basis' => self::blankToNull($data['basis'] ?? null) ?? 'copyright',
+            'copyright_status' => self::blankToNull($data['copyright_status'] ?? null) ?? 'unknown',
+        ];
+        foreach ($text as $f) {
+            $columns[$f] = self::blankToNull($data[$f] ?? null);
+        }
+        foreach ($dates as $f) {
+            $columns[$f] = self::blankToNull($data[$f] ?? null);
+        }
+        foreach ($ids as $f) {
+            $v = self::blankToNull($data[$f] ?? null);
+            $columns[$f] = null === $v ? null : (int) $v;
+        }
+
+        if (!empty($data['end_date_open'])) {
+            $columns['end_date'] = null;
+        }
+
+        return $columns;
+    }
+
+    /**
+     * Turn the parallel acts[] / restrictions[] / restriction_reasons[] form
+     * arrays into grant rows. Rows without an act are skipped.
+     */
+    public static function grantsFromForm($acts, $restrictions, $reasons): array
+    {
+        $acts = is_array($acts) ? $acts : [];
+        $restrictions = is_array($restrictions) ? $restrictions : [];
+        $reasons = is_array($reasons) ? $reasons : [];
+
+        $grants = [];
+        foreach ($acts as $i => $act) {
+            if ('' === trim((string) $act)) {
+                continue;
+            }
+            $grants[] = [
+                'act' => (string) $act,
+                'restriction' => self::blankToNull($restrictions[$i] ?? null) ?? 'allow',
+                'restriction_reason' => self::blankToNull($reasons[$i] ?? null),
+            ];
+        }
+
+        return $grants;
+    }
+
+    /**
+     * Normalise grant rows for createGrant(): restriction_reason (form name)
+     * is stored as rights_grant_i18n.restriction_note.
+     */
+    public static function normaliseGrants(array $grants): array
+    {
+        $out = [];
+        foreach ($grants as $g) {
+            $g = (array) $g;
+            if (empty($g['act'])) {
+                continue;
+            }
+            $out[] = [
+                'act' => (string) $g['act'],
+                'restriction' => self::blankToNull($g['restriction'] ?? null) ?? 'allow',
+                'start_date' => self::blankToNull($g['start_date'] ?? null),
+                'end_date' => self::blankToNull($g['end_date'] ?? null),
+                'condition_type' => self::blankToNull($g['condition_type'] ?? null),
+                'condition_value' => self::blankToNull($g['condition_value'] ?? null),
+                'restriction_note' => self::blankToNull($g['restriction_note'] ?? $g['restriction_reason'] ?? null),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * A rights_record row (from getRightsForObject()'s select) plus its grants,
+     * as the array the templates read. Adds the template key names
+     * (statement_*, cc_*, granted_rights, end_date_open, rights_holder_name,
+     * copyright_status_date, license_type) next to the real column names.
+     */
+    public static function recordToViewArray(object $row, iterable $grants = []): array
+    {
+        $r = (array) $row;
+
+        $r['statement_code'] = $r['rights_statement_code'] ?? null;
+        $r['statement_uri'] = $r['rights_statement_uri'] ?? null;
+        $r['statement_name'] = $r['rights_statement_name'] ?? null;
+        $r['cc_code'] = $r['cc_license_code'] ?? null;
+        $r['cc_uri'] = $r['cc_license_uri'] ?? null;
+        $r['cc_name'] = $r['cc_license_name'] ?? null;
+        $r['copyright_status_date'] = $r['copyright_determination_date'] ?? null;
+        $r['end_date_open'] = empty($r['end_date']) ? 1 : 0;
+        $r['rights_holder_name'] = ($r['copyright_holder'] ?? null) ?: ($r['donor_name'] ?? null);
+        $r['license_type'] = empty($r['cc_license_id']) ? null : 'cc';
+
+        $r['granted_rights'] = [];
+        foreach ($grants as $g) {
+            $g = (array) $g;
+            $g['restriction_reason'] = $g['restriction_note'] ?? null;
+            $r['granted_rights'][] = $g;
+        }
+
+        return $r;
+    }
+
+    /**
+     * Human-readable line for one checkAccess() restriction entry.
+     */
+    public static function restrictionMessage(array $restriction): string
+    {
+        if ('embargo' === ($restriction['type'] ?? null)) {
+            return 'This item is under embargo until '.($restriction['until'] ?: 'further notice');
+        }
+
+        $text = ucfirst((string) ($restriction['act'] ?? 'access')).' not allowed';
+        if (!empty($restriction['reason'])) {
+            $text .= ': '.$restriction['reason'];
+        }
+
+        return $text;
+    }
+
+    protected static function blankToNull($value): ?string
+    {
+        if (null === $value) {
+            return null;
+        }
+        $value = trim((string) $value);
+
+        return '' === $value ? null : $value;
     }
 
     // =========================================================================
@@ -387,6 +649,39 @@ class RightsService
     }
 
     /**
+     * Update an existing embargo (real rights_embargo / rights_embargo_i18n
+     * columns only). Keys not present in $data are left unchanged.
+     */
+    public function updateEmbargo(int $id, array $data, ?int $userId = null): bool
+    {
+        $embargo = DB::table('rights_embargo')->where('id', $id)->first();
+        if (!$embargo) {
+            return false;
+        }
+
+        $columns = array_intersect_key($data, array_flip([
+            'embargo_type', 'reason', 'start_date', 'end_date', 'auto_release',
+            'review_date', 'review_interval_months', 'notify_before_days',
+        ]));
+        if (array_key_exists('notify_emails', $data)) {
+            $columns['notify_emails'] = json_encode($data['notify_emails'] ?? []);
+        }
+        $columns['updated_at'] = date('Y-m-d H:i:s');
+
+        DB::table('rights_embargo')->where('id', $id)->update($columns);
+
+        $i18n = array_intersect_key($data, array_flip(['reason_note', 'internal_note']));
+        if ($i18n) {
+            DB::table('rights_embargo_i18n')->updateOrInsert(['id' => $id, 'culture' => $this->culture], $i18n);
+        }
+
+        $newEnd = $columns['end_date'] ?? $embargo->end_date;
+        $this->logEmbargoAction($id, 'reviewed', $embargo->status, $embargo->status, $embargo->end_date, $newEnd, null, $userId);
+
+        return true;
+    }
+
+    /**
      * Lift embargo
      */
     public function liftEmbargo(int $id, ?string $reason = null, ?int $userId = null): bool
@@ -541,6 +836,32 @@ class RightsService
         ]);
 
         return $id;
+    }
+
+    /**
+     * Update an orphan work record (real rights_orphan_work /
+     * rights_orphan_work_i18n columns only). Keys not present are unchanged.
+     */
+    public function updateOrphanWork(int $id, array $data): bool
+    {
+        if (!DB::table('rights_orphan_work')->where('id', $id)->exists()) {
+            return false;
+        }
+
+        $columns = array_intersect_key($data, array_flip([
+            'status', 'work_type', 'search_started_date', 'search_completed_date',
+            'search_jurisdiction', 'rights_holder_found', 'rights_holder_name',
+            'rights_holder_contact', 'intended_use', 'proposed_fee',
+        ]));
+        $columns['updated_at'] = date('Y-m-d H:i:s');
+        DB::table('rights_orphan_work')->where('id', $id)->update($columns);
+
+        $i18n = array_intersect_key($data, array_flip(['notes', 'search_summary']));
+        if ($i18n) {
+            DB::table('rights_orphan_work_i18n')->updateOrInsert(['id' => $id, 'culture' => $this->culture], $i18n);
+        }
+
+        return true;
     }
 
     /**
@@ -726,7 +1047,13 @@ class RightsService
                         'type' => 'grant',
                         'act' => $grant->act,
                         'restriction' => $grant->restriction,
+                        'reason' => $grant->restriction_note,
                     ];
+                    // A disallowed dissemination blocks access, as the former
+                    // (non-namespaced) service did.
+                    if ('disseminate' === $grant->act) {
+                        $result['accessible'] = false;
+                    }
                 }
             }
         }
@@ -748,6 +1075,11 @@ class RightsService
                 }
             }
         }
+
+        // Template-facing extras: 'allowed' is the older name of 'accessible';
+        // 'messages' are the restrictions as display lines.
+        $result['allowed'] = $result['accessible'];
+        $result['messages'] = array_map([self::class, 'restrictionMessage'], $result['restrictions']);
 
         return $result;
     }
@@ -866,5 +1198,42 @@ class RightsService
                 ->pluck('count', 'code')
                 ->toArray(),
         ];
+    }
+
+    // =========================================================================
+    // AUDIT
+    // =========================================================================
+
+    /**
+     * Record a change in the audit trail when the audit trail plugin is
+     * present (same optional hook as the other AHG services). Never throws:
+     * a missing or failing audit trail must not lose the user's save.
+     */
+    protected function logAudit(string $action, string $entityType, int $entityId, array $oldValues, array $newValues): void
+    {
+        try {
+            if (!class_exists('AhgAuditTrail\\Services\\AhgAuditService')) {
+                return;
+            }
+
+            $changed = 'delete' === $action ? array_keys($oldValues) : [];
+            if ('delete' !== $action) {
+                foreach ($newValues as $key => $val) {
+                    if (($oldValues[$key] ?? null) !== $val) {
+                        $changed[] = $key;
+                    }
+                }
+            }
+
+            \AhgAuditTrail\Services\AhgAuditService::logAction($action, $entityType, $entityId, [
+                'module' => 'ahgRightsPlugin',
+                'action_name' => $action,
+                'old_values' => $oldValues,
+                'new_values' => $newValues,
+                'changed_fields' => $changed,
+            ]);
+        } catch (\Throwable $e) {
+            error_log('ahgRightsPlugin audit failed: '.$e->getMessage());
+        }
     }
 }

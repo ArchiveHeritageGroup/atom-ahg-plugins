@@ -404,8 +404,9 @@ class SpatialAnalysisExport
                 break;
 
             case 'dam_metadata':
-                $query->leftJoin('digital_object as do', 'io.id', '=', 'do.object_id')
-                    ->leftJoin('dam_iptc_metadata as dim', 'do.id', '=', 'dim.digital_object_id');
+                // dam_iptc_metadata is keyed by object_id (the information object);
+                // it has no digital_object_id column.
+                $query->leftJoin('dam_iptc_metadata as dim', 'io.id', '=', 'dim.object_id');
                 $query->addSelect([
                     'dim.gps_latitude as latitude',
                     'dim.gps_longitude as longitude',

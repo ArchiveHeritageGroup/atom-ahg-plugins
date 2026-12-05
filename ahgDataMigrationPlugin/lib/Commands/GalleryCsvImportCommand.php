@@ -420,6 +420,12 @@ class GalleryCsvImportCommand extends BaseCommand
 
     protected function saveSectorMetadata(int $objectId, array $row): void
     {
+        // gallery_metadata is optional: no plugin creates it (gallery records keep
+        // their fields in the galleryData property), so skip quietly without it.
+        if (!DB::schema()->hasTable('gallery_metadata')) {
+            return;
+        }
+
         try {
             $exists = DB::table('gallery_metadata')
                 ->where('information_object_id', $objectId)

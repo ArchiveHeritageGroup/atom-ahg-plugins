@@ -386,24 +386,27 @@ class PublishGateService
     private function evaluateSecurityCleared(int $objectId): array
     {
         try {
-            $exists = DB::select("SHOW TABLES LIKE 'security_classification_record'");
-            if (empty($exists)) {
+            // security_classification_record never existed: the security
+            // clearance module keeps an object's classification in
+            // object_security_classification, with levels in security_classification.
+            if (!DB::schema()->hasTable('object_security_classification')
+                || !DB::schema()->hasTable('security_classification')) {
                 return ['status' => 'skipped', 'details' => 'Security classification module not installed'];
             }
 
-            $record = DB::table('security_classification_record')
-                ->where('object_id', $objectId)
+            $record = DB::table('object_security_classification as osc')
+                ->join('security_classification as sc', 'sc.id', '=', 'osc.classification_id')
+                ->where('osc.object_id', $objectId)
+                ->where('osc.active', 1)
+                ->orderByDesc('osc.id')
+                ->select('sc.level', 'sc.name')
                 ->first();
 
-            if (!$record) {
+            if (!$record || (int) $record->level === 0) {
                 return ['status' => 'passed', 'details' => 'No security classification (unrestricted)'];
             }
 
-            if (isset($record->is_cleared) && $record->is_cleared) {
-                return ['status' => 'passed', 'details' => 'Security clearance granted'];
-            }
-
-            return ['status' => 'failed', 'details' => 'Security clearance not granted'];
+            return ['status' => 'failed', 'details' => 'Classified as '.$record->name.' - declassify before publishing'];
         } catch (\Exception $e) {
             return ['status' => 'skipped', 'details' => 'Security classification check unavailable'];
         }

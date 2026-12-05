@@ -120,11 +120,14 @@ EOF;
             // schema() may be unavailable depending on Capsule init; ignore + fall through.
         }
 
-        // Stock AtoM settings_i18n
+        // Stock AtoM setting + setting_i18n (there is no settings_i18n; the name
+        // is on setting and the value on setting_i18n)
         try {
-            $row = DB::table('settings_i18n')
-                ->where('name', 'ai_compliance_retention_years')
-                ->first(['value']);
+            $row = DB::table('setting as s')
+                ->join('setting_i18n as si', 's.id', '=', 'si.id')
+                ->where('s.name', 'ai_compliance_retention_years')
+                ->orderByRaw("si.culture = 'en' DESC")
+                ->first(['si.value']);
             if ($row !== null && $row->value !== null && $row->value !== '') {
                 return (float) $row->value;
             }

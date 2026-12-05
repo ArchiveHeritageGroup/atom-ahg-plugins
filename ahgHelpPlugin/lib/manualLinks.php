@@ -104,7 +104,6 @@ return [
     'ahgStorageManagePlugin' => 'rad-manage-user-guide.md',
     'ahgTermTaxonomyPlugin' => 'term-taxonomy-browse-user-guide.md',
     'ahgThemeB5Plugin' => null,
-    'ahgTiffPdfMergePlugin' => 'pdf-merge-user-guide.md',
     'ahgTimeLimitedShareLinkPlugin' => 'AtoM_Heratio_TimeLimitedShareLink_User_Manual.md',
     'ahgTranslationPlugin' => 'translation-user-guide.md',
     'ahgUiOverridesPlugin' => null,

@@ -54,8 +54,9 @@ class SpectrumMediaPlayer
      */
     protected function loadSettings()
     {
+        // spectrum_media_settings is optional (no install file creates it): defaults apply without it.
         try {
-            $rows = \Illuminate\Database\Capsule\Manager::table('spectrum_media_settings')
+            $rows = !\Illuminate\Database\Capsule\Manager::schema()->hasTable('spectrum_media_settings') ? [] : \Illuminate\Database\Capsule\Manager::table('spectrum_media_settings')
                 ->where('setting_group', 'media')
                 ->select('setting_key', 'setting_value', 'setting_type')
                 ->get();

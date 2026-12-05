@@ -99,7 +99,7 @@ class helpImportTask extends arBaseTask
         'museum-module' => 'ahgMuseumPlugin',
         'ner-' => 'ahgAIPlugin',
         'openseadragon' => 'ahgIiifPlugin',
-        'pdf-merge' => 'ahgTiffPdfMergePlugin',
+        'pdf-merge' => 'ahgPreservationPlugin', // TIFF/PDF merge lives in Preservation since ahgTiffPdfMergePlugin was retired
         'portable-export' => 'ahgPortableExportPlugin',
         'preservation-' => 'ahgPreservationPlugin',
         'privacy-' => 'ahgPrivacyPlugin',

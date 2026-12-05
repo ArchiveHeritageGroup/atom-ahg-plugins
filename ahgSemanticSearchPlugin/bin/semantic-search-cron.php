@@ -274,19 +274,23 @@ class SemanticSearchCron
         try {
             $service = new \AtomFramework\Services\SemanticSearch\EmbeddingService();
 
-            // Get terms without embeddings
-            $terms = DB::table('semantic_synonym')
-                ->whereNull('embedding')
-                ->orWhere('embedding_updated_at', '<', date('Y-m-d H:i:s', strtotime('-30 days')))
+            // Active thesaurus terms with no embedding yet. (semantic_synonym was
+            // never created and EmbeddingService has no generateEmbedding(); the
+            // plugin keeps terms in ahg_thesaurus_term and vectors in
+            // ahg_thesaurus_embedding.)
+            $terms = DB::table('ahg_thesaurus_term as t')
+                ->leftJoin('ahg_thesaurus_embedding as e', 't.id', '=', 'e.term_id')
+                ->whereNull('e.id')
+                ->where('t.is_active', 1)
                 ->limit($this->options['limit'])
-                ->pluck('term')
+                ->pluck('t.id')
                 ->toArray();
 
             $this->output("  Found " . count($terms) . " terms needing embeddings");
 
             $updated = 0;
-            foreach ($terms as $term) {
-                if ($service->generateEmbedding($term)) {
+            foreach ($terms as $termId) {
+                if ($service->generateTermEmbedding((int) $termId)) {
                     $updated++;
                 }
 
@@ -338,7 +342,7 @@ class SemanticSearchCron
         $this->output("\n--- Cleaning up stale entries ---");
 
         if ($this->options['dry_run']) {
-            $stale = DB::table('semantic_synonym')
+            $stale = DB::table('ahg_thesaurus_synonym')
                 ->where('updated_at', '<', date('Y-m-d H:i:s', strtotime('-90 days')))
                 ->where('source', '!=', 'local')
                 ->count();
@@ -347,8 +351,9 @@ class SemanticSearchCron
         }
 
         try {
-            // Remove old auto-generated entries not updated in 90 days
-            $deleted = DB::table('semantic_synonym')
+            // Remove old auto-generated synonyms not updated in 90 days
+            // (ahg_thesaurus_synonym; semantic_synonym was never created)
+            $deleted = DB::table('ahg_thesaurus_synonym')
                 ->where('updated_at', '<', date('Y-m-d H:i:s', strtotime('-90 days')))
                 ->where('source', '!=', 'local') // Keep manually added ones
                 ->delete();
@@ -356,7 +361,7 @@ class SemanticSearchCron
             $this->output("  Removed $deleted stale entries");
 
             // Optimize table
-            DB::statement('OPTIMIZE TABLE semantic_synonym');
+            DB::statement('OPTIMIZE TABLE ahg_thesaurus_synonym');
             $this->output("  Optimized table");
         } catch (Exception $e) {
             $this->output("  ERROR: " . $e->getMessage());

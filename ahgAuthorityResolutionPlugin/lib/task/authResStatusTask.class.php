@@ -217,7 +217,7 @@ EOF;
     private function setting(string $key, $default = null)
     {
         try {
-            $row = DB::table('ahg_settings')->where('setting_key', $key)->value('setting_value');
+            $row = \AtomExtensions\Services\AhgSettingsService::get($key);
             return ($row !== null && $row !== '') ? $row : $default;
         } catch (\Throwable $e) {
             return $default;

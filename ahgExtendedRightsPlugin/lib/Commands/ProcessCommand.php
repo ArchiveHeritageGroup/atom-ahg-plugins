@@ -233,7 +233,8 @@ class ProcessCommand extends BaseCommand
     private function hasRecentNotification(int $embargoId, int $days): bool
     {
         try {
-            $tableExists = DB::select("SHOW TABLES LIKE 'embargo_notification_log'");
+            // Optional table (none of the plugins creates it); embargo_audit is the fallback.
+            $tableExists = DB::schema()->hasTable('embargo_notification_log');
             if (!empty($tableExists)) {
                 return DB::table('embargo_notification_log')
                     ->where('embargo_id', $embargoId)

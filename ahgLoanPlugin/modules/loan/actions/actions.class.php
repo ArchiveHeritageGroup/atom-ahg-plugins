@@ -494,18 +494,14 @@ class loanActions extends AhgController
                     }
 
                     if ($moved) {
-                        $db = $this->getDatabase();
-                        $db->table('ahg_loan_documents')->insert([
-                            'loan_id' => $id,
-                            'document_type' => $request->getParameter('document_type'),
-                            'filename' => $filename,
-                            'original_name' => $file['name'],
-                            'file_path' => $filepath,
+                        // ahg_loan_document (singular) has file_name, not filename/original_name;
+                        // the client name is kept as the display file name.
+                        $service->addDocument($id, (string) ($request->getParameter('document_type') ?: 'other'), $filepath, [
+                            'file_name' => $file['name'],
                             'file_size' => $file['size'],
                             'mime_type' => $mimeCheck['detected_mime'],
                             'description' => $request->getParameter('description'),
                             'uploaded_by' => $this->getUser()->getAttribute('user_id', 1),
-                            'created_at' => date('Y-m-d H:i:s'),
                         ]);
 
                         $this->getUser()->setFlash('notice', 'Document uploaded successfully');

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AtomFramework\Http\Controllers\AhgController;
+use Plugins\ahgRightsPlugin\Services\RightsService;
 
 /**
  * Rights module actions
@@ -16,8 +17,8 @@ class rightsActions extends AhgController
 
     public function boot(): void
     {
-if (!class_exists('RightsService')) {
-            require_once $this->config('sf_plugins_dir') . '/ahgRightsPlugin/lib/Service/RightsService.php';
+        if (!class_exists(RightsService::class)) {
+            require_once dirname(__DIR__, 3).'/lib/Services/RightsService.php';
         }
 
         $this->service = RightsService::getInstance();
@@ -40,8 +41,7 @@ if (!class_exists('RightsService')) {
         $this->orphanWork = $this->service->getOrphanWork($this->resource->id);
         $this->accessCheck = $this->service->checkAccess(
             $this->resource->id,
-            'information_object',
-            $this->getUser()->getAttribute('user_id')
+            $this->currentUserId()
         );
         $this->canEdit = ($this->getUser()->isAdministrator() || $this->getUser()->hasCredential('editor'));
     }
@@ -88,9 +88,9 @@ if (!class_exists('RightsService')) {
             $this->forward("admin", "secure");
         }
 
-        $this->right = $this->service->getRightsRecord($rightId);
+        $this->right = $this->service->getRightsRecordAsArray($rightId);
 
-        if (!$this->right || $this->right['object_id'] !== $this->resource->id) {
+        if (!$this->right || (int) $this->right['object_id'] !== (int) $this->resource->id) {
             $this->forward404();
         }
 
@@ -113,62 +113,31 @@ if (!class_exists('RightsService')) {
         // was never set - so it never protected anything. Removed in favour of the
         // real framework enforcement rather than a check that gives false assurance.
 
-        $data = [
-            'id' => $rightId,
-            'object_id' => $this->resource->id,
-            'object_type' => 'information_object',
-            'basis' => $request->getParameter('basis'),
-            'basis_note' => $request->getParameter('basis_note'),
-            'rights_statement_id' => $request->getParameter('rights_statement_id') ?: null,
-            'copyright_status' => $request->getParameter('copyright_status') ?: null,
-            'copyright_jurisdiction' => $request->getParameter('copyright_jurisdiction') ?: null,
-            'copyright_status_date' => $request->getParameter('copyright_status_date') ?: null,
-            'copyright_holder' => $request->getParameter('copyright_holder') ?: null,
-            'copyright_expiry_date' => $request->getParameter('copyright_expiry_date') ?: null,
-            'copyright_note' => $request->getParameter('copyright_note') ?: null,
-            'license_type' => $request->getParameter('license_type') ?: null,
-            'cc_license_id' => $request->getParameter('cc_license_id') ?: null,
-            'license_identifier' => $request->getParameter('license_identifier') ?: null,
-            'license_terms' => $request->getParameter('license_terms') ?: null,
-            'license_url' => $request->getParameter('license_url') ?: null,
-            'license_note' => $request->getParameter('license_note') ?: null,
-            'statute_jurisdiction' => $request->getParameter('statute_jurisdiction') ?: null,
-            'statute_citation' => $request->getParameter('statute_citation') ?: null,
-            'statute_determination_date' => $request->getParameter('statute_determination_date') ?: null,
-            'statute_note' => $request->getParameter('statute_note') ?: null,
-            'donor_name' => $request->getParameter('donor_name') ?: null,
-            'policy_identifier' => $request->getParameter('policy_identifier') ?: null,
-            'start_date' => $request->getParameter('start_date') ?: null,
-            'end_date' => $request->getParameter('end_date') ?: null,
-            'end_date_open' => $request->getParameter('end_date_open') ? 1 : 0,
-            'rights_holder_name' => $request->getParameter('rights_holder_name') ?: null,
-            'rights_note' => $request->getParameter('rights_note') ?: null,
+        $fields = [
+            'basis', 'rights_statement_id', 'copyright_status', 'copyright_jurisdiction',
+            'copyright_status_date', 'copyright_holder', 'copyright_note',
+            'cc_license_id', 'license_identifier', 'license_terms', 'license_note',
+            'statute_jurisdiction', 'statute_citation', 'statute_determination_date', 'statute_note',
+            'donor_name', 'policy_identifier', 'start_date', 'end_date', 'end_date_open', 'rights_note',
         ];
 
-        // Process granted rights
-        $grantedRights = [];
-        $acts = $request->getParameter('acts', []);
-        $restrictions = $request->getParameter('restrictions', []);
-        $restrictionReasons = $request->getParameter('restriction_reasons', []);
-
-        if (is_array($acts)) {
-            foreach ($acts as $i => $act) {
-                if (!empty($act)) {
-                    $grantedRights[] = [
-                        'act' => $act,
-                        'restriction' => $restrictions[$i] ?? 'allow',
-                        'restriction_reason' => $restrictionReasons[$i] ?? null,
-                    ];
-                }
-            }
+        $data = ['id' => $rightId, 'object_id' => $this->resource->id];
+        foreach ($fields as $f) {
+            $data[$f] = $request->getParameter($f);
         }
 
-        $data['granted_rights'] = $grantedRights;
+        $data['granted_rights'] = RightsService::grantsFromForm(
+            $request->getParameter('acts', []),
+            $request->getParameter('restrictions', []),
+            $request->getParameter('restriction_reasons', [])
+        );
 
         try {
-            $this->service->saveRightsRecord($data);
+            $this->service->saveRightsRecord($data, $this->currentUserId());
             $this->getUser()->setFlash('notice', $this->context->i18n->__('Rights record saved.'));
             $this->redirect([$this->resource, 'module' => 'informationobject']);
+        } catch (sfStopException $e) {
+            throw $e;
         } catch (Exception $e) {
             $this->getUser()->setFlash('error', $e->getMessage());
         }
@@ -213,30 +182,37 @@ if (!class_exists('RightsService')) {
             $this->forward("admin", "secure");
         }
 
-        $this->embargo = $this->service->getEmbargo($this->resource->id);
+        $embargo = $this->service->getEmbargo($this->resource->id);
+        $this->embargo = $embargo ? (array) $embargo : null;
         $this->formOptions = $this->service->getFormOptions();
 
         if ($request->isMethod('post')) {
+            // reason_detail / access_note / release_notification_days are the
+            // former form names; rights_embargo stores them as reason_note,
+            // internal_note and notify_before_days.
             $data = [
-                'id' => $this->embargo['id'] ?? null,
                 'object_id' => $this->resource->id,
-                'object_type' => 'information_object',
-                'embargo_type' => $request->getParameter('embargo_type'),
+                'embargo_type' => $request->getParameter('embargo_type') ?: 'full',
                 'reason' => $request->getParameter('reason'),
-                'reason_detail' => $request->getParameter('reason_detail'),
-                'start_date' => $request->getParameter('start_date'),
+                'start_date' => $request->getParameter('start_date') ?: date('Y-m-d'),
                 'end_date' => $request->getParameter('end_date') ?: null,
                 'auto_release' => $request->getParameter('auto_release') ? 1 : 0,
-                'release_notification_days' => (int) $request->getParameter('release_notification_days', 30),
-                'allow_staff' => $request->getParameter('allow_staff') ? 1 : 0,
-                'allow_researchers' => $request->getParameter('allow_researchers') ? 1 : 0,
-                'access_note' => $request->getParameter('access_note'),
+                'notify_before_days' => (int) $request->getParameter('notify_before_days', $request->getParameter('release_notification_days', 30)),
+                'reason_note' => $request->getParameter('reason_note', $request->getParameter('reason_detail')),
+                'internal_note' => $request->getParameter('internal_note', $request->getParameter('access_note')),
+                'created_by' => $this->currentUserId(),
             ];
 
             try {
-                $this->service->setEmbargo($data);
+                if ($this->embargo) {
+                    $this->service->updateEmbargo((int) $this->embargo['id'], $data, $this->currentUserId());
+                } else {
+                    $this->service->createEmbargo($data);
+                }
                 $this->getUser()->setFlash('notice', $this->context->i18n->__('Embargo saved.'));
                 $this->redirect([$this->resource, 'module' => 'informationobject']);
+            } catch (sfStopException $e) {
+                throw $e;
             } catch (Exception $e) {
                 $this->getUser()->setFlash('error', $e->getMessage());
             }
@@ -260,7 +236,7 @@ if (!class_exists('RightsService')) {
         }
 
         if ($request->isMethod('post')) {
-            $this->service->releaseEmbargo($embargoId);
+            $this->service->liftEmbargo($embargoId, null, $this->currentUserId());
             $this->getUser()->setFlash('notice', $this->context->i18n->__('Embargo released.'));
         }
 
@@ -287,18 +263,21 @@ if (!class_exists('RightsService')) {
 
         if ($request->isMethod('post')) {
             $labelId = (int) $request->getParameter('tk_label_id');
+            // rights_object_tk_label has one free-text column (custom_text);
+            // the former cultural_note field is stored there.
             $data = [
-                'object_type' => 'information_object',
                 'community_name' => $request->getParameter('community_name'),
                 'community_contact' => $request->getParameter('community_contact'),
-                'provenance_statement' => $request->getParameter('provenance_statement'),
-                'cultural_note' => $request->getParameter('cultural_note'),
+                'custom_text' => $request->getParameter('custom_text', $request->getParameter('cultural_note')),
+                'created_by' => $this->currentUserId(),
             ];
 
             try {
                 $this->service->assignTkLabel($this->resource->id, $labelId, $data);
                 $this->getUser()->setFlash('notice', $this->context->i18n->__('TK Label assigned.'));
                 $this->redirect(['module' => 'rights', 'action' => 'tkLabels', 'slug' => $this->resource->slug]);
+            } catch (sfStopException $e) {
+                throw $e;
             } catch (Exception $e) {
                 $this->getUser()->setFlash('error', $e->getMessage());
             }
@@ -320,29 +299,38 @@ if (!class_exists('RightsService')) {
             $this->forward("admin", "secure");
         }
 
-        $this->orphanWork = $this->service->getOrphanWork($this->resource->id);
+        $orphanWork = $this->service->getOrphanWork($this->resource->id);
+        $this->orphanWork = $orphanWork ? (array) $orphanWork : null;
 
         if ($request->isMethod('post')) {
+            // jurisdiction / evidence_summary are the former form names of
+            // search_jurisdiction / search_summary.
             $data = [
-                'id' => $this->orphanWork['id'] ?? null,
                 'object_id' => $this->resource->id,
-                'status' => $request->getParameter('status'),
-                'work_type' => $request->getParameter('work_type'),
-                'work_title' => $request->getParameter('work_title'),
-                'creator_name' => $request->getParameter('creator_name'),
-                'search_started_date' => $request->getParameter('search_started_date'),
-                'search_completed_date' => $request->getParameter('search_completed_date'),
-                'search_conducted_by' => $request->getParameter('search_conducted_by'),
-                'search_methodology' => $request->getParameter('search_methodology'),
-                'sources_searched' => $request->getParameter('sources_searched'),
-                'evidence_summary' => $request->getParameter('evidence_summary'),
-                'jurisdiction' => $request->getParameter('jurisdiction'),
+                'work_type' => $request->getParameter('work_type') ?: 'other',
+                'search_started_date' => $request->getParameter('search_started_date') ?: null,
+                'search_completed_date' => $request->getParameter('search_completed_date') ?: null,
+                'search_jurisdiction' => $request->getParameter('search_jurisdiction', $request->getParameter('jurisdiction')) ?: 'ZA',
+                'intended_use' => $request->getParameter('intended_use'),
+                'notes' => $request->getParameter('notes'),
+                'search_summary' => $request->getParameter('search_summary', $request->getParameter('evidence_summary')),
+                'created_by' => $this->currentUserId(),
             ];
+            if ($request->getParameter('status')) {
+                $data['status'] = $request->getParameter('status');
+            }
 
             try {
-                $this->service->saveOrphanWork($data);
+                if ($this->orphanWork) {
+                    $this->service->updateOrphanWork((int) $this->orphanWork['id'], $data);
+                } else {
+                    $id = $this->service->createOrphanWork($data);
+                    $this->service->updateOrphanWork($id, array_intersect_key($data, array_flip(['status', 'search_completed_date', 'search_summary'])));
+                }
                 $this->getUser()->setFlash('notice', $this->context->i18n->__('Orphan work record saved.'));
                 $this->redirect([$this->resource, 'module' => 'informationobject']);
+            } catch (sfStopException $e) {
+                throw $e;
             } catch (Exception $e) {
                 $this->getUser()->setFlash('error', $e->getMessage());
             }
@@ -356,11 +344,7 @@ if (!class_exists('RightsService')) {
     {
         $objectId = (int) $request->getParameter('id');
 
-        $result = $this->service->checkAccess(
-            $objectId,
-            'information_object',
-            $this->getUser()->getAttribute('user_id')
-        );
+        $result = $this->service->checkAccess($objectId, $this->currentUserId());
 
         $this->getResponse()->setContentType('application/json');
         return $this->renderText(json_encode($result));
@@ -380,5 +364,12 @@ if (!class_exists('RightsService')) {
             'embargoed' => $embargo !== null,
             'embargo' => $embargo,
         ]));
+    }
+
+    protected function currentUserId(): ?int
+    {
+        $id = $this->getUser()->getAttribute('user_id');
+
+        return $id ? (int) $id : null;
     }
 }

@@ -157,16 +157,10 @@ if ($museumRecord) {
     }
 }
 
-// Get GRAP data if table exists
-$grapData = [];
-try {
-    $grapData = (array) DB::table('grap_heritage_asset')
-        ->where('information_object_id', $rawResource->id)
-        ->first();
-} catch (Exception $e) {
-    \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-    // Table may not exist
-}
+// Heritage asset (GRAP) data: the heritage_asset row, or [] when there is none
+// or ahgHeritageAccountingPlugin's tables are not installed. Set by
+// museumIndexAction::getGrapData().
+$grapData = isset($grapData) ? (array) sfOutputEscaper::unescape($grapData) : [];
 
 // Headings condition for edit links
 $headingsCondition = SecurityPrivileges::editCredentials($sf_user, 'informationObject');
@@ -528,23 +522,22 @@ $pdfDigitalObject = DB::table('digital_object')->where('object_id', $rawResource
 <?php if (file_exists(sfConfig::get('sf_plugins_dir').'/ahgThemeB5Plugin/modules/informationobject/templates/_itemPhysicalLocationView.php')) { include_partial('informationobject/itemPhysicalLocationView', ['itemLocation' => $itemLocation]); } ?>
 <?php endif; ?>
 
-<!-- GRAP Financial Section -->
+<!-- GRAP Financial Section (heritage_asset, ahgHeritageAccountingPlugin) -->
 <?php if (!empty($grapData) && ahg_is_plugin_enabled('ahgHeritageAccountingPlugin')) { ?>
 <section id="grapArea" class="border-bottom">
-  <?php echo render_b5_section_heading(__('GRAP Financial Compliance'), $headingsCondition, ['module' => 'grap', 'action' => 'edit', 'slug' => $rawResource->slug], ['anchor' => 'grap-collapse']); ?>
-  
+  <?php echo render_b5_section_heading(__('GRAP Financial Compliance'), $headingsCondition, ['module' => 'heritageAccounting', 'action' => 'editByObject', 'slug' => $rawResource->slug], ['anchor' => 'grap-collapse']); ?>
+
   <?php if (!empty($grapData['recognition_status'])) { ?>
-    <?php $statusLabels = ['recognised' => 'Recognised', 'not_recognised' => 'Not Recognised']; ?>
+    <?php $statusLabels = ['recognised' => 'Recognised', 'not_recognised' => 'Not Recognised', 'pending' => 'Pending', 'derecognised' => 'Derecognised']; ?>
     <?php echo render_show(__('Recognition status'), $statusLabels[$grapData['recognition_status']] ?? $grapData['recognition_status']); ?>
   <?php } ?>
-  
-  <?php if (!empty($grapData['initial_recognition_value'])) { ?>
-    <?php echo render_show(__('Initial recognition value'), 'R ' . number_format($grapData['initial_recognition_value'], 2)); ?>
+
+  <?php if (!empty($grapData['initial_carrying_amount']) && (float) $grapData['initial_carrying_amount'] > 0) { ?>
+    <?php echo render_show(__('Initial recognition value'), 'R ' . number_format((float) $grapData['initial_carrying_amount'], 2)); ?>
   <?php } ?>
-  
-  <?php if (!empty($grapData['asset_class'])) { ?>
-    <?php $classLabels = ['heritage_asset' => 'Heritage Asset', 'operational_asset' => 'Operational Asset', 'investment' => 'Investment']; ?>
-    <?php echo render_show(__('Asset class'), $classLabels[$grapData['asset_class']] ?? $grapData['asset_class']); ?>
+
+  <?php if (!empty($grapData['asset_class_name'])) { ?>
+    <?php echo render_show(__('Asset class'), $grapData['asset_class_name']); ?>
   <?php } ?>
 </section>
 <?php } ?>

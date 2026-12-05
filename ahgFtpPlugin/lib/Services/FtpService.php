@@ -43,9 +43,7 @@ class FtpService
     {
         $get = function ($key, $default = '') {
             try {
-                $row = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
-                    ->where('setting_key', $key)
-                    ->value('setting_value');
+                $row = \AtomExtensions\Services\AhgSettingsService::get($key);
 
                 return $row !== null ? $row : $default;
             } catch (\Exception $e) {

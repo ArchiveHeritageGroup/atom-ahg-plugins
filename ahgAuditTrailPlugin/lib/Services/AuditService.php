@@ -297,9 +297,14 @@ class AuditService
         $code = null;
 
         try {
-            $code = \Illuminate\Database\Capsule\Manager::table('ahg_io_security as s')
-                ->join('security_classification as c', 'c.id', '=', 's.security_classification_id')
+            // The classification lives in object_security_classification
+            // (ahgSecurityClearancePlugin); ahg_io_security is not created by
+            // any install file.
+            $code = \Illuminate\Database\Capsule\Manager::table('object_security_classification as s')
+                ->join('security_classification as c', 'c.id', '=', 's.classification_id')
                 ->where('s.object_id', $key)
+                ->where('s.active', 1)
+                ->orderByDesc('s.id')
                 ->value('c.code');
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);

@@ -83,6 +83,12 @@ class LibraryExporter extends BaseExporter
      */
     protected function loadRadProperties(int $id): ?array
     {
+        // rad_information_object is not an AtoM table (RAD fields live in
+        // property/property_i18n); read it only where some install has added it.
+        if (!DB::schema()->hasTable('rad_information_object')) {
+            return null;
+        }
+
         // Check for RAD template properties
         $radInfo = DB::table('information_object as io')
             ->join('rad_information_object as rad', 'io.id', '=', 'rad.id')

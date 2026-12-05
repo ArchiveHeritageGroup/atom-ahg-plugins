@@ -53,13 +53,17 @@ class museumDashboardAction extends AhgController
         // Get condition statistics (handle missing table gracefully)
         $this->itemsWithCondition = 0;
         try {
-            if (DB::schema()->hasTable('spectrum_procedure')) {
-                $conditionStats = DB::table('spectrum_procedure as sp')
-                    ->join('information_object as io', 'sp.information_object_id', '=', 'io.id')
+            // spectrum_procedure never existed; the condition is recorded on
+            // museum_metadata (this plugin's table).
+            if (DB::schema()->hasTable('museum_metadata')) {
+                $this->itemsWithCondition = DB::table('museum_metadata as mm')
+                    ->join('information_object as io', 'mm.object_id', '=', 'io.id')
                     ->where('io.display_standard_id', $museumTermId)
-                    ->where('sp.procedure_type', 'condition_check')
+                    ->where(function ($q) {
+                        $q->where('mm.condition_term', '!=', '')
+                            ->orWhereNotNull('mm.condition_date');
+                    })
                     ->count();
-                $this->itemsWithCondition = $conditionStats;
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
@@ -91,12 +95,17 @@ class museumDashboardAction extends AhgController
         // Get provenance count (handle missing table gracefully)
         $this->itemsWithProvenance = 0;
         try {
-            if (DB::schema()->hasTable('cco_provenance')) {
-                $this->itemsWithProvenance = DB::table('cco_provenance as cp')
-                    ->join('information_object as io', 'cp.information_object_id', '=', 'io.id')
+            // cco_provenance never existed; provenance is kept on museum_metadata.
+            if (DB::schema()->hasTable('museum_metadata')) {
+                $this->itemsWithProvenance = DB::table('museum_metadata as mm')
+                    ->join('information_object as io', 'mm.object_id', '=', 'io.id')
                     ->where('io.display_standard_id', $museumTermId)
-                    ->distinct('cp.information_object_id')
-                    ->count('cp.information_object_id');
+                    ->where(function ($q) {
+                        $q->where('mm.provenance', '!=', '')
+                            ->orWhere('mm.provenance_text', '!=', '');
+                    })
+                    ->distinct()
+                    ->count('mm.object_id');
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);

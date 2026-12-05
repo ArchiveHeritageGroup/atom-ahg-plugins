@@ -114,8 +114,14 @@ class apiReportsPendingCountsAction extends AhgController
     protected function getPendingApprovals()
     {
         try {
-            return (int) DB::table('workflow_state')
-                ->whereIn('current_state', ['pending_approval', 'under_review', 'submitted'])
+            // workflow_state never existed; approval tasks are ahg_workflow_task
+            // (ahgWorkflowPlugin), optional here.
+            if (!DB::schema()->hasTable('ahg_workflow_task')) {
+                return 0;
+            }
+
+            return (int) DB::table('ahg_workflow_task')
+                ->whereIn('status', ['pending', 'claimed', 'in_progress', 'escalated'])
                 ->count();
         } catch (Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);

@@ -44,7 +44,6 @@
           <tbody>
             <?php
             $rows = [
-                __('Asset number')        => $grapData->asset_number ?? null,
                 __('Recognition status')  => $grapData->recognition_status ?? null,
                 __('Current carrying amount') => $grapData->current_carrying_amount ?? null,
                 __('Last valuation')      => $grapData->last_valuation_amount ?? null,

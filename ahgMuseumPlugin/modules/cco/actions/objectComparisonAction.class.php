@@ -477,24 +477,44 @@ class ccoObjectComparisonAction extends AhgController
                 return $museum->condition_notes ?? null;
 
             case 'insurance_value':
-                // Get from GRAP data if available
-                $grap = DB::table('grap_heritage_asset')
-                    ->where('information_object_id', $object->id)
-                    ->first();
+                // From the heritage asset (GRAP) record, if there is one
+                $grap = $this->getHeritageAsset($object->id);
 
-                return $grap && $grap->insurance_coverage_actual
-                    ? 'R ' . number_format($grap->insurance_coverage_actual, 2)
+                return $grap && !empty($grap->insurance_value)
+                    ? 'R ' . number_format((float) $grap->insurance_value, 2)
                     : null;
 
             case 'valuation_date':
-                $grap = DB::table('grap_heritage_asset')
-                    ->where('information_object_id', $object->id)
-                    ->first();
+                $grap = $this->getHeritageAsset($object->id);
 
-                return $grap->last_revaluation_date ?? null;
+                return $grap->last_valuation_date ?? null;
 
             default:
                 return null;
         }
+    }
+
+    /**
+     * The heritage_asset row (ahgHeritageAccountingPlugin) for a record, or
+     * null when there is none or the table is not installed.
+     */
+    protected function getHeritageAsset(int $objectId): ?object
+    {
+        static $cache = [];
+
+        if (!array_key_exists($objectId, $cache)) {
+            $cache[$objectId] = null;
+            if (DB::schema()->hasTable('heritage_asset')) {
+                $cache[$objectId] = DB::table('heritage_asset')
+                    ->where(function ($q) use ($objectId) {
+                        $q->where('information_object_id', $objectId)
+                            ->orWhere('object_id', $objectId);
+                    })
+                    ->orderBy('id', 'desc')
+                    ->first();
+            }
+        }
+
+        return $cache[$objectId];
     }
 }

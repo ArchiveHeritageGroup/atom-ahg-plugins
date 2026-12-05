@@ -17,7 +17,12 @@ class AuthorityNerPipelineService
      */
     public function getPendingEntities(array $filters = []): array
     {
-        $query = DB::table('ner_entity as ne')
+        // ahg_ner_entity belongs to ahgAIPlugin and may not be installed.
+        if (!DB::schema()->hasTable('ahg_ner_entity')) {
+            return ['data' => [], 'total' => 0, 'current_page' => 1, 'last_page' => 1, 'per_page' => (int) ($filters['limit'] ?? 25)];
+        }
+
+        $query = DB::table('ahg_ner_entity as ne')
             ->leftJoin('ahg_ner_authority_stub as stub', 'ne.id', '=', 'stub.ner_entity_id')
             ->leftJoin('information_object_i18n as ioi', function ($j) {
                 $j->on('ne.object_id', '=', 'ioi.id')
@@ -146,8 +151,11 @@ class AuthorityNerPipelineService
             return null;
         }
 
-        // Get the NER entity
-        $entity = DB::table('ner_entity')
+        // Get the NER entity (ahg_ner_entity, from ahgAIPlugin)
+        if (!DB::schema()->hasTable('ahg_ner_entity')) {
+            return null;
+        }
+        $entity = DB::table('ahg_ner_entity')
             ->where('id', $nerEntityId)
             ->first();
 
@@ -257,14 +265,14 @@ class AuthorityNerPipelineService
 
         $pendingEntities = 0;
         try {
-            $pendingEntities = DB::table('ner_entity as ne')
+            $pendingEntities = DB::table('ahg_ner_entity as ne')
                 ->leftJoin('ahg_ner_authority_stub as stub', 'ne.id', '=', 'stub.ner_entity_id')
                 ->whereNull('stub.id')
                 ->whereIn('ne.entity_type', ['PERSON', 'ORG', 'GPE'])
                 ->count();
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // ner_entity table may not exist
+            // ahg_ner_entity (ahgAIPlugin) may not exist
         }
 
         return [

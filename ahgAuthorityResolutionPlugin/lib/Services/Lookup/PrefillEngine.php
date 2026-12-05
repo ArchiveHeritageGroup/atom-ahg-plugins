@@ -279,7 +279,7 @@ class PrefillEngine
     {
         try {
             $key = "authority_resolution.lookup.{$source}.{$param}";
-            return DB::table('ahg_settings')->where('setting_key', $key)->value('setting_value');
+            return \AtomExtensions\Services\AhgSettingsService::get($key);
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
             return null;
@@ -289,9 +289,7 @@ class PrefillEngine
     private function loadPrecedenceFromSettings(): array
     {
         try {
-            $raw = DB::table('ahg_settings')
-                ->where('setting_key', 'authority_resolution.lookup.precedence')
-                ->value('setting_value');
+            $raw = \AtomExtensions\Services\AhgSettingsService::get('authority_resolution.lookup.precedence');
             if (is_string($raw) && $raw !== '') {
                 $decoded = json_decode($raw, true);
                 if (is_array($decoded)) {

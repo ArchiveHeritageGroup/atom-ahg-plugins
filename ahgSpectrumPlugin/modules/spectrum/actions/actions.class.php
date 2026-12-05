@@ -267,20 +267,8 @@ class spectrumActions extends AhgController
 
         // Load museum metadata
         $this->loadMuseumData();
-        
-        // Load GRAP data
-        $this->grapData = null;
-        try {
-            $grapData = DB::table('grap_heritage_asset')
-                ->where('object_id', $this->resource->id)
-                ->first();
-            if ($grapData) {
-                $this->grapData = (array) $grapData;
-            }
-        } catch (Exception $e) {
-            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table may not exist
-        }
+        // No GRAP data here: indexSuccess no longer shows it. Heritage asset
+        // values are on grapDashboard, read from heritage_asset.
 
         $title = $this->resource->title ?: 'Untitled';
         $this->response->setTitle("{$title} - {$this->response->getTitle()}");
@@ -2009,10 +1997,17 @@ class spectrumActions extends AhgController
             // and this page displayed fabricated figures. The real table is owned and
             // installed by ahgHeritageAccountingPlugin, and links on
             // information_object_id - object_id is NULL throughout.
-            $this->grapData = DB::table('heritage_asset')
-                ->where('information_object_id', $this->resource->id)
-                ->orderBy('id', 'desc')
-                ->first();
+            // Not installed (ahgHeritageAccountingPlugin absent): no data, no query.
+            $resourceId = (int) $this->resource->id;
+            $this->grapData = DB::schema()->hasTable('heritage_asset')
+                ? DB::table('heritage_asset')
+                    ->where(function ($q) use ($resourceId) {
+                        $q->where('information_object_id', $resourceId)
+                            ->orWhere('object_id', $resourceId);
+                    })
+                    ->orderBy('id', 'desc')
+                    ->first()
+                : null;
 
             if ($this->grapData) {
                 $this->totalAssets = 1;
@@ -2061,8 +2056,8 @@ class spectrumActions extends AhgController
             $data['acquisition_date'] = $this->grapData->acquisition_date ?? '';
             $data['acquisition_method'] = $this->grapData->acquisition_method ?? '';
             $data['acquisition_cost'] = $this->grapData->acquisition_cost ?? '';
-            $data['current_value'] = $this->grapData->current_value ?? '';
-            $data['valuation_date'] = $this->grapData->valuation_date ?? '';
+            $data['current_value'] = $this->grapData->current_carrying_amount ?? '';
+            $data['valuation_date'] = $this->grapData->last_valuation_date ?? '';
             $data['valuation_method'] = $this->grapData->valuation_method ?? '';
             $data['insurance_value'] = $this->grapData->insurance_value ?? '';
         }
@@ -3299,61 +3294,6 @@ class spectrumActions extends AhgController
         }
 
         $this->redirect(['module' => 'spectrum', 'action' => 'objectEntry', 'slug' => $this->resource->slug]);
-    }
-
-    /**
-     * GRAP-Spectrum Procedure Linking
-     */
-    public function executeGrapSpectrumLink($request)
-    {
-        if (!$this->getUser()->isAuthenticated()) {
-            $this->redirect('/user/login');
-        }
-        
-        $objectId = $request->getParameter('object_id');
-        
-        // Handle POST - create link
-        if ($request->isMethod('post')) {
-            DB::table('grap_spectrum_procedure_link')->insert([
-                'grap_asset_id' => $request->getParameter('grap_asset_id'),
-                'spectrum_procedure' => $request->getParameter('spectrum_procedure'),
-                'spectrum_record_id' => $request->getParameter('spectrum_record_id'),
-                'link_type' => $request->getParameter('link_type'),
-                'link_date' => $request->getParameter('link_date') ?: date('Y-m-d'),
-                'financial_impact' => $request->getParameter('financial_impact') ?: null,
-                'notes' => $request->getParameter('notes'),
-                'created_by' => $this->getUser()->getAttribute('user_id'),
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
-            $this->redirect($request->getReferer());
-        }
-        
-        // Get existing links for object
-        if ($objectId) {
-            $this->grapAsset = DB::table('grap_heritage_asset')->where('object_id', $objectId)->first();
-            $this->links = DB::table('grap_spectrum_procedure_link as l')
-                ->where('l.grap_asset_id', $this->grapAsset->id ?? 0)
-                ->orderBy('l.link_date', 'desc')
-                ->get()->toArray();
-        }
-        
-        $this->linkTypes = [
-            'initial_recognition' => 'Initial Recognition (Acquisition)',
-            'subsequent_measurement' => 'Subsequent Measurement (Valuation)',
-            'impairment' => 'Impairment',
-            'disposal' => 'Disposal/Deaccession',
-            'audit' => 'Audit/Condition Check',
-        ];
-        
-        $this->procedures = [
-            'acquisition' => 'Acquisition',
-            'loan_in' => 'Loan In',
-            'loan_out' => 'Loan Out',
-            'movement' => 'Movement',
-            'valuation' => 'Valuation',
-            'condition' => 'Condition Check',
-            'deaccession' => 'Deaccession',
-        ];
     }
 
     protected function getWorkflowStatistics($repoId = null)

@@ -520,9 +520,7 @@ class ConditionAnnotationService
     protected function getUploadPath(): string
     {
         try {
-            $result = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
-                ->where('setting_key', 'photo_upload_path')
-                ->value('setting_value');
+            $result = \AtomExtensions\Services\AhgSettingsService::get('photo_upload_path');
             
             if ($result && !empty(trim($result))) {
                 return rtrim($result, '/');

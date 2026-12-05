@@ -55,7 +55,7 @@ class C2paManifestService
         $b64 = (string) \sfConfig::get('app_c2pa_secret_key_b64', '');
         if ($b64 === '') {
             try {
-                $b64 = (string) DB::table('ahg_settings')->where('setting_key', 'c2pa_secret_key')->value('setting_value');
+                $b64 = (string) \AtomExtensions\Services\AhgSettingsService::get('c2pa_secret_key');
             } catch (\Throwable $e) {
                 $b64 = '';
             }

@@ -102,7 +102,7 @@ class PruneService
     private function readSetting(string $key, string $default): string
     {
         try {
-            $v = DB::table('ahg_settings')->where('setting_key', $key)->value('setting_value');
+            $v = \AtomExtensions\Services\AhgSettingsService::get($key);
             return is_string($v) && $v !== '' ? $v : $default;
         } catch (\Throwable $e) {
             return $default;

@@ -1,0 +1,36 @@
+-- 5 December 2026: registry_vendor_call_log holds vendor call and interaction logs (registry vendor call log pages list, add, edit and resolve them) and exists on PSIS, but no install file created it, so those pages failed on a fresh install.
+-- Idempotent: safe to run more than once.
+
+CREATE TABLE IF NOT EXISTS `registry_vendor_call_log` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `vendor_id` bigint unsigned NOT NULL,
+  `institution_id` bigint unsigned DEFAULT NULL,
+  `logged_by_user_id` int DEFAULT NULL,
+  `logged_by_name` varchar(255) DEFAULT NULL,
+  `logged_by_email` varchar(255) DEFAULT NULL,
+  `interaction_type` varchar(71) NOT NULL DEFAULT 'call' COMMENT 'call, email, meeting, support_ticket, site_visit, video_call, other',
+  `direction` varchar(26) DEFAULT 'outbound' COMMENT 'inbound, outbound',
+  `subject` varchar(500) NOT NULL,
+  `description` text,
+  `status` varchar(52) DEFAULT 'open' COMMENT 'open, in_progress, resolved, closed, escalated',
+  `priority` varchar(32) DEFAULT 'medium' COMMENT 'low, medium, high, urgent',
+  `contact_name` varchar(255) DEFAULT NULL,
+  `contact_email` varchar(255) DEFAULT NULL,
+  `contact_phone` varchar(100) DEFAULT NULL,
+  `resolution` text,
+  `resolved_at` datetime DEFAULT NULL,
+  `resolved_by` varchar(255) DEFAULT NULL,
+  `follow_up_date` date DEFAULT NULL,
+  `follow_up_notes` text,
+  `duration_minutes` int DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_vendor` (`vendor_id`),
+  KEY `idx_institution` (`institution_id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_type` (`interaction_type`),
+  KEY `idx_priority` (`priority`),
+  KEY `idx_follow_up` (`follow_up_date`),
+  KEY `idx_created` (`created_at` DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

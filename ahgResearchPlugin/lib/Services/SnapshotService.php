@@ -523,9 +523,10 @@ class SnapshotService
     private function captureItemRights(int $objectId): ?array
     {
         $rights = DB::table('relation')
-            ->join('right_i18n as ri', 'relation.object_id', '=', 'ri.id')
+            // AtoM's table is rights_i18n (not right_i18n); QubitTerm::RIGHT_ID is 168.
+            ->join('rights_i18n as ri', 'relation.object_id', '=', 'ri.id')
             ->where('relation.subject_id', $objectId)
-            ->where('relation.type_id', 159) // QubitTerm::RIGHT_ID
+            ->where('relation.type_id', 168) // QubitTerm::RIGHT_ID
             ->where('ri.culture', \AtomExtensions\Helpers\CultureHelper::getCulture())
             ->select('ri.id', 'ri.rights_note', 'ri.copyright_note', 'ri.license_note')
             ->get()

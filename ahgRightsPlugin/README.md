@@ -56,27 +56,41 @@ Include the rights panel partial:
 ### Service API
 
 ```php
+use Plugins\ahgRightsPlugin\Services\RightsService;
+
 $service = RightsService::getInstance();
 
-// Get rights for object
+// Get rights for object (objects; getRightsForObjectAsArrays() for template arrays)
 $rights = $service->getRightsForObject($objectId);
 
-// Check access
-$check = $service->checkAccess($objectId, 'information_object', $userId);
+// Create or update a rights record with its granted rights (audited)
+$id = $service->saveRightsRecord([
+    'object_id' => $objectId,
+    'basis' => 'copyright',
+    'copyright_status' => 'copyrighted',
+    'granted_rights' => [['act' => 'disseminate', 'restriction' => 'disallow', 'restriction_reason' => 'Donor request']],
+], $userId);
 
-// Set embargo
-$service->setEmbargo([
+// Delete a rights record (grants cascade; audited)
+$service->deleteRightsRecord($id);
+
+// Check access
+$check = $service->checkAccess($objectId, $userId);
+
+// Embargo
+$embargoId = $service->createEmbargo([
     'object_id' => $objectId,
     'embargo_type' => 'full',
     'reason' => 'donor_restriction',
     'end_date' => '2025-12-31',
-    'auto_release' => true,
+    'auto_release' => 1,
 ]);
+$service->liftEmbargo($embargoId, 'Agreement ended', $userId);
 
 // Assign TK Label
 $service->assignTkLabel($objectId, $labelId, [
     'community_name' => 'Example Community',
-    'provenance_statement' => 'Traditional knowledge holder',
+    'custom_text' => 'Traditional knowledge holder',
 ]);
 ```
 
@@ -88,12 +102,14 @@ $service->assignTkLabel($objectId, $labelId, [
 | `rights_cc_license` | Creative Commons licenses |
 | `rights_tk_label` | Traditional Knowledge labels |
 | `rights_record` | Main rights records |
-| `rights_granted` | Granted rights (acts) |
+| `rights_grant` / `rights_grant_i18n` | Granted rights (PREMIS acts) and their restriction notes |
 | `rights_embargo` | Embargo records |
 | `rights_orphan_work` | Orphan work documentation |
 | `rights_territory` | Territory restrictions |
-| `rights_derivative_profile` | Watermark/access profiles |
-| `rights_audit_log` | Audit trail |
+| `rights_derivative_rule` / `rights_derivative_log` | Derivative rules and their log |
+| `rights_embargo_log` | Embargo history |
+
+Rights record changes are written to the audit trail (`ahg_audit_log`) when ahgAuditTrailPlugin is enabled.
 
 ## URLs
 

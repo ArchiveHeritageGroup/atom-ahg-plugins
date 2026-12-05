@@ -167,25 +167,22 @@ class DisplayRightsExtension implements DisplayActionProviderInterface
      */
     public function getRightsData(int $objectId, ?int $userId = null, bool $canEdit = false): array
     {
-        // Check if RightsService exists
-        if (!class_exists('RightsService')) {
-            $rightsPluginPath = sfConfig::get('sf_plugins_dir') . '/ahgRightsPlugin/lib/Service/RightsService.php';
-            if (file_exists($rightsPluginPath)) {
-                require_once $rightsPluginPath;
-            } else {
-                return $this->getEmptyRightsData();
-            }
+        if (!class_exists(\Plugins\ahgRightsPlugin\Services\RightsService::class)) {
+            require_once dirname(__DIR__) . '/Services/RightsService.php';
         }
 
         try {
-            $service = \RightsService::getInstance();
+            $service = \Plugins\ahgRightsPlugin\Services\RightsService::getInstance();
+            $embargo = $service->getEmbargo($objectId);
+            $orphanWork = $service->getOrphanWork($objectId);
 
+            // Array shapes, as templates/display/_rights_section.php reads them.
             return [
-                'records' => $service->getRightsForObject($objectId),
-                'embargo' => $service->getEmbargo($objectId),
-                'tk_labels' => $service->getTkLabelsForObject($objectId),
-                'orphan_work' => $service->getOrphanWork($objectId),
-                'access_check' => $service->checkAccess($objectId, 'information_object', $userId),
+                'records' => $service->getRightsForObjectAsArrays($objectId),
+                'embargo' => $embargo ? (array) $embargo : null,
+                'tk_labels' => array_map(fn ($l) => (array) $l, $service->getTkLabelsForObject($objectId)->all()),
+                'orphan_work' => $orphanWork ? (array) $orphanWork : null,
+                'access_check' => $service->checkAccess($objectId, $userId),
                 'can_edit' => $canEdit,
             ];
         } catch (\Exception $e) {
@@ -204,7 +201,7 @@ class DisplayRightsExtension implements DisplayActionProviderInterface
             'embargo' => null,
             'tk_labels' => [],
             'orphan_work' => null,
-            'access_check' => ['allowed' => true, 'restrictions' => []],
+            'access_check' => ['allowed' => true, 'accessible' => true, 'restrictions' => [], 'messages' => []],
             'can_edit' => false,
         ];
     }

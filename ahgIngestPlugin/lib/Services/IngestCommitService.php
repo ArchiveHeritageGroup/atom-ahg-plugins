@@ -2167,9 +2167,7 @@ class IngestCommitService
         // Read spellcheck language from settings, default to 'en'
         $spellLang = 'en';
         try {
-            $val = DB::table('ahg_settings')
-                ->where('setting_key', 'ingest_spellcheck_lang')
-                ->value('setting_value');
+            $val = \AtomExtensions\Services\AhgSettingsService::get('ingest_spellcheck_lang');
             if (!empty($val)) {
                 $spellLang = $val;
             }
@@ -2319,9 +2317,7 @@ class IngestCommitService
         // Read source language from settings, default to 'en'
         $sourceLang = 'en';
         try {
-            $val = DB::table('ahg_settings')
-                ->where('setting_key', 'ingest_translate_from')
-                ->value('setting_value');
+            $val = \AtomExtensions\Services\AhgSettingsService::get('ingest_translate_from');
             if (!empty($val)) {
                 $sourceLang = $val;
             }

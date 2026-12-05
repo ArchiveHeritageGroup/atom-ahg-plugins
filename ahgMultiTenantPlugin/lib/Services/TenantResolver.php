@@ -204,9 +204,7 @@ class TenantResolver
 
         // Try database setting
         try {
-            $setting = DB::table('ahg_settings')
-                ->where('setting_key', 'multi_tenant_base_domain')
-                ->value('setting_value');
+            $setting = \AtomExtensions\Services\AhgSettingsService::get('multi_tenant_base_domain');
 
             if ($setting) {
                 return $setting;
@@ -244,9 +242,7 @@ class TenantResolver
 
         // Try database setting
         try {
-            $setting = DB::table('ahg_settings')
-                ->where('setting_key', 'multi_tenant_excluded_domains')
-                ->value('setting_value');
+            $setting = \AtomExtensions\Services\AhgSettingsService::get('multi_tenant_excluded_domains');
 
             if ($setting) {
                 return array_filter(array_map('trim', explode(',', $setting)));

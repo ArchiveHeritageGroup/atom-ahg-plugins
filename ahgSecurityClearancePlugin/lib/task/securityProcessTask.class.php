@@ -246,10 +246,12 @@ EOF;
     private function getSystemUserId(): int
     {
         // Get first admin user
+        // acl_user_group / acl_group (snake case); the group name lives in
+        // acl_group_i18n, so match the administrator group by its fixed id.
         $admin = Illuminate\Database\Capsule\Manager::table('user')
-            ->join('aclUserGroup', 'user.id', '=', 'aclUserGroup.user_id')
-            ->join('aclGroup', 'aclUserGroup.group_id', '=', 'aclGroup.id')
-            ->where('aclGroup.name', 'administrator')
+            ->join('acl_user_group', 'user.id', '=', 'acl_user_group.user_id')
+            ->where('acl_user_group.group_id', \QubitAclGroup::ADMINISTRATOR_ID)
+            ->orderBy('user.id')
             ->select('user.id')
             ->first();
 

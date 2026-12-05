@@ -332,9 +332,7 @@ class ahgSpectrumNotificationService
     {
         // Check if spectrum email notifications are enabled
         try {
-            $enabled = DB::table('ahg_settings')
-                ->where('setting_key', 'spectrum_email_notifications')
-                ->value('setting_value');
+            $enabled = \AtomExtensions\Services\AhgSettingsService::get('spectrum_email_notifications');
             if ($enabled !== 'true' && $enabled !== '1') {
                 return false;
             }

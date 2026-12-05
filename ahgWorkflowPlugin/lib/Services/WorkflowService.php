@@ -786,9 +786,7 @@ class WorkflowService
     {
         // Check if workflow email notifications are enabled
         try {
-            $enabled = DB::table('ahg_settings')
-                ->where('setting_key', 'workflow_email_notifications')
-                ->value('setting_value');
+            $enabled = \AtomExtensions\Services\AhgSettingsService::get('workflow_email_notifications');
             if ($enabled === 'false' || $enabled === '0') {
                 return 0;
             }

@@ -6,7 +6,7 @@
 # Media routes (media_stream, media_download, etc.) → ahgIiifPlugin
 # API routes (api_search_io, api_autocomplete_glam) → ahgAPIPlugin
 # ISBN routes → ahgLibraryPlugin
-# TIFF/PDF Merge routes → ahgTiffPdfMergePlugin
+# TIFF/PDF Merge routes → ahgPreservationPlugin
 # Landing Page routes → ahgLandingPagePlugin
 # 3D Reports routes → ahgIiifPlugin
 # Spectrum Reports routes → ahgSpectrumPlugin

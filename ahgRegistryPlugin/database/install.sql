@@ -1631,3 +1631,50 @@ ON DUPLICATE KEY UPDATE
   is_verified = VALUES(is_verified),
   is_active = VALUES(is_active),
   updated_at = NOW();
+
+-- registry_erd_software (added 5 December 2026)
+CREATE TABLE IF NOT EXISTS `registry_erd_software` (
+  `erd_id` bigint unsigned NOT NULL,
+  `software_id` bigint unsigned NOT NULL,
+  `sort_order` int NOT NULL DEFAULT '100',
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`erd_id`,`software_id`),
+  KEY `idx_software` (`software_id`),
+  CONSTRAINT `fk_erdsw_erd` FOREIGN KEY (`erd_id`) REFERENCES `registry_erd` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_erdsw_software` FOREIGN KEY (`software_id`) REFERENCES `registry_software` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- registry_vendor_call_log (added 5 December 2026)
+CREATE TABLE IF NOT EXISTS `registry_vendor_call_log` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `vendor_id` bigint unsigned NOT NULL,
+  `institution_id` bigint unsigned DEFAULT NULL,
+  `logged_by_user_id` int DEFAULT NULL,
+  `logged_by_name` varchar(255) DEFAULT NULL,
+  `logged_by_email` varchar(255) DEFAULT NULL,
+  `interaction_type` varchar(71) NOT NULL DEFAULT 'call' COMMENT 'call, email, meeting, support_ticket, site_visit, video_call, other',
+  `direction` varchar(26) DEFAULT 'outbound' COMMENT 'inbound, outbound',
+  `subject` varchar(500) NOT NULL,
+  `description` text,
+  `status` varchar(52) DEFAULT 'open' COMMENT 'open, in_progress, resolved, closed, escalated',
+  `priority` varchar(32) DEFAULT 'medium' COMMENT 'low, medium, high, urgent',
+  `contact_name` varchar(255) DEFAULT NULL,
+  `contact_email` varchar(255) DEFAULT NULL,
+  `contact_phone` varchar(100) DEFAULT NULL,
+  `resolution` text,
+  `resolved_at` datetime DEFAULT NULL,
+  `resolved_by` varchar(255) DEFAULT NULL,
+  `follow_up_date` date DEFAULT NULL,
+  `follow_up_notes` text,
+  `duration_minutes` int DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_vendor` (`vendor_id`),
+  KEY `idx_institution` (`institution_id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_type` (`interaction_type`),
+  KEY `idx_priority` (`priority`),
+  KEY `idx_follow_up` (`follow_up_date`),
+  KEY `idx_created` (`created_at` DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

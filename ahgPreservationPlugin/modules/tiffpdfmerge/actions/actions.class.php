@@ -586,8 +586,7 @@ class tiffpdfmergeActions extends AhgController
     {
         $bases = [sfConfig::get('app_tiff_combine_import_base') ?: sfConfig::get('sf_web_dir')];
         try {
-            $ftp = (string) \Illuminate\Database\Capsule\Manager::table('ahg_settings')
-                ->where('setting_key', 'ftp_disk_path')->value('setting_value');
+            $ftp = (string) \AtomExtensions\Services\AhgSettingsService::get('ftp_disk_path');
             if ('' !== trim($ftp)) {
                 $bases[] = $ftp;
             }

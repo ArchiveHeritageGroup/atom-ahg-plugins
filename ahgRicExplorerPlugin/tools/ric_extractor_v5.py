@@ -10,7 +10,7 @@ New Entities/Extensions:
 - Valuations (spectrum_valuation)
 - Loans Out (spectrum_loan_out)
 - Movements (spectrum_movement)
-- GRAP Heritage Assets (grap_heritage_asset, spectrum_grap_data)
+- GRAP Heritage Assets (heritage_asset, spectrum_grap_data)
 
 Usage:
     python ric_extractor_v5.py --list-fonds
@@ -1268,38 +1268,44 @@ class RiCExtractor:
         record_ids = list(self.records.keys())
         placeholders = ','.join(['%s'] * len(record_ids))
         
-        # Try grap_heritage_asset first (linked to information_object)
+        # heritage_asset (ahgHeritageAccountingPlugin), linked on
+        # information_object_id (object_id is usually NULL). Columns that
+        # heritage_asset does not have are selected as NULL and so dropped
+        # from the output below, never invented. If the table is not
+        # installed the query fails and the warning below is printed.
         query = f"""
-            SELECT 
-                g.id, g.object_id,
+            SELECT
+                g.id, COALESCE(g.information_object_id, g.object_id) AS object_id,
                 g.recognition_status, g.recognition_status_reason,
                 g.recognition_date, g.measurement_basis,
                 g.acquisition_method, g.acquisition_date,
-                g.cost_of_acquisition, g.fair_value_at_acquisition,
+                g.acquisition_cost AS cost_of_acquisition, g.fair_value_at_acquisition,
                 g.nominal_value, g.donor_name, g.donor_restrictions,
                 g.initial_carrying_amount, g.current_carrying_amount,
                 g.last_valuation_date, g.last_valuation_amount,
                 g.valuation_method, g.valuer_name, g.valuer_credentials,
                 g.revaluation_frequency, g.revaluation_surplus,
                 g.depreciation_policy, g.useful_life_years,
-                g.residual_value, g.depreciation_method,
+                g.residual_value, NULL AS depreciation_method,
                 g.annual_depreciation, g.accumulated_depreciation,
                 g.last_impairment_date, g.impairment_indicators,
                 g.impairment_indicators_details, g.impairment_loss,
-                g.asset_class, g.asset_sub_class,
-                g.gl_account_code, g.cost_center, g.fund_source,
+                hac.name AS asset_class, g.asset_sub_class,
+                NULL AS gl_account_code, NULL AS cost_center, NULL AS fund_source,
                 g.heritage_significance, g.significance_statement,
                 g.restrictions_on_use, g.restrictions_on_disposal,
-                g.conservation_requirements, g.conservation_commitments,
+                g.conservation_requirements, NULL AS conservation_commitments,
                 g.insurance_required, g.insurance_value,
                 g.insurance_policy_number, g.insurance_provider,
-                g.insurance_expiry_date, g.risk_level,
+                g.insurance_expiry_date, NULL AS risk_level,
                 g.current_location, g.condition_rating
-            FROM grap_heritage_asset g
-            WHERE g.object_id IN ({placeholders})
+            FROM heritage_asset g
+            LEFT JOIN heritage_asset_class hac ON hac.id = g.asset_class_id
+            WHERE g.information_object_id IN ({placeholders})
+               OR g.object_id IN ({placeholders})
         """
         try:
-            self.cursor.execute(query, record_ids)
+            self.cursor.execute(query, record_ids + record_ids)
             
             for row in self.cursor.fetchall():
                 record = self.records.get(row['object_id'])

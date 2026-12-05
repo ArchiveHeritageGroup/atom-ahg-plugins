@@ -400,10 +400,10 @@ class trainingActions extends AhgController
             return null;
         }
         try {
-            if (!DB::schema()->hasTable('researcher')) {
+            if (!DB::schema()->hasTable('research_researcher')) {
                 return null;
             }
-            $r = DB::table('researcher')->where('user_id', $uid)->first();
+            $r = DB::table('research_researcher')->where('user_id', $uid)->first(); // there is no plain researcher table
 
             return $r ? (int) $r->id : null;
         } catch (\Exception $e) {

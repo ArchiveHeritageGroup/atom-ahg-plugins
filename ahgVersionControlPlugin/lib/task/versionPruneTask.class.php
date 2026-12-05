@@ -76,9 +76,7 @@ class versionPruneTask extends sfBaseTask
     private function readSetting(string $key, string $default): string
     {
         try {
-            $v = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
-                ->where('setting_key', $key)
-                ->value('setting_value');
+            $v = \AtomExtensions\Services\AhgSettingsService::get($key);
             return is_string($v) ? $v : $default;
         } catch (\Throwable $e) {
             return $default;

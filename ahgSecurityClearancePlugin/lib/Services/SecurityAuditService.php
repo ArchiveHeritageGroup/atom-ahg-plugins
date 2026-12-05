@@ -297,8 +297,8 @@ class SecurityAuditService
      */
     public function getUsers(): array
     {
+        // AtoM has no user_i18n table; user carries username and email itself.
         return DB::table('user')
-            ->join('user_i18n', 'user.id', '=', 'user_i18n.id')
             ->select('user.id', 'user.username', 'user.email')
             ->orderBy('user.username')
             ->get()

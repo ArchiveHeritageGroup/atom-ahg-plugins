@@ -268,21 +268,40 @@ class museumIndexAction extends AhgController
     }
 
     /**
-     * Get GRAP data for resource using Laravel
+     * Heritage asset (GRAP 103) data for the record, read from heritage_asset.
+     *
+     * The row is owned by ahgHeritageAccountingPlugin and links on
+     * information_object_id (object_id is usually NULL); object_id is matched
+     * too for rows created that way. The class name comes from
+     * heritage_asset_class. Returns [] when the tables are not installed, so
+     * the panel hides itself.
      */
     protected function getGrapData(int $objectId): array
     {
         try {
-            $grap = DB::table('grap_heritage_asset')
-                ->where('object_id', $objectId)
-                ->first();
-
-            if (!$grap) {
+            if (!DB::schema()->hasTable('heritage_asset')) {
                 return [];
             }
 
-            return (array) $grap;
+            $query = DB::table('heritage_asset as ha')
+                ->where(function ($q) use ($objectId) {
+                    $q->where('ha.information_object_id', $objectId)
+                        ->orWhere('ha.object_id', $objectId);
+                })
+                ->orderBy('ha.id', 'desc')
+                ->select('ha.*');
+
+            if (DB::schema()->hasTable('heritage_asset_class')) {
+                $query->leftJoin('heritage_asset_class as hac', 'hac.id', '=', 'ha.asset_class_id')
+                    ->addSelect('hac.name as asset_class_name');
+            }
+
+            $asset = $query->first();
+
+            return $asset ? (array) $asset : [];
         } catch (\Exception $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+
             return [];
         }
     }

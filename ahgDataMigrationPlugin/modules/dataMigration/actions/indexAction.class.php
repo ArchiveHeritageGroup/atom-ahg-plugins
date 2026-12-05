@@ -34,7 +34,8 @@ class dataMigrationIndexAction extends AhgController
         // Get recent imports
         $this->recentImports = [];
         try {
-            $this->recentImports = $DB::table('atom_data_import_log')
+            // Optional table: nothing in the plugins creates or writes it.
+            $this->recentImports = !$DB::schema()->hasTable('atom_data_import_log') ? [] : $DB::table('atom_data_import_log')
                 ->orderBy('created_at', 'desc')
                 ->limit(5)
                 ->get()

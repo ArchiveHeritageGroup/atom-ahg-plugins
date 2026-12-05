@@ -40,8 +40,7 @@ class KeywordSearchStrategy
     private function fieldBoosts(): array
     {
         try {
-            $json = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
-                ->where('setting_key', 'discovery_field_boosts')->value('setting_value');
+            $json = \AtomExtensions\Services\AhgSettingsService::get('discovery_field_boosts');
             if ($json) {
                 $cfg = json_decode($json, true);
                 if (is_array($cfg) && $cfg !== []) {

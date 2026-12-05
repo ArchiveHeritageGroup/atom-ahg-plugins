@@ -37,9 +37,10 @@ class SpectrumPhotoService
         $this->settings = [];
         $db = \Illuminate\Database\Capsule\Manager::class;
 
-        // Try spectrum_media_settings first (dedicated table)
+        // Try spectrum_media_settings first (optional dedicated table, not
+        // created by any install file; ahg_settings below is the real store)
         try {
-            $rows = $db::table('spectrum_media_settings')
+            $rows = !$db::schema()->hasTable('spectrum_media_settings') ? [] : $db::table('spectrum_media_settings')
                 ->select('setting_key', 'setting_value', 'setting_type')
                 ->get();
 

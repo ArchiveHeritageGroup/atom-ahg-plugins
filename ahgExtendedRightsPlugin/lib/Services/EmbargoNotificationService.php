@@ -442,7 +442,8 @@ BODY;
     ): void {
         try {
             // Check if embargo_notification_log table exists
-            $tableExists = DB::select("SHOW TABLES LIKE 'embargo_notification_log'");
+            // Optional table (none of the plugins creates it); embargo_audit is the fallback.
+            $tableExists = DB::schema()->hasTable('embargo_notification_log');
             if (empty($tableExists)) {
                 // Log to embargo_audit instead
                 DB::table('embargo_audit')->insert([

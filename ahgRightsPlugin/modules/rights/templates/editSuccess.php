@@ -44,8 +44,8 @@
                         <select name="rights_statement_id" class="form-select">
                             <option value=""><?php echo __('-- Select --'); ?></option>
                             <?php foreach ($formOptions['rights_statements'] as $stmt): ?>
-                                <option value="<?php echo $stmt['id']; ?>" <?php echo ($right['rights_statement_id'] ?? '') == $stmt['id'] ? 'selected' : ''; ?>>
-                                    <?php echo esc_entities($stmt['name']); ?>
+                                <option value="<?php echo $stmt->id; ?>" <?php echo ($right['rights_statement_id'] ?? '') == $stmt->id ? 'selected' : ''; ?>>
+                                    <?php echo esc_entities($stmt->name ?? $stmt->code); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -74,10 +74,6 @@
                             <div class="col-md-6 mb-3">
                                 <label class="form-label"><?php echo __('Jurisdiction'); ?></label>
                                 <input type="text" name="copyright_jurisdiction" class="form-control" maxlength="2" placeholder="ZA" value="<?php echo esc_entities($right['copyright_jurisdiction'] ?? ''); ?>">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label"><?php echo __('Expiry date'); ?></label>
-                                <input type="date" name="copyright_expiry_date" class="form-control" value="<?php echo $right['copyright_expiry_date'] ?? ''; ?>">
                             </div>
                         </div>
                         <div class="mb-3">
@@ -108,8 +104,8 @@
                             <select name="cc_license_id" class="form-select">
                                 <option value=""><?php echo __('-- Select --'); ?></option>
                                 <?php foreach ($formOptions['cc_licenses'] as $license): ?>
-                                    <option value="<?php echo $license['id']; ?>" <?php echo ($right['cc_license_id'] ?? '') == $license['id'] ? 'selected' : ''; ?>>
-                                        <?php echo esc_entities($license['code'] . ' - ' . $license['name']); ?>
+                                    <option value="<?php echo $license->id; ?>" <?php echo ($right['cc_license_id'] ?? '') == $license->id ? 'selected' : ''; ?>>
+                                        <?php echo esc_entities($license->code . ' - ' . $license->name); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -117,10 +113,6 @@
                         <div class="mb-3">
                             <label class="form-label"><?php echo __('License identifier'); ?></label>
                             <input type="text" name="license_identifier" class="form-control" value="<?php echo esc_entities($right['license_identifier'] ?? ''); ?>">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label"><?php echo __('License URL'); ?></label>
-                            <input type="url" name="license_url" class="form-control" value="<?php echo esc_entities($right['license_url'] ?? ''); ?>">
                         </div>
                         <div class="mb-3">
                             <label class="form-label"><?php echo __('License terms'); ?></label>
@@ -183,15 +175,10 @@
                         <div class="col-md-2 mb-3">
                             <label class="form-label">&nbsp;</label>
                             <div class="form-check mt-2">
-                                <input class="form-check-input" type="checkbox" name="end_date_open" id="end_date_open" value="1" <?php echo ($right['end_date_open'] ?? 0) ? 'checked' : ''; ?>>
+                                <input class="form-check-input" type="checkbox" name="end_date_open" id="end_date_open" value="1" <?php echo (!empty($right) && $right['end_date_open']) ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="end_date_open"><?php echo __('Open'); ?></label>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label"><?php echo __('Rights holder'); ?></label>
-                        <input type="text" name="rights_holder_name" class="form-control" value="<?php echo esc_entities($right['rights_holder_name'] ?? ''); ?>">
                     </div>
 
                     <div class="mb-3">

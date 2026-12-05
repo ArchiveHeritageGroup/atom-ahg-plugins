@@ -159,6 +159,12 @@ class galleryCsvImportTask extends sectorImportTask
 
     protected function saveSectorMetadata(int $objectId, array $row): void
     {
+        // gallery_metadata is optional: no plugin creates it (gallery records keep
+        // their fields in the galleryData property), so skip quietly without it.
+        if (!Illuminate\Database\Capsule\Manager::schema()->hasTable('gallery_metadata')) {
+            return;
+        }
+
         // Save gallery-specific metadata
         try {
             $exists = Illuminate\Database\Capsule\Manager::table('gallery_metadata')

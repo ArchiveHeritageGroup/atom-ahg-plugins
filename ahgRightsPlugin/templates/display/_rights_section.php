@@ -38,9 +38,9 @@ $slug = $object->slug ?? '';
         <div class="alert alert-warning py-2">
             <i class="fas fa-exclamation-triangle me-2"></i>
             <strong><?php echo __('Access Restricted'); ?></strong>
-            <?php if (!empty($accessCheck['restrictions'])): ?>
+            <?php if (!empty($accessCheck['messages'])): ?>
                 <ul class="mb-0 mt-1 small">
-                    <?php foreach ($accessCheck['restrictions'] as $r): ?>
+                    <?php foreach ($accessCheck['messages'] as $r): ?>
                         <li><?php echo esc_entities($r); ?></li>
                     <?php endforeach; ?>
                 </ul>

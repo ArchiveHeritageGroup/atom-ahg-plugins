@@ -112,23 +112,15 @@ if (!empty($callNumber)) {
     ];
 }
 
-// 6. Accession Number from museum_object
-$accession = safeQuery('museum_object', $objectId, 'accession_number');
-if (!empty($accession)) {
-    $barcodeSources['accession'] = [
-        'label' => __('Accession Number'),
-        'value' => $accession,
-    ];
-    $sector = 'museum';
-}
-
-// 7. Object Number from museum_object
-$objectNumber = safeQuery('museum_object', $objectId, 'object_number');
-if (!empty($objectNumber)) {
-    $barcodeSources['object_number'] = [
-        'label' => __('Object Number'),
-        'value' => $objectNumber,
-    ];
+// 6-7. Museum objects. museum_object never existed and museum_metadata has no
+// accession or object number columns: the object number is the identifier
+// (source 1). A museum_metadata row marks the record as a museum object.
+try {
+    if (DB::table('museum_metadata')->where('object_id', $objectId)->exists()) {
+        $sector = 'museum';
+    }
+} catch (\Exception $e) {
+    \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
 }
 
 // 8. Title as last option

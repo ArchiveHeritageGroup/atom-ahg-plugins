@@ -379,10 +379,7 @@ PROMPT;
     private function getSetting(string $key, string $default = ''): string
     {
         try {
-            $row = DB::table('ahg_settings')
-                ->where('setting_key', $key)
-                ->first();
-            return $row->setting_value ?? $default;
+            return \AtomExtensions\Services\AhgSettingsService::get($key) ?? $default;
         } catch (\Exception $e) {
             return $default;
         }

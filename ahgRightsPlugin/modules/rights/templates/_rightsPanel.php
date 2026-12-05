@@ -11,23 +11,25 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 // Initialize service
-if (!class_exists('RightsService')) {
-    require_once sfConfig::get('sf_plugins_dir') . '/ahgRightsPlugin/lib/Service/RightsService.php';
+if (!class_exists(\Plugins\ahgRightsPlugin\Services\RightsService::class)) {
+    require_once dirname(__DIR__, 3) . '/lib/Services/RightsService.php';
 }
 
-$rightsService = RightsService::getInstance();
+$rightsService = \Plugins\ahgRightsPlugin\Services\RightsService::getInstance();
 $sf_user = sfContext::getInstance()->getUser();
 $canEdit = $sf_user->isAdministrator() || $sf_user->hasCredential('editor');
 
 // Get all rights data
 $objectId = $resource->id;
-$rights = $rightsService->getRightsForObject($objectId);
+$rights = $rightsService->getRightsForObjectAsArrays($objectId);
 $embargo = $rightsService->getEmbargo($objectId);
-$tkLabels = $rightsService->getTkLabelsForObject($objectId);
+$embargo = $embargo ? (array) $embargo : null;
+$tkLabels = array_map(fn ($l) => (array) $l, $rightsService->getTkLabelsForObject($objectId)->all());
 $orphanWork = $rightsService->getOrphanWork($objectId);
+$orphanWork = $orphanWork ? (array) $orphanWork : null;
 
 // Check if user has access
-$accessCheck = $rightsService->checkAccess($objectId, 'information_object', $sf_user->getAttribute('user_id'));
+$accessCheck = $rightsService->checkAccess($objectId, $sf_user->getAttribute('user_id') ? (int) $sf_user->getAttribute('user_id') : null);
 ?>
 
 <section id="rightsArea" class="card mb-3">
@@ -49,7 +51,7 @@ $accessCheck = $rightsService->checkAccess($objectId, 'information_object', $sf_
                 <i class="fas fa-exclamation-triangle me-2"></i>
                 <strong><?php echo __('Access Restricted'); ?></strong>
                 <ul class="mb-0 mt-2">
-                    <?php foreach ($accessCheck['restrictions'] as $restriction): ?>
+                    <?php foreach ($accessCheck['messages'] as $restriction): ?>
                         <li><?php echo esc_entities($restriction); ?></li>
                     <?php endforeach; ?>
                 </ul>
@@ -105,7 +107,7 @@ $accessCheck = $rightsService->checkAccess($objectId, 'information_object', $sf_
                     <?php foreach ($tkLabels as $label): ?>
                         <span class="badge" data-ahg-style="background-color: <?php echo esc_entities($label['color'] ?? '#666'); ?>; font-size: 0.9em;" 
                               data-bs-toggle="tooltip" title="<?php echo esc_entities($label['description'] ?? ''); ?>">
-                            <?php if ($label['icon_url']): ?>
+                            <?php if (!empty($label['icon_url'])): ?>
                                 <img src="<?php echo esc_entities($label['icon_url']); ?>" alt="" data-ahg-style="height: 16px; margin-right: 4px;">
                             <?php endif; ?>
                             <?php echo esc_entities($label['name']); ?>

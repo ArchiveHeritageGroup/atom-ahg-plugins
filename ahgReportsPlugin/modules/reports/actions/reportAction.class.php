@@ -468,120 +468,127 @@ class reportsreportAction extends AhgController
     
     protected function reportSearchAnalytics()
     {
-        $hasSearchLog = $this->db->getSchemaBuilder()->hasTable('search_log');
-        
-        if ($hasSearchLog) {
-            $query = $this->db->table('search_log')
+        // search_log never existed; searches are logged to search_history
+        // (ahgSemanticSearchPlugin), which is optional here.
+        if ($this->db->getSchemaBuilder()->hasTable('search_history')) {
+            $query = $this->db->table('search_history')
                 ->select(
-                    'query',
+                    'search_query as query',
                     $this->db->raw('COUNT(*) as search_count'),
-                    $this->db->raw('AVG(results_count) as avg_results')
+                    $this->db->raw('AVG(result_count) as avg_results')
                 )
-                ->groupBy('query')
+                ->groupBy('search_query')
                 ->orderBy('search_count', 'desc');
-            
+
             if (!empty($this->filters['date_from'])) {
                 $query->where('created_at', '>=', $this->filters['date_from']);
             }
             if (!empty($this->filters['date_to'])) {
                 $query->where('created_at', '<=', $this->filters['date_to'] . ' 23:59:59');
             }
-            
+
             $this->results = $query->limit(100)->get()->toArray();
         } else {
             $this->results = [];
         }
     }
-    
+
     // =========================================================================
     // RESEARCHER REPORTS
+    // researcher / reading_room / reading_room_visit / material_request never
+    // existed; the reading room data lives in the research_* tables
+    // (ahgResearchPlugin), which are optional here.
     // =========================================================================
-    
+
     protected function reportResearcherRegistrations()
     {
-        $query = $this->db->table('researcher as r')
-            ->join('user as u', 'r.user_id', '=', 'u.id')
+        if (!$this->db->getSchemaBuilder()->hasTable('research_researcher')) {
+            $this->results = [];
+
+            return;
+        }
+
+        $query = $this->db->table('research_researcher as r')
+            ->leftJoin('user as u', 'r.user_id', '=', 'u.id')
             ->select(
                 'r.id',
                 'u.username',
-                'u.email',
+                'r.email',
                 'r.created_at',
                 'r.status'
             )
             ->orderBy('r.created_at', 'desc');
-        
+
         if (!empty($this->filters['date_from'])) {
             $query->where('r.created_at', '>=', $this->filters['date_from']);
         }
         if (!empty($this->filters['date_to'])) {
             $query->where('r.created_at', '<=', $this->filters['date_to'] . ' 23:59:59');
         }
-        
-        // Check if researcher table exists
-        if ($this->db->getSchemaBuilder()->hasTable('researcher')) {
-            $this->paginateQuery($query);
-        } else {
-            $this->results = [];
-        }
+
+        $this->paginateQuery($query);
     }
-    
+
     protected function reportResearcherActivity()
     {
-        if ($this->db->getSchemaBuilder()->hasTable('researcher')) {
-            $query = $this->db->table('researcher as r')
-                ->join('user as u', 'r.user_id', '=', 'u.id')
-                ->leftJoin('reading_room_visit as v', 'r.id', '=', 'v.researcher_id')
+        if ($this->db->getSchemaBuilder()->hasTable('research_researcher')
+            && $this->db->getSchemaBuilder()->hasTable('research_booking')) {
+            $query = $this->db->table('research_researcher as r')
+                ->leftJoin('user as u', 'r.user_id', '=', 'u.id')
+                ->leftJoin('research_booking as v', 'r.id', '=', 'v.researcher_id')
                 ->select(
                     'r.id',
                     'u.username',
-                    'u.email',
+                    'r.email',
                     $this->db->raw('COUNT(v.id) as visit_count'),
-                    $this->db->raw('MAX(v.visit_date) as last_visit')
+                    $this->db->raw('MAX(v.booking_date) as last_visit')
                 )
-                ->groupBy('r.id', 'u.username', 'u.email')
+                ->groupBy('r.id', 'u.username', 'r.email')
                 ->orderBy('visit_count', 'desc');
-            
+
             $this->results = $query->limit(100)->get()->toArray();
         } else {
             $this->results = [];
         }
     }
-    
-    protected function reportReadingRoom()
+
+    // Report code reading_room_usage.
+    protected function reportReadingRoomUsage()
     {
-        if ($this->db->getSchemaBuilder()->hasTable('reading_room_visit')) {
-            $query = $this->db->table('reading_room_visit as v')
-                ->leftJoin('researcher as r', 'v.researcher_id', '=', 'r.id')
+        if ($this->db->getSchemaBuilder()->hasTable('research_booking')) {
+            $query = $this->db->table('research_booking as v')
+                ->leftJoin('research_researcher as r', 'v.researcher_id', '=', 'r.id')
                 ->leftJoin('user as u', 'r.user_id', '=', 'u.id')
-                ->leftJoin('reading_room as rr', 'v.reading_room_id', '=', 'rr.id')
+                ->leftJoin('research_reading_room as rr', 'v.reading_room_id', '=', 'rr.id')
                 ->select(
                     'v.id',
                     'u.username as researcher',
                     'rr.name as reading_room',
-                    'v.visit_date',
+                    'v.booking_date as visit_date',
                     'v.purpose',
-                    'v.materials_consulted'
+                    'v.status'
                 )
-                ->orderBy('v.visit_date', 'desc');
-            
+                ->orderBy('v.booking_date', 'desc');
+
             if (!empty($this->filters['date_from'])) {
-                $query->where('v.visit_date', '>=', $this->filters['date_from']);
+                $query->where('v.booking_date', '>=', $this->filters['date_from']);
             }
             if (!empty($this->filters['date_to'])) {
-                $query->where('v.visit_date', '<=', $this->filters['date_to']);
+                $query->where('v.booking_date', '<=', $this->filters['date_to']);
             }
-            
+
             $this->paginateQuery($query);
         } else {
             $this->results = [];
         }
     }
-    
+
     protected function reportMaterialRequests()
     {
-        if ($this->db->getSchemaBuilder()->hasTable('material_request')) {
-            $query = $this->db->table('material_request as mr')
-                ->leftJoin('researcher as r', 'mr.researcher_id', '=', 'r.id')
+        if ($this->db->getSchemaBuilder()->hasTable('research_material_request')) {
+            $query = $this->db->table('research_material_request as mr')
+                ->leftJoin('research_booking as b', 'mr.booking_id', '=', 'b.id')
+                ->leftJoin('research_researcher as r', 'b.researcher_id', '=', 'r.id')
                 ->leftJoin('user as u', 'r.user_id', '=', 'u.id')
                 ->leftJoin('information_object_i18n as i18n', function($join) {
                     $join->on('mr.object_id', '=', 'i18n.id')
@@ -591,22 +598,22 @@ class reportsreportAction extends AhgController
                     'mr.id',
                     'u.username as researcher',
                     'i18n.title as material',
-                    'mr.request_date',
+                    'mr.created_at as request_date',
                     'mr.status',
                     'mr.notes'
                 )
-                ->orderBy('mr.request_date', 'desc');
-            
+                ->orderBy('mr.created_at', 'desc');
+
             if (!empty($this->filters['status'])) {
                 $query->where('mr.status', $this->filters['status']);
             }
-            
+
             $this->paginateQuery($query);
         } else {
             $this->results = [];
         }
     }
-    
+
     // =========================================================================
     // PRESERVATION REPORTS
     // =========================================================================
@@ -638,8 +645,10 @@ class reportsreportAction extends AhgController
     
     protected function reportConservationActions()
     {
-        if ($this->db->getSchemaBuilder()->hasTable('conservation_treatment')) {
-            $query = $this->db->table('conservation_treatment as ct')
+        // conservation_treatment never existed; treatments are recorded in
+        // spectrum_conservation_treatment (ahgSpectrumPlugin), optional here.
+        if ($this->db->getSchemaBuilder()->hasTable('spectrum_conservation_treatment')) {
+            $query = $this->db->table('spectrum_conservation_treatment as ct')
                 ->leftJoin('information_object_i18n as i18n', function($join) {
                     $join->on('ct.object_id', '=', 'i18n.id')
                          ->where('i18n.culture', '=', 'en');
@@ -650,7 +659,7 @@ class reportsreportAction extends AhgController
                     'ct.treatment_type',
                     'ct.treatment_date',
                     'ct.conservator',
-                    'ct.status'
+                    'ct.outcome as status'
                 )
                 ->orderBy('ct.treatment_date', 'desc');
             

@@ -269,10 +269,8 @@ class shareLinkActions extends sfActions
     private function readShareLinkSetting(string $key, int $fallback): int
     {
         try {
-            $row = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
-                ->where('setting_key', $key)
-                ->first();
-            return $row && is_numeric($row->setting_value) ? (int) $row->setting_value : $fallback;
+            $value = \AtomExtensions\Services\AhgSettingsService::get($key);
+            return is_numeric($value) ? (int) $value : $fallback;
         } catch (\Throwable $e) {
             return $fallback;
         }
