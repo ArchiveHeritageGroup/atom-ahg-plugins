@@ -216,15 +216,9 @@ if (!$this->getUser()->isAuthenticated() || !$this->getUser()->isAdministrator()
      */
     public function executeClearQueue($request)
     {
-        if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-            DB::table('media_processing_queue')
-                ->whereIn('status', ['completed', 'failed'])
-                ->delete();
-        } else {
-            $conn = \Propel::getConnection();
-            $stmt = $conn->prepare("DELETE FROM media_processing_queue WHERE status IN ('completed', 'failed')");
-            $stmt->execute();
-        }
+        DB::table('media_processing_queue')
+            ->whereIn('status', ['completed', 'failed'])
+            ->delete();
 
         $this->getUser()->setFlash('notice', 'Queue cleared.');
         $this->redirect(['module' => 'mediaSettings', 'action' => 'queue']);

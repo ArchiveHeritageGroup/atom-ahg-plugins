@@ -207,7 +207,7 @@ class IiifAuthService
         $ttl = $service->token_ttl ?? 3600;
         $expiresAt = date('Y-m-d H:i:s', time() + $ttl);
 
-        DB::table('iiif_auth_token')->insert([
+        $tokenId = DB::table('iiif_auth_token')->insertGetId([
             'token_hash' => $tokenHash,
             'user_id' => $userId,
             'service_id' => $service->id,
@@ -216,8 +216,6 @@ class IiifAuthService
             'user_agent' => substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500),
             'expires_at' => $expiresAt,
         ]);
-
-        $tokenId = DB::getPdo()->lastInsertId();
         $this->logAccess(null, $userId, (int)$tokenId, 'token_grant', ['service' => $service->name]);
         $this->setTokenCookie($token, $ttl);
 
@@ -605,7 +603,7 @@ class IiifAuthService
         $ttl = $service->token_ttl ?? 3600;
         $expiresAt = date('Y-m-d H:i:s', time() + $ttl);
 
-        DB::table('iiif_auth_token')->insert([
+        $tokenId = DB::table('iiif_auth_token')->insertGetId([
             'token_hash' => $tokenHash,
             'user_id' => $userId,
             'service_id' => $service->id,
@@ -614,8 +612,6 @@ class IiifAuthService
             'user_agent' => substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500),
             'expires_at' => $expiresAt,
         ]);
-
-        $tokenId = DB::getPdo()->lastInsertId();
         $this->logAccess(null, $userId, (int) $tokenId, 'token2_grant', ['service' => $service->name]);
 
         // Auth 2.0: also set cookie for backward compat with Auth 1.0 clients

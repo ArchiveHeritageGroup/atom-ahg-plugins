@@ -367,8 +367,7 @@ class AccessionCommitHandler
     {
         // Check if accession_v2 table exists
         try {
-            $exists = DB::select("SHOW TABLES LIKE 'accession_v2'");
-            if (empty($exists)) {
+            if (!DB::schema()->hasTable('accession_v2')) {
                 return;
             }
         } catch (\Throwable $e) {
@@ -402,8 +401,7 @@ class AccessionCommitHandler
         // Container info
         if (!empty($data['containerType']) || !empty($data['containerLabel']) || !empty($data['containerBarcode'])) {
             try {
-                $exists = DB::select("SHOW TABLES LIKE 'accession_container'");
-                if (!empty($exists)) {
+                if (DB::schema()->hasTable('accession_container')) {
                     DB::table('accession_container')->insert([
                         'accession_id' => $accessionId,
                         'container_type' => $data['containerType'] ?? null,

@@ -187,30 +187,26 @@ class iiifContentActions extends sfActions
     {
         $this->forward404Unless($this->getUser()->isAuthenticated());
 
-        $pdo = $this->getContentStateService()->getPdo();
+        \AhgCore\Core\AhgDb::init();
+        $db = \Illuminate\Database\Capsule\Manager::class;
 
         // Recent saved views (last 100)
-        $stmt = $pdo->query("
-            SELECT v.id, v.token, v.click_count, v.expires_at, v.created_at,
-                   v.object_id,
-                   sl.slug, ioi.title
-            FROM `iiif_saved_view` v
-            LEFT JOIN `slug` sl ON sl.object_id = v.object_id
-            LEFT JOIN `information_object_i18n` ioi ON ioi.id = v.object_id AND ioi.culture = 'en'
-            ORDER BY v.created_at DESC
-            LIMIT 100
-        ");
-        $this->savedViews = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $this->savedViews = $db::table('iiif_saved_view as v')
+            ->leftJoin('slug as sl', 'sl.object_id', '=', 'v.object_id')
+            ->leftJoin('information_object_i18n as ioi', function ($join) {
+                $join->on('ioi.id', '=', 'v.object_id')->where('ioi.culture', '=', 'en');
+            })
+            ->orderByDesc('v.created_at')
+            ->limit(100)
+            ->select('v.id', 'v.token', 'v.click_count', 'v.expires_at', 'v.created_at', 'v.object_id', 'sl.slug', 'ioi.title')
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all();
 
         // Summary stats
-        $statsStmt = $pdo->query("
-            SELECT
-                COUNT(*) AS total_views,
-                SUM(click_count) AS total_clicks,
-                COUNT(CASE WHEN expires_at > NOW() THEN 1 END) AS active_views
-            FROM `iiif_saved_view`
-        ");
-        $this->stats = $statsStmt->fetch(PDO::FETCH_ASSOC);
+        $this->stats = (array) $db::table('iiif_saved_view')
+            ->selectRaw('COUNT(*) AS total_views, SUM(click_count) AS total_clicks, COUNT(CASE WHEN expires_at > NOW() THEN 1 END) AS active_views')
+            ->first();
     }
 
     // -------------------------------------------------------------------------
@@ -236,9 +232,8 @@ class iiifContentActions extends sfActions
             return '/iiif/viewer/' . (int) $m[1];
         }
         $slug = preg_match('#/iiif/(?:v3/)?manifest/([^/?\#]+)#', $manifestId, $m) ? $m[1] : basename($manifestId);
-        $stmt = $this->getContentStateService()->getPdo()->prepare('SELECT object_id FROM `slug` WHERE slug = :slug LIMIT 1');
-        $stmt->execute([':slug' => $slug]);
-        $id = $stmt->fetchColumn();
+        \AhgCore\Core\AhgDb::init();
+        $id = \Illuminate\Database\Capsule\Manager::table('slug')->where('slug', $slug)->value('object_id');
 
         return $id ? '/iiif/viewer/' . (int) $id : null;
     }

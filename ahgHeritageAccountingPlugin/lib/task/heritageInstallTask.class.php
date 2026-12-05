@@ -57,13 +57,12 @@ EOF;
 
         try {
             $sql = file_get_contents($coreFile);
-            $pdo = \Illuminate\Database\Capsule\Manager::connection()->getPdo();
 
             // Split SQL into statements and execute each
             $statements = array_filter(array_map('trim', explode(';', $sql)));
             foreach ($statements as $statement) {
                 if (!empty($statement) && !preg_match('/^--/', $statement)) {
-                    $pdo->exec($statement);
+                    \Illuminate\Database\Capsule\Manager::unprepared($statement);
                 }
             }
             $this->logSection('install', 'Core schema installed successfully', null, 'INFO');

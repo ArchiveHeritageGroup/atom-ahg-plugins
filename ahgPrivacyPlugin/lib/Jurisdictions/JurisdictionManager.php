@@ -105,8 +105,7 @@ class JurisdictionManager
             $sql = file_get_contents($sqlFile);
 
             // Execute SQL statements
-            $pdo = DB::connection()->getPdo();
-            $pdo->exec($sql);
+            DB::unprepared($sql);
 
             // Get counts for installed items
             $lawfulBasesCount = DB::table('privacy_lawful_basis')

@@ -272,26 +272,21 @@ class ContentStateService
      */
     protected function lookupShortToken(string $token): ?array
     {
-        $pdo = $this->getPdo();
+        \AhgCore\Core\AhgDb::init();
+        $db = \Illuminate\Database\Capsule\Manager::table('iiif_saved_view')->where('token', $token);
 
-        // Increment click count atomically
-        $select = $pdo->prepare("
-            SELECT `state_json` FROM `iiif_saved_view`
-            WHERE `token` = :token AND `expires_at` > NOW()
-            LIMIT 1
-        ");
-        $select->execute([':token' => $token]);
-        $row = $select->fetch(PDO::FETCH_ASSOC);
+        $stateJson = (clone $db)
+            ->where('expires_at', '>', \Illuminate\Database\Capsule\Manager::raw('NOW()'))
+            ->value('state_json');
 
-        if (!$row) {
+        if (null === $stateJson) {
             return null;
         }
 
         // Increment click count (fire-and-forget)
-        $pdo->prepare("UPDATE `iiif_saved_view` SET `click_count` = `click_count` + 1 WHERE `token` = :token")
-            ->execute([':token' => $token]);
+        $db->increment('click_count');
 
-        return json_decode($row['state_json'], true) ?: null;
+        return json_decode($stateJson, true) ?: null;
     }
 
     /**

@@ -808,16 +808,8 @@ class researchActions extends AhgController
             }
             
             if ($action === 'delete') {
-                if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                    DB::table('research_collection_item')->where('collection_id', $id)->delete();
-                    DB::table('research_collection')->where('id', $id)->delete();
-                } else {
-                    $conn = \Propel::getConnection();
-                    $stmt = $conn->prepare('DELETE FROM research_collection_item WHERE collection_id = ?');
-                    $stmt->execute([$id]);
-                    $stmt = $conn->prepare('DELETE FROM research_collection WHERE id = ?');
-                    $stmt->execute([$id]);
-                }
+                DB::table('research_collection_item')->where('collection_id', $id)->delete();
+                DB::table('research_collection')->where('id', $id)->delete();
                 $this->getUser()->setFlash('success', 'Collection deleted');
                 $this->redirect('research/collections');
             }
@@ -851,7 +843,7 @@ class researchActions extends AhgController
                 $contentFormat = $request->getParameter('content_format', 'text');
                 $validEntityTypes = ['information_object', 'actor', 'repository', 'accession', 'term'];
                 if ($content) {
-                    DB::table('research_annotation')->insert([
+                    $newId = DB::table('research_annotation')->insertGetId([
                         'researcher_id' => $this->researcher->id,
                         'object_id' => $objectId,
                         'entity_type' => in_array($entityType, $validEntityTypes) ? $entityType : 'information_object',
@@ -863,7 +855,6 @@ class researchActions extends AhgController
                         'visibility' => in_array($visibility, ['private', 'shared', 'public']) ? $visibility : 'private',
                         'created_at' => date('Y-m-d H:i:s'),
                     ]);
-                    $newId = DB::getPdo()->lastInsertId();
                     $this->getUser()->setFlash('success', 'Note created');
 
                     // Auto-journal: annotation created
@@ -1402,13 +1393,7 @@ class researchActions extends AhgController
                 'password_hash' => $passwordHash,
                 'salt' => $salt,
             ]);
-            if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                DB::table('research_password_reset')->where('user_id', $reset->user_id)->delete();
-            } else {
-                $conn = \Propel::getConnection();
-                $stmt = $conn->prepare('DELETE FROM research_password_reset WHERE user_id = ?');
-                $stmt->execute([$reset->user_id]);
-            }
+            DB::table('research_password_reset')->where('user_id', $reset->user_id)->delete();
             $this->getUser()->setFlash('success', 'Password updated. You can now log in.');
             $this->redirect('user/login');
         }
@@ -1555,13 +1540,7 @@ class researchActions extends AhgController
         ]);
         
         // Delete from main table
-        if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-            DB::table('research_researcher')->where('id', $id)->delete();
-        } else {
-            $conn = \Propel::getConnection();
-            $stmt = $conn->prepare('DELETE FROM research_researcher WHERE id = ?');
-            $stmt->execute([$id]);
-        }
+        DB::table('research_researcher')->where('id', $id)->delete();
 
         // Deactivate the user account
         DB::table('user')->where('id', $researcher->user_id)->update(['active' => 0]);
@@ -2979,16 +2958,10 @@ class researchActions extends AhgController
         // Handle remove collaborator
         if ($request->isMethod('post') && $request->getParameter('form_action') === 'remove') {
             $collaboratorId = (int) $request->getParameter('collaborator_id');
-            if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                DB::table('research_project_collaborator')
-                    ->where('id', $collaboratorId)
-                    ->where('project_id', $projectId)
-                    ->delete();
-            } else {
-                $conn = \Propel::getConnection();
-                $stmt = $conn->prepare('DELETE FROM research_project_collaborator WHERE id = ? AND project_id = ?');
-                $stmt->execute([$collaboratorId, $projectId]);
-            }
+            DB::table('research_project_collaborator')
+                ->where('id', $collaboratorId)
+                ->where('project_id', $projectId)
+                ->delete();
             $this->getUser()->setFlash('success', 'Collaborator removed');
             $this->redirect('research/projectCollaborators?id=' . $projectId);
         }
@@ -3545,31 +3518,17 @@ class researchActions extends AhgController
 
             if ($action === 'remove_entry') {
                 $entryId = (int) $request->getParameter('entry_id');
-                if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                    DB::table('research_bibliography_entry')
-                        ->where('id', $entryId)
-                        ->where('bibliography_id', $bibliographyId)
-                        ->delete();
-                } else {
-                    $conn = \Propel::getConnection();
-                    $stmt = $conn->prepare('DELETE FROM research_bibliography_entry WHERE id = ? AND bibliography_id = ?');
-                    $stmt->execute([$entryId, $bibliographyId]);
-                }
+                DB::table('research_bibliography_entry')
+                    ->where('id', $entryId)
+                    ->where('bibliography_id', $bibliographyId)
+                    ->delete();
                 $this->getUser()->setFlash('success', 'Entry removed');
                 $this->redirect('research/viewBibliography?id=' . $bibliographyId);
             }
 
             if ($action === 'delete') {
-                if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                    DB::table('research_bibliography_entry')->where('bibliography_id', $bibliographyId)->delete();
-                    DB::table('research_bibliography')->where('id', $bibliographyId)->delete();
-                } else {
-                    $conn = \Propel::getConnection();
-                    $stmt = $conn->prepare('DELETE FROM research_bibliography_entry WHERE bibliography_id = ?');
-                    $stmt->execute([$bibliographyId]);
-                    $stmt = $conn->prepare('DELETE FROM research_bibliography WHERE id = ?');
-                    $stmt->execute([$bibliographyId]);
-                }
+                DB::table('research_bibliography_entry')->where('bibliography_id', $bibliographyId)->delete();
+                DB::table('research_bibliography')->where('id', $bibliographyId)->delete();
                 $this->getUser()->setFlash('success', 'Bibliography deleted');
                 $this->redirect('research/bibliographies');
             }
