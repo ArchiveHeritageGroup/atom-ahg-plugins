@@ -83,7 +83,7 @@ class SettingsOaiAction extends AhgController
             'oai_authentication_enabled' => (isset($oaiAuthenticationEnabled)) ? intval($oaiAuthenticationEnabled->getValue(['sourceCulture' => true])) : 1,
             'oai_repository_code' => (isset($oaiRepositoryCode)) ? $oaiRepositoryCode->getValue(['sourceCulture' => true]) : null,
             'oai_repository_identifier' => $oaiRepositoryIdentifier,
-            'oai_admin_emails' => $oaiAdminEmails,
+            'oai_admin_emails' => (isset($oaiAdminEmails)) ? $oaiAdminEmails->getValue(['sourceCulture' => true]) : null,
             'sample_oai_identifier' => $sampleOaiIdentifier,
             'resumption_token_limit' => (isset($resumptionTokenLimit)) ? $resumptionTokenLimit->getValue(['sourceCulture' => true]) : null,
             'oai_additional_sets_enabled' => (isset($oaiAdditionalSetsEnabled)) ? intval($oaiAdditionalSetsEnabled->getValue(['sourceCulture' => true])) : 0,

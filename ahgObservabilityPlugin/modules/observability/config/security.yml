@@ -1,0 +1,10 @@
+# /metrics is for monitoring tools, not people: it is outside the AtoM login on
+# purpose and checks its own bearer token (obs_token) or IP allow-list
+# (obs_allowed_ips), denying everything when neither is set. See metricsAction.
+metrics:
+  is_secure: false
+
+# Anything else in this module is for administrators.
+all:
+  is_secure:   true
+  credentials: [[ administrator ]]

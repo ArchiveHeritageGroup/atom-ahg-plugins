@@ -1382,6 +1382,9 @@ document.querySelectorAll('.transform-select')?.forEach(function(sel) {
   </div>
 </div>
 
+<?php // The Digital objects help button opens this modal; it was never included (audit, Dec 2026). ?>
+<?php include_partial('dataMigration/digitalObjectHelp') ?>
+
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 // Path transformation logic
 document.getElementById('transformType')?.addEventListener('change', function() {
