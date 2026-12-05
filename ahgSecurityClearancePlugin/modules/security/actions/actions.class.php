@@ -8,7 +8,7 @@ class securityActions extends AhgController
     public function executeAccessRequests($request)
     {
         // Check admin permissions
-        if (!$this->getUser()->isAuthenticated()) {
+        if (!$this->getUser()->isAdministrator()) {
             $this->forward('admin', 'secure');
         }
         
@@ -79,7 +79,7 @@ class securityActions extends AhgController
             $this->forward404();
         }
         
-        if (!$this->getUser()->isAuthenticated()) {
+        if (!$this->getUser()->isAdministrator()) {
             $this->forward('admin', 'secure');
         }
         
@@ -124,7 +124,7 @@ class securityActions extends AhgController
             $this->forward404();
         }
         
-        if (!$this->getUser()->isAuthenticated()) {
+        if (!$this->getUser()->isAdministrator()) {
             $this->forward('admin', 'secure');
         }
         
@@ -163,7 +163,7 @@ class securityActions extends AhgController
     
     public function executeViewRequest($request)
     {
-        if (!$this->getUser()->isAuthenticated()) {
+        if (!$this->getUser()->isAdministrator()) {
             $this->forward('admin', 'secure');
         }
         

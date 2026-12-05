@@ -114,14 +114,14 @@ $metaRows = array_filter($metaRows, fn ($v) => $v !== '' && $v !== null);
                 <?php endif ?>
                 <?php if ($model->auto_rotate): ?>auto-rotate<?php endif ?>
                 rotation-per-second="<?php echo $model->rotation_speed ?>deg"
-                camera-orbit="<?php echo $model->camera_orbit ?>"
-                field-of-view="<?php echo $model->field_of_view ?>"
+                camera-orbit="<?php echo esc_entities($model->camera_orbit) ?>"
+                field-of-view="<?php echo esc_entities($model->field_of_view) ?>"
                 exposure="<?php echo $model->exposure ?>"
                 shadow-intensity="<?php echo $model->shadow_intensity ?>"
                 shadow-softness="<?php echo $model->shadow_softness ?>"
-                <?php if ($model->environment_image): ?>environment-image="/uploads/<?php echo $model->environment_image ?>"<?php endif ?>
-                <?php if ($model->skybox_image): ?>skybox-image="/uploads/<?php echo $model->skybox_image ?>"<?php endif ?>
-                data-ahg-style="width: 100%; height: 100%; background-color: <?php echo $model->background_color ?>;"
+                <?php if ($model->environment_image): ?>environment-image="/uploads/<?php echo esc_entities($model->environment_image) ?>"<?php endif ?>
+                <?php if ($model->skybox_image): ?>skybox-image="/uploads/<?php echo esc_entities($model->skybox_image) ?>"<?php endif ?>
+                data-ahg-style="width: 100%; height: 100%; background-color: <?php echo esc_entities($model->background_color) ?>;"
             >
                 <!-- Hotspots -->
                 <?php foreach ($hotspots as $hotspot): ?>
@@ -129,8 +129,8 @@ $metaRows = array_filter($metaRows, fn ($v) => $v !== '' && $v !== null);
                         slot="hotspot-<?php echo $hotspot->id ?>"
                         data-position="<?php echo $hotspot->position_x ?>m <?php echo $hotspot->position_y ?>m <?php echo $hotspot->position_z ?>m"
                         data-normal="<?php echo $hotspot->normal_x ?>m <?php echo $hotspot->normal_y ?>m <?php echo $hotspot->normal_z ?>m"
-                        data-type="<?php echo $hotspot->hotspot_type ?>"
-                        data-ahg-style="--hotspot-color: <?php echo $hotspot->color ?>;">
+                        data-type="<?php echo esc_entities($hotspot->hotspot_type) ?>"
+                        data-ahg-style="--hotspot-color: <?php echo esc_entities($hotspot->color) ?>;">
                     <div class="hotspot-annotation">
                         <?php if ($hotspot->title): ?>
                         <strong><?php echo esc_entities($hotspot->title) ?></strong>
@@ -138,8 +138,8 @@ $metaRows = array_filter($metaRows, fn ($v) => $v !== '' && $v !== null);
                         <?php if ($hotspot->description): ?>
                         <p><?php echo esc_entities($hotspot->description) ?></p>
                         <?php endif ?>
-                        <?php if ($hotspot->link_url): ?>
-                        <a href="<?php echo $hotspot->link_url ?>" target="<?php echo $hotspot->link_target ?>" class="btn btn-sm btn-primary mt-1">
+                        <?php if ($hotspot->link_url && preg_match('#^(https?://|/)#i', (string) $hotspot->link_url)): ?>
+                        <a href="<?php echo esc_entities($hotspot->link_url) ?>" target="<?php echo esc_entities($hotspot->link_target) ?>" class="btn btn-sm btn-primary mt-1">
                             <i class="fas fa-external-link-alt"></i> Learn More
                         </a>
                         <?php endif ?>
@@ -243,8 +243,8 @@ $metaRows = array_filter($metaRows, fn ($v) => $v !== '' && $v !== null);
                     <?php foreach ($hotspots as $hotspot): ?>
                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                         <div>
-                            <span class="badge me-2" data-ahg-style="background-color: <?php echo $hotspot->color ?>">
-                                <?php echo ucfirst($hotspot->hotspot_type) ?>
+                            <span class="badge me-2" data-ahg-style="background-color: <?php echo esc_entities($hotspot->color) ?>">
+                                <?php echo esc_entities(ucfirst((string) $hotspot->hotspot_type)) ?>
                             </span>
                             <?php echo esc_entities($hotspot->title ?: 'Untitled') ?>
                         </div>
@@ -425,8 +425,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Reset camera
     document.getElementById('btn-reset').addEventListener('click', function() {
-        viewer.cameraOrbit = '<?php echo $model->camera_orbit ?>';
-        viewer.fieldOfView = '<?php echo $model->field_of_view ?>';
+        viewer.cameraOrbit = <?php echo json_encode((string) $model->camera_orbit, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        viewer.fieldOfView = <?php echo json_encode((string) $model->field_of_view, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     });
     
     // Focus hotspot

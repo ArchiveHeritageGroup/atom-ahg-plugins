@@ -36,6 +36,22 @@ class circulationRenewAction extends AhgController
             $this->redirect(['module' => 'circulation', 'action' => 'index']);
         }
 
+        // Patrons (from the OPAC) may only renew their own loans; staff may renew any.
+        $user = $this->getUser();
+        if (!$user->hasCredential('administrator') && !$user->hasCredential('editor')) {
+            $own = \Illuminate\Database\Capsule\Manager::table('library_checkout as c')
+                ->join('library_copy as cp', 'c.copy_id', '=', 'cp.id')
+                ->join('library_patron as p', 'c.patron_id', '=', 'p.id')
+                ->where('cp.barcode', $itemBarcode)
+                ->where('c.status', 'checked_out')
+                ->where('p.user_id', (int) $user->getAttribute('user_id'))
+                ->exists();
+            if (!$own) {
+                $this->getUser()->setFlash('error', __('You can only renew your own loans.'));
+                $this->redirect(['module' => 'opac', 'action' => 'account']);
+            }
+        }
+
         try {
             if (!class_exists('CirculationService')) {
                 throw new \RuntimeException('CirculationService not available. Please install the circulation tables first.');
@@ -55,6 +71,9 @@ class circulationRenewAction extends AhgController
             $this->getUser()->setFlash('error', __('Renewal error: %1%', ['%1%' => $e->getMessage()]));
         }
 
+        if (!$user->hasCredential('administrator') && !$user->hasCredential('editor')) {
+            $this->redirect(['module' => 'opac', 'action' => 'account']);
+        }
         $redirectParams = ['module' => 'circulation', 'action' => 'index'];
         if (!empty($patronBarcode)) {
             $redirectParams['patron_barcode'] = $patronBarcode;

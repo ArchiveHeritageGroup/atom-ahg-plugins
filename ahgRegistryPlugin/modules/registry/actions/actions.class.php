@@ -5099,6 +5099,8 @@ class registryActions extends AhgController
         if (!$admin) {
             return;
         }
+        // POST only: a link or image could otherwise set a password of the sender's choosing.
+        $this->forward404Unless($request->isMethod('post'));
 
         $db = \Illuminate\Database\Capsule\Manager::class;
         $userId = (int) $request->getParameter('id');
@@ -5109,7 +5111,7 @@ class registryActions extends AhgController
             return;
         }
 
-        $newPassword = $request->getParameter('new_password', '');
+        $newPassword = $request->getPostParameter('new_password', '');
         if (strlen($newPassword) < 6) {
             $this->getUser()->setFlash('error', 'Password must be at least 6 characters.');
             $this->redirect('/registry/admin/users/' . $userId . '/edit');

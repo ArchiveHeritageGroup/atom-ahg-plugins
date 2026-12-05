@@ -35,6 +35,23 @@ class ingestActions extends sfActions
         }
     }
 
+    /**
+     * A SIP/AIP/DIP output folder: administrators only, and only inside the
+     * permitted file roots. Anything else falls back to the ingest work folder ('').
+     * The value came straight from the form, so any user could write packages to
+     * any folder the server can write to, and rollback deleted folders there.
+     */
+    protected function outputPath($path): string
+    {
+        $path = trim((string) $path);
+        if ('' === $path || !$this->getUser()->isAdministrator()) {
+            return '';
+        }
+        $roots = \AtomExtensions\Services\PathGuard::defaultRoots();
+
+        return (string) \AtomExtensions\Services\PathGuard::withinForWrite($path, $roots);
+    }
+
     protected function requireSessionOwner(object $session): void
     {
         if ((int) $session->user_id !== (int) $this->getUser()->getAttribute('user_id')) {
@@ -99,9 +116,9 @@ class ingestActions extends sfActions
                 'output_generate_sip' => $request->getParameter('output_generate_sip', 0),
                 'output_generate_aip' => $request->getParameter('output_generate_aip', 0),
                 'output_generate_dip' => $request->getParameter('output_generate_dip', 0),
-                'output_sip_path' => $request->getParameter('output_sip_path', ''),
-                'output_aip_path' => $request->getParameter('output_aip_path', ''),
-                'output_dip_path' => $request->getParameter('output_dip_path', ''),
+                'output_sip_path' => $this->outputPath($request->getParameter('output_sip_path', '')),
+                'output_aip_path' => $this->outputPath($request->getParameter('output_aip_path', '')),
+                'output_dip_path' => $this->outputPath($request->getParameter('output_dip_path', '')),
                 'derivative_thumbnails' => $request->getParameter('derivative_thumbnails', 1),
                 'derivative_reference' => $request->getParameter('derivative_reference', 1),
                 'derivative_normalize_format' => $request->getParameter('derivative_normalize_format', ''),
@@ -482,6 +499,10 @@ class ingestActions extends sfActions
     public function executeBrowseSharePoint(sfWebRequest $request)
     {
         $this->requireAuth();
+        // Lists sites, drives and files with the tenant's app credentials.
+        if (!$this->getUser()->isAdministrator()) {
+            $this->forward('admin', 'secure');
+        }
         $this->loadSharePointServices();
 
         $tenantId = (int) $request->getParameter('tenant_id');
@@ -1019,6 +1040,7 @@ class ingestActions extends sfActions
             echo json_encode(['error' => 'Session not found']);
             return sfView::NONE;
         }
+        $this->requireSessionOwner($session);
 
         $mappings = $svc->autoMapColumns($id, $session->standard);
 
@@ -1034,6 +1056,9 @@ class ingestActions extends sfActions
         $svc = $this->getIngestService();
 
         $id = (int) $request->getParameter('session_id');
+        $session = $svc->getSession($id);
+        $this->forward404Unless($session);
+        $this->requireSessionOwner($session);
         $svc->extractFileMetadata($id);
 
         $this->getResponse()->setContentType('application/json');
@@ -1049,6 +1074,11 @@ class ingestActions extends sfActions
 
         $jobId = (int) $request->getParameter('job_id');
         $job = $commitSvc->getJobStatus($jobId);
+        if ($job) {
+            $owner = $this->getIngestService()->getSession((int) $job->session_id);
+            $this->forward404Unless($owner);
+            $this->requireSessionOwner($owner);
+        }
 
         // Detect stale/orphaned jobs: running but background process died
         if ($job && $job->status === 'running' && $job->started_at) {
@@ -1091,6 +1121,9 @@ class ingestActions extends sfActions
         $svc = $this->getIngestService();
 
         $id = (int) $request->getParameter('session_id');
+        $session = $svc->getSession($id);
+        $this->forward404Unless($session);
+        $this->requireSessionOwner($session);
         $tree = $svc->buildHierarchyTree($id);
 
         $this->getResponse()->setContentType('application/json');

@@ -66,7 +66,7 @@ class kbartVendorActions extends AhgController
             $this->redirect('@kbart_vendor_index');
         }
 
-        if (!filter_var($feedUrl, FILTER_VALIDATE_URL)) {
+        if (!filter_var($feedUrl, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $feedUrl)) {
             $this->getUser()->setFlash('error', 'Invalid feed URL format.');
             $this->redirect('@kbart_vendor_index');
         }
@@ -114,7 +114,7 @@ class kbartVendorActions extends AhgController
             $this->redirect('@kbart_vendor_index');
         }
 
-        if (!filter_var($feedUrl, FILTER_VALIDATE_URL)) {
+        if (!filter_var($feedUrl, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $feedUrl)) {
             $this->getUser()->setFlash('error', 'Invalid feed URL format.');
             $this->redirect('@kbart_vendor_index');
         }

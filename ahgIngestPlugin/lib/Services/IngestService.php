@@ -1799,7 +1799,7 @@ class IngestService
     {
         foreach ($mappings as $map) {
             if (isset($map['id'])) {
-                DB::table('ingest_mapping')->where('id', $map['id'])->update([
+                DB::table('ingest_mapping')->where('id', $map['id'])->where('session_id', $sessionId)->update([
                     'target_field' => $map['target_field'] ?? null,
                     'is_ignored' => $map['is_ignored'] ?? 0,
                     'default_value' => $map['default_value'] ?? null,
@@ -2024,6 +2024,44 @@ class IngestService
         }
     }
 
+    /**
+     * Resolve a digital object path from a spreadsheet row to a real file inside
+     * this session's own folders: the ingest work folder, extracted ZIPs and any
+     * server directory an administrator registered (already checked by PathGuard).
+     * A relative path is looked up in those folders only, never the web root.
+     * Returns null for anything else.
+     */
+    public static function resolveDigitalObjectPath(int $sessionId, string $path): ?string
+    {
+        $path = trim($path);
+        if ('' === $path || str_contains($path, "\0")) {
+            return null;
+        }
+
+        $dirs = [];
+        foreach (DB::table('ingest_file')->where('session_id', $sessionId)->get() as $f) {
+            if (!empty($f->extracted_path)) {
+                $dirs[] = $f->extracted_path;
+            }
+            if ('directory' === ($f->mime_type ?? '') && !empty($f->stored_path)) {
+                $dirs[] = $f->stored_path;
+            }
+        }
+        $roots = array_merge([self::workDir()], $dirs);
+
+        if (str_starts_with($path, '/')) {
+            return \AtomExtensions\Services\PathGuard::within($path, $roots);
+        }
+        foreach ($dirs as $dir) {
+            $hit = \AtomExtensions\Services\PathGuard::within(rtrim($dir, '/').'/'.$path, $roots);
+            if (null !== $hit) {
+                return $hit;
+            }
+        }
+
+        return null;
+    }
+
     public function extractFileMetadata(int $sessionId): void
     {
         $rows = DB::table('ingest_row')
@@ -2033,23 +2071,10 @@ class IngestService
             ->get();
 
         foreach ($rows as $row) {
-            $filePath = $row->digital_object_path;
-
-            // Try to resolve relative paths from extracted ZIP
-            if (!file_exists($filePath)) {
-                $file = DB::table('ingest_file')
-                    ->where('session_id', $sessionId)
-                    ->whereNotNull('extracted_path')
-                    ->first();
-                if ($file && $file->extracted_path) {
-                    $candidate = $file->extracted_path . '/' . $filePath;
-                    if (file_exists($candidate)) {
-                        $filePath = $candidate;
-                    }
-                }
-            }
-
-            if (!file_exists($filePath)) {
+            // Only files inside this session's upload, ZIP or server folder: the
+            // spreadsheet value was trusted, so any server file could be imported.
+            $filePath = self::resolveDigitalObjectPath($sessionId, (string) $row->digital_object_path);
+            if (null === $filePath || !is_file($filePath)) {
                 continue;
             }
 
@@ -2062,6 +2087,7 @@ class IngestService
             $checksum = hash_file('sha256', $filePath);
 
             DB::table('ingest_row')->where('id', $row->id)->update([
+                'digital_object_path' => $filePath,
                 'metadata_extracted' => $metadata ? json_encode($metadata) : null,
                 'checksum_sha256' => $checksum,
                 'digital_object_matched' => 1,

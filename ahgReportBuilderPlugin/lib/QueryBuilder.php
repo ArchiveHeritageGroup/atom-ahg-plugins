@@ -21,7 +21,14 @@ class QueryBuilder
         'LOAD', 'INTO OUTFILE', 'INTO DUMPFILE',
         'SET', 'CALL', 'HANDLER', 'DO', 'LOCK', 'UNLOCK',
         'PREPARE', 'EXECUTE', 'DEALLOCATE',
+        'LOAD_FILE', 'SLEEP', 'BENCHMARK', 'SYS_EXEC', 'SYS_EVAL',
     ];
+
+    /** Tables a report may never read, joined or not: accounts, keys, settings. */
+    private const DENIED_TABLE = '/^(user|ahg_settings|setting|setting_i18n|mysql\..*|information_schema\..*|performance_schema\..*|sys\..*)$|api_?key|token|secret|session|oauth|credential|password/i';
+
+    /** Columns a report may never read or filter on. */
+    private const DENIED_COLUMN = '/password|salt|secret|token|api_?key|private_key|credential/i';
 
     /**
      * Prefix-to-sector mapping for auto-grouping all database tables.
@@ -161,6 +168,18 @@ class QueryBuilder
 
         $query = DB::table($table);
 
+        // Joined tables, and every column named anywhere in the config, are checked
+        // too: only the base table used to be, so a join to `user` read password hashes.
+        $tables = [$table];
+        foreach ((array) ($config['joins'] ?? []) as $join) {
+            if (!empty($join['table'])) {
+                $tables[] = $this->checkTable((string) $join['table']);
+                if (preg_match('/\s+as\s+([A-Za-z0-9_]+)$/i', trim((string) $join['table']), $alias)) {
+                    $tables[] = $alias[1];
+                }
+            }
+        }
+
         // Apply joins
         if (!empty($config['joins'])) {
             foreach ($config['joins'] as $join) {
@@ -172,6 +191,11 @@ class QueryBuilder
 
                 if (!$joinTable || !$first || !$second) {
                     continue;
+                }
+                $this->checkColumn((string) $first, $tables);
+                $this->checkColumn((string) $second, $tables);
+                if (!in_array($operator, ['=', '<', '>', '<=', '>=', '<>', '!='], true)) {
+                    throw new \InvalidArgumentException('Join operator not permitted');
                 }
 
                 switch ($type) {
@@ -190,6 +214,9 @@ class QueryBuilder
 
         // Select columns
         if (!empty($config['columns'])) {
+            foreach ((array) $config['columns'] as $col) {
+                $this->checkColumn((string) $col, $tables);
+            }
             $query->select($config['columns']);
         }
 
@@ -203,6 +230,7 @@ class QueryBuilder
                 if (!$column) {
                     continue;
                 }
+                $this->checkColumn((string) $column, $tables);
 
                 if ($operator === 'IS NULL') {
                     $query->whereNull($column);
@@ -222,6 +250,9 @@ class QueryBuilder
 
         // Apply groupBy
         if (!empty($config['groupBy'])) {
+            foreach ((array) $config['groupBy'] as $col) {
+                $this->checkColumn((string) $col, $tables);
+            }
             $query->groupBy($config['groupBy']);
         }
 
@@ -229,8 +260,9 @@ class QueryBuilder
         if (!empty($config['orderBy'])) {
             foreach ($config['orderBy'] as $order) {
                 $column = $order['column'] ?? null;
-                $direction = $order['direction'] ?? 'asc';
+                $direction = 'desc' === strtolower((string) ($order['direction'] ?? 'asc')) ? 'desc' : 'asc';
                 if ($column) {
+                    $this->checkColumn((string) $column, $tables);
                     $query->orderBy($column, $direction);
                 }
             }
@@ -241,6 +273,30 @@ class QueryBuilder
         $query->limit($limit);
 
         return $query->get()->toArray();
+    }
+
+    /** A joined table must be a plain name and not an account, key or settings table. */
+    private function checkTable(string $table): string
+    {
+        $name = preg_replace('/\s+as\s+[A-Za-z0-9_]+$/i', '', trim($table));
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $name) || preg_match(self::DENIED_TABLE, $name)) {
+            throw new \InvalidArgumentException('Table not permitted for reporting: '.$table);
+        }
+
+        return $name;
+    }
+
+    /**
+     * A column must be [table.]column or [table.]* with an optional alias, on a table
+     * in this query, and not a password, key or token column.
+     */
+    private function checkColumn(string $col, array $tables): void
+    {
+        if (!preg_match('/^(?:([A-Za-z0-9_]+)\.)?([A-Za-z0-9_]+|\*)(?:\s+as\s+[A-Za-z0-9_]+)?$/i', trim($col), $m)
+            || preg_match(self::DENIED_COLUMN, $m[2])
+            || ('' !== $m[1] && !in_array($m[1], $tables, true))) {
+            throw new \InvalidArgumentException('Column not permitted for reporting: '.$col);
+        }
     }
 
     /**

@@ -408,21 +408,33 @@ class model3dActions extends AhgController
         // Capture old values for audit trail
         $oldValues = $this->captureModelValues($modelId);
 
+        // These values are written into viewer attributes and script, so only the
+        // shapes model-viewer understands are kept (e.g. "0deg 75deg 105%", "30deg", "#f5f5f5").
+        $viewerValue = function (string $key, string $default) use ($request): string {
+            $v = trim((string) $request->getParameter($key, $default));
+
+            return preg_match('/^[0-9a-z.%+\- ]{1,64}$/i', $v) ? $v : $default;
+        };
+        $bg = (string) $request->getParameter('background_color', '#f5f5f5');
+        $bg = preg_match('/^#[0-9a-f]{3,8}$/i', $bg) ? $bg : '#f5f5f5';
+        $arScale = in_array($request->getParameter('ar_scale'), ['auto', 'fixed'], true) ? $request->getParameter('ar_scale') : 'auto';
+        $arPlacement = in_array($request->getParameter('ar_placement'), ['floor', 'wall'], true) ? $request->getParameter('ar_placement') : 'floor';
+
         // Update model settings
         $db::table('object_3d_model')
             ->where('id', $modelId)
             ->update([
                 'auto_rotate' => $request->getParameter('auto_rotate', 0) ? 1 : 0,
                 'rotation_speed' => (int)$request->getParameter('rotation_speed', 30),
-                'camera_orbit' => $request->getParameter('camera_orbit', '0deg 75deg 105%'),
-                'field_of_view' => $request->getParameter('field_of_view', '30deg'),
+                'camera_orbit' => $viewerValue('camera_orbit', '0deg 75deg 105%'),
+                'field_of_view' => $viewerValue('field_of_view', '30deg'),
                 'exposure' => (float)$request->getParameter('exposure', 1.0),
                 'shadow_intensity' => (float)$request->getParameter('shadow_intensity', 1.0),
                 'shadow_softness' => (float)$request->getParameter('shadow_softness', 1.0),
-                'background_color' => $request->getParameter('background_color', '#f5f5f5'),
+                'background_color' => $bg,
                 'ar_enabled' => $request->getParameter('ar_enabled', 0) ? 1 : 0,
-                'ar_scale' => $request->getParameter('ar_scale', 'auto'),
-                'ar_placement' => $request->getParameter('ar_placement', 'floor'),
+                'ar_scale' => $arScale,
+                'ar_placement' => $arPlacement,
                 'is_primary' => $request->getParameter('is_primary', 0) ? 1 : 0,
                 'is_public' => $request->getParameter('is_public', 0) ? 1 : 0,
                 'updated_by' => $this->getUser()->getUserId(),
@@ -763,11 +775,20 @@ class model3dActions extends AhgController
             'damage' => '#ea4335',
             'detail' => '#fbbc04',
         ];
-        $hotspotType = $input['hotspot_type'] ?? 'annotation';
-        $color = $colors[$hotspotType] ?? '#1a73e8';
+        $hotspotType = isset($colors[$input['hotspot_type'] ?? '']) ? $input['hotspot_type'] : 'annotation';
+        $color = $colors[$hotspotType];
 
-        // Auto-link damage hotspots to condition assessment page if no explicit link
-        $linkUrl = $input['link_url'] ?? null;
+        // Auto-link damage hotspots to condition assessment page if no explicit link.
+        // A link must be http(s) or site-relative: javascript: URLs were accepted.
+        $linkUrl = trim((string) ($input['link_url'] ?? '')) ?: null;
+        if (null !== $linkUrl && !preg_match('#^(https?://|/(?!/))#i', $linkUrl)) {
+            $this->getResponse()->setStatusCode(400);
+            $this->getResponse()->setContentType('application/json');
+            echo json_encode(['success' => false, 'error' => 'Link must start with http://, https:// or /']);
+
+            return sfView::NONE;
+        }
+        $linkTarget = in_array($input['link_target'] ?? '_blank', ['_blank', '_self'], true) ? ($input['link_target'] ?? '_blank') : '_blank';
         if ($hotspotType === 'damage' && empty($linkUrl)) {
             $model = $db::table('object_3d_model')->where('id', $modelId)->first();
             if ($model) {
@@ -790,7 +811,7 @@ class model3dActions extends AhgController
             'normal_z' => (float)($input['normal_z'] ?? 0),
             'color' => $color,
             'link_url' => $linkUrl,
-            'link_target' => $input['link_target'] ?? '_blank',
+            'link_target' => $linkTarget,
             'display_order' => $maxOrder + 1,
             'is_visible' => 1,
             'created_at' => date('Y-m-d H:i:s'),

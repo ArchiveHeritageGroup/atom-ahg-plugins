@@ -1,0 +1,6 @@
+# Data Ingest creates, updates and deletes records: staff only. Without this file
+# every action only checked for a signed-in user, so contributors and researchers
+# could run the whole wizard. Double brackets are an OR.
+all:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]

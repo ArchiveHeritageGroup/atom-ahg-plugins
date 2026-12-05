@@ -703,6 +703,14 @@ class workflowActions extends AhgController
         require_once $this->config('sf_root_dir') . '/plugins/ahgWorkflowPlugin/lib/Services/WorkflowEventService.php';
         require_once $this->config('sf_root_dir') . '/plugins/ahgWorkflowPlugin/lib/Services/WorkflowBulkService.php';
 
+        // Assigning, cancelling and re-routing other people's tasks is staff work:
+        // any signed-in user could assign review tasks to themselves and approve them.
+        if (in_array($action, ['assign', 'cancel', 'priority', 'queue'], true)
+            && !$this->getUser()->hasCredential('administrator')
+            && !$this->getUser()->hasCredential('editor')) {
+            return $this->renderText(json_encode(['error' => 'Editor or administrator access required']));
+        }
+
         $eventService = new WorkflowEventService();
         $bulkService = new WorkflowBulkService($this->getService(), $eventService);
 

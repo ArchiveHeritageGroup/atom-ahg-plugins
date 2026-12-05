@@ -134,6 +134,12 @@ class WorkflowBulkService
                     continue;
                 }
 
+                // The person assigned must be allowed to work this step, as for a claim.
+                if (!$this->workflowService->canUserClaimTask($targetUserId, (int) $task->workflow_step_id)) {
+                    $result['failed'][] = ['task_id' => $taskId, 'reason' => 'That user may not work this step'];
+                    continue;
+                }
+
                 $this->workflowService->assignToUser($taskId, $targetUserId, $performedBy);
                 $result['success'][] = ['task_id' => $taskId, 'status' => 'assigned'];
 

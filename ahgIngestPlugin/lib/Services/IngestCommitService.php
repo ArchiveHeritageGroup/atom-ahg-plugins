@@ -433,8 +433,9 @@ class IngestCommitService
         $doId = null;
 
         // Import digital object if present
-        if (!empty($row->digital_object_path) && $row->digital_object_matched && file_exists($row->digital_object_path)) {
-            $doId = $this->importDigitalObject($atomId, $row->digital_object_path, $session);
+        $doPath = $row->digital_object_matched ? IngestService::resolveDigitalObjectPath((int) $session->id, (string) $row->digital_object_path) : null;
+        if (null !== $doPath && is_file($doPath)) {
+            $doId = $this->importDigitalObject($atomId, $doPath, $session);
         }
 
         // Update row with created IDs
@@ -660,8 +661,9 @@ class IngestCommitService
         }
 
         // Import digital object if present
-        if (!empty($row->digital_object_path) && $row->digital_object_matched && file_exists($row->digital_object_path)) {
-            $doId = $this->importDigitalObject($accessionId, $row->digital_object_path, $session);
+        $doPath = $row->digital_object_matched ? IngestService::resolveDigitalObjectPath((int) $session->id, (string) $row->digital_object_path) : null;
+        if (null !== $doPath && is_file($doPath)) {
+            $doId = $this->importDigitalObject($accessionId, $doPath, $session);
         }
 
         // Update row with created IDs
@@ -1353,7 +1355,7 @@ class IngestCommitService
         }
 
         // The SIP manifest (with or without the preservation plugin)
-        $sipPath = $session->output_sip_path ?: IngestService::workDir('sip');
+        $sipPath = $this->outputDir($session->output_sip_path, 'sip');
         if (!is_dir($sipPath)) {
             @mkdir($sipPath, 0755, true);
         }
@@ -1397,7 +1399,7 @@ class IngestCommitService
         }
 
         $session = $this->ingestService->getSession($job->session_id);
-        $aipPath = $session->output_aip_path ?: IngestService::workDir('aip');
+        $aipPath = $this->outputDir($session->output_aip_path, 'aip');
         if (!is_dir($aipPath)) {
             @mkdir($aipPath, 0755, true);
         }
@@ -1432,7 +1434,7 @@ class IngestCommitService
             ];
 
             // Copy original digital object into AIP objects/ directory
-            if (!empty($row->digital_object_path) && file_exists($row->digital_object_path)) {
+            if (!empty($row->digital_object_path) && $row->digital_object_matched && file_exists($row->digital_object_path)) {
                 $destFile = $aipDir . '/objects/' . basename($row->digital_object_path);
                 @copy($row->digital_object_path, $destFile);
                 $entry['original_file'] = basename($row->digital_object_path);
@@ -1479,7 +1481,7 @@ class IngestCommitService
         }
 
         $session = $this->ingestService->getSession($job->session_id);
-        $dipPath = $session->output_dip_path ?: IngestService::workDir('dip');
+        $dipPath = $this->outputDir($session->output_dip_path, 'dip');
         if (!is_dir($dipPath)) {
             @mkdir($dipPath, 0755, true);
         }
@@ -1617,8 +1619,27 @@ class IngestCommitService
         $errors = [];
         $deletedIds = [];
 
+        // With "update existing", a row points at a record that was there before
+        // this ingest; rollback deleted it (and, by cascade, everything below it).
+        // Only objects created at or after the job started are this ingest's to delete.
+        $since = $job->started_at ?: $job->created_at;
+        $createdHere = function (int $objectId) use ($since): bool {
+            $created = DB::table('object')->where('id', $objectId)->value('created_at');
+
+            return null === $since || (null !== $created && $created >= $since);
+        };
+
         foreach ($rows as $row) {
             try {
+                if (!$createdHere((int) $row->created_atom_id)) {
+                    // Updated, not created: leave the record, stop tracking it.
+                    DB::table('ingest_row')->where('id', $row->id)->update([
+                        'created_atom_id' => null,
+                        'created_do_id' => null,
+                    ]);
+                    continue;
+                }
+
                 // Delete digital object first
                 if ($row->created_do_id) {
                     $do = \QubitDigitalObject::getById($row->created_do_id);
@@ -1698,6 +1719,23 @@ class IngestCommitService
     }
 
     /**
+     * The configured package folder if it is inside the permitted roots, else the
+     * ingest work folder. Sessions saved before the form check could hold any path.
+     */
+    protected function outputDir(?string $configured, string $sub): string
+    {
+        $configured = trim((string) $configured);
+        if ('' !== $configured) {
+            $ok = \AtomExtensions\Services\PathGuard::withinForWrite($configured, \AtomExtensions\Services\PathGuard::defaultRoots());
+            if (null !== $ok) {
+                return $ok;
+            }
+        }
+
+        return IngestService::workDir($sub);
+    }
+
+    /**
      * Delete a Qubit object reliably in any execution context.
      *
      * QubitObject::delete() updates the search index on delete; when the search
@@ -1716,14 +1754,14 @@ class IngestCommitService
     {
         $sid = (int) $session->id;
         foreach ([
-            ($session->output_sip_path ?: IngestService::workDir('sip'))."/sip_{$sid}_*.json",
-            ($session->output_dip_path ?: IngestService::workDir('dip'))."/dip_{$sid}_*.json",
+            ($this->outputDir($session->output_sip_path, 'sip'))."/sip_{$sid}_*.json",
+            ($this->outputDir($session->output_dip_path, 'dip'))."/dip_{$sid}_*.json",
         ] as $pattern) {
             foreach (glob($pattern) ?: [] as $file) {
                 @unlink($file);
             }
         }
-        foreach (glob(($session->output_aip_path ?: IngestService::workDir('aip'))."/aip_{$sid}_*", GLOB_ONLYDIR) ?: [] as $dir) {
+        foreach (glob(($this->outputDir($session->output_aip_path, 'aip'))."/aip_{$sid}_*", GLOB_ONLYDIR) ?: [] as $dir) {
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $f) {
                 $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
             }
@@ -1843,7 +1881,7 @@ class IngestCommitService
             ->get();
 
         foreach ($rows as $row) {
-            if (empty($row->digital_object_path) || !file_exists($row->digital_object_path)) {
+            if (empty($row->digital_object_path) || !$row->digital_object_matched || !file_exists($row->digital_object_path)) {
                 continue;
             }
 
@@ -2172,7 +2210,7 @@ class IngestCommitService
             ->get();
 
         foreach ($rows as $row) {
-            if (empty($row->digital_object_path) || !file_exists($row->digital_object_path)) {
+            if (empty($row->digital_object_path) || !$row->digital_object_matched || !file_exists($row->digital_object_path)) {
                 continue;
             }
 

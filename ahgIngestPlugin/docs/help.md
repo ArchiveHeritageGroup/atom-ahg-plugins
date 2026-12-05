@@ -33,6 +33,13 @@ The Data Ingest plugin provides an OAIS-aligned 6-step batch ingestion pipeline 
 
 Data sources include CSV files, ZIP archives with digital objects, EAD XML, and server directories.
 
+### Who can use it
+
+- Data Ingest is for staff: editors and administrators. Other signed-in users are refused.
+- Server directory ingest and the SIP, AIP and DIP output folders are for administrators only. A folder must be inside the permitted file roots (AHG Settings, file_access_roots); anything else falls back to the ingest work folder.
+- A `digitalObjectPath` in the spreadsheet must name a file inside the uploaded ZIP or the registered server directory. Paths anywhere else on the server are not imported, and the row shows "Digital object file not found".
+- Rollback deletes only the records this ingest created. Records it updated ("update existing") are kept, with their updated values.
+
 ---
 
 ## Wizard Overview

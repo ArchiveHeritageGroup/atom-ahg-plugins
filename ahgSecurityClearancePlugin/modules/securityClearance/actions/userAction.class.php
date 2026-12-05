@@ -7,6 +7,9 @@ class securityClearanceUserAction extends AhgController
 {
     public function execute($request)
     {
+        // Administrators only: this page grants and revokes clearances.
+        $this->requireAdmin();
+
         $slug = $request->getParameter('slug');
         $culture = $this->culture();
 

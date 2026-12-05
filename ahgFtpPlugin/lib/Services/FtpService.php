@@ -455,8 +455,8 @@ class FtpService
         $port = (int) $this->port;
         $remotePath = escapeshellarg($this->remotePath);
 
-        $cmd = "{$prefix} sftp -P {$port} {$opts} {$userHost} 2>&1 <<SFTPEOF
-ls {$this->remotePath}
+        $cmd = "{$prefix} sftp -P {$port} {$opts} {$userHost} 2>&1 <<'SFTPEOF'
+ls {$this->sftpQuote($this->remotePath)}
 bye
 SFTPEOF";
 
@@ -514,7 +514,7 @@ SFTPEOF";
         $listPath = $this->remotePath.('' !== $rel ? '/'.$rel : '');
         $remotePath = escapeshellarg($listPath);
 
-        $cmd = "{$prefix} sftp -P {$port} {$opts} {$userHost} 2>/dev/null <<SFTPEOF\nls -l {$listPath}\nbye\nSFTPEOF";
+        $cmd = "{$prefix} sftp -P {$port} {$opts} {$userHost} 2>/dev/null <<'SFTPEOF'\nls -l {$this->sftpQuote($listPath)}\nbye\nSFTPEOF";
 
         $output = [];
         $exitCode = 0;
@@ -557,7 +557,7 @@ SFTPEOF";
         $port = (int) $this->port;
         $userHost = escapeshellarg($this->username . '@' . $this->host);
 
-        $cmd = "{$prefix} sftp -P {$port} {$opts} {$userHost} 2>&1 <<SFTPEOF\nrm {$remoteFull}\nbye\nSFTPEOF";
+        $cmd = "{$prefix} sftp -P {$port} {$opts} {$userHost} 2>&1 <<'SFTPEOF'\nrm {$this->sftpQuote($remoteFull)}\nbye\nSFTPEOF";
 
         $output = [];
         $exitCode = 0;
@@ -582,6 +582,20 @@ SFTPEOF";
     /**
      * Sanitize filename — basename only, reject traversal attempts.
      */
+    /**
+     * Quote a path for an sftp batch line. The heredoc delimiter is quoted, so the
+     * shell expands nothing; sftp itself still globs and splits on spaces, so the
+     * path goes in double quotes and anything that could end or escape them is refused.
+     */
+    protected function sftpQuote(string $path): string
+    {
+        if (preg_match('/["\\\\\r\n\0*?\[\]]/', $path)) {
+            throw new \InvalidArgumentException('Unsupported character in remote path');
+        }
+
+        return '"'.$path.'"';
+    }
+
     protected function sanitizeFilename(string $filename): string
     {
         $filename = basename($filename);

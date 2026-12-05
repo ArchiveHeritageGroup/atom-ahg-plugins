@@ -18,7 +18,10 @@ class libraryReportsActions extends AhgController
 {
     protected function checkAccess()
     {
-        if (!$this->getUser()->isAuthenticated()) {
+        // Library reports show patron and acquisitions data: staff only.
+        $user = $this->getUser();
+        if (!$user->isAuthenticated()
+            || (!$user->hasCredential('administrator') && !$user->hasCredential('editor'))) {
             $this->forward('admin', 'secure');
         }
     }
@@ -378,7 +381,10 @@ class libraryReportsActions extends AhgController
 
     public function executeSushiSettings($request)
     {
-        $this->checkAccess();
+        // Holds the SUSHI endpoint and API key, and can make the server call a URL.
+        if (!$this->getUser()->isAdministrator()) {
+            $this->forward('admin', 'secure');
+        }
 
         $svc = new SushiService();
 

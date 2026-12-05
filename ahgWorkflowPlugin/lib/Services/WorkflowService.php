@@ -1001,7 +1001,7 @@ class WorkflowService
     /**
      * Check if user can claim a task based on step requirements.
      */
-    protected function canUserClaimTask(int $userId, int $stepId): bool
+    public function canUserClaimTask(int $userId, int $stepId): bool
     {
         $step = $this->getStep($stepId);
         if (!$step) {

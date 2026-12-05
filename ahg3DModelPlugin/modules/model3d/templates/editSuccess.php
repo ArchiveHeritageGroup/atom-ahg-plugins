@@ -36,11 +36,11 @@ $hotspots = $sf_data->getRaw('hotspots');
                         touch-action="pan-y"
                         auto-rotate
                         rotation-per-second="<?php echo $model->rotation_speed ?>deg"
-                        camera-orbit="<?php echo $model->camera_orbit ?>"
-                        field-of-view="<?php echo $model->field_of_view ?>"
+                        camera-orbit="<?php echo esc_entities($model->camera_orbit) ?>"
+                        field-of-view="<?php echo esc_entities($model->field_of_view) ?>"
                         exposure="<?php echo $model->exposure ?>"
                         shadow-intensity="<?php echo $model->shadow_intensity ?>"
-                        data-ahg-style="width:100%; height:400px; background-color: <?php echo $model->background_color ?>;"
+                        data-ahg-style="width:100%; height:400px; background-color: <?php echo esc_entities($model->background_color) ?>;"
                     ></model-viewer>
                 </div>
             </div>
@@ -126,10 +126,10 @@ $hotspots = $sf_data->getRaw('hotspots');
                         <label for="background_color" class="form-label">Background Color</label>
                         <div class="input-group" data-ahg-style="max-width:200px;">
                             <input type="color" class="form-control form-control-color" id="bg_color_picker" 
-                                   value="<?php echo $model->background_color ?>"
+                                   value="<?php echo esc_entities($model->background_color) ?>"
                                    data-ahg-copy-to="#background_color" data-ahg-call="updatePreview" data-ahg-on="change" data-ahg-types="">
                             <input type="text" class="form-control" id="background_color" name="background_color" 
-                                   value="<?php echo $model->background_color ?>">
+                                   value="<?php echo esc_entities($model->background_color) ?>">
                         </div>
                     </div>
 
@@ -250,7 +250,7 @@ $hotspots = $sf_data->getRaw('hotspots');
                         <?php foreach ($hotspots as $hotspot): ?>
                         <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
                             <div>
-                                <span class="badge" data-ahg-style="background-color:<?php echo $hotspot->color ?>;"><?php echo ucfirst($hotspot->hotspot_type) ?></span>
+                                <span class="badge" data-ahg-style="background-color:<?php echo esc_entities($hotspot->color) ?>;"><?php echo esc_entities(ucfirst((string) $hotspot->hotspot_type)) ?></span>
                                 <small class="ms-1"><?php echo esc_entities($hotspot->title ?: 'Untitled') ?></small>
                             </div>
                             <button type="button" class="btn btn-sm btn-outline-danger delete-hotspot" data-id="<?php echo $hotspot->id ?>">

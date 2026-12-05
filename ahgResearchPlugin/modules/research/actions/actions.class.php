@@ -1590,6 +1590,8 @@ class researchActions extends AhgController
             $this->getUser()->setFlash('error', 'Administrator access required');
             $this->redirect('@homepage');
         }
+        // POST only: a link or image on another page could otherwise reset the password.
+        $this->forward404Unless($request->isMethod('post'));
         $researcherId = (int) $request->getParameter('id');
         $researcher = $this->service->getResearcher($researcherId);
         if (!$researcher) {

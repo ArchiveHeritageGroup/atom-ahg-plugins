@@ -93,30 +93,19 @@ class KbartRemoteService
         try {
             $this->logger->info('Fetching KBART feed', ['vendor' => $vendor->name, 'url' => $feedUrl]);
 
-            // Build stream context with timeout and follow_redirect
-            $ctxOptions = [
-                'http' => [
-                    'timeout' => self::FETCH_TIMEOUT,
-                    'follow_location' => 1,
-                    'max_redirects' => 5,
-                    'method' => 'GET',
-                    'header' => [
-                        'User-Agent: AHGLibrary/1.0 (+https://archive.example.org)',
-                        'Accept: text/tab-separated-values, */*',
-                    ],
-                ],
-                'ssl' => [
-                    'verify_peer' => true,
-                    'verify_peer_name' => true,
-                ],
-            ];
-
-            $context = stream_context_create($ctxOptions);
-
-            $content = @file_get_contents($feedUrl, false, $context);
+            // Fetched through the framework HTTP client: http(s) only, no private or
+            // metadata addresses, redirects re-checked. file_get_contents() accepted
+            // file:// and php:// feed URLs and internal hosts.
+            $resp = \AtomFramework\Services\HttpClientService::get(
+                $feedUrl,
+                ['User-Agent: AHGLibrary/1.0', 'Accept: text/tab-separated-values, */*'],
+                ['timeout' => self::FETCH_TIMEOUT, 'maxSize' => self::MAX_FILE_SIZE]
+            );
+            $content = (null === $resp['error'] && $resp['status'] >= 200 && $resp['status'] < 300) ? $resp['body'] : false;
+            $fetchError = $resp['error'] ?? ('HTTP '.$resp['status']);
 
             if ($content === false) {
-                $error = 'Failed to fetch URL: ' . error_get_last()['message'] ?? 'unknown error';
+                $error = 'Failed to fetch URL: '.$fetchError;
                 $this->logger->error('Fetch failed', ['vendor' => $vendor->name, 'error' => $error]);
             } else {
                 // Enforce size cap

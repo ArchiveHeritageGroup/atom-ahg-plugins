@@ -129,19 +129,19 @@ if (!$model): ?>
     <?php echo $arAttrs ?>
     <?php echo $autoRotate ?>
     rotation-per-second="<?php echo $model->rotation_speed ?>deg"
-    camera-orbit="<?php echo $model->camera_orbit ?>"
-    field-of-view="<?php echo $model->field_of_view ?>"
+    camera-orbit="<?php echo esc_entities($model->camera_orbit) ?>"
+    field-of-view="<?php echo esc_entities($model->field_of_view) ?>"
     exposure="<?php echo $model->exposure ?>"
     shadow-intensity="<?php echo $model->shadow_intensity ?>"
-    <?php if ($model->environment_image): ?>environment-image="/uploads/<?php echo $model->environment_image ?>"<?php endif ?>
-    data-ahg-style="background-color: <?php echo $model->background_color ?>;"
+    <?php if ($model->environment_image): ?>environment-image="/uploads/<?php echo esc_entities($model->environment_image) ?>"<?php endif ?>
+    data-ahg-style="background-color: <?php echo esc_entities($model->background_color) ?>;"
 >
     <?php foreach ($hotspots as $hotspot): ?>
     <button class="hotspot" 
             slot="hotspot-<?php echo $hotspot->id ?>"
             data-position="<?php echo $hotspot->position_x ?>m <?php echo $hotspot->position_y ?>m <?php echo $hotspot->position_z ?>m"
             data-normal="<?php echo $hotspot->normal_x ?>m <?php echo $hotspot->normal_y ?>m <?php echo $hotspot->normal_z ?>m"
-            data-ahg-style="--hotspot-color: <?php echo $hotspot->color ?>;">
+            data-ahg-style="--hotspot-color: <?php echo esc_entities($hotspot->color) ?>;">
         <div class="hotspot-annotation">
             <?php if ($hotspot->title): ?>
             <strong><?php echo esc_entities($hotspot->title) ?></strong>
