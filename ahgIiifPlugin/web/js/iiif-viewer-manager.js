@@ -105,7 +105,7 @@ export class IiifViewerManager {
         }
 
         // ================================================================
-        // IIIF Content State API — apply state from URL if present (#70)
+        // IIIF Content State API - apply state from URL if present (#70)
         // ================================================================
         const csParams = new URLSearchParams(window.location.search);
         const csToken = csParams.get('state') || csParams.get('cs');

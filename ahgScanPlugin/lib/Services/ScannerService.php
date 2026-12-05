@@ -5,7 +5,7 @@ namespace AhgScanPlugin\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * ScannerService — ahgScanPlugin.
+ * ScannerService - ahgScanPlugin.
  *
  * Performs one scan pass over a watched folder:
  *   1. Walk the folder (recursive), skipping dotfiles, partial/lock/tmp files,
@@ -86,7 +86,7 @@ class ScannerService
                 $counts['detected']++;
                 $info = new \SplFileInfo($full);
 
-                // Quiet-period guard — skip files still being written.
+                // Quiet-period guard - skip files still being written.
                 if (($now - $info->getMTime()) < $minQuiet) {
                     $counts['skipped_quiet']++;
                     continue;

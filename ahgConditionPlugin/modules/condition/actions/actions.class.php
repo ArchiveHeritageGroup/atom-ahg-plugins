@@ -704,7 +704,7 @@ class conditionActions extends AhgController
     }
 
     /**
-     * AI Condition Assessment — analyze a photo via LLaVA and save results.
+     * AI Condition Assessment - analyze a photo via LLaVA and save results.
      * POST /condition/ai-assess (AJAX)
      * Params: photo_id, object_id, material_type (optional)
      */

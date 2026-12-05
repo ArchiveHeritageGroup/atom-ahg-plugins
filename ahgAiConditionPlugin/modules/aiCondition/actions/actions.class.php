@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 /**
  * AI Condition Assessment Actions
  *
- * Companion to ahgConditionPlugin — adds AI-powered damage detection.
+ * Companion to ahgConditionPlugin - adds AI-powered damage detection.
  */
 class aiConditionActions extends AhgController
 {

@@ -3,7 +3,7 @@
  * Multi-angle gallery component for 3D objects.
  *
  * Displays 6 Blender renders (front, back, left, right, top, detail) as
- * a thumbnail row with lightbox modal. Purely additive — no errors if
+ * a thumbnail row with lightbox modal. Purely additive - no errors if
  * renders don't exist.
  *
  * Include from 3D viewer template:

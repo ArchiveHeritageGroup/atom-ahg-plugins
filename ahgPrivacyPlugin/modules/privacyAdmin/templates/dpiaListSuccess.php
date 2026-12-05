@@ -6,7 +6,7 @@
                 <i class="fas fa-arrow-left"></i>
             </a>
             <span class="h2"><i class="fas fa-shield-halved me-2"></i><?php echo __('Data Protection Impact Assessments (DPIA)'); ?></span>
-            <div class="text-muted small mt-1"><?php echo __('GDPR Article 35 — assessments of high-risk processing'); ?></div>
+            <div class="text-muted small mt-1"><?php echo __('GDPR Article 35 - assessments of high-risk processing'); ?></div>
         </div>
         <a href="<?php echo url_for(['module' => 'privacyAdmin', 'action' => 'dpiaForm']); ?>" class="btn btn-success">
             <i class="fas fa-plus me-1"></i><?php echo __('New DPIA'); ?>
@@ -37,10 +37,10 @@
                     <?php else: foreach ($rows as $d): ?>
                     <tr>
                         <td><a href="<?php echo url_for(['module' => 'privacyAdmin', 'action' => 'dpiaForm', 'id' => $d->id]); ?>"><?php echo htmlspecialchars($d->name); ?></a></td>
-                        <td><?php echo $d->activity_name ? htmlspecialchars($d->activity_name) : '<span class="text-muted">—</span>'; ?></td>
+                        <td><?php echo $d->activity_name ? htmlspecialchars($d->activity_name) : '<span class="text-muted">-</span>'; ?></td>
                         <td><?php echo $d->high_risk ? '<span class="badge bg-danger">'.__('High risk').'</span>' : '<span class="badge bg-light text-dark">'.__('Standard').'</span>'; ?></td>
                         <td><span class="badge bg-<?php echo $badge[$d->status] ?? 'secondary'; ?>"><?php echo __(ucfirst($d->status)); ?></span></td>
-                        <td><?php echo $d->signed_off_at ? htmlspecialchars(substr($d->signed_off_at, 0, 10)) : '<span class="text-muted">—</span>'; ?></td>
+                        <td><?php echo $d->signed_off_at ? htmlspecialchars(substr($d->signed_off_at, 0, 10)) : '<span class="text-muted">-</span>'; ?></td>
                         <td class="text-muted small"><?php echo htmlspecialchars(substr((string) $d->updated_at, 0, 16)); ?></td>
                         <td class="text-end">
                             <a href="<?php echo url_for(['module' => 'privacyAdmin', 'action' => 'dpiaForm', 'id' => $d->id]); ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-pen"></i></a>

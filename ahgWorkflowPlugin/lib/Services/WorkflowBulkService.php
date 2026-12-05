@@ -27,7 +27,7 @@ class WorkflowBulkService
     // =========================================================================
 
     /**
-     * Preview a bulk transition — validates each task without committing.
+     * Preview a bulk transition - validates each task without committing.
      *
      * @param int[]  $taskIds
      * @param string $action   approve|reject|return|cancel

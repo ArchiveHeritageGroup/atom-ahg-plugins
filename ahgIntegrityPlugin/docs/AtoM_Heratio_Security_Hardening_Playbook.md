@@ -113,7 +113,7 @@ open_basedir = /usr/share/nginx/archive:/usr/share/nginx/atom:/mnt/nas/heratio:/
 Disable shell execution functions in the FPM (web-facing) context. The CLI php.ini must **not** disable these, as CLI tasks (ingest, preservation, AI processing) require them.
 
 ```ini
-; /etc/php/8.3/fpm/php.ini — web requests only
+; /etc/php/8.3/fpm/php.ini - web requests only
 disable_functions = exec,system,passthru,shell_exec,proc_open,popen,pcntl_exec,pcntl_fork,pcntl_signal,pcntl_waitpid,pcntl_wexitstatus
 ```
 
@@ -298,7 +298,7 @@ add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 # Permissions policy
 add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 
-# HSTS — enforce HTTPS for 1 year, include subdomains
+# HSTS - enforce HTTPS for 1 year, include subdomains
 # WARNING: Only enable after confirming HTTPS works correctly.
 # Once browsers cache this header, HTTP access is impossible until expiry.
 add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
@@ -403,7 +403,7 @@ server {
     ssl_certificate     /etc/ssl/certs/your-cert.pem;
     ssl_certificate_key /etc/ssl/private/your-key.pem;
 
-    # TLS 1.2 and 1.3 only — disable older protocols
+    # TLS 1.2 and 1.3 only - disable older protocols
     ssl_protocols TLSv1.2 TLSv1.3;
 
     # Strong cipher suites
@@ -494,32 +494,32 @@ sudo nginx -t && sudo systemctl reload nginx
 ### 5.2 Set Permissions
 
 ```bash
-# Application root — owned by root, readable by www-data
+# Application root - owned by root, readable by www-data
 sudo chown -R root:www-data /usr/share/nginx/archive
 sudo chmod -R 755 /usr/share/nginx/archive
 
-# Cache directory — writable by www-data
+# Cache directory - writable by www-data
 sudo chown -R www-data:www-data /usr/share/nginx/archive/cache
 sudo chmod -R 770 /usr/share/nginx/archive/cache
 
-# Log directory — writable by www-data
+# Log directory - writable by www-data
 sudo mkdir -p /usr/share/nginx/archive/log
 sudo chown -R www-data:www-data /usr/share/nginx/archive/log
 sudo chmod -R 770 /usr/share/nginx/archive/log
 
-# Upload directories — writable by www-data, not world-readable
+# Upload directories - writable by www-data, not world-readable
 sudo chown -R www-data:www-data /usr/share/nginx/archive/uploads
 sudo chmod -R 750 /usr/share/nginx/archive/uploads
 
-# NAS mount — writable by www-data
+# NAS mount - writable by www-data
 sudo chown -R www-data:www-data /mnt/nas/heratio/archive
 sudo chmod -R 750 /mnt/nas/heratio/archive
 
-# Plugin directories — read-only for web user
+# Plugin directories - read-only for web user
 sudo chown -R root:www-data /usr/share/nginx/archive/atom-ahg-plugins
 sudo chmod -R 755 /usr/share/nginx/archive/atom-ahg-plugins
 
-# Framework — read-only for web user
+# Framework - read-only for web user
 sudo chown -R root:www-data /usr/share/nginx/archive/atom-framework
 sudo chmod -R 755 /usr/share/nginx/archive/atom-framework
 

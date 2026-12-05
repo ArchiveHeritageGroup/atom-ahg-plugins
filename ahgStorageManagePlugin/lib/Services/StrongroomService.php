@@ -10,7 +10,7 @@
  * Mirrors `packages/ahg-storage-manage/src/Services/StrongroomService.php`
  * on the Heratio Laravel side. Schema is identical (see install.sql);
  * the only differences here are Symfony-1.4-specific bootstrap concerns
- * (no `now()` / `Str::slug()` globals — use direct PHP equivalents).
+ * (no `now()` / `Str::slug()` globals - use direct PHP equivalents).
  */
 
 namespace AhgStorageManage\Services;

@@ -53,7 +53,7 @@ class DonorAutocompleteAction extends AhgController
             $this->pager->setMaxPerPage($request->limit);
             $this->pager->setPage($request->page);
         } else {
-            // === Standalone mode — PaginationService ===
+            // === Standalone mode - PaginationService ===
             $this->pager = PaginationService::paginateActors('donor', $this->culture(), $request->query ?? null, 'name_asc', (int)($request->page ?? 1), (int)$request->limit);
         }
 

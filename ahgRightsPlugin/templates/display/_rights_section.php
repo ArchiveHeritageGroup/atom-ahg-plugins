@@ -133,7 +133,7 @@ $slug = $object->slug ?? '';
                                 <?php elseif (!empty($r['rights_holder_name'])): ?>
                                     <?php echo esc_entities($r['rights_holder_name']); ?>
                                 <?php else: ?>
-                                    <span class="text-muted">—</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif; ?>
                             </td>
                             <td>
@@ -144,16 +144,16 @@ $slug = $object->slug ?? '';
                                         </span>
                                     <?php endforeach; ?>
                                 <?php else: ?>
-                                    <span class="text-muted">—</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif; ?>
                             </td>
                             <td class="small">
                                 <?php if ($r['start_date'] || $r['end_date']): ?>
                                     <?php echo $r['start_date'] ? date('Y', strtotime($r['start_date'])) : '...'; ?>
-                                    –
+                                    -
                                     <?php echo $r['end_date'] ? date('Y', strtotime($r['end_date'])) : ($r['end_date_open'] ? __('Open') : '...'); ?>
                                 <?php else: ?>
-                                    —
+                                    -
                                 <?php endif; ?>
                             </td>
                             <?php if ($canEdit): ?>

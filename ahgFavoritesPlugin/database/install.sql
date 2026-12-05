@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS `favorites_share` (
 --
 -- install.sql uses CREATE TABLE IF NOT EXISTS, so older installs that already
 -- had `favorites` never picked up the new columns. This migration is
--- idempotent — re-running is a no-op.
+-- idempotent - re-running is a no-op.
 -- =============================================================================
 
 -- favorites.object_type
@@ -134,7 +134,7 @@ SET @c := (SELECT COUNT(*) FROM information_schema.STATISTICS
 SET @s := IF(@c = 0, "ALTER TABLE `favorites` ADD INDEX `idx_folder` (`folder_id`)", 'SELECT 1');
 PREPARE stmt FROM @s; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- favorites_folder + favorites_share — IF NOT EXISTS handles re-runs.
+-- favorites_folder + favorites_share - IF NOT EXISTS handles re-runs.
 CREATE TABLE IF NOT EXISTS `favorites_folder` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `user_id` INT NOT NULL,

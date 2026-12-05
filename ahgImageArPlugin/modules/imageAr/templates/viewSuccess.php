@@ -1,5 +1,5 @@
 <?php
-/* #147 — 2D image AR viewer. */
+/* #147 - 2D image AR viewer. */
 $n = sfConfig::get('csp_nonce', '');
 $nonceAttr = $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
 ?>
@@ -24,7 +24,7 @@ $nonceAttr = $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
       <div class="card">
         <div class="card-body">
           <h2 class="h5"><?php echo __('View in your space') ?></h2>
-          <p class="text-muted small"><?php echo __('Point your phone at a wall or the floor, then tap to place this image at life size. Pinch is not needed — it is placed to scale.') ?></p>
+          <p class="text-muted small"><?php echo __('Point your phone at a wall or the floor, then tap to place this image at life size. Pinch is not needed - it is placed to scale.') ?></p>
           <button id="ar-enter" class="btn btn-primary d-none"><i class="fas fa-mobile-screen me-1"></i><?php echo __('Enter AR') ?></button>
           <div id="ar-status" class="small text-muted mt-2"></div>
         </div>

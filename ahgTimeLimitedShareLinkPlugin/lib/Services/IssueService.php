@@ -5,7 +5,7 @@ namespace AhgShareLink\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * IssueService — runs every guard, generates a token, persists the row,
+ * IssueService - runs every guard, generates a token, persists the row,
  * dual-writes to ahg_audit_log.
  *
  * Guards (in order):
@@ -14,12 +14,12 @@ use Illuminate\Database\Capsule\Manager as DB;
  *   3. If record is classified:
  *        a. ACL share_link.create_classified
  *        b. Clearance level >= record classification level
- *   4. Expiry cap — if > share_link.max_expiry_days, require ACL
+ *   4. Expiry cap - if > share_link.max_expiry_days, require ACL
  *      share_link.create_unlimited_expiry
  *
  * Captures at the moment of issuance:
- *   - classification_level_at_issuance — snapshot of record's level
- *   - issuer_download_at_issuance — whether the issuer could download the DO
+ *   - classification_level_at_issuance - snapshot of record's level
+ *   - issuer_download_at_issuance - whether the issuer could download the DO
  *     (the recipient inherits this permission state)
  *
  * @phase C
@@ -157,7 +157,7 @@ class IssueService
 
     /**
      * Did the issuer have download permission on the IO at issuance time?
-     * Used to set issuer_download_at_issuance — the recipient inherits this
+     * Used to set issuer_download_at_issuance - the recipient inherits this
      * permission state (Decision #3).
      */
     private function issuerCanDownload(int $userId, int $entityId): bool

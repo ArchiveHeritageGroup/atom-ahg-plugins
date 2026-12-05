@@ -172,7 +172,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="43">
-        <source>Paste the physical object's slug (find it on the physical object's page URL — the segment after /physicalobject/).</source>
+        <source>Paste the physical object's slug (find it on the physical object's page URL - the segment after /physicalobject/).</source>
         <target></target>
       </trans-unit>
       <trans-unit id="44">

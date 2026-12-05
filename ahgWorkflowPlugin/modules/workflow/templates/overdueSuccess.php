@@ -211,7 +211,7 @@
                                 <?php if ($task->queue_name): ?>
                                     <span class="badge bg-light text-dark"><?php echo esc_entities($task->queue_name) ?></span>
                                 <?php else: ?>
-                                    <span class="text-muted">—</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif ?>
                             </td>
                             <td>
@@ -237,7 +237,7 @@
                                 <?php if (!empty($sla['remaining_human'])): ?>
                                     <span class="text-danger fw-bold"><?php echo esc_entities($sla['remaining_human']) ?></span>
                                 <?php else: ?>
-                                    <span class="text-muted">—</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif ?>
                             </td>
                             <td>

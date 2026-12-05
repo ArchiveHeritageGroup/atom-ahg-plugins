@@ -69,7 +69,7 @@ class storageManageActions extends AhgController
             $this->pager->setMaxPerPage($request->limit);
             $this->pager->setPage(1);
         } else {
-            // === Standalone mode — PaginationService ===
+            // === Standalone mode - PaginationService ===
             $this->pager = PaginationService::paginatePhysicalObjects($this->culture(), $request->query, 'name_asc', 1, $request->limit);
         }
 

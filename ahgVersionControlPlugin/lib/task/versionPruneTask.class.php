@@ -3,7 +3,7 @@
 /**
  * php symfony version:prune [--entity=information_object,actor] [--retain-count=N] [--retain-days=N] [--dry-run]
  *
- * Phase M — apply retention rules to version history. By default reads
+ * Phase M - apply retention rules to version history. By default reads
  * retain_count and retain_days from ahg_settings (group=version_control).
  * Command-line overrides take precedence.
  *
@@ -58,7 +58,7 @@ class versionPruneTask extends sfBaseTask
         ));
 
         if ($retainCount <= 0 && $retainDays <= 0) {
-            $this->logSection('prune', 'Both retention rules are 0 — nothing to do.');
+            $this->logSection('prune', 'Both retention rules are 0 - nothing to do.');
             return;
         }
 
@@ -67,9 +67,9 @@ class versionPruneTask extends sfBaseTask
                 ? ['table' => 'actor_version', 'fk' => 'actor_id']
                 : ['table' => 'information_object_version', 'fk' => 'information_object_id'];
 
-            $this->logSection('prune', "{$entityType} — scanning…");
+            $this->logSection('prune', "{$entityType} - scanning…");
             $deleted = $this->prune($cfg['table'], $cfg['fk'], $retainCount, $retainDays, $dryRun);
-            $this->logSection('prune', "{$entityType} — " . ($dryRun ? 'would prune' : 'pruned') . " {$deleted} row(s)");
+            $this->logSection('prune', "{$entityType} - " . ($dryRun ? 'would prune' : 'pruned') . " {$deleted} row(s)");
         }
     }
 

@@ -12,7 +12,7 @@ class ahgSettingsActions extends AhgController
     /**
      * SECURITY: the AHG settings panel is administrator-only (matches base
      * AtoM's settings module, which requires the `administrator` credential).
-     * Gate the ENTIRE module here — several write handlers (ldap, security,
+     * Gate the ENTIRE module here - several write handlers (ldap, security,
      * permissions, global, oai, uploads, delete) previously had no auth check,
      * so an anonymous POST could repoint authentication, clear the admin-IP
      * allowlist or rewrite site permissions. boot() runs in preExecute() before

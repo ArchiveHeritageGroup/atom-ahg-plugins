@@ -1,5 +1,5 @@
 <?php
-/* Researcher Copilot (#149) — persistent research workspace. */
+/* Researcher Copilot (#149) - persistent research workspace. */
 $n = sfConfig::get('csp_nonce', '');
 $nonce = $n ? ' '.preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
 $available = !empty($aiAvailable);
@@ -10,7 +10,7 @@ $available = !empty($aiAvailable);
     <span class="badge bg-<?php echo $available ? 'success' : 'secondary' ?>"><?php echo $available ? __('AI ready') : __('AI offline') ?></span>
   </div>
   <p class="text-muted"><?php echo __('Ask questions about the catalogue in plain language. Your sessions are saved here so you can pick up research where you left off, and export a transcript. Answers are grounded in published descriptions and cite their records.') ?></p>
-  <?php if (!$available): ?><div class="alert alert-warning"><?php echo __('No language model is configured — answers fall back to a list of relevant records.') ?></div><?php endif ?>
+  <?php if (!$available): ?><div class="alert alert-warning"><?php echo __('No language model is configured - answers fall back to a list of relevant records.') ?></div><?php endif ?>
 
   <div class="row g-3">
     <div class="col-lg-3">
@@ -35,7 +35,7 @@ $available = !empty($aiAvailable);
         <input type="text" id="rc-input" class="form-control" placeholder="<?php echo __('Ask about the collection…') ?>" autocomplete="off" maxlength="500" required>
         <button class="btn btn-primary" type="submit" id="rc-send"><i class="fas fa-paper-plane me-1"></i><?php echo __('Send') ?></button>
       </form>
-      <div class="form-text"><?php echo __('Only published descriptions are searched. The assistant can be wrong — always verify against the record.') ?></div>
+      <div class="form-text"><?php echo __('Only published descriptions are searched. The assistant can be wrong - always verify against the record.') ?></div>
     </div>
   </div>
 </div>

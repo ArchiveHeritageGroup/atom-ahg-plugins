@@ -1,14 +1,14 @@
 <?php
 
 /**
- * versionControl module — list + show + diff actions for the version-history UI.
+ * versionControl module - list + show + diff actions for the version-history UI.
  *
  * Routes (registered in plugin Configuration):
  *   GET  /version-control/:entity/:id              → list
  *   GET  /version-control/:entity/:id/:number      → show
  *   GET  /version-control/:entity/:id/diff/:v1/:v2 → diff (Phase G renders the UI)
  *
- * @phase F (list + show) — diff scaffolded for Phase G
+ * @phase F (list + show) - diff scaffolded for Phase G
  */
 class versionControlActions extends sfActions
 {
@@ -119,7 +119,7 @@ class versionControlActions extends sfActions
     }
 
     /**
-     * Phase H — restore a previous version of the entity.
+     * Phase H - restore a previous version of the entity.
      * POST only. Confirms via standard Symfony CSRF token on the form.
      */
     public function executeRestore(sfWebRequest $request): void
@@ -203,7 +203,7 @@ class versionControlActions extends sfActions
     }
 
     /**
-     * Phase G — diff renderer.
+     * Phase G - diff renderer.
      */
     public function executeDiff(sfWebRequest $request): void
     {
@@ -255,7 +255,7 @@ class versionControlActions extends sfActions
     }
 
     /**
-     * Phase K — gate the action on a version.* ACL permission.
+     * Phase K - gate the action on a version.* ACL permission.
      * Administrator group bypasses all checks (AclCheck handles that).
      */
     private function requireAclAction(string $action): void

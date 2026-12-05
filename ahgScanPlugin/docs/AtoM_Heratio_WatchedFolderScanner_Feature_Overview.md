@@ -7,7 +7,7 @@
 The Watched Folder Scanner turns any directory on your server into a hands-off
 ingest dropbox. Drop digital objects into a watched folder and they are
 automatically detected, deduplicated, described and ingested into your AtoM
-catalogue — no wizard clicks, no manual upload.
+catalogue - no wizard clicks, no manual upload.
 
 It builds directly on the AtoM ingestion pipeline (ahgIngestPlugin), so every
 file is processed with the same validation, OAIS packaging, derivative

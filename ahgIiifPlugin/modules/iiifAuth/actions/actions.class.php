@@ -330,7 +330,7 @@ class iiifAuthActions extends AhgController
 
             // Login flow
             if ($this->getUser()->isAuthenticated()) {
-                // Already logged in — issue token and show close-tab page
+                // Already logged in - issue token and show close-tab page
                 $userId = $this->getUser()->getAttribute('user_id');
                 $authService->issueAccessToken2($service, $userId);
                 $this->setTemplate('accessServiceClose');
@@ -403,7 +403,7 @@ class iiifAuthActions extends AhgController
             $tokenData = $authService->issueAccessToken2($service, $userId, $origin, $messageId);
             $this->tokenData = json_encode($tokenData, JSON_UNESCAPED_SLASHES);
         } else {
-            // No session — return error
+            // No session - return error
             $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
             $this->tokenData = json_encode([
                 'type' => 'AuthAccessTokenError2',

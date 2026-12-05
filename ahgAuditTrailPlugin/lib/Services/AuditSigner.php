@@ -7,18 +7,18 @@ namespace AtoM\Framework\Plugins\AuditTrail\Services;
  *
  * The hash chain (ChainedAuditWriter) already makes the log tamper-EVIDENT: any
  * edit, deletion or insertion breaks the SHA-256 linkage. Signing each entry's
- * entry_hash with an operator-held Ed25519 key makes it tamper-PROOF — an
+ * entry_hash with an operator-held Ed25519 key makes it tamper-PROOF - an
  * attacker who rewrites the chain to keep it internally consistent still cannot
  * forge the per-entry signatures without the private key.
  *
- * Self-contained (plugins are autonomous — this duplicates, by design, the
+ * Self-contained (plugins are autonomous - this duplicates, by design, the
  * Ed25519 scheme used elsewhere rather than depending on another plugin). The
  * private key lives outside every plugin git repo (the AtoM install's data/
  * tree) and never enters the database; only the detached signature + a short
  * key id are persisted on the row.
  *
  * Opt-in: until `audit:chain --keygen` mints a keypair, sign() returns null and
- * rows are written chained-but-unsigned — the audit writer never fails because
+ * rows are written chained-but-unsigned - the audit writer never fails because
  * signing is unconfigured.
  */
 class AuditSigner
@@ -62,7 +62,7 @@ class AuditSigner
             @file_put_contents($this->keyDir . '/.gitignore', "*\n");
         }
         if (!$force && is_file($this->privatePath())) {
-            throw new \RuntimeException('A signing keypair already exists at ' . $this->keyDir . ' — pass --force to replace it.');
+            throw new \RuntimeException('A signing keypair already exists at ' . $this->keyDir . ' - pass --force to replace it.');
         }
 
         $keypair = sodium_crypto_sign_keypair();

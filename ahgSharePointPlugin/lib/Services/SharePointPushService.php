@@ -9,7 +9,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once __DIR__.'/SharePointWorkDir.php';
 
 /**
- * SharePointPushService — orchestrates a manual push from SPFx.
+ * SharePointPushService - orchestrates a manual push from SPFx.
  *
  * Flow (plan §6.5.2 + §6.5.4):
  *   1. Caller (push action) has already validated the AAD JWT and resolved
@@ -47,7 +47,7 @@ class SharePointPushService
      * pre-fill the editable fields.
      *
      * @param array{tenant_id:int, drive_id:int, items:array<array{site_id:string,drive_id:string,item_id:string}>} $request
-     * @param array $userClaims AAD claims (for OBO file fetch later — but here we just read metadata).
+     * @param array $userClaims AAD claims (for OBO file fetch later - but here we just read metadata).
      * @return array<int, array<string, mixed>> One projected metadata payload per item.
      */
     public function project(array $request, array $userClaims): array

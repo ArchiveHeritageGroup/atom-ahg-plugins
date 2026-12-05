@@ -1097,7 +1097,7 @@ class preservationActions extends AhgController
                     $this->redirect(['module' => 'preservation', 'action' => 'packageEdit', 'id' => $id]);
                 }
             } catch (\Throwable $e) {
-                // $this->redirect() throws sfStopException to halt the action — it
+                // $this->redirect() throws sfStopException to halt the action - it
                 // must NOT be treated as an error (that produced a phantom empty
                 // "Error:" flash alongside the success notice, and cancelled the
                 // redirect). Let control-flow exceptions propagate.

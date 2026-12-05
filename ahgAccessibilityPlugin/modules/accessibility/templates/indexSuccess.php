@@ -8,7 +8,7 @@ $pct = (float) ($counts['percent'] ?? 0);
 <div class="container-fluid py-3 accessibility-altcoverage">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0"><i class="fas fa-universal-access me-2"></i><?php echo __('Image alternative text') ?></h1>
-    <span class="text-muted small"><?php echo __('WCAG 1.1.1 — Non-text content') ?></span>
+    <span class="text-muted small"><?php echo __('WCAG 1.1.1 - Non-text content') ?></span>
   </div>
 
   <div class="row mb-4">

@@ -2440,7 +2440,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="610">
-        <source>Keep this server current by pulling the latest framework and plugin code from GitHub on a schedule. Updates run via cron (or the CLI) — under this server's hardened php-fpm the web app cannot run git itself, so use the commands below to schedule or trigger a run.</source>
+        <source>Keep this server current by pulling the latest framework and plugin code from GitHub on a schedule. Updates run via cron (or the CLI) - under this server's hardened php-fpm the web app cannot run git itself, so use the commands below to schedule or trigger a run.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="611">
@@ -3400,7 +3400,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="850">
-        <source>Popular Items — Days Window</source>
+        <source>Popular Items - Days Window</source>
         <target></target>
       </trans-unit>
       <trans-unit id="851">
@@ -3584,7 +3584,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="896">
-        <source>Records handoff (auto/declare) — Phase 2.A</source>
+        <source>Records handoff (auto/declare) - Phase 2.A</source>
         <target></target>
       </trans-unit>
       <trans-unit id="897">
@@ -3876,7 +3876,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="969">
-        <source>Safety: a dirty git working tree (uncommitted local edits) is never overwritten — that repo is skipped with a warning. If a pull breaks the app, the repos are automatically reset to their previous commit.</source>
+        <source>Safety: a dirty git working tree (uncommitted local edits) is never overwritten - that repo is skipped with a warning. If a pull breaks the app, the repos are automatically reset to their previous commit.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="970">
@@ -4920,7 +4920,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1230">
-        <source>When enabled (and the user class is switched to ahgLdapUser — see Activation below), logins authenticate against the LDAP/AD directory below, falling back to the local password. When off, behaviour is unchanged (local accounts only).</source>
+        <source>When enabled (and the user class is switched to ahgLdapUser - see Activation below), logins authenticate against the LDAP/AD directory below, falling back to the local password. When off, behaviour is unchanged (local accounts only).</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1231">

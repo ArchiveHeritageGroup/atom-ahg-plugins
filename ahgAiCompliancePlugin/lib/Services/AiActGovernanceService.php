@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * EU AI Act governance registers — AI system inventory, model registry,
+ * EU AI Act governance registers - AI system inventory, model registry,
  * Article 9 risk register, and conformity / human-oversight attestations.
  *
  * Complements the Article 12 inference receipt chain (InferenceLogger) with the

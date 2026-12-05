@@ -3,10 +3,10 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Workflow SLA Service — Complete Implementation
+ * Workflow SLA Service - Complete Implementation
  *
  * Pure-function SLA computation with config-first + DB-override approach.
- * Computes SLA status at render time from policy + timestamps — no stored derived status.
+ * Computes SLA status at render time from policy + timestamps - no stored derived status.
  *
  * Policy resolution order:
  *   1. DB override (ahg_workflow_sla_policy for specific queue+workflow)
@@ -385,7 +385,7 @@ class WorkflowSlaService
                     $results['escalated']++;
                 } elseif ($sla['sla_status'] === self::STATUS_OVERDUE) {
                     $results['breached']++;
-                    // Emit warning event (once — check metadata)
+                    // Emit warning event (once - check metadata)
                     $this->emitSlaEventOnce('sla_breached', $task);
                 } elseif ($sla['sla_status'] === self::STATUS_AT_RISK) {
                     $results['at_risk']++;
@@ -457,7 +457,7 @@ class WorkflowSlaService
             'escalation_user_id' => $escalationUserId,
             'policy_name' => $policy['name'],
             'days_overdue' => abs($sla['days_until_due']),
-        ], "SLA breached — escalation: {$escalationAction}");
+        ], "SLA breached - escalation: {$escalationAction}");
 
         // Queue notification to escalation target
         if ($escalationUserId) {
@@ -1065,9 +1065,9 @@ class WorkflowSlaService
             }
 
             $subject = match ($type) {
-                'task_due_soon' => "SLA Warning: task due soon — {$objectTitle}",
-                'task_overdue' => "SLA Overdue: task past due — {$objectTitle}",
-                'sla_breached' => "SLA Breached: immediate action required — {$objectTitle}",
+                'task_due_soon' => "SLA Warning: task due soon - {$objectTitle}",
+                'task_overdue' => "SLA Overdue: task past due - {$objectTitle}",
+                'sla_breached' => "SLA Breached: immediate action required - {$objectTitle}",
                 default => "SLA Notification: {$objectTitle}",
             };
 

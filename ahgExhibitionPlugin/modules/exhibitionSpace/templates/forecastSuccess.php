@@ -1,7 +1,7 @@
 <?php /* AtoM escaping_strategy=true wraps action vars in sfOutputEscaper; unescape before json_encode/use. */ foreach (["space","days","data","visitors","heatmap","sensor","rooms","timeline","building","placements","roomDims","guidedTour","walls","doors","windows","shape","capacityUnits","furniture","tourObjects","plan","navBtns","stairs","corridorObjects","bootData","wtConfig"] as $__ev) { if (isset($$__ev)) { $$__ev = sfOutputEscaper::unescape($$__ev); } } ?>
 <?php
 /*
- * Exhibition Space — CONSERVATION FORECAST (simulation & prediction).
+ * Exhibition Space - CONSERVATION FORECAST (simulation & prediction).
  * Faithful port of Heratio packages/ahg-exhibition resources/views/exhibition-space/forecast.blade.php
  * (heratio#1147 / #1189 time-scrubber). Blade -> Symfony PHP; route() -> url_for(); @json -> json_encode.
  *
@@ -26,7 +26,7 @@ $u = function ($action, $extra = []) use ($space) {
     return url_for(array_merge(['module' => 'exhibitionSpace', 'action' => $action, 'slug' => $space->slug], $extra));
 };
 
-// Inline nav-action bar (port of _nav-actions.blade.php) — same buttons/order, "forecast" active.
+// Inline nav-action bar (port of _nav-actions.blade.php) - same buttons/order, "forecast" active.
 $navBtns = [
     ['key' => 'browse', 'url' => url_for(['module' => 'exhibitionSpace', 'action' => 'browse']), 'icon' => 'fa-th-list', 'label' => __('All spaces')],
     ['key' => 'builder', 'url' => $u('builder'), 'icon' => 'fa-pen-ruler', 'label' => __('Builder')],
@@ -55,7 +55,7 @@ $badgeMap = ['ok' => 'success', 'warn' => 'warning', 'alert' => 'danger', 'none'
   </div>
   <p class="text-muted small mb-3"><?php echo __('Projected from the last 30 days of light readings: annual light dose (lux-hours) vs the material light budget, time until the budget is reached, and visitor load. Budgets follow international museum guidance (very sensitive 50k, sensitive 150k, durable 600k lux-hours/year).') ?></p>
 
-  <?php // heratio#1189 — conservation time-scrubber: drag time, watch the rooms change colour ?>
+  <?php // heratio#1189 - conservation time-scrubber: drag time, watch the rooms change colour ?>
   <?php if ($timeline !== null && count($timeline['rooms'])): ?>
   <div class="card mb-3">
     <div class="card-header py-2"><strong><i class="fas fa-clock-rotate-left me-1"></i><?php echo __('Conservation time machine') ?></strong> <small class="text-muted"><?php echo __('drag time; rooms shade by conservation status') ?></small></div>
@@ -143,15 +143,15 @@ $badgeMap = ['ok' => 'success', 'warn' => 'warning', 'alert' => 'danger', 'none'
             <?php $badge = $badgeMap[$r['risk']] ?? 'secondary'; ?>
             <tr>
               <td><?php echo esc_entities($r['name']) ?></td>
-              <td class="text-end"><?php echo $r['avg_lux'] !== null ? esc_entities($r['avg_lux']) : '—' ?></td>
-              <td class="text-end"><?php echo $r['lux_target'] !== null ? (int) $r['lux_target'] : '—' ?></td>
-              <td class="text-end"><?php echo $r['annual_dose'] !== null ? number_format($r['annual_dose']) : '—' ?></td>
+              <td class="text-end"><?php echo $r['avg_lux'] !== null ? esc_entities($r['avg_lux']) : '-' ?></td>
+              <td class="text-end"><?php echo $r['lux_target'] !== null ? (int) $r['lux_target'] : '-' ?></td>
+              <td class="text-end"><?php echo $r['annual_dose'] !== null ? number_format($r['annual_dose']) : '-' ?></td>
               <td class="text-end"><?php echo number_format($r['budget']) ?></td>
-              <td class="text-end"><?php echo $r['pct_of_budget'] !== null ? esc_entities($r['pct_of_budget']).'%' : '—' ?></td>
-              <td class="text-end"><?php echo $r['days_to_budget'] !== null ? number_format($r['days_to_budget']) : '—' ?></td>
+              <td class="text-end"><?php echo $r['pct_of_budget'] !== null ? esc_entities($r['pct_of_budget']).'%' : '-' ?></td>
+              <td class="text-end"><?php echo $r['days_to_budget'] !== null ? number_format($r['days_to_budget']) : '-' ?></td>
               <td><span class="badge bg-<?php echo $badge ?>"><?php echo strtoupper($r['risk']) ?></span></td>
               <td class="text-end">
-                <?php echo $r['avg_visitors'] !== null ? esc_entities($r['avg_visitors']) : '—' ?> / <?php echo $r['peak_visitors'] !== null ? (int) $r['peak_visitors'] : '—' ?>
+                <?php echo $r['avg_visitors'] !== null ? esc_entities($r['avg_visitors']) : '-' ?> / <?php echo $r['peak_visitors'] !== null ? (int) $r['peak_visitors'] : '-' ?>
                 <?php if ($r['capacity'] !== null): ?><small class="text-muted"> (<?php echo (int) $r['capacity'] ?>)</small><?php endif ?>
               </td>
             </tr>
@@ -191,7 +191,7 @@ $badgeMap = ['ok' => 'success', 'warn' => 'warning', 'alert' => 'danger', 'none'
         I18N.budget + ': ' + budget.toLocaleString() + ' &middot; ' +
         '<b>' + pct.toFixed(1) + '%</b> ' + I18N.ofBudget + ' ' +
         '<span class="badge bg-' + risk[0] + '">' + risk[1] + '</span> &middot; ' +
-        I18N.reachesIn + ' <b>' + (days != null ? days.toLocaleString() + ' ' + I18N.displayDays : '—') + '</b>';
+        I18N.reachesIn + ' <b>' + (days != null ? days.toLocaleString() + ' ' + I18N.displayDays : '-') + '</b>';
     }
     ['wLux', 'wHours', 'wTarget'].forEach(function (id) { document.getElementById(id).addEventListener('input', calc); });
     calc();

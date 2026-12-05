@@ -253,7 +253,7 @@ class ElasticsearchService
         curl_close($ch);
 
         if ($response === false || $httpCode >= 400) {
-            // Silently fail — ES indexing should not break CRUD operations
+            // Silently fail - ES indexing should not break CRUD operations
             error_log("ElasticsearchService: {$method} {$url} returned HTTP {$httpCode}");
 
             return null;

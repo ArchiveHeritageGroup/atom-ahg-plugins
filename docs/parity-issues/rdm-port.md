@@ -1,4 +1,4 @@
-# PSIS / AtoM-AHG port spec — sovereign RDM + POPIA scan (ahgRdmPlugin)
+# PSIS / AtoM-AHG port spec - sovereign RDM + POPIA scan (ahgRdmPlugin)
 
 Status: **PLAN / spec only.** The PSIS/archive project executes the build in
 `ArchiveHeritageGroup/atom-ahg-plugins`. This document is the source-of-truth port

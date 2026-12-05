@@ -824,7 +824,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="206">
-        <source>Choose what to take with you, then download a self-contained package. It opens in any web browser with no internet or login — add notes, sources, suggestions and files, then bring them back below. Only records you are permitted to see are included.</source>
+        <source>Choose what to take with you, then download a self-contained package. It opens in any web browser with no internet or login - add notes, sources, suggestions and files, then bring them back below. Only records you are permitted to see are included.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="207">
@@ -1076,7 +1076,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="269">
-        <source>Corrections and additions proposed by researchers while working offline. Accepting or rejecting records your decision — it does not change the catalogue automatically; apply an accepted change to the record yourself.</source>
+        <source>Corrections and additions proposed by researchers while working offline. Accepting or rejecting records your decision - it does not change the catalogue automatically; apply an accepted change to the record yourself.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="270">
@@ -2752,7 +2752,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="688">
-        <source>Open index.html in any browser — no internet needed.</source>
+        <source>Open index.html in any browser - no internet needed.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="689">
@@ -3224,7 +3224,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="806">
-        <source>Register your own ORCID API client (Member or Public) and store its credentials here — no administrator or server configuration required. Fetch/Pull of public profiles works even without credentials.</source>
+        <source>Register your own ORCID API client (Member or Public) and store its credentials here - no administrator or server configuration required. Fetch/Pull of public profiles works even without credentials.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="807">
@@ -3572,7 +3572,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="893">
-        <source>Return for revision — comment</source>
+        <source>Return for revision - comment</source>
         <target></target>
       </trans-unit>
       <trans-unit id="894">
@@ -3748,7 +3748,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="937">
-        <source>Scope — what it accepts</source>
+        <source>Scope - what it accepts</source>
         <target></target>
       </trans-unit>
       <trans-unit id="938">
@@ -4196,7 +4196,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1049">
-        <source>Target-journal directory (#114) not installed — enter an id manually if known.</source>
+        <source>Target-journal directory (#114) not installed - enter an id manually if known.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1050">
@@ -4656,7 +4656,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1164">
-        <source>You have no collections, projects or favourites folders yet — use the search below to add individual records.</source>
+        <source>You have no collections, projects or favourites folders yet - use the search below to add individual records.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1165">
@@ -4760,15 +4760,15 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1190">
-        <source>— None —</source>
+        <source>- None -</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1191">
-        <source>— none —</source>
+        <source>- none -</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1192">
-        <source>— Unassigned —</source>
+        <source>- Unassigned -</source>
         <target></target>
       </trans-unit>
     </body>

@@ -3,14 +3,14 @@
 
 <dl class="row">
     <dt class="col-sm-3"><?php echo __('Received'); ?></dt><dd class="col-sm-9"><?php echo htmlspecialchars($event->received_at); ?></dd>
-    <dt class="col-sm-3"><?php echo __('Processed'); ?></dt><dd class="col-sm-9"><?php echo htmlspecialchars($event->processed_at ?? '—'); ?></dd>
+    <dt class="col-sm-3"><?php echo __('Processed'); ?></dt><dd class="col-sm-9"><?php echo htmlspecialchars($event->processed_at ?? '-'); ?></dd>
     <dt class="col-sm-3"><?php echo __('Status'); ?></dt><dd class="col-sm-9"><code><?php echo htmlspecialchars($event->status); ?></code></dd>
     <dt class="col-sm-3"><?php echo __('Attempts'); ?></dt><dd class="col-sm-9"><?php echo (int) $event->attempts; ?></dd>
     <dt class="col-sm-3"><?php echo __('Drive'); ?></dt><dd class="col-sm-9"><?php echo (int) $event->drive_id; ?></dd>
-    <dt class="col-sm-3"><?php echo __('SP item'); ?></dt><dd class="col-sm-9 small text-muted"><?php echo htmlspecialchars($event->sp_item_id ?? '—'); ?></dd>
-    <dt class="col-sm-3"><?php echo __('eTag'); ?></dt><dd class="col-sm-9 small text-muted"><?php echo htmlspecialchars($event->sp_etag ?? '—'); ?></dd>
+    <dt class="col-sm-3"><?php echo __('SP item'); ?></dt><dd class="col-sm-9 small text-muted"><?php echo htmlspecialchars($event->sp_item_id ?? '-'); ?></dd>
+    <dt class="col-sm-3"><?php echo __('eTag'); ?></dt><dd class="col-sm-9 small text-muted"><?php echo htmlspecialchars($event->sp_etag ?? '-'); ?></dd>
     <dt class="col-sm-3"><?php echo __('AtoM information_object'); ?></dt>
-    <dd class="col-sm-9"><?php echo $event->information_object_id ? (int) $event->information_object_id : '—'; ?></dd>
+    <dd class="col-sm-9"><?php echo $event->information_object_id ? (int) $event->information_object_id : '-'; ?></dd>
 </dl>
 
 <?php if (!empty($event->last_error)): ?>

@@ -53,12 +53,12 @@ class ChainedAuditWriter
 
                 $data['prev_hash'] = $prev;
                 // entry_hash is computed over content only (SCALAR_FIELDS/JSON_FIELDS),
-                // exactly as before — the seal columns below are NOT part of the hash,
+                // exactly as before - the seal columns below are NOT part of the hash,
                 // so every pre-seal row still verifies unchanged.
                 $data['entry_hash'] = self::entryHash($prev, $data);
 
                 // Cryptographic seal (#5): monotonic seq + Ed25519 signature over
-                // the entry_hash. Opt-in — null kid/signature until a key is minted.
+                // the entry_hash. Opt-in - null kid/signature until a key is minted.
                 // Column-tolerant: if the seal columns aren't migrated yet, skip
                 // them entirely so deploy order (code vs ALTER) can never break
                 // audit logging.
@@ -120,7 +120,7 @@ class ChainedAuditWriter
 
     /**
      * Walk the chain and verify every link. Detects content tampering
-     * (entry_hash mismatch) and structural tampering — deletion or insertion of
+     * (entry_hash mismatch) and structural tampering - deletion or insertion of
      * a chained row (prev_hash linkage / tip mismatch).
      *
      * @return array{sealed:bool,intact:bool,broken_id:?int,reason:?string,checked:int,total:int}
@@ -171,7 +171,7 @@ class ChainedAuditWriter
             $currentKid = $signer->keyId();
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // signing not configured — seal counts stay zero.
+            // signing not configured - seal counts stay zero.
         }
         $signed = 0;
         $sigVerified = 0;
@@ -214,7 +214,7 @@ class ChainedAuditWriter
     /**
      * (Re)seal the chain from the current head. Existing chained entries before
      * this point keep their hashes; the anchor is reset to "now". Use only to
-     * establish the very first seal — re-sealing abandons earlier chain history.
+     * establish the very first seal - re-sealing abandons earlier chain history.
      *
      * @return array{sealed_from_id:int,genesis:string}
      */

@@ -107,7 +107,7 @@ class jobsManageActions extends AhgController
     }
 
     /**
-     * Delete jobs — single or all inactive.
+     * Delete jobs - single or all inactive.
      */
     public function executeDelete($request)
     {
@@ -137,7 +137,7 @@ class jobsManageActions extends AhgController
             $this->redirect('@jobs_browse?deleted=' . $count);
         }
 
-        // GET — show confirmation page
+        // GET - show confirmation page
         $this->id = (int) $request->getParameter('id', 0);
         $this->isAdmin = $isAdmin;
 

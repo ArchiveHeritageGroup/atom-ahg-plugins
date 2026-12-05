@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 require_once dirname(__FILE__).'/../../../lib/Services/CollectionChatbotService.php';
 
 /**
- * GET /ai/research — Researcher Copilot workspace (sessions sidebar + chat).
+ * GET /ai/research - Researcher Copilot workspace (sessions sidebar + chat).
  */
 class aiResearchAction extends AhgController
 {

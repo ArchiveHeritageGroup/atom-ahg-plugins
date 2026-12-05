@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <input type="file" name="import_file" class="form-control" accept=".bib,.ris,.txt">
                         <small class="text-muted"><?php echo __('Upload a .bib or .ris file'); ?></small>
                     </div>
-                    <div class="text-center text-muted my-2">&mdash; <?php echo __('or'); ?> &mdash;</div>
+                    <div class="text-center text-muted my-2">- <?php echo __('or'); ?> -</div>
                     <div class="mb-3">
                         <label class="form-label"><?php echo __('Paste Content'); ?></label>
                         <textarea name="import_content" class="form-control" rows="8" placeholder="<?php echo __('Paste BibTeX or RIS content here...'); ?>"></textarea>

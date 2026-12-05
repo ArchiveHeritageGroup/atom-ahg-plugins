@@ -221,7 +221,7 @@ class FtpService
     }
 
     // =========================================================================
-    // Local mode (no FTP/SFTP — write straight to a server folder)
+    // Local mode (no FTP/SFTP - write straight to a server folder)
     // =========================================================================
 
     protected function testLocal(): array
@@ -322,7 +322,7 @@ class FtpService
         if (!@ftp_login($conn, $this->username, $this->password)) {
             @ftp_close($conn);
 
-            return ['success' => false, 'message' => 'FTP login failed — check credentials'];
+            return ['success' => false, 'message' => 'FTP login failed - check credentials'];
         }
 
         if ($this->passiveMode) {
@@ -467,7 +467,7 @@ SFTPEOF";
         if ($exitCode !== 0) {
             $error = implode(' ', $output);
             if (stripos($error, 'Permission denied') !== false) {
-                return ['success' => false, 'message' => 'SFTP authentication failed — check credentials'];
+                return ['success' => false, 'message' => 'SFTP authentication failed - check credentials'];
             }
             if (stripos($error, 'Connection refused') !== false) {
                 return ['success' => false, 'message' => "Connection refused on {$this->host}:{$port}"];
@@ -580,7 +580,7 @@ SFTPEOF";
     // =========================================================================
 
     /**
-     * Sanitize filename — basename only, reject traversal attempts.
+     * Sanitize filename - basename only, reject traversal attempts.
      */
     /**
      * Quote a path for an sftp batch line. The heredoc delimiter is quoted, so the

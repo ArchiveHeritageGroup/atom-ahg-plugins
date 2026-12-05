@@ -758,7 +758,7 @@ VALUES
 ON DUPLICATE KEY UPDATE setting_key = setting_key;
 
 -- ============================================================================
--- AI Cataloguer (#149 strand) — full-record AI draft storage
+-- AI Cataloguer (#149 strand) - full-record AI draft storage
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS ahg_catalog_draft (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -775,7 +775,7 @@ CREATE TABLE IF NOT EXISTS ahg_catalog_draft (
     INDEX idx_catalog_object (object_id),
     INDEX idx_catalog_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
--- Researcher Copilot (#149 strand) — persistent research sessions over the
+-- Researcher Copilot (#149 strand) - persistent research sessions over the
 -- collection RAG assistant (#121). Idempotent.
 
 CREATE TABLE IF NOT EXISTS ahg_research_session (
@@ -863,10 +863,10 @@ ON DUPLICATE KEY UPDATE setting_key = setting_key;
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- ahgAIPlugin — AI assistant extras (DB-audit archive build-order #4)
+-- ahgAIPlugin - AI assistant extras (DB-audit archive build-order #4)
 -- Two genuinely-missing tables ported from Heratio:
---   1. ahg_ai_chatbot_message — persist #121 collection-chatbot conversation turns
---   2. ahg_translation_memory  — translation-memory reuse for ai:translate
+--   1. ahg_ai_chatbot_message - persist #121 collection-chatbot conversation turns
+--   2. ahg_translation_memory  - translation-memory reuse for ai:translate
 -- Run-once, additive. No INSERT INTO atom_plugin (ahgAIPlugin is already enabled).
 -- NOTE: `role` is VARCHAR not ENUM per project rule #5 (no ENUM columns).
 
@@ -914,7 +914,7 @@ CREATE TABLE IF NOT EXISTS `ahg_translation_memory` (
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- AI Cataloguer (#149 strand) — full-record AI draft storage. Idempotent.
+-- AI Cataloguer (#149 strand) - full-record AI draft storage. Idempotent.
 
 CREATE TABLE IF NOT EXISTS ahg_catalog_draft (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -946,7 +946,7 @@ CREATE TABLE IF NOT EXISTS ahg_catalog_draft (
 -- ============================================================================
 -- IIIF AI Extraction Migration
 -- Date: 2026-03-08
--- Issue: #220 — AI-Powered IIIF Content Extraction
+-- Issue: #220 - AI-Powered IIIF Content Extraction
 --
 -- Creates ai_iiif_extraction table for tracking extraction pipeline results
 -- and seeds iiif_ai settings into ahg_ai_settings.
@@ -1002,7 +1002,7 @@ INSERT IGNORE INTO `ahg_ai_settings` (`feature`, `setting_key`, `setting_value`)
 -- ============================================================================
 -- NER Confidence NULL Migration
 -- Date: 2026-05-27
--- Issue: PSIS #19 — DB migration clean existing confidence = 0.95 rows
+-- Issue: PSIS #19 - DB migration clean existing confidence = 0.95 rows
 --
 -- PROBLEM:
 -- Before v3.35.0 (commit 7003d2a), the NER pipeline assigned confidence = 0.95
@@ -1031,14 +1031,14 @@ UNION ALL
 SELECT 'ahg_ner_entity_link',                COUNT(*)                 FROM ahg_ner_entity_link WHERE confidence = 0.9500;
 
 -- ============================================================================
--- CLEAN: ahg_ner_entity — reset fabricated 0.95 to NULL
+-- CLEAN: ahg_ner_entity - reset fabricated 0.95 to NULL
 -- ============================================================================
 UPDATE ahg_ner_entity
 SET    confidence = NULL
 WHERE  confidence = 0.9500;
 
 -- ============================================================================
--- CLEAN: ahg_ner_entity_link — reset fabricated 0.95 to NULL
+-- CLEAN: ahg_ner_entity_link - reset fabricated 0.95 to NULL
 -- ============================================================================
 UPDATE ahg_ner_entity_link
 SET    confidence = NULL
@@ -1060,7 +1060,7 @@ SELECT 'ahg_ner_entity_link',                COUNT(*)                 FROM ahg_n
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- Researcher Copilot (#149 strand) — persistent research sessions over the
+-- Researcher Copilot (#149 strand) - persistent research sessions over the
 -- collection RAG assistant (#121). Idempotent.
 
 CREATE TABLE IF NOT EXISTS ahg_research_session (
@@ -1102,8 +1102,8 @@ CREATE TABLE IF NOT EXISTS ahg_research_message (
 -- GOAL: Consolidate duplicate AI settings into single source of truth.
 --
 -- Current state (DUPLICATION):
---   1. ahg_ai_settings (feature+setting_key) — ahgAIPlugin's own table
---   2. ahg_ner_settings (setting_key) — legacy table used by ahgSettingsPlugin UI
+--   1. ahg_ai_settings (feature+setting_key) - ahgAIPlugin's own table
+--   2. ahg_ner_settings (setting_key) - legacy table used by ahgSettingsPlugin UI
 --
 -- Target state:
 --   ahg_ai_settings is the SINGLE source of truth.

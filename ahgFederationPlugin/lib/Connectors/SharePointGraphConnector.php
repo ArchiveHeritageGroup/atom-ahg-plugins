@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SharePointGraphConnector — federation peer implemented against the
+ * SharePointGraphConnector - federation peer implemented against the
  * Microsoft Graph search API for the AtoM-side ahgFederationPlugin.
  *
  * Port of the Heratio Laravel implementation (May 2026). Uses the existing
@@ -154,7 +154,7 @@ final class SharePointGraphConnector implements PeerConnector
     {
         $class = '\\AtomExtensions\\SharePoint\\Services\\GraphClientService';
         if (!class_exists($class)) {
-            // The plugin's autoloader may not be registered yet — try require_once
+            // The plugin's autoloader may not be registered yet - try require_once
             $candidates = [
                 \sfConfig::get('sf_plugins_dir') . '/ahgSharePointPlugin/lib/Services/GraphClientService.php',
                 '/usr/share/nginx/archive/atom-ahg-plugins/ahgSharePointPlugin/lib/Services/GraphClientService.php',
@@ -169,7 +169,7 @@ final class SharePointGraphConnector implements PeerConnector
         if (!class_exists($class)) {
             return null;
         }
-        // GraphClientService expects a GraphTokenCache + optional GraphTokenValidator —
+        // GraphClientService expects a GraphTokenCache + optional GraphTokenValidator -
         // load them then construct.
         $tokenCacheClass = '\\AtomExtensions\\SharePoint\\Services\\GraphTokenCache';
         if (!class_exists($tokenCacheClass)) {

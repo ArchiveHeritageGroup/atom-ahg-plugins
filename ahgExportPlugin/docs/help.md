@@ -1,4 +1,4 @@
-# Export — User & Admin Guide
+# Export - User & Admin Guide
 
 **Plugin:** ahgExportPlugin v1.0.0
 
@@ -68,8 +68,8 @@ Exports actor records (persons, organizations, families) with:
 - History, places, legal status, functions
 
 ### Formats
-- **EAC-CPF** — XML standard for authority records
-- **CSV** — Flat file export
+- **EAC-CPF** - XML standard for authority records
+- **CSV** - Flat file export
 
 ---
 
@@ -105,8 +105,8 @@ Exports accession records to CSV format that is directly compatible with the ahg
 ### Round-Trip Compatibility
 
 The exported CSV can be re-imported using:
-- **Ingest Wizard** — Admin > Ingest > New > select Accessions
-- **CLI** — `php symfony csv:accession-import filename.csv`
+- **Ingest Wizard** - Admin > Ingest > New > select Accessions
+- **CLI** - `php symfony csv:accession-import filename.csv`
 
 ---
 

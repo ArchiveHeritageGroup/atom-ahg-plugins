@@ -31,7 +31,7 @@ This upgrade maintains full backward compatibility with base AtoM's `accession` 
 ### M2: Appraisal & Valuation
 
 - **Formal Appraisal:** Create structured appraisals with type classification (archival, monetary, insurance, historical, research), significance rating, and recommendation
-- **Weighted Scoring Criteria:** Configurable scoring grid with named criteria, 1–5 scoring scale, and weighted average calculation
+- **Weighted Scoring Criteria:** Configurable scoring grid with named criteria, 1-5 scoring scale, and weighted average calculation
 - **Appraisal Templates:** Reusable templates with pre-defined criteria sets per GLAM sector (archive, library, museum, gallery, DAM)
 - **Heritage Asset Valuation:** GRAP 103 / IPSAS 45 compliant valuation history tracking with support for initial, revaluation, impairment, and disposal entries
 - **Portfolio Reporting:** Aggregate valuation report showing total portfolio value by currency, valuation type breakdown, and per-accession detail

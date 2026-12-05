@@ -136,7 +136,7 @@ class IiifViewerService
     /**
      * Get cached manifest for an object.
      *
-     * @param string $version 'v2' or 'v3' — appended to culture key to separate cache entries
+     * @param string $version 'v2' or 'v3' - appended to culture key to separate cache entries
      */
     public function getCachedManifest(int $objectId, string $culture = 'en', string $version = 'v2'): ?array
     {
@@ -176,7 +176,7 @@ class IiifViewerService
     /**
      * Store manifest in cache.
      *
-     * @param string $version 'v2' or 'v3' — appended to culture key to separate cache entries
+     * @param string $version 'v2' or 'v3' - appended to culture key to separate cache entries
      */
     public function setCachedManifest(int $objectId, string $culture, string $json, ?int $pageCount = null, string $version = 'v2'): void
     {

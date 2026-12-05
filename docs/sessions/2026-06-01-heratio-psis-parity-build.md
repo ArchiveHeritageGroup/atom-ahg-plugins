@@ -7,7 +7,7 @@
 ## 1. Audit (13 domains, two-way)
 Initial audit flagged 56 high + ~67 medium PSIS gaps, avg ~63% parity. Report:
 `docs/HERATIO_PSIS_PARITY_AUDIT.md`. Per-domain twin issue bodies + `create-twins.sh` /
-`create-heratio-issues.sh` in `docs/parity-issues/` (gh issue create is DENIED for the agent —
+`create-heratio-issues.sh` in `docs/parity-issues/` (gh issue create is DENIED for the agent -
 user runs the scripts).
 
 ## 2. Corrected verification (CRITICAL)
@@ -32,7 +32,7 @@ fixed real defects (OCFL settings-class FQCN, Phar fallback, etc.).
 - Created all 10 tables on PSIS via PDO (mysql CLI rejects root; creds from config/config.php).
 - Appended donut + shacl routes to their plugin routing.yml (valid YAML).
 - Wired **ETag** into `AhgApiAction::success()` (304 on If-None-Match) and **Idempotency-Key**
-  into `AhgApiAction::process()` (replay/409-conflict/store) — both fully try/catch-guarded so a
+  into `AhgApiAction::process()` (replay/409-conflict/store) - both fully try/catch-guarded so a
   middleware fault can never break the live API; INERT until php-fpm restart (validate_timestamps=0).
 - Registered every new table for fresh installs: appended host DDL into each main install.sql +
   added table names to extension.json `tables[]` (ocfl/library/ric/api/ai).
@@ -44,5 +44,5 @@ fixed real defects (OCFL settings-class FQCN, Phar fallback, etc.).
 - Release: `./bin/release minor "…"`. File parity twins via the two scripts (gh create denied for agent).
 
 ## Gotcha recorded
-`AhgController::redirect()` does NOT throw (unlike Symfony sfAction) — `return;` after it. mysql
+`AhgController::redirect()` does NOT throw (unlike Symfony sfAction) - `return;` after it. mysql
 CLI on PSIS rejects root → use PDO with config/config.php creds for any DB read/write.

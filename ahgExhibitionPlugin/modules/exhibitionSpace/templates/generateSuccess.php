@@ -1,4 +1,4 @@
-<?php /* heratio#1186 PSIS port — AI Exhibition Designer: theme -> AI-curated draft (rooms + object thumbnails + labels) -> Build real spaces. */ ?>
+<?php /* heratio#1186 PSIS port - AI Exhibition Designer: theme -> AI-curated draft (rooms + object thumbnails + labels) -> Build real spaces. */ ?>
 <?php $n = sfConfig::get('csp_nonce', ''); $nonce = $n ? ' '.preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>
 <div class="container-fluid px-4 py-3 exhibition-space ai-designer">
   <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">

@@ -137,7 +137,7 @@ PREPARE s2 FROM @d2; EXECUTE s2; DEALLOCATE PREPARE s2;
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- #1389 — disclosure gate for portable/offline exports (ported from Heratio).
+-- #1389 - disclosure gate for portable/offline exports (ported from Heratio).
 -- Records which confidentiality gates a portable-export run applied, so the
 -- operator can see what was withheld from an offline package.
 --
@@ -159,7 +159,7 @@ EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
 
 -- Operator override: include unpublished descriptions in offline packages
--- (default OFF — fail-closed). VARCHAR value, not ENUM.
+-- (default OFF - fail-closed). VARCHAR value, not ENUM.
 INSERT IGNORE INTO ahg_settings (setting_key, setting_value, setting_group, created_at, updated_at)
 SELECT 'portable_export_include_unpublished', 'false', 'portable_export', NOW(), NOW()
 WHERE NOT EXISTS (

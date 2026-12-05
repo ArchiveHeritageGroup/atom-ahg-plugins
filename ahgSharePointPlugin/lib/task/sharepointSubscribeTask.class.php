@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:subscribe — create Graph webhook subscriptions for a drive.
+ * sharepoint:subscribe - create Graph webhook subscriptions for a drive.
  *
  * Creates BOTH driveItem and list subscriptions (per Phase 2 spike outcome,
  * plan §6.4): two rows in sharepoint_subscription per drive.
@@ -33,7 +33,7 @@ class sharepointSubscribeTask extends sfBaseTask
         $driveId = (int) $options['drive'];
         $webhookUrl = $options['webhook-url'] ?: $this->resolveWebhookUrl();
 
-        // Lazy DI — Symfony 1.x doesn't autowire namespaced plugin services.
+        // Lazy DI - Symfony 1.x doesn't autowire namespaced plugin services.
         require_once __DIR__ . '/../Services/GraphClientService.php';
         require_once __DIR__ . '/../Services/GraphTokenCache.php';
         require_once __DIR__ . '/../Services/SharePointSubscriptionService.php';

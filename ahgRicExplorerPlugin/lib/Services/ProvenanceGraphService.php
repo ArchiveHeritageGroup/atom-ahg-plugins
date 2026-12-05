@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * ProvenanceGraphService (#149 strand 3) — relational chain-of-custody graph.
+ * ProvenanceGraphService (#149 strand 3) - relational chain-of-custody graph.
  *
  * The RiC explorer graph is Fuseki/SPARQL-backed (needs the triplestore
  * populated). This builds an always-available provenance graph directly from

@@ -557,7 +557,7 @@ class securityClearanceActions extends AhgController
     // =========================================================================
 
     /**
-     * 2FA verification page — shown when classified access requires 2FA.
+     * 2FA verification page - shown when classified access requires 2FA.
      */
     public function executeTwoFactor($request)
     {
@@ -582,7 +582,7 @@ class securityClearanceActions extends AhgController
     }
 
     /**
-     * 2FA verification — POST handler.
+     * 2FA verification - POST handler.
      */
     public function executeVerifyTwoFactor($request)
     {
@@ -622,7 +622,7 @@ class securityClearanceActions extends AhgController
     }
 
     /**
-     * 2FA setup page — QR code enrollment.
+     * 2FA setup page - QR code enrollment.
      */
     public function executeSetupTwoFactor($request)
     {
@@ -651,7 +651,7 @@ class securityClearanceActions extends AhgController
     }
 
     /**
-     * Confirm 2FA setup — verify the first code to activate enrollment.
+     * Confirm 2FA setup - verify the first code to activate enrollment.
      */
     public function executeConfirmTwoFactor($request)
     {
@@ -706,7 +706,7 @@ class securityClearanceActions extends AhgController
         $code = \AtomFramework\Core\Security\TotpService::generateEmailCode($userId);
 
         // Send email via PHP mail()
-        $subject = 'AtoM Heratio — Your verification code';
+        $subject = 'AtoM Heratio - Your verification code';
         $body = "Your two-factor verification code is: {$code}\n\nThis code expires in 10 minutes.\n\nIf you did not request this code, please ignore this email.";
         $headers = "From: noreply@" . ($_SERVER['HTTP_HOST'] ?? 'localhost') . "\r\n"
                  . "Content-Type: text/plain; charset=UTF-8\r\n";
@@ -868,7 +868,7 @@ class securityClearanceActions extends AhgController
             } catch (\Throwable $e) {
                 // create2FASession inserts the security_2fa_session row (which the
                 // filter checks) before a cosmetic denormalisation UPDATE that can
-                // fail on some schemas — don't let that break passkey sign-in.
+                // fail on some schemas - don't let that break passkey sign-in.
                 error_log('webauthn.2fasession: ' . $e->getMessage());
             }
             $this->getUser()->setAttribute('mfa_passed', true, 'security');

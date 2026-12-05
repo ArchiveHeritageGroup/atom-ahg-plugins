@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:auto-ingest — cron-driven SharePoint→AtoM ingest.
+ * sharepoint:auto-ingest - cron-driven SharePoint→AtoM ingest.
  *
  *   php symfony sharepoint:auto-ingest                    # all due rules
  *   php symfony sharepoint:auto-ingest --rule=42          # one rule

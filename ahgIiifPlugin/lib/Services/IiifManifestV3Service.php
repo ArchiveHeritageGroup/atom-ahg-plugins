@@ -263,7 +263,7 @@ class IiifManifestV3Service
             $manifest['service'] = [$authService];
         }
 
-        // Content Search 2.0 service block — Mirador needs this to offer a search box
+        // Content Search 2.0 service block - Mirador needs this to offer a search box
         $this->appendSearchService($manifest, $object['slug'] ?? '');
 
         // ====================================================================
@@ -426,7 +426,7 @@ class IiifManifestV3Service
         if ($creator || $copyright) {
             $contributionParts = array_filter([$creator, $copyright]);
             if (!empty($contributionParts)) {
-                $contribution = implode(' — ', $contributionParts);
+                $contribution = implode(' - ', $contributionParts);
 
                 // Append to existing requiredStatement value, or create one
                 if (isset($manifest['requiredStatement']['value'][$culture])) {

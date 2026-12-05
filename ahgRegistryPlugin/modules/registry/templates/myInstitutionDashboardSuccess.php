@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var resultsDiv = document.getElementById('admin-inst-results');
   var debounceTimer = null;
   var allInstitutions = <?php
-    // Pre-load all institutions for admin (lightweight — id, name, slug, type, city, country)
+    // Pre-load all institutions for admin (lightweight - id, name, slug, type, city, country)
     $allInst = \Illuminate\Database\Capsule\Manager::table('registry_institution')
       ->where('is_active', 1)
       ->orderBy('name')

@@ -53,10 +53,10 @@ $verdictBadge = function (string $v) {
           <tr><td colspan="6" class="text-muted p-3"><?php echo __('No AI inferences recorded for this record.') ?></td></tr>
         <?php else: foreach ($a['inferences'] as $r): ?>
           <tr>
-            <td><code><?php echo esc_entities((string) ($r->target_field ?: '—')) ?></code></td>
+            <td><code><?php echo esc_entities((string) ($r->target_field ?: '-')) ?></code></td>
             <td><?php echo esc_entities((string) $r->service_name) ?></td>
             <td><span title="<?php echo esc_entities((string) $r->model_version) ?>"><?php echo esc_entities((string) $r->model_name) ?><?php if ($r->model_version): ?> <span class="text-muted small">@<?php echo esc_entities((string) $r->model_version) ?></span><?php endif ?></span></td>
-            <td><?php echo $r->confidence_pct === null ? '<span class="text-muted">—</span>' : (esc_entities((string) $r->confidence_pct) . '%') ?></td>
+            <td><?php echo $r->confidence_pct === null ? '<span class="text-muted">-</span>' : (esc_entities((string) $r->confidence_pct) . '%') ?></td>
             <td class="small text-muted"><?php echo esc_entities((string) $r->occurred_at) ?></td>
             <td><?php echo $verdictBadge((string) $r->verdict) ?><?php if (!empty($r->signer_key_id)): ?> <span class="small text-muted" title="<?php echo __('Signing key') ?>"><?php echo esc_entities(substr((string) $r->signer_key_id, 0, 12)) ?></span><?php endif ?></td>
           </tr>
@@ -89,8 +89,8 @@ $verdictBadge = function (string $v) {
         <?php else: foreach ($a['c2pa'] as $c): ?>
           <tr>
             <td>#<?php echo (int) $c->digital_object_id ?></td>
-            <td><?php echo esc_entities((string) ($c->manifest_label ?: '—')) ?></td>
-            <td><code class="small"><?php echo esc_entities((string) ($c->kid ?: '—')) ?></code></td>
+            <td><?php echo esc_entities((string) ($c->manifest_label ?: '-')) ?></td>
+            <td><code class="small"><?php echo esc_entities((string) ($c->kid ?: '-')) ?></code></td>
             <td><code class="small"><?php echo esc_entities(substr((string) ($c->asset_hash ?? ''), 0, 16)) ?>…</code></td>
             <td class="small text-muted"><?php echo esc_entities((string) $c->created_at) ?></td>
           </tr>

@@ -5,7 +5,7 @@ namespace AhgCondition\Service;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * AI Condition Assessment — Analyze condition photos via LLaVA vision model.
+ * AI Condition Assessment - Analyze condition photos via LLaVA vision model.
  *
  * Sends condition photos to Ollama (LLaVA) with a conservation-specific prompt,
  * parses structured output into condition ratings, damage types, and recommendations.
@@ -67,7 +67,7 @@ class ConditionAIService
         $base64 = base64_encode($imageData);
         $prompt = $this->buildPrompt($materialType);
 
-        // Vision via the AHG AI gateway (keyed + SSRF-guarded) — no direct node
+        // Vision via the AHG AI gateway (keyed + SSRF-guarded) - no direct node
         // port (migration 2026-06-15). Native Ollama generate over the passthrough.
         $result = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->visionGenerate(
             $prompt,
@@ -186,7 +186,7 @@ class ConditionAIService
                     ]);
                 } catch (\Exception $e) {
                     \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                    // Continue — table may have slightly different schema
+                    // Continue - table may have slightly different schema
                 }
             }
         }
@@ -339,7 +339,7 @@ PROMPT;
     }
 
     /**
-     * Prepare image for LLM — resize and convert if needed.
+     * Prepare image for LLM - resize and convert if needed.
      */
     private function prepareImage(string $filePath): array
     {

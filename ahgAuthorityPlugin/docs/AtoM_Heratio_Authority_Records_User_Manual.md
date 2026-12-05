@@ -62,7 +62,7 @@ The dashboard provides a bird's-eye view of authority record quality across your
 
 | Level | Score Range | Description |
 |-------|------------|-------------|
-| Stub | 0-24 | Minimal data — typically auto-created from NER |
+| Stub | 0-24 | Minimal data - typically auto-created from NER |
 | Minimal | 25-49 | Basic identification only (name, type) |
 | Partial | 50-74 | Core fields populated but gaps remain |
 | Full | 75-100 | Comprehensive record meeting ISAAR standards |

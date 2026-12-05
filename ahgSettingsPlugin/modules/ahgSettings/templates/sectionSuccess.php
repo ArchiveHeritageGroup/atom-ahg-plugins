@@ -10,7 +10,7 @@ slot('title', $title);
 ?>
 
 <style <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
-/* Page header bar — Primary colour */
+/* Page header bar - Primary colour */
 .ahg-settings-page .page-header {
     background-color: var(--ahg-primary, #005837) !important;
     color: #fff !important;
@@ -19,7 +19,7 @@ slot('title', $title);
 }
 .ahg-settings-page .page-header * { color: #fff !important; }
 .ahg-settings-page .page-header .text-muted { color: rgba(255,255,255,0.75) !important; }
-/* Sidebar active item — Secondary colour */
+/* Sidebar active item - Secondary colour */
 .ahg-settings-page .list-group-item.active {
     background-color: var(--ahg-secondary, #37A07F) !important;
     border-color: var(--ahg-secondary, #37A07F) !important;
@@ -41,7 +41,7 @@ slot('title', $title);
 .ahg-settings-page .card-header * {
     color: var(--ahg-card-header-text, #fff) !important;
 }
-/* Buttons — use background shorthand to override webpack gradients */
+/* Buttons - use background shorthand to override webpack gradients */
 .ahg-settings-page .btn-outline-secondary,
 .ahg-settings-page a.btn-outline-secondary,
 .ahg-settings-page .btn-primary,
@@ -1687,10 +1687,10 @@ slot('title', $title);
                                         <div class="alert alert-secondary mt-3 mb-0">
                                             <i class="fas fa-terminal me-2"></i>
                                             <strong><?php echo __('CLI Commands') ?></strong>
-                                            <br><code>php bin/atom encryption:encrypt-fields --category=contact_details</code> — <?php echo __('Encrypt a category') ?>
-                                            <br><code>php bin/atom encryption:encrypt-fields --category=contact_details --reverse</code> — <?php echo __('Decrypt a category') ?>
-                                            <br><code>php bin/atom encryption:encrypt-fields --list</code> — <?php echo __('Show category status') ?>
-                                            <br><code>php bin/atom encryption:status</code> — <?php echo __('Full encryption dashboard') ?>
+                                            <br><code>php bin/atom encryption:encrypt-fields --category=contact_details</code> - <?php echo __('Encrypt a category') ?>
+                                            <br><code>php bin/atom encryption:encrypt-fields --category=contact_details --reverse</code> - <?php echo __('Decrypt a category') ?>
+                                            <br><code>php bin/atom encryption:encrypt-fields --list</code> - <?php echo __('Show category status') ?>
+                                            <br><code>php bin/atom encryption:status</code> - <?php echo __('Full encryption dashboard') ?>
                                         </div>
                                     </div>
                                 </div>
@@ -1703,11 +1703,11 @@ slot('title', $title);
                                     <div class="card-body">
                                         <p class="mb-2"><?php echo __('Encryption at rest satisfies requirements from:') ?></p>
                                         <ul class="mb-0">
-                                            <li><strong>POPIA</strong> — <?php echo __('Protection of Personal Information Act (South Africa), Section 19') ?></li>
-                                            <li><strong>GDPR</strong> — <?php echo __('General Data Protection Regulation (EU), Article 32') ?></li>
-                                            <li><strong>CCPA</strong> — <?php echo __('California Consumer Privacy Act, reasonable security measures') ?></li>
-                                            <li><strong>NARSSA</strong> — <?php echo __('National Archives and Record Service of South Africa') ?></li>
-                                            <li><strong>PAIA</strong> — <?php echo __('Promotion of Access to Information Act, secure record keeping') ?></li>
+                                            <li><strong>POPIA</strong> - <?php echo __('Protection of Personal Information Act (South Africa), Section 19') ?></li>
+                                            <li><strong>GDPR</strong> - <?php echo __('General Data Protection Regulation (EU), Article 32') ?></li>
+                                            <li><strong>CCPA</strong> - <?php echo __('California Consumer Privacy Act, reasonable security measures') ?></li>
+                                            <li><strong>NARSSA</strong> - <?php echo __('National Archives and Record Service of South Africa') ?></li>
+                                            <li><strong>PAIA</strong> - <?php echo __('Promotion of Access to Information Act, secure record keeping') ?></li>
                                         </ul>
                                     </div>
                                 </div>
@@ -2566,7 +2566,7 @@ slot('title', $title);
                                             <input type="number" class="form-control" name="settings[library_opac_new_arrivals_count]" value="<?php echo htmlspecialchars($settings['library_opac_new_arrivals_count'] ?? '8'); ?>" min="1" max="50">
                                         </div>
                                         <div class="col-md-4 mb-3">
-                                            <label class="form-label"><?php echo __('Popular Items — Days Window'); ?></label>
+                                            <label class="form-label"><?php echo __('Popular Items - Days Window'); ?></label>
                                             <input type="number" class="form-control" name="settings[library_opac_popular_days]" value="<?php echo htmlspecialchars($settings['library_opac_popular_days'] ?? '90'); ?>" min="7" max="365">
                                         </div>
                                     </div>
@@ -2613,7 +2613,7 @@ slot('title', $title);
                                 </div>
                                 <div class="form-check form-switch mb-2">
                                     <input type="checkbox" class="form-check-input" id="sharepoint_records_handoff_enabled" name="settings[sharepoint_records_handoff_enabled]" value="true" <?php echo (($settings['sharepoint_records_handoff_enabled'] ?? 'false') === 'true') ? 'checked' : ''; ?>>
-                                    <label class="form-check-label" for="sharepoint_records_handoff_enabled"><?php echo __('Records handoff (auto/declare) — Phase 2.A'); ?></label>
+                                    <label class="form-check-label" for="sharepoint_records_handoff_enabled"><?php echo __('Records handoff (auto/declare) - Phase 2.A'); ?></label>
                                 </div>
                                 <div class="form-check form-switch mb-2">
                                     <input type="checkbox" class="form-check-input" id="sharepoint_push_user_create_enabled" name="settings[sharepoint_push_user_create_enabled]" value="true" <?php echo (($settings['sharepoint_push_user_create_enabled'] ?? 'true') === 'true') ? 'checked' : ''; ?>>

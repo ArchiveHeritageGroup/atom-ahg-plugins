@@ -4,7 +4,7 @@ use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * GET /api/v2/audit/:id — Single audit entry with old/new values (requires audit:admin scope)
+ * GET /api/v2/audit/:id - Single audit entry with old/new values (requires audit:admin scope)
  */
 class apiv2AuditReadAction extends AhgApiController
 {

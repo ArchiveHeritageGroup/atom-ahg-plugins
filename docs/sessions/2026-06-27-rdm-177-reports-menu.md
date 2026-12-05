@@ -1,4 +1,4 @@
-# RDM #177 — direct "RDM Dashboard" link in the reports menu
+# RDM #177 - direct "RDM Dashboard" link in the reports menu
 
 **Date:** 2026-06-27
 **Issue:** ArchiveHeritageGroup/atom-ahg-plugins#177 (parity heratio#1344)
@@ -14,10 +14,10 @@ This required editing `ahgReportsPlugin` (locked-by-default per CLAUDE.md). Done
 under the explicit #177 request, which names ahgReports. Change is minimal +
 guarded; no other ahgReports behaviour touched.
 
-## Files (ahgReportsPlugin — minimal, guarded)
-- `modules/reports/templates/indexSuccess.php` (the live-rendered template) — two `<li>` links in the "Research Services" card, after "Research Dashboard", wrapped in `if (isPluginActive('ahgRdmPlugin'))` so they vanish cleanly when RDM is absent.
-- `modules/reports/templates/indexSuccess.blade.php` (the source twin) — same two links in the Research section, `@if (isPluginActive('ahgRdmPlugin'))`.
-- `extension.json` — 1.0.0 → 1.1.0.
+## Files (ahgReportsPlugin - minimal, guarded)
+- `modules/reports/templates/indexSuccess.php` (the live-rendered template) - two `<li>` links in the "Research Services" card, after "Research Dashboard", wrapped in `if (isPluginActive('ahgRdmPlugin'))` so they vanish cleanly when RDM is absent.
+- `modules/reports/templates/indexSuccess.blade.php` (the source twin) - same two links in the Research section, `@if (isPluginActive('ahgRdmPlugin'))`.
+- `extension.json` - 1.0.0 → 1.1.0.
 
 Links target the literal working routes `/research/datasets/dashboard` and `/research/datasets/compliance` (same convention as the other absolute-path links in the menu).
 

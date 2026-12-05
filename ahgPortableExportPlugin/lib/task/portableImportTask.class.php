@@ -163,7 +163,7 @@ EOF;
         // Create import record
         $importId = $DB::table('portable_import')->insertGetId([
             'user_id' => 1, // CLI user
-            'title' => 'CLI Import — ' . basename($options['zip'] ?? $options['path'] ?? 'archive'),
+            'title' => 'CLI Import - ' . basename($options['zip'] ?? $options['path'] ?? 'archive'),
             'source_url' => $manifest['source']['url'] ?? null,
             'source_version' => $manifest['source']['framework'] ?? null,
             'archive_path' => $archiveDir,

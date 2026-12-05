@@ -5,7 +5,7 @@ namespace AhgFederation;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Union catalogue (#151) — a single view of holdings across the federation.
+ * Union catalogue (#151) - a single view of holdings across the federation.
  *
  * A harvested record is an information_object with a federation_harvest_log
  * entry attributing it to a source peer; everything else is local. This service

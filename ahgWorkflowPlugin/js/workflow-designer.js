@@ -1,5 +1,5 @@
 /**
- * heratio#143 Phase 3 — workflow designer adapter for drawflow.js
+ * heratio#143 Phase 3 - workflow designer adapter for drawflow.js
  *
  * Reads steps + existing edges from the #wf-designer-data JSON island,
  * renders the canvas, and POSTs the current graph to the save endpoint

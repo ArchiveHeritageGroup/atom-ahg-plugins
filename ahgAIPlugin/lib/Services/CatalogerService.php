@@ -8,7 +8,7 @@ require_once dirname(__FILE__).'/NerService.php';
 require_once dirname(__FILE__).'/AhgEmbeddedMetadataContextService.php';
 
 /**
- * CatalogerService — AI cataloguer (#149 strand: AI-assisted cataloguing).
+ * CatalogerService - AI cataloguer (#149 strand: AI-assisted cataloguing).
  *
  * Orchestrates the existing AI plumbing (record context + OCR + #113 embedded
  * metadata + NER entities) into a single LLM pass that drafts a *full*

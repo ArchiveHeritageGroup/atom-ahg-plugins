@@ -8,7 +8,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * SKOS Export Service.
  *
  * Serialises an AtoM taxonomy and its terms as a SKOS concept scheme in
- * RDF/XML, Turtle, N-Triples or JSON-LD. Read-only — builds the concept graph
+ * RDF/XML, Turtle, N-Triples or JSON-LD. Read-only - builds the concept graph
  * from term / term_i18n / other_name (altLabels) / note (scope notes) and the
  * term hierarchy (parent_id) for skos:broader / skos:topConceptOf.
  */

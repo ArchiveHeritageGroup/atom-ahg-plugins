@@ -50,7 +50,7 @@
                     ->where('is_active', 1)->orderBy('name')->get()->all();
               ?>
               <select class="form-select" name="vendor_id">
-                <option value=""><?php echo __('— None —'); ?></option>
+                <option value=""><?php echo __('- None -'); ?></option>
                 <?php foreach ($_vendors as $_v): ?>
                 <option value="<?php echo (int) $_v->id; ?>" <?php echo ((int) ($e->vendor_id ?? 0) === (int) $_v->id) ? 'selected' : ''; ?>><?php echo htmlspecialchars($_v->name, ENT_QUOTES, 'UTF-8'); ?></option>
                 <?php endforeach; ?>

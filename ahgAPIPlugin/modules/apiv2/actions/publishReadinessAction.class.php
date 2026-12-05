@@ -4,7 +4,7 @@ use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * GET /api/v2/publish/readiness/:slug — Check publish gate status for an object
+ * GET /api/v2/publish/readiness/:slug - Check publish gate status for an object
  */
 class apiv2PublishReadinessAction extends AhgApiController
 {

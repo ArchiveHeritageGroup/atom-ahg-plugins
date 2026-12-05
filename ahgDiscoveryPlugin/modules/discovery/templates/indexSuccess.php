@@ -419,7 +419,7 @@ $sf_response->setTitle(esc_specialchars('' !== trim($initialQuery) ? __('Discove
     if (expanded.dateRange) {
       var dr = expanded.dateRange;
       if (dr.start && dr.end && dr.start !== dr.end) {
-        parts.push('Date range: ' + dr.start + '–' + dr.end);
+        parts.push('Date range: ' + dr.start + '-' + dr.end);
       } else if (dr.start) {
         parts.push('Year: ' + dr.start);
       }

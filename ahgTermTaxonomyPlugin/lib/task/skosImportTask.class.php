@@ -64,7 +64,7 @@ EOF;
 
         if ($dryRun) {
             $this->logSection('skos', sprintf(
-                'DRY RUN — would create %d, skip %d (already present) in taxonomy %d',
+                'DRY RUN - would create %d, skip %d (already present) in taxonomy %d',
                 $report['wouldCreate'],
                 $report['skipped'],
                 $taxonomyId

@@ -7,7 +7,7 @@ use AhgVersionControl\Services\VersionContext;
 use AhgVersionControl\Services\VersionWriter;
 
 /**
- * SaveListener — hooks `response.filter_content` to capture a version after
+ * SaveListener - hooks `response.filter_content` to capture a version after
  * an IO or actor has been saved through the web UI.
  *
  * Base AtoM does not dispatch model-save events, so we mirror the strategy
@@ -77,7 +77,7 @@ final class SaveListener
 
     /**
      * Action names that should NEVER trigger versioning even on POST.
-     * Denylist approach (same as ahgAuditTrailPlugin) — captures any POST to
+     * Denylist approach (same as ahgAuditTrailPlugin) - captures any POST to
      * a versioned-entity module unless the action is one of these.
      */
     private const SKIP_ACTIONS = [
@@ -89,7 +89,7 @@ final class SaveListener
         // Read-only POST endpoints
         'search', 'browse', 'list', 'index',
         // Delete is captured by audit but version-on-delete is meaningless
-        // (the entity row is gone — no snapshot target). Restore via the
+        // (the entity row is gone - no snapshot target). Restore via the
         // audit_log instead of version.
         'delete', 'remove',
     ];

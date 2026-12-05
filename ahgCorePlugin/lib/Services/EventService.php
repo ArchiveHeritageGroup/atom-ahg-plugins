@@ -63,7 +63,7 @@ class EventService
                 $baseData['source_culture'] = $culture;
             }
 
-            // event.id is a FK to object.id (entity inheritance) — create object first
+            // event.id is a FK to object.id (entity inheritance) - create object first
             $id = ObjectService::create('QubitEvent');
             $baseData['id'] = $id;
             DB::table('event')->insert($baseData);

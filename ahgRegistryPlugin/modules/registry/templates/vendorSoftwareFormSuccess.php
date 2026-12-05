@@ -81,7 +81,7 @@
                   </div>
                 <?php endforeach; ?>
               </div>
-              <div class="form-text"><?php echo __('Select every category that applies — software can serve multiple sectors or functions.'); ?></div>
+              <div class="form-text"><?php echo __('Select every category that applies - software can serve multiple sectors or functions.'); ?></div>
             </div>
             <div class="col-12">
               <label for="sf-short-desc" class="form-label"><?php echo __('Short Description'); ?></label>
@@ -254,7 +254,7 @@
             <strong><?php echo $linkedVendor ? htmlspecialchars($linkedVendor->name, ENT_QUOTES, 'UTF-8') : __('(unknown vendor)'); ?></strong>
           </p>
           <p class="text-muted small mb-3">
-            <?php echo __('Unlinking removes the vendor association — this software will no longer appear under any vendor and cannot be managed via the vendor dashboard until a new vendor is set.'); ?>
+            <?php echo __('Unlinking removes the vendor association - this software will no longer appear under any vendor and cannot be managed via the vendor dashboard until a new vendor is set.'); ?>
           </p>
           <form method="post" action="<?php echo url_for(['module' => 'registry', 'action' => 'myVendorSoftwareUnlink', 'id' => (int) $f->id]); ?>"
                 data-ahg-confirm="<?php echo __('Unlink this software from the vendor? It will become unowned.'); ?>">

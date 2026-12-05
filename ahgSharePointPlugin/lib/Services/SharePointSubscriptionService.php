@@ -7,7 +7,7 @@ use AtomExtensions\SharePoint\Repositories\SharePointSubscriptionRepository;
 use AtomExtensions\SharePoint\Repositories\SharePointTenantRepository;
 
 /**
- * SharePointSubscriptionService — Graph webhook subscription lifecycle.
+ * SharePointSubscriptionService - Graph webhook subscription lifecycle.
  *
  * Per spike outcome (plan §6.4): every ingest-enabled drive gets TWO subs:
  *   1. resource = /sites/{site}/drives/{drive}/root  (driveItem updates)

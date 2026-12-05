@@ -314,7 +314,7 @@ class digitalobjectEditAction extends AhgController
         // Treat empty string as null (delete) to preserve original behavior
         $value = ($value !== null && $value !== '') ? $value : null;
 
-        // Delegate to WriteService — handles object→property→property_i18n lifecycle
+        // Delegate to WriteService - handles object→property→property_i18n lifecycle
         \AtomFramework\Services\Write\WriteServiceFactory::digitalObject()
             ->saveProperty($objectId, $name, $value, 'en');
     }
@@ -377,7 +377,7 @@ class digitalobjectEditAction extends AhgController
             $this->createTrack(self::USAGE_SUBTITLES, $subtitlesFile, $lang);
         }
 
-        // Update timestamp — always bump object.updated_at after any edit
+        // Update timestamp - always bump object.updated_at after any edit
         DB::table('object')
             ->where('id', $this->resourceData->id)
             ->update(['updated_at' => date('Y-m-d H:i:s')]);

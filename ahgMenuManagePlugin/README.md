@@ -1,6 +1,6 @@
 # Menu Configuration Manage
 
-Menu configuration management — list, edit, and delete AtoM navigation menus via Laravel Query Builder
+Menu configuration management - list, edit, and delete AtoM navigation menus via Laravel Query Builder
 
 | | |
 |---|---|

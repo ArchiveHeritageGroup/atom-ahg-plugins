@@ -36,7 +36,7 @@ class TermTaxonomyDeleteAction extends AhgController
             $this->form->bind($request->getPostParameters());
 
             if ($this->form->isValid()) {
-                // Dual-mode delete (WP18) — handles MPTT tree cleanup
+                // Dual-mode delete (WP18) - handles MPTT tree cleanup
                 if (class_exists('\\AtomFramework\\Services\\Delete\\EntityDeleteService')) {
                     \AtomFramework\Services\Delete\EntityDeleteService::delete($this->resource->id);
                 } else {

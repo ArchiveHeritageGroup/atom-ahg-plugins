@@ -1,4 +1,4 @@
-/* #136 — Exhibition Space 2.5D walkthrough: pan/zoom scene + guided tour. */
+/* #136 - Exhibition Space 2.5D walkthrough: pan/zoom scene + guided tour. */
 (function () {
   'use strict';
   var vp = document.getElementById('exh-viewport');
@@ -109,7 +109,7 @@
 
   // init
   if (!items.length) {
-    vp.insertAdjacentHTML('beforeend', '<div data-ahg-style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.7">No objects placed yet — open the Builder to lay out this space.</div>');
+    vp.insertAdjacentHTML('beforeend', '<div data-ahg-style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.7">No objects placed yet - open the Builder to lay out this space.</div>');
   } else {
     fit();
   }

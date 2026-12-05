@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }).then(function(r){return r.json();}).then(function(d){ if(d.success) location.reload(); else alert(d.error||'Error'); });
     });
 
-    // Edit event — open modal
+    // Edit event - open modal
     document.querySelectorAll('.edit-event-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             document.getElementById('editEventId').value = this.dataset.id;

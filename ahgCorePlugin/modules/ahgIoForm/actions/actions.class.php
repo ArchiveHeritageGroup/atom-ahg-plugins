@@ -86,7 +86,7 @@ class ahgIoFormActions extends AhgController
     }
 
 /**
-     * Actor autocomplete — returns JSON [{id, name}].
+     * Actor autocomplete - returns JSON [{id, name}].
      */
     public function executeActorAutocomplete($request)
     {
@@ -121,7 +121,7 @@ class ahgIoFormActions extends AhgController
     }
 
     /**
-     * Repository autocomplete — returns JSON [{id, name}].
+     * Repository autocomplete - returns JSON [{id, name}].
      */
     public function executeRepositoryAutocomplete($request)
     {
@@ -155,7 +155,7 @@ class ahgIoFormActions extends AhgController
     }
 
     /**
-     * Term autocomplete — returns JSON [{id, name}].
+     * Term autocomplete - returns JSON [{id, name}].
      * Requires ?taxonomy=ID&query=text
      */
     public function executeTermAutocomplete($request)
@@ -353,12 +353,12 @@ class ahgIoFormActions extends AhgController
         }
 
         if (!$repoCode) {
-            // Repository is optional — fall back to a placeholder code rather than
+            // Repository is optional - fall back to a placeholder code rather than
             // forcing the user to select a repository before generating.
             $repoCode = 'REPO';
         }
 
-        // 2. Resolve FONDS — walk up parent chain to find fonds-level ancestor
+        // 2. Resolve FONDS - walk up parent chain to find fonds-level ancestor
         $fondsCode = '';
         $effectiveParent = $parentId ?: $rootId;
 
@@ -386,7 +386,7 @@ class ahgIoFormActions extends AhgController
             }
         }
 
-        // 3. Sequence — count existing children of target parent + 1
+        // 3. Sequence - count existing children of target parent + 1
         $childCount = $DB::table('information_object')
             ->where('parent_id', $effectiveParent)
             ->count();
@@ -396,7 +396,7 @@ class ahgIoFormActions extends AhgController
         if ($fondsCode) {
             $identifier = $repoCode . '/' . $fondsCode . '/' . $seq;
         } else {
-            // Creating at fonds level (parent is root) — no fonds component
+            // Creating at fonds level (parent is root) - no fonds component
             $identifier = $repoCode . '/' . $seq;
         }
 

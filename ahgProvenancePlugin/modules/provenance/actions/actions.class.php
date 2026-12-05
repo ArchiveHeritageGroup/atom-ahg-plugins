@@ -4,7 +4,7 @@ use AtomFramework\Http\Controllers\AhgController;
 class provenanceActions extends AhgController
 {
     /**
-     * #182: provenance writes were under-protected — `deleteDocument` had NO auth
+     * #182: provenance writes were under-protected - `deleteDocument` had NO auth
      * (unauth DELETE + file unlink), and edit/addEvent/deleteEvent were login-only
      * (no ACL) despite writing POPIA / Nazi-era / cultural-property fields. Gate
      * every write action to authenticated staff (editor/administrator).
@@ -659,7 +659,7 @@ class provenanceActions extends AhgController
 
         $this->provenance = $service->getProvenanceForObject($objectId, $this->culture());
         if ($this->provenanceHidden($this->provenance)) {
-            // Component embedded in the IO view — render nothing rather than 404.
+            // Component embedded in the IO view - render nothing rather than 404.
             $this->provenance = ['exists' => false, 'record' => null, 'events' => [], 'documents' => [], 'timeline' => []];
         }
         $this->objectId = $objectId;
@@ -680,7 +680,7 @@ class provenanceActions extends AhgController
     }
 
     /**
-     * GET /api/provenance/object/:id — JSON chain of custody for one object.
+     * GET /api/provenance/object/:id - JSON chain of custody for one object.
      * Public records only (respects provenance_record.is_public).
      */
     public function executeApiTrace($request)
@@ -710,7 +710,7 @@ class provenanceActions extends AhgController
         ]);
     }
 
-    /** GET /api/provenance/coverage — aggregate coverage report (admin, JSON). */
+    /** GET /api/provenance/coverage - aggregate coverage report (admin, JSON). */
     public function executeApiCoverage($request)
     {
         $this->requireAdmin();
@@ -722,7 +722,7 @@ class provenanceActions extends AhgController
         ]);
     }
 
-    /** GET /provenance/coverage — admin coverage dashboard. */
+    /** GET /provenance/coverage - admin coverage dashboard. */
     public function executeCoverage($request)
     {
         $this->requireAdmin();
@@ -734,7 +734,7 @@ class provenanceActions extends AhgController
     }
 
     /**
-     * GET /provenance/authenticity/:id — authenticity dossier for a record (#152).
+     * GET /provenance/authenticity/:id - authenticity dossier for a record (#152).
      *
      * Surfaces the AI-inference provenance (ahg_ai_inference, with each row's
      * Ed25519 signature verdict) and any C2PA content credentials bound to the

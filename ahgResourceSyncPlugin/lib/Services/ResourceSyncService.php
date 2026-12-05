@@ -5,7 +5,7 @@ namespace AhgResourceSync\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * ResourceSyncService — builds the four ResourceSync 1.1 Source documents as
+ * ResourceSyncService - builds the four ResourceSync 1.1 Source documents as
  * sitemap-formatted XML strings.
  *
  * Ported from the Heratio ahg-resourcesync package (Laravel) to AtoM / PSIS
@@ -23,7 +23,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * `information_object` joined to `object` (updated_at) and `status`
  * (type_id=158, status_id=160 = published), excluding the synthetic root by
  * requiring a non-null, non-zero parent_id. Tombstones come from
- * `oai_deleted_record` — the same table the OAI tombstone worker populates —
+ * `oai_deleted_record` - the same table the OAI tombstone worker populates -
  * so ResourceSync and OAI report the same deletion set.
  *
  * Uses Illuminate\Database\Capsule\Manager (Laravel Query Builder) per AtoM
@@ -39,7 +39,7 @@ class ResourceSyncService
     /** ResourceSync extension namespace (rs:md, rs:ln). */
     public const NS_RS = 'http://www.openarchives.org/rs/terms/';
 
-    /** Capability URIs — normative values from the ResourceSync spec. */
+    /** Capability URIs - normative values from the ResourceSync spec. */
     public const CAP_DESCRIPTION = 'description';
     public const CAP_CAPABILITYLIST = 'capabilitylist';
     public const CAP_RESOURCELIST = 'resourcelist';
@@ -48,7 +48,7 @@ class ResourceSyncService
     /** Default page size when neither setting nor config provides one. */
     public const DEFAULT_PAGE_SIZE = 1000;
 
-    /** ChangeList horizon default — last 30 days of updates + tombstones. */
+    /** ChangeList horizon default - last 30 days of updates + tombstones. */
     public const DEFAULT_CHANGELIST_DAYS = 30;
 
     /** AtoM publication-status taxonomy IDs (QubitTerm). */
@@ -68,11 +68,11 @@ class ResourceSyncService
     }
 
     // ------------------------------------------------------------------
-    // Public document builders — return XML strings.
+    // Public document builders - return XML strings.
     // ------------------------------------------------------------------
 
     /**
-     * SourceDescription document — discovery file pointing to the
+     * SourceDescription document - discovery file pointing to the
      * CapabilityList.
      */
     public function sourceDescription(): string
@@ -107,7 +107,7 @@ class ResourceSyncService
     }
 
     /**
-     * CapabilityList document — advertises the ResourceList + ChangeList.
+     * CapabilityList document - advertises the ResourceList + ChangeList.
      */
     public function capabilityList(): string
     {
@@ -148,7 +148,7 @@ class ResourceSyncService
     }
 
     /**
-     * ResourceList document — full inventory of published archival records,
+     * ResourceList document - full inventory of published archival records,
      * paginated via $page (1-indexed). Emits sitemap-style rel="next"/"prev"
      * links so aggregators can walk the chain.
      */
@@ -202,7 +202,7 @@ class ResourceSyncService
     }
 
     /**
-     * ChangeList document — records updated or tombstoned within the
+     * ChangeList document - records updated or tombstoned within the
      * configured horizon (default 30 days). change="created"|"updated"|
      * "deleted" per entry. Tombstones share the OAI oai_deleted_record table.
      */
@@ -277,7 +277,7 @@ class ResourceSyncService
             $writer->endElement();
         }
 
-        // Live changes — created vs updated heuristic.
+        // Live changes - created vs updated heuristic.
         foreach ($liveSlice as $record) {
             $change = (! empty($record->created_at) && ! empty($record->updated_at)
                 && $record->created_at === $record->updated_at)
@@ -286,7 +286,7 @@ class ResourceSyncService
             $this->writeUrlEntry($writer, $record, $change);
         }
 
-        // Tombstones — change="deleted".
+        // Tombstones - change="deleted".
         foreach ($tombSlice as $tomb) {
             $this->writeTombstoneEntry($writer, $tomb);
         }
@@ -393,7 +393,7 @@ class ResourceSyncService
 
     /**
      * Write a sitemap <url> entry for a live record. Optional change attribute
-     * (used by ChangeList only — null on ResourceList).
+     * (used by ChangeList only - null on ResourceList).
      */
     private function writeUrlEntry(\XMLWriter $writer, $record, ?string $change): void
     {

@@ -63,7 +63,7 @@
               </div>
               <div class="form-text text-muted small">
                 <?php echo __('Scheme: Archive Standard'); ?> <code>{REPO}/{FONDS}/{SEQ:4}</code>
-                — <?php echo __('select a repository first, then click Generate'); ?>
+                - <?php echo __('select a repository first, then click Generate'); ?>
               </div>
             </div>
 

@@ -1,11 +1,11 @@
 <?php
 
 /*
- * ahgLdapUser — safe-by-default LDAP user class (#29).
+ * ahgLdapUser - safe-by-default LDAP user class (#29).
  *
  * Wraps base AtoM ldapUser so LDAP authentication is gated on the runtime
  * `ldap_enabled` setting (Admin > AHG Settings > LDAP authentication). When LDAP
- * is disabled — or the php-ldap extension is absent — it behaves exactly like
+ * is disabled - or the php-ldap extension is absent - it behaves exactly like
  * the standard local-password login (myUser). This makes switching the
  * factories.yml user class to ahgLdapUser non-breaking and reversible.
  *
@@ -46,7 +46,7 @@ class ahgLdapUser extends ldapUser
     public function authenticate($username, $password)
     {
         if ($this->ldapEnabled()) {
-            // ldapUser::authenticate — LDAP bind with local-password fallback.
+            // ldapUser::authenticate - LDAP bind with local-password fallback.
             return parent::authenticate($username, $password);
         }
 

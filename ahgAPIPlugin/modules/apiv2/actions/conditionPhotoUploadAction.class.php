@@ -5,7 +5,7 @@ use AtomExtensions\Services\FileValidationService;
 
 class apiv2ConditionPhotoUploadAction extends AhgApiController
 {
-    /** Photo endpoint — restrict to image formats only. */
+    /** Photo endpoint - restrict to image formats only. */
     private const PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'tif', 'tiff', 'bmp', 'webp'];
 
     public function POST($request)
@@ -59,7 +59,7 @@ class apiv2ConditionPhotoUploadAction extends AhgApiController
             return $this->error(500, 'Upload Failed', 'Could not save file');
         }
 
-        // SECURITY: post-move magic-byte MIME check — reject disguised payloads.
+        // SECURITY: post-move magic-byte MIME check - reject disguised payloads.
         $mimeCheck = FileValidationService::validateMime($filepath);
         if (!$mimeCheck['valid']) {
             @unlink($filepath);
@@ -136,7 +136,7 @@ class apiv2ConditionPhotoUploadAction extends AhgApiController
             return $this->error(500, 'Upload Failed', 'Could not save file');
         }
 
-        // SECURITY: post-write magic-byte MIME check — reject disguised payloads.
+        // SECURITY: post-write magic-byte MIME check - reject disguised payloads.
         $mimeCheck = FileValidationService::validateMime($filepath);
         if (!$mimeCheck['valid']) {
             @unlink($filepath);

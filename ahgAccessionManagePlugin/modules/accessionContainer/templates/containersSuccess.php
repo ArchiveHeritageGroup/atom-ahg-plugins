@@ -1,7 +1,7 @@
 <?php decorate_with('layout_1col'); ?>
 
 <?php slot('title'); ?>
-  <h1><?php echo __('Containers'); ?> &mdash; <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></h1>
+  <h1><?php echo __('Containers'); ?> - <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></h1>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>
@@ -379,7 +379,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var c = data.container;
             barcodeResult.innerHTML = '<div class="alert alert-success mb-0">'
               + '<strong>' + <?php echo json_encode(__('Found:')); ?> + '</strong> '
-              + (c.label || '') + ' &mdash; '
+              + (c.label || '') + ' - '
               + <?php echo json_encode(__('Accession')); ?> + ': ' + (c.accession_identifier || '')
               + (c.accession_slug ? ' <a href="/accession/' + c.accession_slug + '" class="ms-2">' + <?php echo json_encode(__('View')); ?> + '</a>' : '')
               + '</div>';

@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `registry_institution` (
   `accreditation` varchar(255) DEFAULT NULL,
   `collection_summary` text,
   `collection_strengths` json DEFAULT NULL,
-  `total_holdings` text COMMENT 'Legacy — superseded by holdings_analog + holdings_digital',
+  `total_holdings` text COMMENT 'Legacy - superseded by holdings_analog + holdings_digital',
   `holdings_analog` text,
   `holdings_digital` text,
   `digitization_percentage` int DEFAULT NULL,
@@ -834,7 +834,7 @@ CREATE TABLE IF NOT EXISTS `registry_notification` (
 -- ---------------------------------------------------------------------------
 
 -- =============================================================================
--- Registry — Repeatable URLs for Institution & Vendor
+-- Registry - Repeatable URLs for Institution & Vendor
 -- Adds a single registry_entity_url table so institutions and vendors can
 -- attach multiple typed URLs (archives site, AtoM instance, digital repository,
 -- social profiles, source control, etc.) instead of a fixed handful of columns.
@@ -1085,12 +1085,12 @@ INSERT IGNORE INTO `registry_erd` (`plugin_name`, `display_name`, `slug`, `categ
  'fas fa-feather-alt', 'success', 270),
 
 ('ahgCDPAPlugin', 'CDPA (Zimbabwe)', 'cdpa-zimbabwe', 'compliance',
- 'Cyber & Data Protection Act [Chapter 12:07] — POTRAZ compliance.',
+ 'Cyber & Data Protection Act [Chapter 12:07] - POTRAZ compliance.',
  '["cdpa_license","cdpa_request"]',
  'fas fa-flag', 'danger', 280),
 
 ('ahgNAZPlugin', 'NAZ (Zimbabwe)', 'naz-zimbabwe', 'compliance',
- 'National Archives Act [Chapter 25:06] — 25-year rule, closure, permits.',
+ 'National Archives Act [Chapter 25:06] - 25-year rule, closure, permits.',
  '["naz_closure","naz_transfer","naz_permit"]',
  'fas fa-landmark', 'warning', 290),
 
@@ -1268,7 +1268,7 @@ PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- =====================================================
 
 -- ---------------------------------------------------
--- 1. registry_standard — Reference to external standards
+-- 1. registry_standard - Reference to external standards
 -- ---------------------------------------------------
 CREATE TABLE IF NOT EXISTS `registry_standard` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -1296,7 +1296,7 @@ CREATE TABLE IF NOT EXISTS `registry_standard` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
--- 2. registry_standard_extension — WHERE Heratio deviates/extends
+-- 2. registry_standard_extension - WHERE Heratio deviates/extends
 -- ---------------------------------------------------
 CREATE TABLE IF NOT EXISTS `registry_standard_extension` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -1321,7 +1321,7 @@ CREATE TABLE IF NOT EXISTS `registry_standard_extension` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
--- 3. registry_software_standard — Vendor conformance declarations
+-- 3. registry_software_standard - Vendor conformance declarations
 -- ---------------------------------------------------
 CREATE TABLE IF NOT EXISTS `registry_software_standard` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -1340,7 +1340,7 @@ CREATE TABLE IF NOT EXISTS `registry_software_standard` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------
--- 4. registry_setup_guide — Deployment/config guides under Software
+-- 4. registry_setup_guide - Deployment/config guides under Software
 -- ---------------------------------------------------
 CREATE TABLE IF NOT EXISTS `registry_setup_guide` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -1404,12 +1404,12 @@ INSERT IGNORE INTO `registry_standard` (`name`, `acronym`, `slug`, `category`, `
 
 -- Accounting Standards
 ('Generally Recognised Accounting Practice for Heritage Assets', 'GRAP 103', 'grap-103', 'accounting', 'South African standard for heritage asset accounting in public sector.', 'https://www.asb.co.za/', 'Accounting Standards Board (SA)', '2014', 2014, '["archive","library","museum","gallery"]', 0, 200),
-('International Public Sector Accounting Standard — Heritage', 'IPSAS 45', 'ipsas-45', 'accounting', 'International standard for heritage asset accounting in public sector.', 'https://www.ipsasb.org/', 'International Public Sector Accounting Standards Board', '2023', 2023, '["archive","library","museum","gallery"]', 0, 210),
+('International Public Sector Accounting Standard - Heritage', 'IPSAS 45', 'ipsas-45', 'accounting', 'International standard for heritage asset accounting in public sector.', 'https://www.ipsasb.org/', 'International Public Sector Accounting Standards Board', '2023', 2023, '["archive","library","museum","gallery"]', 0, 210),
 
 -- Compliance Standards
 ('Protection of Personal Information Act', 'POPIA', 'popia', 'compliance', 'South African data protection legislation.', 'https://popia.co.za/', 'Information Regulator (SA)', '2013', 2013, '["archive","library","museum","gallery","dam"]', 0, 220),
 ('General Data Protection Regulation', 'GDPR', 'gdpr', 'compliance', 'EU data protection regulation.', 'https://gdpr-info.eu/', 'European Union', '2016/679', 2016, '["archive","library","museum","gallery","dam"]', 0, 230),
-('National Archives Act (Zimbabwe)', 'NAZ Act', 'naz-act', 'compliance', 'Zimbabwe National Archives Act [Chapter 25:06] — 25-year closure rule.', 'http://www.parlzim.gov.zw/', 'Parliament of Zimbabwe', 'Chapter 25:06', 1986, '["archive"]', 0, 240),
+('National Archives Act (Zimbabwe)', 'NAZ Act', 'naz-act', 'compliance', 'Zimbabwe National Archives Act [Chapter 25:06] - 25-year closure rule.', 'http://www.parlzim.gov.zw/', 'Parliament of Zimbabwe', 'Chapter 25:06', 1986, '["archive"]', 0, 240),
 ('Cyber and Data Protection Act (Zimbabwe)', 'CDPA', 'cdpa', 'compliance', 'Zimbabwe Cyber and Data Protection Act [Chapter 12:07].', 'https://www.potraz.gov.zw/', 'POTRAZ / Parliament of Zimbabwe', 'Chapter 12:07', 2021, '["archive","library","museum","gallery","dam"]', 0, 250)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
 
@@ -1446,7 +1446,7 @@ INSERT IGNORE INTO `registry_standard_extension` (`standard_id`, `extension_type
 ((SELECT id FROM registry_standard WHERE slug = 'dublin-core'), 'addition', 'GLAM Sector Metadata Enrichment', 'Extends Dublin Core records with sector-specific fields: Library (ISBN, call number), Museum (CCO fields), Gallery (exhibition history), DAM (IPTC, watermarks).', 'Dublin Core is intentionally minimal. Sector-specific use requires additional metadata.', 'ahgDisplayPlugin', NULL, 10),
 
 -- POPIA
-((SELECT id FROM registry_standard WHERE slug = 'popia'), 'implementation_note', 'Multi-Jurisdiction Privacy Compliance', 'Implements POPIA (SA), GDPR (EU), CCPA (US), PIPEDA (Canada), NDPA (Nigeria), DPA (Kenya), UK GDPR — with PII scanning and consent management.', 'International GLAM institutions operate across jurisdictions requiring parallel compliance.', 'ahgPrivacyPlugin', NULL, 10),
+((SELECT id FROM registry_standard WHERE slug = 'popia'), 'implementation_note', 'Multi-Jurisdiction Privacy Compliance', 'Implements POPIA (SA), GDPR (EU), CCPA (US), PIPEDA (Canada), NDPA (Nigeria), DPA (Kenya), UK GDPR - with PII scanning and consent management.', 'International GLAM institutions operate across jurisdictions requiring parallel compliance.', 'ahgPrivacyPlugin', NULL, 10),
 
 -- GRAP 103
 ((SELECT id FROM registry_standard WHERE slug = 'grap-103'), 'implementation_note', 'Heritage Asset Accounting with IPSAS Alignment', 'Implements GRAP 103 heritage asset valuation and reporting, aligned with IPSAS 45 for international applicability.', 'South African public sector archives require GRAP 103 compliance for heritage asset accounting.', 'ahgHeritageAccountingPlugin', NULL, 10)
@@ -1476,17 +1476,17 @@ ON DUPLICATE KEY UPDATE `setting_key` = `setting_key`;
 -- Idempotent: keyed by slug; safe to re-run.
 -- =============================================================================
 
--- Remove duplicate of the RiC standard. RiC-O is a standard, not software —
+-- Remove duplicate of the RiC standard. RiC-O is a standard, not software -
 -- it lives in registry_standard (slug 'ric').
 DELETE FROM registry_software WHERE slug = 'ric';
 
 -- -----------------------------------------------------------------------------
--- 1. OpenRiC Reference API (openric/service) — Laravel server implementing
+-- 1. OpenRiC Reference API (openric/service) - Laravel server implementing
 --    the OpenRiC contract.
 -- -----------------------------------------------------------------------------
 UPDATE registry_software SET
   name = 'OpenRiC Reference API',
-  short_description = 'Reference Laravel implementation of the OpenRiC HTTP contract — 46 endpoints, full RiC-O 1.1 8-entity CRUD, OAI-PMH v2.0, auto-generated OpenAPI 3.0.',
+  short_description = 'Reference Laravel implementation of the OpenRiC HTTP contract - 46 endpoints, full RiC-O 1.1 8-entity CRUD, OAI-PMH v2.0, auto-generated OpenAPI 3.0.',
   description = 'OpenRiC Reference API is the canonical implementation of the OpenRiC HTTP contract on top of RiC-O 1.1. It exposes Records, Agents, Places, Rules, Activities, Instantiations, Repositories and Functions through a uniform CRUD surface, plus OAI-PMH v2.0 for harvesting and content negotiation for JSON-LD/Turtle/HTML. Any OpenRiC-conformant client (viewer, capture, third-party) can drive this server, and any other server that implements the contract can replace it without client changes. Hosted reference deployment at ric.theahg.co.za.',
   category = JSON_ARRAY('integration','discovery'),
   website = 'https://ric.theahg.co.za',
@@ -1509,7 +1509,7 @@ WHERE slug = 'openric-api';
 -- -----------------------------------------------------------------------------
 UPDATE registry_software SET
   name = 'OpenRiC Viewer',
-  short_description = 'Standalone 2D/3D graph viewer for OpenRiC-conformant servers. Implementation-neutral — drives any server that implements the OpenRiC Viewing API.',
+  short_description = 'Standalone 2D/3D graph viewer for OpenRiC-conformant servers. Implementation-neutral - drives any server that implements the OpenRiC Viewing API.',
   description = 'A pure-browser application that renders archival graphs visually in 2D and 3D. The viewer is published on npm as @openric/viewer and can be embedded in any host page. It speaks only the OpenRiC HTTP contract, so it works against the reference API or any other conformant server.',
   category = JSON_ARRAY('discovery','utility'),
   website = 'https://viewer.openric.org',
@@ -1534,7 +1534,7 @@ WHERE slug = 'openric-viewer';
 UPDATE registry_software SET
   name = 'OpenRiC Capture',
   short_description = 'Pure-browser data-entry client for OpenRiC servers. Create and edit Records, Agents, Places, Rules, Activities, Instantiations and relations against any conformant server.',
-  description = 'OpenRiC Capture is a browser-only data-entry client. It uses the OpenRiC write surface (POST/PATCH/DELETE) to create and edit archival entities — records, agents, places, rules, activities, instantiations, and the relations between them. Like the viewer, it is server-agnostic: point it at any conformant OpenRiC server and it works.',
+  description = 'OpenRiC Capture is a browser-only data-entry client. It uses the OpenRiC write surface (POST/PATCH/DELETE) to create and edit archival entities - records, agents, places, rules, activities, instantiations, and the relations between them. Like the viewer, it is server-agnostic: point it at any conformant OpenRiC server and it works.',
   category = JSON_ARRAY('utility','cms'),
   website = 'https://capture.openric.org',
   documentation_url = 'https://openric.org',
@@ -1552,7 +1552,7 @@ UPDATE registry_software SET
 WHERE slug = 'openric-capture';
 
 -- -----------------------------------------------------------------------------
--- 4. OpenRiC Validator — Python CLI, lives in openric/spec/validator/
+-- 4. OpenRiC Validator - Python CLI, lives in openric/spec/validator/
 -- -----------------------------------------------------------------------------
 INSERT IGNORE INTO registry_software
   (name, slug, vendor_id, category, short_description, description,
@@ -1563,7 +1563,7 @@ INSERT IGNORE INTO registry_software
 VALUES (
   'OpenRiC Validator', 'openric-validator', 1,
   JSON_ARRAY('utility'),
-  'Python CLI conformance validator for the OpenRiC specification — JSON Schemas, SHACL shapes, profile checks.',
+  'Python CLI conformance validator for the OpenRiC specification - JSON Schemas, SHACL shapes, profile checks.',
   'OpenRiC Validator (openric-validate) is the official Python CLI that validates artefacts against the OpenRiC specification. It runs the 19 JSON Schemas, the SHACL shapes for each named profile (Core Discovery through Export-Only), and the 27-case fixture pack. Used in CI to keep server implementations and content packages on-spec.',
   'https://openric.org', 'https://openric.org',
   'github', 'https://github.com/openric/spec', 'main', 1,
@@ -1593,7 +1593,7 @@ ON DUPLICATE KEY UPDATE
   updated_at = NOW();
 
 -- -----------------------------------------------------------------------------
--- 5. OpenRiC Conformance Suite — bash + jq probe in openric/spec/conformance/
+-- 5. OpenRiC Conformance Suite - bash + jq probe in openric/spec/conformance/
 -- -----------------------------------------------------------------------------
 INSERT IGNORE INTO registry_software
   (name, slug, vendor_id, category, short_description, description,
@@ -1604,7 +1604,7 @@ INSERT IGNORE INTO registry_software
 VALUES (
   'OpenRiC Conformance Suite', 'openric-conformance', 1,
   JSON_ARRAY('utility'),
-  'Black-box conformance probe for OpenRiC servers — point it at any server, get a pass/fail report across every documented endpoint.',
+  'Black-box conformance probe for OpenRiC servers - point it at any server, get a pass/fail report across every documented endpoint.',
   'A bash + jq script that exercises every required endpoint of an OpenRiC server and reports pass/fail per profile. Runs in CI for the reference implementation and is the same script third parties use to certify their own servers as conformant.',
   'https://openric.org/conformance', 'https://openric.org/conformance',
   'github', 'https://github.com/openric/spec', 'main', 1,

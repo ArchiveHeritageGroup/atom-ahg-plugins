@@ -1,5 +1,5 @@
 -- ============================================================================
--- IIIF Validation — QC results for manifest compliance checking
+-- IIIF Validation - QC results for manifest compliance checking
 -- ahgIiifPlugin migration 002
 -- ============================================================================
 

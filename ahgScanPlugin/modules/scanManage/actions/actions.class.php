@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
- * scanManage module actions — ahgScanPlugin.
+ * scanManage module actions - ahgScanPlugin.
  *
  * Admin UI for configuring watched folders, reviewing scan history, and
  * launching an on-demand scan pass. The streaming pipeline runs in the

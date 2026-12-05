@@ -5,10 +5,10 @@ namespace AhgShareLink\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * AccessService — validate an incoming share-link token and log the access.
+ * AccessService - validate an incoming share-link token and log the access.
  *
  * The middleware/controller calls `evaluate($token, $ip, $userAgent)` and gets
- * back an AccessResult. Every attempt — successful or denied — produces one
+ * back an AccessResult. Every attempt - successful or denied - produces one
  * row in information_object_share_access and (for non-bogus tokens) one row
  * in ahg_audit_log.
  *
@@ -33,7 +33,7 @@ class AccessService
         $tokenService = new TokenService();
         $row = $tokenService->lookup($token);
         if ($row === null) {
-            // No FK target — we can't even log this. Caller returns 410.
+            // No FK target - we can't even log this. Caller returns 410.
             return AccessResult::notFound();
         }
 

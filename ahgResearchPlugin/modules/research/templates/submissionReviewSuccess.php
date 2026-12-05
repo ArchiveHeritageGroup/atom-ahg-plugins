@@ -62,7 +62,7 @@ $postUrl = url_for(['module' => 'research', 'action' => 'submissionReview', 'id'
       <?php elseif ('under_review' === $status): ?>
         <form method="post" action="<?php echo $postUrl; ?>" class="mb-3">
           <input type="hidden" name="do" value="return">
-          <label class="form-label"><?php echo __('Return for revision — comment'); ?></label>
+          <label class="form-label"><?php echo __('Return for revision - comment'); ?></label>
           <textarea class="form-control mb-2" name="comment" rows="3" required></textarea>
           <button class="btn btn-warning w-100"><i class="fas fa-undo me-1"></i><?php echo __('Return to researcher'); ?></button>
         </form>

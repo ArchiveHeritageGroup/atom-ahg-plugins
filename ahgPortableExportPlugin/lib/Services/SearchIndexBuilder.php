@@ -54,7 +54,7 @@ class SearchIndexBuilder
     }
 
     /**
-     * Clean text for indexing — strip HTML, normalize whitespace.
+     * Clean text for indexing - strip HTML, normalize whitespace.
      */
     protected function cleanText(?string $text): string
     {

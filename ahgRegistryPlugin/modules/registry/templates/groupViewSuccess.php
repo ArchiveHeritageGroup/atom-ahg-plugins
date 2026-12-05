@@ -69,7 +69,7 @@
               $notifOn = $myMembership && !empty($myMembership->email_notifications);
             ?>
             <form method="post" action="/registry/groups/<?php echo htmlspecialchars($detail->slug, ENT_QUOTES, 'UTF-8'); ?>/notifications" class="d-inline">
-              <button type="submit" class="btn btn-sm btn-outline-<?php echo $notifOn ? 'success' : 'secondary'; ?>" title="<?php echo $notifOn ? __('Notifications ON — click to disable') : __('Notifications OFF — click to enable'); ?>">
+              <button type="submit" class="btn btn-sm btn-outline-<?php echo $notifOn ? 'success' : 'secondary'; ?>" title="<?php echo $notifOn ? __('Notifications ON - click to disable') : __('Notifications OFF - click to enable'); ?>">
                 <i class="fas fa-<?php echo $notifOn ? 'bell' : 'bell-slash'; ?>"></i>
               </button>
             </form>

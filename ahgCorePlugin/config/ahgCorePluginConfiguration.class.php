@@ -57,7 +57,7 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
         // enabled UI language (app_i18n_languages) back to the default culture.
         // Without this, term/actor/IO browse sorts on i18n.<culture>.title.alphasort,
         // which has no mapping in OpenSearch for non-enabled cultures present only in
-        // (test/legacy) i18n data — crawlers follow the translation-link switcher to
+        // (test/legacy) i18n data - crawlers follow the translation-link switcher to
         // those cultures and every page 500s. Falling back to the default renders the
         // page normally instead of erroring.
         $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'enforceEnabledCulture']);
@@ -1374,7 +1374,7 @@ APPLIER;
 
             // --- Guard 2: authority-record show with an unsupported (non-HTML) format ---
             // Actor/authority pages render via the ISAAR/ISDIAH/ISDF plugin modules,
-            // which have no non-HTML template — so ?sf_format=xml (appended by crawlers)
+            // which have no non-HTML template - so ?sf_format=xml (appended by crawlers)
             // throws sfRenderException -> HTTP 500. Force HTML for them. IO/EAD xml
             // export (informationobject module) is deliberately not in this list.
             $authorityModules = ['sfIsaarPlugin', 'sfIsdiahPlugin', 'sfIsdfPlugin'];

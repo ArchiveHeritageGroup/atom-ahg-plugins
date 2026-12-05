@@ -85,7 +85,7 @@ class IiifValidationService
             'message' => $hasThumb ? 'Thumbnail derivable from first canvas' : 'No named digital objects for thumbnail generation',
         ];
 
-        // Check 4: Rights field. The base `rights` table has no object_id — rights
+        // Check 4: Rights field. The base `rights` table has no object_id - rights
         // link via the `relation` table (type_id 168 = QubitTerm::RIGHT_ID,
         // subject_id = the information object, object_id = the rights record).
         $hasRights = DB::table('rights as r')
@@ -99,7 +99,7 @@ class IiifValidationService
         $results[] = [
             'check' => 'rights_present',
             'status' => $hasRights ? 'passed' : 'warning',
-            'message' => $hasRights ? 'Rights statement assigned (will appear in manifest)' : 'No rights statement — manifest will lack rights field',
+            'message' => $hasRights ? 'Rights statement assigned (will appear in manifest)' : 'No rights statement - manifest will lack rights field',
         ];
 
         // Check 5: Required statement (institution attribution)
@@ -114,7 +114,7 @@ class IiifValidationService
         $results[] = [
             'check' => 'required_statement',
             'status' => $hasAttribution ? 'passed' : 'warning',
-            'message' => $hasAttribution ? 'Institution name available for requiredStatement' : 'No repository linked — requiredStatement will be missing',
+            'message' => $hasAttribution ? 'Institution name available for requiredStatement' : 'No repository linked - requiredStatement will be missing',
         ];
 
         // Check 6: Image service health (probe Cantaloupe)
@@ -123,7 +123,7 @@ class IiifValidationService
         $results[] = [
             'check' => 'image_service',
             'status' => $serviceHealthy ? 'passed' : 'warning',
-            'message' => $serviceHealthy ? 'Cantaloupe image service responding' : 'Cantaloupe not responding — image tiles may not load',
+            'message' => $serviceHealthy ? 'Cantaloupe image service responding' : 'Cantaloupe not responding - image tiles may not load',
         ];
 
         // Check 7: Derivative files exist on disk

@@ -28,7 +28,7 @@ class DonorIndexAction extends AhgController
         )->getReturnValue() : [];
         $this->donor['accessions'] = array_values(array_filter($this->donor['accessions'], fn ($a) => !in_array((int) $a->id, $hidden, true)));
 
-        // ACL check — donors require authenticated editor/admin
+        // ACL check - donors require authenticated editor/admin
         $user = $this->getUser();
         $isAdmin = $user->isAuthenticated() && ($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID));
 

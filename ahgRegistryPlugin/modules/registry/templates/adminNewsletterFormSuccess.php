@@ -1,6 +1,6 @@
 <?php decorate_with(sfConfig::get('sf_plugins_dir').'/ahgRegistryPlugin/modules/registry/templates/layout_registry'); ?>
 
-<?php slot('title'); ?><?php echo $newsletter ? __('Edit Newsletter') : __('New Newsletter'); ?> — Admin<?php end_slot(); ?>
+<?php slot('title'); ?><?php echo $newsletter ? __('Edit Newsletter') : __('New Newsletter'); ?> - Admin<?php end_slot(); ?>
 
 <?php slot('content'); ?>
 
@@ -54,7 +54,7 @@
             <input type="text" class="form-control" id="nl-excerpt" name="excerpt"
                    value="<?php echo htmlspecialchars($newsletter->excerpt ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                    placeholder="<?php echo __('Brief preview text shown in email clients...'); ?>">
-            <div class="form-text"><?php echo __('Optional — shown as preview in email clients.'); ?></div>
+            <div class="form-text"><?php echo __('Optional - shown as preview in email clients.'); ?></div>
           </div>
 
           <div class="mb-3">

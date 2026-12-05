@@ -231,7 +231,7 @@ class ProvenanceService
             ->first();
             
         $html = "<!DOCTYPE html><html><head><meta charset='utf-8'>";
-        $html .= "<style>
+        $html .= "<style" . (function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '') . ">
             body { font-family: Arial, sans-serif; margin: 20mm; }
             h1 { font-size: 18pt; border-bottom: 2px solid #333; padding-bottom: 5px; }
             h2 { font-size: 14pt; color: #333; margin-top: 20px; }

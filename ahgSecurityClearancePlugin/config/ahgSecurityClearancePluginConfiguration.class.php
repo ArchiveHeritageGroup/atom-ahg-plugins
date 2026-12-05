@@ -49,7 +49,7 @@ class ahgSecurityClearancePluginConfiguration extends sfPluginConfiguration
 
         $this->dispatcher->connect('routing.load_configuration', [$this, 'addRoutes']);
 
-        // #738 — session-wide per-role MFA enforcement. Fires after routing,
+        // #738 - session-wide per-role MFA enforcement. Fires after routing,
         // before the action runs; redirects MFA-required roles to /security/2fa
         // until they hold a valid 2FA session.
         $this->dispatcher->connect('controller.change_action', [$this, 'enforcePerRoleMfa']);
@@ -208,7 +208,7 @@ class ahgSecurityClearancePluginConfiguration extends sfPluginConfiguration
                 return;
             }
 
-            // Skip API / AJAX — a 302 would break them; the next full page load
+            // Skip API / AJAX - a 302 would break them; the next full page load
             // catches the user.
             $request = $context->getRequest();
             $fmt = $request->getRequestFormat();

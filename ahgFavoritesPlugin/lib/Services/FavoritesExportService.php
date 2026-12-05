@@ -145,7 +145,7 @@ class FavoritesExportService
     }
 
     /**
-     * Export as CSV — returns temp file path
+     * Export as CSV - returns temp file path
      */
     public function exportCsv(int $userId, ?int $folderId = null): string
     {
@@ -183,7 +183,7 @@ class FavoritesExportService
     }
 
     /**
-     * Export as PDF — returns temp file path
+     * Export as PDF - returns temp file path
      */
     public function exportPdf(int $userId, ?int $folderId = null): string
     {
@@ -218,7 +218,7 @@ class FavoritesExportService
         } else {
             $html .= \__('Exported on %1%', ['%1%' => $date]);
         }
-        $html .= ' &mdash; ' . count($items) . ' ' . \__('items') . '</p>';
+        $html .= ' - ' . count($items) . ' ' . \__('items') . '</p>';
 
         if (empty($items)) {
             $html .= '<p style="color:#666;">' . \__('No favorites to export.') . '</p>';
@@ -270,7 +270,7 @@ class FavoritesExportService
     }
 
     /**
-     * Export as BibTeX — returns BibTeX string
+     * Export as BibTeX - returns BibTeX string
      */
     public function exportBibTeX(int $userId, ?int $folderId = null): string
     {
@@ -310,7 +310,7 @@ class FavoritesExportService
     }
 
     /**
-     * Export as RIS — returns RIS string
+     * Export as RIS - returns RIS string
      */
     public function exportRis(int $userId, ?int $folderId = null): string
     {
@@ -351,7 +351,7 @@ class FavoritesExportService
     }
 
     /**
-     * Export as JSON — returns JSON string
+     * Export as JSON - returns JSON string
      */
     public function exportJson(int $userId, ?int $folderId = null): string
     {
@@ -381,7 +381,7 @@ class FavoritesExportService
 
         $html = '<!DOCTYPE html><html><head><meta charset="UTF-8">'
             . '<title>' . $title . '</title>'
-            . '<style>'
+            . '<style'.(function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '').'>'
             . 'body { font-family: Arial, sans-serif; margin: 20px; }'
             . 'h1 { font-size: 20px; color: #1a1a2e; margin-bottom: 5px; }'
             . '.meta { font-size: 12px; color: #666; margin-bottom: 20px; }'
@@ -393,7 +393,7 @@ class FavoritesExportService
             . '</style></head><body>';
 
         $html .= '<h1>' . $title . '</h1>';
-        $html .= '<p class="meta">' . \__('Printed on %1%', ['%1%' => date('Y-m-d H:i')]) . ' &mdash; ' . count($items) . ' ' . \__('items') . '</p>';
+        $html .= '<p class="meta">' . \__('Printed on %1%', ['%1%' => date('Y-m-d H:i')]) . ' - ' . count($items) . ' ' . \__('items') . '</p>';
 
         if (!empty($items)) {
             $html .= '<table><thead><tr>';
@@ -417,7 +417,7 @@ class FavoritesExportService
             $html .= '<p>' . \__('No favorites to display.') . '</p>';
         }
 
-        $html .= '<script>window.print();</script></body></html>';
+        $html .= '<script'.(function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '').'>window.print();</script></body></html>';
 
         return $html;
     }

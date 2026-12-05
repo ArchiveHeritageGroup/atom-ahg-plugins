@@ -32,7 +32,7 @@ $badge = ['draft' => 'secondary', 'review' => 'warning', 'completed' => 'success
                 <div class="col-md-5">
                     <label class="form-label"><?php echo __('Linked ROPA activity'); ?></label>
                     <select name="processing_activity_id" class="form-select" <?php echo $readonly; ?>>
-                        <option value="">&mdash; <?php echo __('none'); ?> &mdash;</option>
+                        <option value="">- <?php echo __('none'); ?> -</option>
                         <?php foreach ((array) $acts as $a): ?>
                         <option value="<?php echo $a->id; ?>" <?php echo ($d && $d->processing_activity_id == $a->id) ? 'selected' : ''; ?>><?php echo htmlspecialchars($a->name); ?></option>
                         <?php endforeach; ?>
@@ -44,7 +44,7 @@ $badge = ['draft' => 'secondary', 'review' => 'warning', 'completed' => 'success
                 </div>
                 <div class="col-12 form-check ms-2">
                     <input type="checkbox" class="form-check-input" name="high_risk" id="high_risk" value="1" <?php echo ($d && $d->high_risk) ? 'checked' : ''; ?> <?php echo $readonly; ?>>
-                    <label class="form-check-label" for="high_risk"><?php echo __('High-risk processing (special category / large-scale / biometric / cross-border) — auto-flagged from the text below if matched'); ?></label>
+                    <label class="form-check-label" for="high_risk"><?php echo __('High-risk processing (special category / large-scale / biometric / cross-border) - auto-flagged from the text below if matched'); ?></label>
                 </div>
             </div>
         </div></div>

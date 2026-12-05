@@ -239,7 +239,7 @@ class ahgResearchPluginConfiguration extends sfPluginConfiguration
         // §2.5 ResearcherView JSON endpoint (lightweight GraphQL substitute)
         $research->any('research_researcher_view', '/research/researcher-view/:researcherId', 'researcherView', ['researcherId' => '\\d+']);
 
-        // §2.6 Offline research — select sources, download a self-contained
+        // §2.6 Offline research - select sources, download a self-contained
         // package, work offline, then upload the sync file back.
         $research->any('research_mobile_home', '/research/mobile', 'mobileHome');
         $research->any('research_offline_build', '/research/offline/build', 'buildOfflinePackage');
@@ -364,7 +364,7 @@ class ahgResearchPluginConfiguration extends sfPluginConfiguration
         $research->any('research_assertions', '/research/assertions/:project_id', 'assertions', ['project_id' => '\\d+']);
 
         // =====================================================================
-        // ISSUE 159 ENHANCEMENT 5: DISCOVERY — SEARCH DIFF + SNAPSHOT
+        // ISSUE 159 ENHANCEMENT 5: DISCOVERY - SEARCH DIFF + SNAPSHOT
         // =====================================================================
         $research->any('research_search_diff', '/research/search-diff/:id', 'diffSearchResults', ['id' => '\\d+']);
         $research->any('research_search_snapshot', '/research/search-snapshot/:id', 'snapshotSearchResults', ['id' => '\\d+']);

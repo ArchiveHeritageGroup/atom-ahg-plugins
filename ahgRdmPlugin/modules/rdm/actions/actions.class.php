@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ahgRdmPlugin — RDM dataset module (Phase 1, atom-ahg-plugins#168).
+ * ahgRdmPlugin - RDM dataset module (Phase 1, atom-ahg-plugins#168).
  *
  * Scaffold + Dataset model + deposit. Later phases add the POPIA scan, human
  * gate, DOI/landing, compliance scoreboard and dashboard.
@@ -73,7 +73,7 @@ class rdmActions extends sfActions
     }
 
     /**
-     * Ownership gate (#178 Class 2 — IDOR): a dataset's depositor (created_by)
+     * Ownership gate (#178 Class 2 - IDOR): a dataset's depositor (created_by)
      * or an admin may act on / view it. Everyone else is denied, so a logged-in
      * non-owner can't read or mutate another researcher's POPIA dataset by id.
      */
@@ -173,14 +173,14 @@ class rdmActions extends sfActions
                 ], $this->currentUserId());
                 $msg = $dmpId
                     ? "Created and linked DMP #{$dmpId}."
-                    : 'Could not create a DMP — the dataset needs a project with an owner.';
+                    : 'Could not create a DMP - the dataset needs a project with an owner.';
                 $this->getUser()->setFlash($dmpId ? 'notice' : 'error', $msg);
             } else {
                 $dmpId = (int) $request->getParameter('dmp_id');
                 $ok = $dmpId > 0 && $svc->link($datasetId, $dmpId, $this->currentUserId());
                 $this->getUser()->setFlash($ok ? 'notice' : 'error', $ok
                     ? "Linked DMP #{$dmpId}."
-                    : 'Could not link that plan — it must belong to the dataset\'s project.');
+                    : 'Could not link that plan - it must belong to the dataset\'s project.');
             }
         } catch (\Throwable $e) {
             $this->getUser()->setFlash('error', $e->getMessage());
@@ -269,7 +269,7 @@ class rdmActions extends sfActions
 
         // Authorisation: admins + the dataset owner bypass. Anyone else may only
         // reach a dataset that has been through the human gate (disposition set),
-        // and then only if ODRL permits — closing the pre-gate window where a
+        // and then only if ODRL permits - closing the pre-gate window where a
         // draft dataset has no policies yet (ODRL default-allow). #178.
         if (!$this->isAdmin()) {
             $ds = $DB::table('rdm_dataset')->where('id', $datasetId)->first();
@@ -475,7 +475,7 @@ class rdmActions extends sfActions
         }
 
         // Mark scanning now so the UI reflects it immediately, then launch the
-        // task off-thread (NER can exceed request limits) — mirrors ingest:commit.
+        // task off-thread (NER can exceed request limits) - mirrors ingest:commit.
         \Illuminate\Database\Capsule\Manager::table('rdm_dataset')
             ->where('id', $datasetId)
             ->update(['status' => 'scanning', 'updated_at' => date('Y-m-d H:i:s')]);

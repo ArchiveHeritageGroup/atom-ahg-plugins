@@ -77,7 +77,7 @@
               <i class="fa<?php echo $s <= round($seller->average_rating) ? 's' : 'r'; ?> fa-star text-warning" data-ahg-style="font-size: 0.85rem;"></i>
             <?php endfor; ?>
           <?php else: ?>
-            &mdash;
+            -
           <?php endif; ?>
         </div>
         <small class="text-muted"><?php echo __('Rating (%1%)', ['%1%' => (int) $seller->rating_count]); ?></small>

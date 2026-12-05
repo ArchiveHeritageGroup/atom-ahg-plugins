@@ -15,7 +15,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * AI INFERENCE ROUTES THROUGH THE GATEWAY ONLY.
  * The VLM call goes through \AtomFramework\Services\AI\AiGatewayClient
  * (https://ai.theahg.co.za/ai/v1). The region-image fetch is a plain LOCAL read
- * from Cantaloupe (127.0.0.1:8182) — deliberately NOT the gateway client, whose
+ * from Cantaloupe (127.0.0.1:8182) - deliberately NOT the gateway client, whose
  * SSRF guard would (correctly) reject a private IP.
  *
  * Storage: table `iiif_ai_extract` (status draft/approved/rejected).
@@ -129,7 +129,7 @@ class IiifAiExtractService
             return $this->fail("Failed to fetch region image from Cantaloupe", $task, $region);
         }
 
-        // 'transcribe' → accurate LOCAL OCR (Tesseract, no gateway — the gateway
+        // 'transcribe' → accurate LOCAL OCR (Tesseract, no gateway - the gateway
         // does not route an OCR endpoint and a small VLM hallucinates text).
         // All other tasks → gateway vision model.
         if ($task === 'transcribe') {
@@ -226,7 +226,7 @@ class IiifAiExtractService
             }
 
             // Create/find each term (Propel, nested-set-safe) then link via a
-            // direct object_term_relation insert — the proven ahgAIPlugin path.
+            // direct object_term_relation insert - the proven ahgAIPlugin path.
             // Deliberately NOT $io->save(): that fires arOpenSearch indexing which
             // throws when ES is down and would roll the relation back (orphan term).
             $linked = [];
@@ -262,11 +262,11 @@ class IiifAiExtractService
             return ['success' => false, 'error' => 'Extraction has no text to apply'];
         }
 
-        // Qubit/Propel i18n setters are magic (__call) — call directly, as the
+        // Qubit/Propel i18n setters are magic (__call) - call directly, as the
         // proven aiSummarizeTask write-back does (method_exists is false for them).
         // The field write persists before the post-save search-index hook fires;
         // catch \Throwable (arOpenSearch throws a TypeError when ES is unreachable
-        // or in a CLI context) so an indexing hiccup never loses the approval — a
+        // or in a CLI context) so an indexing hiccup never loses the approval - a
         // later `search:populate` reconciles the index.
         $setter = 'set' . str_replace('_', '', ucwords($targetField, '_'));
         $indexWarning = null;
@@ -293,7 +293,7 @@ class IiifAiExtractService
     /**
      * MCP tool manifest (tiny-iiif style) describing the IIIF AI Extract JSON
      * endpoints as callable tools, so an external AI client / MCP wrapper can
-     * drive the manifest deterministically. Pure data — no DB access.
+     * drive the manifest deterministically. Pure data - no DB access.
      *
      * @return array<string,mixed>
      */
@@ -407,7 +407,7 @@ class IiifAiExtractService
     /**
      * Find (case-insensitive) or create a term in the Subjects taxonomy.
      * Creation uses Propel QubitTerm::save() so lft/rgt (nested set) is computed
-     * — browse stays correct with no rebuild step.
+     * - browse stays correct with no rebuild step.
      */
     private function findOrCreateSubjectTerm(string $name): ?int
     {
@@ -426,7 +426,7 @@ class IiifAiExtractService
 
         // QubitTerm::save() inserts the term (with nested set) BEFORE its post-save
         // search-index hook, which throws a TypeError when ES is unreachable (CLI).
-        // So swallow the throw and resolve the id by re-querying — the row persists.
+        // So swallow the throw and resolve the id by re-querying - the row persists.
         try {
             $term = new \QubitTerm();
             $term->setTaxonomyId(\QubitTaxonomy::SUBJECT_ID);
@@ -528,7 +528,7 @@ class IiifAiExtractService
     }
 
     /**
-     * Plain LOCAL fetch from Cantaloupe. Not the gateway client — this reads a
+     * Plain LOCAL fetch from Cantaloupe. Not the gateway client - this reads a
      * private-IP upstream by design, so we must NOT route it through the
      * SSRF-guarded HttpClientService.
      */
@@ -552,7 +552,7 @@ class IiifAiExtractService
         return (string) $body;
     }
 
-    /** Local Tesseract OCR on region bytes — the accurate transcribe path (no gateway). */
+    /** Local Tesseract OCR on region bytes - the accurate transcribe path (no gateway). */
     private function ocrRegion(string $bytes): ?string
     {
         $tmp = tempnam(sys_get_temp_dir(), 'iiifocr_');

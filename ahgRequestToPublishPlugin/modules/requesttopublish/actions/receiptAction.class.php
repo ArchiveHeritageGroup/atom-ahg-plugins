@@ -43,7 +43,7 @@ class BookoutObjectReceiptAction extends AhgController
 	        $this->pager->setMaxPerPage(1);
 	        $this->pager->setPage(1);
         } else {
-            // === Standalone mode — PaginationService ===
+            // === Standalone mode - PaginationService ===
             $this->pager = PaginationService::paginate('bookout_object', [
                 'join' => [
                     'bookout_object_i18n' => ['bookout_object.id', '=', 'bookout_object_i18n.id'],

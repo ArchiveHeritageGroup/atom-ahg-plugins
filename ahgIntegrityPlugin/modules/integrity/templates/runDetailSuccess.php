@@ -22,11 +22,11 @@ $outcomeBreakdown = $sf_data->getRaw('outcomeBreakdown') ?: [];
             <dt class="col-sm-4"><?php echo __('Status'); ?></dt>
             <dd class="col-sm-8"><span class="badge <?php echo $run->status === 'completed' ? 'bg-success' : 'bg-warning'; ?>"><?php echo $run->status; ?></span></dd>
             <dt class="col-sm-4"><?php echo __('Schedule'); ?></dt>
-            <dd class="col-sm-8"><?php echo htmlspecialchars($run->schedule_name ?? '—'); ?></dd>
+            <dd class="col-sm-8"><?php echo htmlspecialchars($run->schedule_name ?? '-'); ?></dd>
             <dt class="col-sm-4"><?php echo __('Started'); ?></dt>
             <dd class="col-sm-8"><?php echo $run->started_at; ?></dd>
             <dt class="col-sm-4"><?php echo __('Completed'); ?></dt>
-            <dd class="col-sm-8"><?php echo $run->completed_at ?? '—'; ?></dd>
+            <dd class="col-sm-8"><?php echo $run->completed_at ?? '-'; ?></dd>
           </dl>
         </div>
       </div>
@@ -59,7 +59,7 @@ $outcomeBreakdown = $sf_data->getRaw('outcomeBreakdown') ?: [];
               <tr class="<?php echo $e->outcome !== 'pass' ? 'table-danger' : ''; ?>">
                 <td><?php echo $e->digital_object_id; ?></td>
                 <td><span class="badge <?php echo $e->outcome === 'pass' ? 'bg-success' : 'bg-danger'; ?>"><?php echo $e->outcome; ?></span></td>
-                <td><?php echo htmlspecialchars(basename($e->file_path ?? '—')); ?></td>
+                <td><?php echo htmlspecialchars(basename($e->file_path ?? '-')); ?></td>
                 <td><?php echo $e->verified_at; ?></td>
               </tr>
             <?php endforeach; ?>

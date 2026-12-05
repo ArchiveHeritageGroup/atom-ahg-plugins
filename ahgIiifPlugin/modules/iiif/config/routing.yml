@@ -1,5 +1,5 @@
 # IIIF Content Search 2.0 endpoints
-# Issue #84 — Mirador needs these to offer a search box
+# Issue #84 - Mirador needs these to offer a search box
 # Ref: https://iiif.io/api/search/2.0/
 
 iiif_search_v3:

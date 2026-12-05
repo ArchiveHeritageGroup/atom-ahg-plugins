@@ -48,7 +48,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="12">
-        <source>Awaiting email verification — or mark verified to approve manually.</source>
+        <source>Awaiting email verification - or mark verified to approve manually.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="13">
@@ -112,7 +112,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="28">
-        <source>Mark the email as verified — use when the applicant could not receive the verification email</source>
+        <source>Mark the email as verified - use when the applicant could not receive the verification email</source>
         <target></target>
       </trans-unit>
       <trans-unit id="29">

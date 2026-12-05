@@ -113,7 +113,7 @@
             <div class="col-12">
               <label for="cf-notes" class="form-label"><?php echo __('Notes'); ?></label>
               <textarea class="form-control" id="cf-notes" name="notes" rows="3" placeholder="<?php echo __('e.g., Best time to reach, preferred language, areas of expertise'); ?>"><?php echo htmlspecialchars($c->notes ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-              <div class="form-text"><?php echo __('Internal notes about this contact — availability, preferences, responsibilities. Visible only to administrators unless the contact itself is publicly visible.'); ?></div>
+              <div class="form-text"><?php echo __('Internal notes about this contact - availability, preferences, responsibilities. Visible only to administrators unless the contact itself is publicly visible.'); ?></div>
             </div>
           </div>
         </div>

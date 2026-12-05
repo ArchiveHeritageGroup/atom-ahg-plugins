@@ -1,4 +1,4 @@
-# nginx — RDM protected-file serving (#176)
+# nginx - RDM protected-file serving (#176)
 
 Approach B for issue #176: restricted/embargoed RDM dataset files are **moved out
 of the public `/uploads` tree** into a non-web-served protected directory, and
@@ -40,7 +40,7 @@ prefix to it.
 
 ## 3. Fallback (no nginx change)
 If the `internal` location is not added, set `app_rdm_xaccel: false` in
-config/app.yml — the controller then streams protected files itself with
+config/app.yml - the controller then streams protected files itself with
 `readfile()` (works, but uses a PHP-FPM worker for the whole transfer; X-Accel is
 strongly preferred for large files).
 
@@ -49,7 +49,7 @@ strongly preferred for large files).
   every `digital_object` file of the dataset's IOs into
   `/mnt/nas/heratio/rdm-protected/<do_id>/<file>` and records the move in
   `rdm_protected_object`. The old `/uploads/r/...` path now **404s** (bytes gone)
-  — the raw-URL bypass is closed.
+  - the raw-URL bypass is closed.
 - **open release**: `release()` moves the files back to `/uploads`.
 - **download**: `/research/datasets/:id/file/:fid` (auth) evaluates ODRL
   (`evaluateAccess('archival_description', ioId, researcherId, 'use')`); admins

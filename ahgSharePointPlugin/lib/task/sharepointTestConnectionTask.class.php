@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:test-connection — acquire token + list sites for a configured tenant.
+ * sharepoint:test-connection - acquire token + list sites for a configured tenant.
  *
  * Fail-fast diagnostics. Used from admin UI "Test connection" button and from
  * shell during initial config.
@@ -44,11 +44,11 @@ class sharepointTestConnectionTask extends sfBaseTask
 
         $graph = new \AtomExtensions\SharePoint\Services\GraphClientService();
 
-        // Step 1 — token
+        // Step 1 - token
         $token = $graph->acquireToken($tenantId);
         $this->logSection('sharepoint', 'token acquired (length ' . strlen($token) . ')');
 
-        // Step 2 — list a few sites
+        // Step 2 - list a few sites
         try {
             $sites = $graph->get($tenantId, '/sites?search=*&$top=5');
             $count = count($sites['value'] ?? []);

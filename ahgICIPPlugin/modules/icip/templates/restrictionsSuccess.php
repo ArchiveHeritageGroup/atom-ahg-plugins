@@ -60,7 +60,7 @@
                                             <td>
                                                 <?php if ($restriction->start_date || $restriction->end_date): ?>
                                                     <?php echo $restriction->start_date ? date('j M Y', strtotime($restriction->start_date)) : 'Start' ?>
-                                                    &ndash;
+                                                    -
                                                     <?php echo $restriction->end_date ? date('j M Y', strtotime($restriction->end_date)) : 'Indefinite' ?>
                                                 <?php else: ?>
                                                     <span class="badge bg-secondary">Indefinite</span>

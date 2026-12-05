@@ -24,7 +24,7 @@ class cartPaymentReturnAction extends AhgController
             return;
         }
 
-        // Verify ownership — deny by default (#180); don't act as an order
+        // Verify ownership - deny by default (#180); don't act as an order
         // existence oracle for non-owners.
         $userId = $this->getUser()->isAuthenticated() ? (int) $this->getUser()->getAttribute('user_id') : null;
         $sessionId = session_id();

@@ -10,8 +10,8 @@ use Illuminate\Database\Capsule\Manager as DB;
  * EmbeddedMetadataPiiService
  *
  * Scans EMBEDDED file metadata already extracted into digital_object_metadata
- * and dam_iptc_metadata for PII — GPS coordinates, people shown, creator
- * contact details — and records findings in ahg_pii_finding_embedded for
+ * and dam_iptc_metadata for PII - GPS coordinates, people shown, creator
+ * contact details - and records findings in ahg_pii_finding_embedded for
  * privacy review. Findings are keyed by digital_object.id so the GPS gate
  * (EmbeddedMetadataPiiGate) can withhold flagged coordinates from downstream
  * surfaces (OCFL, C2PA, IIIF, AI context).

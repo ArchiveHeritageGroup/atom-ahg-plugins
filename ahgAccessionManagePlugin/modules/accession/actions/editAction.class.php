@@ -179,7 +179,7 @@ class AccessionEditAction extends AhgEditController
                     QubitSearch::getInstance()->update($this->resource);
                 } catch (\Exception $e) {
                     \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                    // Log but don't block — data is already saved
+                    // Log but don't block - data is already saved
                 }
 
                 // Redirect to the accession VIEW page. Use the explicit
@@ -204,7 +204,7 @@ class AccessionEditAction extends AhgEditController
     {
         switch ($name) {
             case 'acquisitionType':
-                // Only build the default URL when a term is set — generating from a
+                // Only build the default URL when a term is set - generating from a
                 // null term (new accession) probes a route that throws on the model.
                 if (isset($this->resource->acquisitionType)) {
                     $this->form->setDefault('acquisitionType', $this->context->routing->generate(null, [$this->resource->acquisitionType, 'module' => 'term']));

@@ -37,7 +37,7 @@ class PhysicalObjectEditAction extends AhgEditController
     {
         parent::execute($request);
 
-        // heratio#145 follow-up — load strongroom data for the edit form.
+        // heratio#145 follow-up - load strongroom data for the edit form.
         $this->loadStrongroomViewData();
 
         if ($request->isMethod('post')) {
@@ -51,7 +51,7 @@ class PhysicalObjectEditAction extends AhgEditController
                     $this->resource->save();
                 }
 
-                // heratio#145 follow-up — apply strongroom assignment if requested.
+                // heratio#145 follow-up - apply strongroom assignment if requested.
                 $this->applyStrongroomAssignment($request);
 
                 if (null !== $next = $this->form->getValue('next')) {

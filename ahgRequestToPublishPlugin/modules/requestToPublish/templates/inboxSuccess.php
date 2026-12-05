@@ -38,7 +38,7 @@ use ahgRequestToPublishPlugin\Services\WorkflowService;
     <?php else: foreach ($items as $it): ?>
       <tr>
         <td>
-          <?php echo htmlspecialchars(trim((string) ($it['rtp_name'] ?? '') . ' ' . (string) ($it['rtp_surname'] ?? ''))) ?: '—'; ?>
+          <?php echo htmlspecialchars(trim((string) ($it['rtp_name'] ?? '') . ' ' . (string) ($it['rtp_surname'] ?? ''))) ?: '-'; ?>
           <?php if (!empty($it['is_anonymous'])): ?><span class="badge bg-light text-dark border"><?php echo __('anon'); ?></span><?php endif; ?>
           <div class="small text-muted"><?php echo htmlspecialchars((string) ($it['rtp_email'] ?? '')); ?></div>
         </td>

@@ -8,7 +8,7 @@
     <span class="small" id="heading-label">
       <?php echo __('MODS'); ?>
       <?php if (!$isNew) { ?>
-        — <?php echo esc_specialchars($io['title'] ?: __('Untitled')); ?>
+        - <?php echo esc_specialchars($io['title'] ?: __('Untitled')); ?>
       <?php } ?>
     </span>
   </div>
@@ -612,7 +612,7 @@
     }
   });
 
-  // ── Actor autocomplete (events — inline) ────────────────────────────
+  // ── Actor autocomplete (events - inline) ────────────────────────────
   
 
   document.querySelectorAll('.actor-autocomplete').forEach(initActorAutocomplete);

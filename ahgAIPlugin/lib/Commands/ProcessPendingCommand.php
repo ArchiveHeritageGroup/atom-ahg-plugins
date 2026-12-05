@@ -186,7 +186,7 @@ class ProcessPendingCommand extends BaseCommand
         }
 
         // New flat per-entity payload with real offsets + score. Absent on
-        // pre-deploy API versions — storeEntities() falls back to the legacy
+        // pre-deploy API versions - storeEntities() falls back to the legacy
         // dict in that case.
         $entitiesV2 = $data['entities_v2'] ?? null;
 
@@ -303,7 +303,7 @@ class ProcessPendingCommand extends BaseCommand
      * When $entitiesV2 (the flat per-entity list from the new API response)
      * is a non-empty array, it is iterated instead of the legacy dict: each
      * record carries a real per-entity offset and score, and confidence is
-     * written from that score (real float or null — never a fabricated 0.95).
+     * written from that score (real float or null - never a fabricated 0.95).
      * When $entitiesV2 is null/empty (pre-deploy API), the legacy dict is
      * iterated and confidence is written as null (no score available).
      *

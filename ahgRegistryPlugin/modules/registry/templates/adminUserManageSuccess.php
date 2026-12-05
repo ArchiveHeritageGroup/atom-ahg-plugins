@@ -1,6 +1,6 @@
 <?php decorate_with(sfConfig::get('sf_plugins_dir').'/ahgRegistryPlugin/modules/registry/templates/layout_registry'); ?>
 
-<?php slot('title'); ?><?php echo __('Manage Users'); ?> — Admin<?php end_slot(); ?>
+<?php slot('title'); ?><?php echo __('Manage Users'); ?> - Admin<?php end_slot(); ?>
 
 <?php slot('content'); ?>
 
@@ -76,7 +76,7 @@
         <?php foreach ($rawUsers as $u): ?>
         <tr>
           <td class="text-muted"><?php echo (int) $u->id; ?></td>
-          <td><?php echo htmlspecialchars($u->name ?? '—', ENT_QUOTES, 'UTF-8'); ?></td>
+          <td><?php echo htmlspecialchars($u->name ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
           <td><code class="small"><?php echo htmlspecialchars($u->username ?? '', ENT_QUOTES, 'UTF-8'); ?></code></td>
           <td><?php echo htmlspecialchars($u->email ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
           <td>
@@ -92,7 +92,7 @@
               <span class="badge <?php echo $color; ?> me-1"><?php echo htmlspecialchars(ucfirst($g->group_name ?? ''), ENT_QUOTES, 'UTF-8'); ?></span>
             <?php endforeach; ?>
             <?php if (empty($groups)): ?>
-              <span class="text-muted small">—</span>
+              <span class="text-muted small">-</span>
             <?php endif; ?>
           </td>
           <td>
@@ -102,7 +102,7 @@
               <span class="badge bg-warning text-dark"><?php echo __('Inactive'); ?></span>
             <?php endif; ?>
           </td>
-          <td><small class="text-muted"><?php echo !empty($u->created_at) ? date('M j, Y', strtotime($u->created_at)) : '—'; ?></small></td>
+          <td><small class="text-muted"><?php echo !empty($u->created_at) ? date('M j, Y', strtotime($u->created_at)) : '-'; ?></small></td>
           <td class="text-end">
             <div class="btn-group btn-group-sm">
               <a href="/registry/admin/users/<?php echo (int) $u->id; ?>/edit" class="btn btn-outline-primary" title="<?php echo __('Edit'); ?>">

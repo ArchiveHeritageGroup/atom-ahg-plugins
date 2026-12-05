@@ -4,7 +4,7 @@
  * Background task for the RDM POPIA scan (atom-ahg-plugins#169).
  *
  * The deterministic detectors are instant, but the NER augmentation calls the
- * AI gateway and can take tens of seconds per file — past php-fpm/nginx request
+ * AI gateway and can take tens of seconds per file - past php-fpm/nginx request
  * limits. So the web "Run POPIA scan" action launches this task via nohup; the
  * dataset shows 'scanning' until PopiaScanService writes the findings + verdict.
  *

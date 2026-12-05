@@ -19,7 +19,7 @@ class galleryIndexAction extends AhgController
             $this->forward404();
         }
 
-        // Sector module has no XML/EAD/DC templates — bail on non-HTML format requests
+        // Sector module has no XML/EAD/DC templates - bail on non-HTML format requests
         // (typically bot crawls of legacy AtoM-style ?sf_format=xml URLs)
         $format = $request->getParameter('sf_format');
         if (null !== $format && '' !== $format && 'html' !== $format) {

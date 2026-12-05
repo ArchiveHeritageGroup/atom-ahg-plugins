@@ -31,7 +31,7 @@ $unionUrl = url_for(['module' => 'federation', 'action' => 'union']);
             <td><?php echo esc_entities($m->name) ?><?php if (!$m->is_active): ?> <span class="badge bg-secondary"><?php echo __('inactive') ?></span><?php endif ?></td>
             <td><?php echo esc_entities((string) ($m->peer_type ?? '')) ?></td>
             <td><a href="<?php echo $unionUrl . '?peer_id=' . (int) $m->id ?>"><?php echo (int) $m->records ?></a></td>
-            <td class="small text-muted"><?php echo esc_entities((string) ($m->last_harvest_at ?? '—')) ?> <?php echo $m->last_harvest_status ? '(' . esc_entities($m->last_harvest_status) . ')' : '' ?></td>
+            <td class="small text-muted"><?php echo esc_entities((string) ($m->last_harvest_at ?? '-')) ?> <?php echo $m->last_harvest_status ? '(' . esc_entities($m->last_harvest_status) . ')' : '' ?></td>
             <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="<?php echo url_for(['module' => 'federation', 'action' => 'harvest', 'peerId' => $m->id]) ?>"><?php echo __('Harvest') ?></a></td>
           </tr>
         <?php endforeach ?>

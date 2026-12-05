@@ -183,6 +183,6 @@ class MarketplaceNotificationService
      */
     private function log(string $eventType, array $data): void
     {
-        // Placeholder — future: write to notification table or send emails
+        // Placeholder - future: write to notification table or send emails
     }
 }

@@ -499,7 +499,7 @@ class IiifAuthService
     }
 
     // ========================================================================
-    // Auth API 2.0 — Probe Service Pattern
+    // Auth API 2.0 - Probe Service Pattern
     // ========================================================================
 
     /**
@@ -514,7 +514,7 @@ class IiifAuthService
     {
         $authResource = $this->getAuthResourceForObject($objectId);
 
-        // No auth configured — full access
+        // No auth configured - full access
         if (!$authResource) {
             return [
                 'type' => 'AuthProbeResult2',
@@ -561,7 +561,7 @@ class IiifAuthService
             ];
         }
 
-        // Access denied — build probe error response
+        // Access denied - build probe error response
         $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
         $result = [
             'type' => 'AuthProbeResult2',
@@ -967,7 +967,7 @@ class IiifAuthService
             }
         }
 
-        // No valid token — check for degraded access
+        // No valid token - check for degraded access
         if ($authResource->degraded_access) {
             $maxWidth = $authResource->degraded_width ?: 200;
             return [

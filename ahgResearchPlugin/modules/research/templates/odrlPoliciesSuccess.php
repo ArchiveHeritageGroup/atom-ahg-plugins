@@ -523,7 +523,7 @@ document.addEventListener('DOMContentLoaded', function() {
         label.innerHTML = (targetLabels[this.value] || 'Target') + ' <span class="text-danger">*</span>';
     });
 
-    // Edit button click — populate modal
+    // Edit button click - populate modal
     document.querySelectorAll('.edit-policy-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             var d = this.dataset;
@@ -550,7 +550,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('editDateTo').value = c.date_to || '';
             document.getElementById('editMaxUses').value = c.max_uses || '';
 
-            // Researchers — resolve names from data attribute
+            // Researchers - resolve names from data attribute
             tsEditResearchers.clear(); tsEditResearchers.clearOptions();
             var researcherLabels = {};
             try { researcherLabels = JSON.parse(d.researcherLabels || '{}'); } catch(e) {}

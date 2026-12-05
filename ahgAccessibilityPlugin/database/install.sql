@@ -1,9 +1,9 @@
--- ahgAccessibilityPlugin — schema
+-- ahgAccessibilityPlugin - schema
 -- WCAG 1.1.1 image alternative text store. Soft reference to digital_object.id
 -- (no FK, consistent with the AHG plugin convention of not constraining base
 -- AtoM tables). One row per (digital object, language).
 --
--- NOTE: plugins are enabled manually — this file MUST NOT INSERT INTO atom_plugin.
+-- NOTE: plugins are enabled manually - this file MUST NOT INSERT INTO atom_plugin.
 
 CREATE TABLE IF NOT EXISTS `image_alt_text` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

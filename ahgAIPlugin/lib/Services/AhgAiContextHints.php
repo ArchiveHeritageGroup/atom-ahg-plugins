@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * Value object carrying embedded-metadata context hints (capture date, place,
  * creator, subjects) surfaced from EXIF/IPTC so AI services (NER/HTR/LLM) can
- * be primed — e.g. "this photograph was taken on 1969-07-20 in Pretoria" — to
+ * be primed - e.g. "this photograph was taken on 1969-07-20 in Pretoria" - to
  * reduce hallucination. Heratio #750 parity.
  *
  * @package    ahgAIPlugin
@@ -63,7 +63,7 @@ class AhgAiContextHints
             $parts[] = 'subjects: ' . implode(', ', $this->subjectHints);
         }
 
-        return '[Embedded metadata context — ' . implode('; ', $parts) . ']';
+        return '[Embedded metadata context - ' . implode('; ', $parts) . ']';
     }
 
     public function toArray(): array

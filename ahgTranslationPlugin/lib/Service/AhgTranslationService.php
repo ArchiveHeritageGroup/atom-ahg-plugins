@@ -23,7 +23,7 @@ class AhgTranslationService
     public function translateText(string $text, string $sourceCulture, string $targetCulture = 'en', ?int $maxLength = null): array
     {
         // Route translation through the AHG AI gateway (keyed + SSRF-guarded),
-        // using the real key from ahg_ai_settings — never a direct node port and
+        // using the real key from ahg_ai_settings - never a direct node port and
         // never the stale mt.endpoint/mt.api_key settings (2026-06-22).
         $t0 = microtime(true);
         $result = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()

@@ -1,5 +1,5 @@
 /**
- * ahgCustomFieldsPlugin — Client-side JS
+ * ahgCustomFieldsPlugin - Client-side JS
  * Handles: repeatable field add/remove, drag-drop reorder, URL field sync
  */
 (function () {

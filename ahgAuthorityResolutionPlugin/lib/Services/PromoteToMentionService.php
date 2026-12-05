@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PromoteToMentionService — service for AtoM Heratio
+ * PromoteToMentionService - service for AtoM Heratio
  *
  * Orchestrator. Given a ner_entity_id, fetches the source text from the
  * owning information_object, asks ContextDerivationService for the
@@ -12,7 +12,7 @@
  *
  * Capsule-based DB access (matches existing ahg-* plugins; no Laravel
  * application helpers like now() are used here so the service runs cleanly
- * from any AtoM entry point — CLI tasks, framework commands, action handlers).
+ * from any AtoM entry point - CLI tasks, framework commands, action handlers).
  *
  * Copyright (C) 2026 Johan Pieterse
  * Plain Sailing Information Systems
@@ -59,7 +59,7 @@ class PromoteToMentionService
      *                                    ContextDerivationService::derive() to skip
      *                                    the lossy stripos scan.
      * @param float|null  $realConfidence Per-entity score from entities_v2 (real
-     *                                    float or null — spaCy standard NER emits
+     *                                    float or null - spaCy standard NER emits
      *                                    no per-entity confidence). Written to
      *                                    ahg_mention_context.real_confidence.
      * @return int|null  ahg_mention.id (existing or new), or null if entity missing.

@@ -1,6 +1,6 @@
 # Duplicate Detection
 
-Duplicate detection and merging for archival records — configurable rules, scan jobs, compare view, merge workflow, and reports
+Duplicate detection and merging for archival records - configurable rules, scan jobs, compare view, merge workflow, and reports
 
 | | |
 |---|---|

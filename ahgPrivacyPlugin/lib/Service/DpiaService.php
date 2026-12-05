@@ -5,7 +5,7 @@ namespace ahgPrivacyPlugin\Service;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * DpiaService — GDPR Article 35 Data Protection Impact Assessment workflow.
+ * DpiaService - GDPR Article 35 Data Protection Impact Assessment workflow.
  *
  * PSIS-parity twin of the Heratio AhgPrivacy\Services\DpiaService (#131).
  * Workflow: draft -> review -> completed (sign-off) -> archived. Sign-off
@@ -205,7 +205,7 @@ class DpiaService
             DB::table('privacy_audit_log')->insert($row);
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // audit unavailable — ignore
+            // audit unavailable - ignore
         }
     }
 }

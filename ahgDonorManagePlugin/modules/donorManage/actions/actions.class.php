@@ -80,7 +80,7 @@ class donorManageActions extends AhgController
         )->getReturnValue() : [];
         $this->donor['accessions'] = array_values(array_filter($this->donor['accessions'], fn ($a) => !in_array((int) $a->id, $hidden, true)));
 
-        // ACL — donors require authenticated editor/admin
+        // ACL - donors require authenticated editor/admin
         $user = $this->getUser();
         $isAdmin = $user->isAuthenticated() && ($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID));
 
@@ -119,7 +119,7 @@ class donorManageActions extends AhgController
         $this->form = new sfForm();
         $this->form->getValidatorSchema()->setOption('allow_extra_fields', true);
 
-        // ACL — donors require authenticated editor/admin
+        // ACL - donors require authenticated editor/admin
         $user = $this->getUser();
         if (!$user->isAuthenticated() || !($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID))) {
             \AtomExtensions\Services\AclService::forwardUnauthorized();

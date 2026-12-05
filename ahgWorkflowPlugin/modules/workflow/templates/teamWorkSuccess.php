@@ -98,7 +98,7 @@
                                 <?php if ($task->queue_name): ?>
                                     <span class="badge bg-light text-dark"><?php echo esc_entities($task->queue_name) ?></span>
                                 <?php else: ?>
-                                    <span class="text-muted">—</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif ?>
                             </td>
                             <td><span class="badge bg-secondary"><?php echo esc_entities($task->status) ?></span></td>
@@ -120,14 +120,14 @@
                                         <br><small class="text-muted"><?php echo esc_entities($sla['remaining_human']) ?></small>
                                     <?php endif ?>
                                 <?php else: ?>
-                                    <span class="text-muted">—</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif ?>
                             </td>
                             <td>
                                 <?php if ($task->due_date): ?>
                                     <small><?php echo esc_entities(date('d M Y', strtotime($task->due_date))) ?></small>
                                 <?php else: ?>
-                                    <span class="text-muted">—</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif ?>
                             </td>
                             <td>

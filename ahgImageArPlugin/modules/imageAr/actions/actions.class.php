@@ -1,7 +1,7 @@
 <?php
 
 /**
- * imageAr actions (#147) — 2D image AR viewer.
+ * imageAr actions (#147) - 2D image AR viewer.
  *
  * Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
  * Licensed under the GNU Affero General Public License v3.0 or later.

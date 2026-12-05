@@ -59,7 +59,7 @@
               </div>
               <div class="form-text text-muted small">
                 <?php echo __('Scheme: Archive Standard'); ?> <code>{REPO}/{FONDS}/{SEQ:4}</code>
-                — <?php echo __('optionally select a repository, then click Generate'); ?>
+                - <?php echo __('optionally select a repository, then click Generate'); ?>
               </div>
             </div>
 
@@ -882,7 +882,7 @@
       setTimeout(function() { if (f && f.value !== val) { f.value = val; } }, 400);
     }
 
-    // If the repository changes, the reserved identifier no longer matches — drop
+    // If the repository changes, the reserved identifier no longer matches - drop
     // the cache so the next click regenerates against the new repository.
     var repoSelect = document.getElementById('repositoryId');
     if (repoSelect) {
@@ -894,7 +894,7 @@
         applyIdentifier(generatedIdentifier);
         return;
       }
-      // Repository is optional — NumberingService generates an identifier with a
+      // Repository is optional - NumberingService generates an identifier with a
       // placeholder repo code when none is selected, so don't force one here.
       var repoId = document.getElementById('repositoryId').value || '0';
       var parentId = document.querySelector('input[name="parentId"]').value || '0';
@@ -1110,7 +1110,7 @@
     }
   });
 
-  // ── Actor autocomplete (events — inline, sets hidden actorId) ──────
+  // ── Actor autocomplete (events - inline, sets hidden actorId) ──────
   
 
   document.querySelectorAll('.actor-autocomplete').forEach(initActorAutocomplete);

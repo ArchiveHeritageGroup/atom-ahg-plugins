@@ -136,7 +136,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="34">
-        <source>Dates and level are shown for reference — set them on the record’s edit form.</source>
+        <source>Dates and level are shown for reference - set them on the record’s edit form.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="35">
@@ -272,7 +272,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="68">
-        <source>No language model is configured — answers fall back to a list of relevant records.</source>
+        <source>No language model is configured - answers fall back to a list of relevant records.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="69">
@@ -288,7 +288,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="72">
-        <source>Only published descriptions are searched. The assistant can be wrong — always verify against the record.</source>
+        <source>Only published descriptions are searched. The assistant can be wrong - always verify against the record.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="73">
@@ -400,7 +400,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="100">
-        <source>The cataloguer drafts strictly from the record’s existing fields, OCR/transcribed text, embedded technical metadata and extracted entities — it does not invent facts. Review each field and apply only what you approve.</source>
+        <source>The cataloguer drafts strictly from the record’s existing fields, OCR/transcribed text, embedded technical metadata and extracted entities - it does not invent facts. Review each field and apply only what you approve.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="101">

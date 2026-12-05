@@ -1,5 +1,5 @@
 -- ============================================================================
--- heratio#143 Phase 1-3 + Spectrum#A — PSIS Symfony port (2026-05-23).
+-- heratio#143 Phase 1-3 + Spectrum#A - PSIS Symfony port (2026-05-23).
 --
 -- Run this ONCE against an existing installation to add the visual-workflow
 -- + Spectrum-procedure schema. Idempotent re-runs not supported (MySQL has
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `ahg_workflow_edge` (
     `workflow_id` INT NOT NULL,
     `from_step_id` INT NOT NULL,
     `to_step_id` INT NOT NULL,
-    `condition_expr` VARCHAR(500) NULL COMMENT 'optional gating expression — free text for now, structure later',
+    `condition_expr` VARCHAR(500) NULL COMMENT 'optional gating expression - free text for now, structure later',
     `created_at` TIMESTAMP NULL,
     `updated_at` TIMESTAMP NULL,
     UNIQUE KEY `uq_workflow_edge` (`workflow_id`, `from_step_id`, `to_step_id`),

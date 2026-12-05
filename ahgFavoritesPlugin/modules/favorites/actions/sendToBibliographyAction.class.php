@@ -24,7 +24,7 @@ class favoritesSendToBibliographyAction extends AhgController
         $userId = $this->getUser()->getAttribute('user_id');
         $service = new ResearchBridgeService();
 
-        // List mode — return bibliographies for picker
+        // List mode - return bibliographies for picker
         if ($request->getParameter('list')) {
             $bibliographies = $service->getResearcherBibliographies($userId);
             echo json_encode(['bibliographies' => $bibliographies]);

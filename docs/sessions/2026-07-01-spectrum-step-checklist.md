@@ -1,12 +1,12 @@
-# 2026-07-01 — Spectrum workflow per-record step checklist (v3.79.30)
+# 2026-07-01 - Spectrum workflow per-record step checklist (v3.79.30)
 
 ## Context
 The 6 procedure "steps" (cataloguing: identification, description, measurements,
-photography, research, review) were config-only metadata with no functional backing — no
+photography, research, review) were config-only metadata with no functional backing - no
 per-step tracking, no completion, just labels rendered for display. User asked to make them
 a real, tickable checklist.
 
-## What was built (checklist model — tick off in any order, independent of the approval
+## What was built (checklist model - tick off in any order, independent of the approval
 ## state machine)
 - **Table** `spectrum_workflow_step_state` (procedure_type, record_id, step_key, is_done,
   completed_by, completed_at, timestamps; UNIQUE(procedure_type, record_id, step_key)). In

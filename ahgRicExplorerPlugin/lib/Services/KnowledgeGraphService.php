@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * KnowledgeGraphService — unified cross-domain (G/L/A/M) entity graph (#150).
+ * KnowledgeGraphService - unified cross-domain (G/L/A/M) entity graph (#150).
  *
  * Builds a relational knowledge graph centred on an information object, joining
  * across domains via the live AtoM relations: creators/agents (event → actor),

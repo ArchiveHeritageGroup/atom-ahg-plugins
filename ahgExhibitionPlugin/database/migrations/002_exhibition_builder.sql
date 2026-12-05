@@ -1,4 +1,4 @@
--- #136 — Exhibition Space builder: layout coordinates + room dimensions.
+-- #136 - Exhibition Space builder: layout coordinates + room dimensions.
 -- Idempotent: each ADD COLUMN is guarded via INFORMATION_SCHEMA (MySQL has no
 -- ADD COLUMN IF NOT EXISTS). Safe to re-run.
 

@@ -1,6 +1,6 @@
 <?php
 /*
- * heratio#145 — Strongroom delete confirmation (AtoM Heratio).
+ * heratio#145 - Strongroom delete confirmation (AtoM Heratio).
  * GET renders this confirm view; POST (back to executeDelete) performs the delete.
  */
 ?>

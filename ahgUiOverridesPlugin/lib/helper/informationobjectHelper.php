@@ -268,7 +268,7 @@ function _render_external_uri_viewer(string $url, $digitalObject): string
         return $html;
     }
 
-    // Generic external URI — render as a styled link
+    // Generic external URI - render as a styled link
     $name = $digitalObject->name ?? basename(parse_url($url, PHP_URL_PATH) ?: $url);
     $host = parse_url($url, PHP_URL_HOST) ?: 'external resource';
     $html = '<div class="card border-secondary">';

@@ -1,5 +1,5 @@
 <?php
-/* AI Cataloguer (#149) — full-record draft review + apply. */
+/* AI Cataloguer (#149) - full-record draft review + apply. */
 $hasDraft = is_array($draft) && !empty($draft);
 $genUrl = url_for(['module' => 'ai', 'action' => 'catalog', 'id' => $objectId]);
 $applyUrl = url_for(['module' => 'ai', 'action' => 'catalogApply', 'id' => $objectId]);
@@ -23,7 +23,7 @@ $entityBuckets = ['persons' => 'People', 'organizations' => 'Organisations', 'pl
 
   <div class="alert alert-info small">
     <i class="fas fa-circle-info me-1"></i>
-    <?php echo __('The cataloguer drafts strictly from the record’s existing fields, OCR/transcribed text, embedded technical metadata and extracted entities — it does not invent facts. Review each field and apply only what you approve.') ?>
+    <?php echo __('The cataloguer drafts strictly from the record’s existing fields, OCR/transcribed text, embedded technical metadata and extracted entities - it does not invent facts. Review each field and apply only what you approve.') ?>
   </div>
 
   <div class="d-flex gap-2 mb-3">
@@ -70,7 +70,7 @@ $entityBuckets = ['persons' => 'People', 'organizations' => 'Organisations', 'pl
       <?php
       $aux = [
           __('Level of description') => $draft['level_of_description'] ?? '',
-          __('Dates') => trim(($draft['date_display'] ?? '').' '.((($draft['date_start'] ?? '') || ($draft['date_end'] ?? '')) ? '('.($draft['date_start'] ?? '?').'–'.($draft['date_end'] ?? '?').')' : '')),
+          __('Dates') => trim(($draft['date_display'] ?? '').' '.((($draft['date_start'] ?? '') || ($draft['date_end'] ?? '')) ? '('.($draft['date_start'] ?? '?').'-'.($draft['date_end'] ?? '?').')' : '')),
       ];
       ?>
       <div class="col-lg-6">
@@ -82,7 +82,7 @@ $entityBuckets = ['persons' => 'People', 'organizations' => 'Organisations', 'pl
             <?php foreach (['languages' => __('Languages')] as $k => $label): if (empty($draft[$k])) { continue; } ?>
               <div class="mb-1"><span class="text-muted"><?php echo $label ?>:</span> <?php echo esc_entities(implode(', ', (array) $draft[$k])) ?></div>
             <?php endforeach ?>
-            <p class="text-muted mt-2 mb-0"><em><?php echo __('Dates and level are shown for reference — set them on the record’s edit form.') ?></em></p>
+            <p class="text-muted mt-2 mb-0"><em><?php echo __('Dates and level are shown for reference - set them on the record’s edit form.') ?></em></p>
           </div>
         </div>
       </div>

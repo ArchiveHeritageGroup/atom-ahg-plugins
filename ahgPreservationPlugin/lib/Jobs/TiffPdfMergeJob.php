@@ -517,7 +517,7 @@ class TiffPdfMergeJob
         $currentId = $informationObjectId;
         $repositoryId = null;
 
-        // AtoM inherits repository from ancestors — walk up via parent_id
+        // AtoM inherits repository from ancestors - walk up via parent_id
         for ($i = 0; $i < 50; $i++) {
             $io = DB::table('information_object')
                 ->where('id', $currentId)

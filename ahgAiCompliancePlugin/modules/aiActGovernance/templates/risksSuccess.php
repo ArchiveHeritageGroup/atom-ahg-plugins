@@ -25,7 +25,7 @@ $listUrl = url_for(['module' => 'aiActGovernance', 'action' => 'risks']);
         <tr>
           <td><strong><?php echo htmlspecialchars((string) $r->title); ?></strong></td>
           <td><?php echo htmlspecialchars(__(ucwords(str_replace('_', ' ', (string) $r->category)))); ?></td>
-          <td><?php echo htmlspecialchars((string) ($r->system_name ?? '—')); ?></td>
+          <td><?php echo htmlspecialchars((string) ($r->system_name ?? '-')); ?></td>
           <td><span class="badge bg-<?php echo $bandTone[$band] ?? 'secondary'; ?>"><?php echo $score; ?> · <?php echo __(ucfirst($band)); ?></span></td>
           <td><span class="badge bg-<?php echo $statusTone[$r->status] ?? 'secondary'; ?>"><?php echo __(ucfirst((string) $r->status)); ?></span></td>
           <td><?php echo htmlspecialchars((string) ($r->owner ?? '')); ?></td>

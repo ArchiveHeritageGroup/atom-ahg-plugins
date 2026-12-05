@@ -1,4 +1,4 @@
-# ahgFormsPlugin — runtime form render + save wiring (#231)
+# ahgFormsPlugin - runtime form render + save wiring (#231)
 
 **Date:** 2026-05-31
 **Plugin:** ahgFormsPlugin (atom-ahg-plugins)
@@ -31,22 +31,22 @@ by the theme, so that path was not viable without unlocking ahgThemeB5Plugin).
   + i18n via `WriteServiceFactory`, writes property/note via the object→entity→i18n chain,
   records `ahg_form_submission_log`, clears the user's draft. Unmapped fields are reported
   back (surfaced in a flash), never silently dropped.
-- **FormValueLoader** (new): inverse read — prefills the form from an existing record's
+- **FormValueLoader** (new): inverse read - prefills the form from an existing record's
   mapped columns (IO/accession core + i18n, property values, note contents).
 - **Actions**: `executeRenderNew`, `executeRenderEdit`, `executeSubmit` + helpers
   (required-field server validation, post-save redirect to the saved record by slug).
 - **Template**: `renderFormSuccess.php`.
 - **UI entry points**: "Use form" button on the template list and "Use this form" on the
-  preview page (plugin-local templates only — no theme edits).
+  preview page (plugin-local templates only - no theme edits).
 
 ## Verification
 
 - `php -l` clean on all 8 changed/new files.
 - Cache cleared + php8.3-fpm restarted on PSIS; `/forms/new/:id` resolves and dispatches
   identically to the existing `/admin/forms` route (auth gate → login, HTTP 403 when
-  unauthenticated). Not 404/500 — route registered, action + services load at runtime.
+  unauthenticated). Not 404/500 - route registered, action + services load at runtime.
 - **Pending:** authenticated visual render + an end-to-end submit creating a real
-  information_object (deferred — needs login session / DB-write approval).
+  information_object (deferred - needs login session / DB-write approval).
 
 ## Notes / follow-ups
 

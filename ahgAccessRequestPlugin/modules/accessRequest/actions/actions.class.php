@@ -376,7 +376,7 @@ class accessRequestActions extends AhgController
         $requestId = (int) $request->getParameter('id');
         $userId = $this->getUser()->getAttribute('user_id');
 
-        // SECURITY: only a designated approver may approve — previously ANY
+        // SECURITY: only a designated approver may approve - previously ANY
         // authenticated user could approve their own access request and thereby
         // self-grant a security clearance (privilege escalation).
         if (!\AtomExtensions\Services\AccessRequestService::isApprover($userId)) {

@@ -87,7 +87,7 @@ EOF;
             foreach ($result['overdue'] as $breach) {
                 $hoursOver = abs($breach->hours_remaining);
                 echo sprintf(
-                    "  [%s] %s — %s overdue (detected %s)\n",
+                    "  [%s] %s - %s overdue (detected %s)\n",
                     $breach->reference_number ?? 'ID:' . $breach->id,
                     $breach->jurisdiction_name ?? $breach->jurisdiction ?? 'Unknown',
                     $this->formatHours($hoursOver) . ' overdue',
@@ -105,7 +105,7 @@ EOF;
 
             foreach ($result['critical'] as $breach) {
                 echo sprintf(
-                    "  [%s] %s — %s remaining (detected %s)\n",
+                    "  [%s] %s - %s remaining (detected %s)\n",
                     $breach->reference_number ?? 'ID:' . $breach->id,
                     $breach->jurisdiction_name ?? $breach->jurisdiction ?? 'Unknown',
                     $this->formatHours($breach->hours_remaining) . ' remaining',
@@ -152,13 +152,13 @@ EOF;
     private function sendAlert(string $to, array $result): void
     {
         if ($result['overdue_count'] === 0 && $result['critical_count'] === 0) {
-            $this->logSection('email', 'No overdue or critical breaches — skipping email.', null, 'COMMENT');
+            $this->logSection('email', 'No overdue or critical breaches - skipping email.', null, 'COMMENT');
 
             return;
         }
 
         $subject = sprintf(
-            '[BREACH ALERT] %d overdue, %d critical — Action Required',
+            '[BREACH ALERT] %d overdue, %d critical - Action Required',
             $result['overdue_count'],
             $result['critical_count']
         );

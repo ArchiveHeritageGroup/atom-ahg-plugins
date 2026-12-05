@@ -95,7 +95,7 @@ if (!function_exists('ahgHexToRgba')) {
     --ahg-warning-rgb: <?= implode(',', array_map('hexdec', str_split(ltrim($warning, '#'), 2))) ?>;
     --ahg-info-rgb: <?= implode(',', array_map('hexdec', str_split(ltrim($info, '#'), 2))) ?>;
 
-    /* Webpack bundle variable aliases — sync with dynamic values */
+    /* Webpack bundle variable aliases - sync with dynamic values */
     --ahg-primary-color: <?= $primary ?>;
     --ahg-primary-dark: <?= $primary ?>;
     --ahg-accent-color: <?= $secondary ?>;
@@ -105,12 +105,12 @@ if (!function_exists('ahgHexToRgba')) {
     --ahg-text-white: #ffffff;
 }
 
-/* Main navbar — Primary colour */
+/* Main navbar - Primary colour */
 .navbar, header.navbar, #top-bar.navbar {
     background: <?= $primary ?> !important;
 }
 
-/* All buttons — use Button Background, override webpack gradient */
+/* All buttons - use Button Background, override webpack gradient */
 .btn.btn-primary,
 .btn.btn-outline-secondary,
 .btn.btn-outline-primary,

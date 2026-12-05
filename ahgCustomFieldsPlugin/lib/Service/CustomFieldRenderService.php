@@ -90,7 +90,7 @@ class CustomFieldRenderService
     protected function formatDisplayValue(object $def, $value): string
     {
         if ($value === null || $value === '') {
-            return '<span class="text-muted">—</span>';
+            return '<span class="text-muted">-</span>';
         }
 
         switch ($def->field_type) {
@@ -230,7 +230,7 @@ class CustomFieldRenderService
 
             case 'dropdown':
                 $html .= '<select class="form-select" id="' . $id . '" name="' . $name . '"' . $required . $ariaDesc . '>';
-                $html .= '<option value="">— Select —</option>';
+                $html .= '<option value="">- Select -</option>';
                 if (!empty($def->dropdown_taxonomy)) {
                     $options = $this->service->getDropdownOptions($def->dropdown_taxonomy);
                     foreach ($options as $opt) {

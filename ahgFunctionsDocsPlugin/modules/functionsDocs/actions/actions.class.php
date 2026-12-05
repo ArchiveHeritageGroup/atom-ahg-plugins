@@ -1,7 +1,7 @@
 <?php
 
 /**
- * functionsDocs actions (#148) — catalogue browser.
+ * functionsDocs actions (#148) - catalogue browser.
  *
  * Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
  * Licensed under the GNU Affero General Public License v3.0 or later.

@@ -331,7 +331,7 @@ CREATE TABLE IF NOT EXISTS `object_3d_camera_bookmark` (
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- ahg3DModelPlugin — 3D capture / provenance / PBR / LOD / licensing metadata.
+-- ahg3DModelPlugin - 3D capture / provenance / PBR / LOD / licensing metadata.
 -- Parity with Heratio object_3d_model (DB audit 2026-06-15). All columns
 -- nullable + additive (safe on populated tables). Run once on existing installs.
 

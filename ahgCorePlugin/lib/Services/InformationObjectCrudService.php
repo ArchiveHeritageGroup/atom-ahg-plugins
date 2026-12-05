@@ -193,7 +193,7 @@ class InformationObjectCrudService
             ->get()
             ->all();
 
-        // Notes (general — excludes typed notes handled separately)
+        // Notes (general - excludes typed notes handled separately)
         $notes = NoteService::getByObjectId($id, null, $culture);
 
         // Creators (events with type_id = Creation)
@@ -323,7 +323,7 @@ class InformationObjectCrudService
 
             $parentId = !empty($data['parentId']) ? (int) $data['parentId'] : self::ROOT_ID;
 
-            // 3. Insert information_object record (without lft/rgt — NestedSetService handles those)
+            // 3. Insert information_object record (without lft/rgt - NestedSetService handles those)
             DB::table('information_object')->insert([
                 'id' => $id,
                 'identifier' => $data['identifier'] ?? null,
@@ -554,7 +554,7 @@ class InformationObjectCrudService
                 }
             }
 
-            // 6b. Replace related material descriptions — ONLY when the form submitted the section.
+            // 6b. Replace related material descriptions - ONLY when the form submitted the section.
             // Forms without it (IO-manage, mods, etc.) never reach here, so type-173 relations are untouched.
             if (!empty($data['relatedMaterialsIncluded'])) {
                 $existingRM = DB::table('relation')
@@ -621,7 +621,7 @@ class InformationObjectCrudService
                 }
             }
 
-            // 10. Create child levels (additive — does not delete existing children)
+            // 10. Create child levels (additive - does not delete existing children)
             if (!empty($data['childLevels'])) {
                 self::createChildLevels($id, $data['childLevels'], $culture);
             }
@@ -1102,7 +1102,7 @@ class InformationObjectCrudService
             $displayDate = $eventData['date'] ?? null;
 
             // "YYYY-YYYY" / "YYYY to YYYY" typed as a range -> structured start+end.
-            if (null === $start && preg_match('/^(\d{4})\s*(?:-|–|—|to)\s*(\d{4})$/u', $startRaw, $rm)) {
+            if (null === $start && preg_match('/^(\d{4})\s*(?:-|-|-|to)\s*(\d{4})$/u', $startRaw, $rm)) {
                 $start = $rm[1] . '-01-01';
                 $end = $end ?? ($rm[2] . '-12-31');
                 if (empty($displayDate)) {

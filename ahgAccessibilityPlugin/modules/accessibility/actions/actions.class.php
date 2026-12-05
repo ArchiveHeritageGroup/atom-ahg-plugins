@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
- * Accessibility module — image alternative text (WCAG 1.1.1).
+ * Accessibility module - image alternative text (WCAG 1.1.1).
  *
  * index : coverage dashboard over image master digital objects + authoring list.
  * edit  : author alt text for one digital object across cultures.
@@ -23,7 +23,7 @@ class accessibilityActions extends AhgController
         return array_values(array_unique($langs));
     }
 
-    /** GET /accessibility/alt-text — coverage dashboard + authoring list. */
+    /** GET /accessibility/alt-text - coverage dashboard + authoring list. */
     public function executeIndex($request)
     {
         $this->requireAuth();
@@ -40,7 +40,7 @@ class accessibilityActions extends AhgController
         $this->filters = $filters;
     }
 
-    /** GET /accessibility/alt-text/edit/:id — author alt text for one digital object. */
+    /** GET /accessibility/alt-text/edit/:id - author alt text for one digital object. */
     public function executeEdit($request)
     {
         // Staff only (audit, Dec 2026): any signed-in user could call this.
@@ -71,7 +71,7 @@ class accessibilityActions extends AhgController
             ->where('object_id', $do->object_id)->value('slug');
     }
 
-    /** POST /accessibility/alt-text/save — persist the edit form. */
+    /** POST /accessibility/alt-text/save - persist the edit form. */
     public function executeSave($request)
     {
         // Staff only (audit, Dec 2026): any signed-in user could call this.
@@ -94,7 +94,7 @@ class accessibilityActions extends AhgController
         return;
     }
 
-    /** GET /accessibility/alt-text/api/object/:id — alt map for one digital object. */
+    /** GET /accessibility/alt-text/api/object/:id - alt map for one digital object. */
     public function executeApiObject($request)
     {
         $doId = (int) $request->getParameter('id');
@@ -103,7 +103,7 @@ class accessibilityActions extends AhgController
         return $this->renderJson(['digital_object_id' => $doId, 'alt' => $svc->map($doId)]);
     }
 
-    /** GET /accessibility/alt-text/api/slug/:slug — alt for every image master on a record. */
+    /** GET /accessibility/alt-text/api/slug/:slug - alt for every image master on a record. */
     public function executeApiSlug($request)
     {
         $slug = (string) $request->getParameter('slug');

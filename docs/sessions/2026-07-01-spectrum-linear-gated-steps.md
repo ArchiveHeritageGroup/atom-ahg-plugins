@@ -1,4 +1,4 @@
-# 2026-07-01 — Spectrum workflow linear-gated step option (v3.79.31)
+# 2026-07-01 - Spectrum workflow linear-gated step option (v3.79.31)
 
 Follow-up to v3.79.30 (step checklist). Adds a per-procedure LINEAR mode alongside the
 default CHECKLIST mode.
@@ -9,7 +9,7 @@ No schema change.
 
 ## Linear mode behaviour
 - **Ordered ticking:** the save action (`executeWorkflowSteps`) forces the done set to a
-  contiguous prefix — step N can only be done if every earlier step is done; unticking a
+  contiguous prefix - step N can only be done if every earlier step is done; unticking a
   step cascades to untick all later ones.
 - **Locked UI:** in the checklist form, steps beyond the first not-done step render disabled
   (lock icon); done steps + the next actionable step stay enabled (done ones must stay

@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * CustodyHandoffService — Chain-of-custody for material requests
+ * CustodyHandoffService - Chain-of-custody for material requests
  *
  * Handles checkout, check-in, return verification, transfers,
  * spectrum_movement integration, and location_current auto-updates.
@@ -231,7 +231,7 @@ class CustodyHandoffService
     // =========================================================================
 
     /**
-     * Verify return — re-assess condition and shelve.
+     * Verify return - re-assess condition and shelve.
      */
     public function verifyReturn(
         int $requestId,

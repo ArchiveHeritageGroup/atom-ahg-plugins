@@ -243,7 +243,7 @@ function formatFieldName(key) {
 
 function formatValue(val) {
   if (val === undefined || val === null) {
-    return '<span class="text-muted fst-italic">—</span>';
+    return '<span class="text-muted fst-italic">-</span>';
   }
   if (typeof val === 'object') {
     return '<pre class="mb-0 small bg-light p-1 rounded">' + escapeHtml(JSON.stringify(val, null, 2)) + '</pre>';

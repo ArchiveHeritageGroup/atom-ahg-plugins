@@ -36,7 +36,7 @@ $ratingColor = $ratingColors[$check->overall_condition] ?? 'secondary';
             <p class="text-muted mb-0">
                 <?php echo esc_entities($check->object_title) ?>
                 <?php if ($check->condition_check_reference): ?>
-                 — Ref: <?php echo esc_entities($check->condition_check_reference) ?>
+                 - Ref: <?php echo esc_entities($check->condition_check_reference) ?>
                 <?php endif ?>
             </p>
         </div>

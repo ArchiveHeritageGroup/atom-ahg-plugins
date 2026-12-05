@@ -18,7 +18,7 @@
             <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'createWorkflow']) ?>" class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i>Create Workflow
             </a>
-            <?php /* Collections Procedures#B — install seed pack */ ?>
+            <?php /* Collections Procedures#B - install seed pack */ ?>
             <form method="post" action="<?php echo url_for(['module' => 'workflow', 'action' => 'installSpectrumPack']) ?>" class="d-inline" data-ahg-confirm="<?php echo __('Install the Collections Procedures procedure starter pack? Tick Overwrite first to RESET existing seeded steps.') ?>">
                 <label class="me-1 small text-muted" title="<?php echo __('When ticked, existing Collections Procedures workflows have their steps replaced with the seed defaults.') ?>">
                     <input type="checkbox" name="overwrite" value="1"> <?php echo __('Overwrite') ?>
@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <?php /* Collections Procedures#A — filter UI */ ?>
+    <?php /* Collections Procedures#A - filter UI */ ?>
     <?php if (!empty($spectrumProcedures ?? [])): ?>
         <form method="get" action="<?php echo url_for(['module' => 'workflow', 'action' => 'admin']) ?>" class="d-flex flex-wrap gap-2 align-items-end mb-3">
             <div class="flex-grow-1" data-ahg-style="max-width: 28rem;">
@@ -97,7 +97,7 @@
                                 <?php if (!empty($wf->spectrum_procedure) && isset($spectrumProcedures[$wf->spectrum_procedure])): ?>
                                     <span class="badge bg-info text-dark"><i class="fas fa-university me-1"></i><?php echo esc_entities($spectrumProcedures[$wf->spectrum_procedure]) ?></span>
                                 <?php else: ?>
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">-</span>
                                 <?php endif ?>
                             </td>
                             <td>

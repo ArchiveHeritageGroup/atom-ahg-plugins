@@ -1,6 +1,6 @@
 <?php
 /**
- * Accessibility Helpers — Skip nav, aria-live region, focus management
+ * Accessibility Helpers - Skip nav, aria-live region, focus management
  * Issue #182: WCAG 2.1 AA compliance
  *
  * Include at the top of every research/workflow template:

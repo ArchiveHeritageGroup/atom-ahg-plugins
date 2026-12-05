@@ -258,7 +258,7 @@ class ResearchService
     }
 
     // =========================================================================
-    // ISSUE 159 ENHANCEMENT 5: DISCOVERY — STRUCTURED QUERIES + DIFF + CITATION
+    // ISSUE 159 ENHANCEMENT 5: DISCOVERY - STRUCTURED QUERIES + DIFF + CITATION
     // =========================================================================
 
     /**

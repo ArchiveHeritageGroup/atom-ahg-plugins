@@ -8,7 +8,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 use Throwable;
 
 /**
- * IptcFallbackResolver — resolves creator / rights / subject for an
+ * IptcFallbackResolver - resolves creator / rights / subject for an
  * information object, falling back to extracted IPTC values in
  * dam_iptc_metadata when the canonical ISAD(G) fields are empty.
  *

@@ -37,7 +37,7 @@ class museumGettyAutocompleteAction extends AhgController
             $results = [];
             $source = 'getty';
 
-            // Try local cache first (AAT only — TGN/ULAN are not cached)
+            // Try local cache first (AAT only - TGN/ULAN are not cached)
             if ($vocabulary === 'aat') {
                 $results = $this->searchLocalCache($query, $category, $limit);
 
@@ -283,7 +283,7 @@ class museumGettyAutocompleteAction extends AhgController
                 ]);
             }
         } catch (\Exception $e) {
-            // Silent fail — caching is best-effort
+            // Silent fail - caching is best-effort
             error_log('Getty cache write error: ' . $e->getMessage());
         }
     }

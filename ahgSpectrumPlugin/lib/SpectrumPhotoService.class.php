@@ -54,10 +54,10 @@ class SpectrumPhotoService
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table doesn't exist — fall back to ahg_settings
+            // Table doesn't exist - fall back to ahg_settings
         }
 
-        // Merge from ahg_settings (photos section) — these take priority if set
+        // Merge from ahg_settings (photos section) - these take priority if set
         try {
             $ahgRows = $db::table('ahg_settings')
                 ->where('setting_group', 'photos')

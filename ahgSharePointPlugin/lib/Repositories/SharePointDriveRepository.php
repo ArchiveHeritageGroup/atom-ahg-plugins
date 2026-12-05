@@ -5,7 +5,7 @@ namespace AtomExtensions\SharePoint\Repositories;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SharePointDriveRepository — CRUD for sharepoint_drive rows.
+ * SharePointDriveRepository - CRUD for sharepoint_drive rows.
  *
  * @phase 1
  */

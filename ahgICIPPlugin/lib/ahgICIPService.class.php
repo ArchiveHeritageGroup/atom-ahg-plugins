@@ -142,13 +142,13 @@ class ahgICIPService
 
         // Filter by public/staff visibility based on settings
         if ($isStaff === false) {
-            // Public user — respect enable_public_notices setting
+            // Public user - respect enable_public_notices setting
             if (self::getConfig('enable_public_notices', '1') !== '1') {
                 return [];
             }
             $query->where('t.display_public', 1);
         } elseif ($isStaff === true) {
-            // Staff user — respect enable_staff_notices setting
+            // Staff user - respect enable_staff_notices setting
             if (self::getConfig('enable_staff_notices', '1') !== '1') {
                 return [];
             }
@@ -343,7 +343,7 @@ class ahgICIPService
                 ]);
             } catch (\Exception $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // icip_access_log table may not exist — best-effort
+                // icip_access_log table may not exist - best-effort
             }
         }
 

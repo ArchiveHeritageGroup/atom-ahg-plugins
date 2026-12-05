@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS ahg_discovery_log (
 -- Version: 1.0.0
 -- ============================================================
 
--- Tree index storage — hierarchical JSON tree per document
+-- Tree index storage - hierarchical JSON tree per document
 CREATE TABLE IF NOT EXISTS ahg_pageindex_tree (
     id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     object_id       INT NOT NULL COMMENT 'information_object.id or external doc ID',
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS ahg_pageindex_tree (
     INDEX idx_indexed_at (indexed_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Query log — tracks PageIndex queries and matched nodes
+-- Query log - tracks PageIndex queries and matched nodes
 CREATE TABLE IF NOT EXISTS ahg_pageindex_query_log (
     id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     query_text      TEXT NOT NULL,

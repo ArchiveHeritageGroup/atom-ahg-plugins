@@ -226,7 +226,7 @@ if ($users->isEmpty()) {
                                 <?php echo esc_entities($step['name']); ?>
                                 <?php if ($locked): ?><i class="fas fa-lock text-muted ms-1" data-ahg-style="font-size:0.7rem;"></i><?php endif; ?>
                                 <?php if ($done && $st->completed_at): ?>
-                                <small class="text-muted">&mdash; <?php echo esc_entities(substr((string) $st->completed_at, 0, 10)); ?></small>
+                                <small class="text-muted">- <?php echo esc_entities(substr((string) $st->completed_at, 0, 10)); ?></small>
                                 <?php endif; ?>
                                 <?php
                                 // Evidence already attached to this step. Shown

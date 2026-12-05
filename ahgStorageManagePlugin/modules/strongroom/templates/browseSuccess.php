@@ -1,7 +1,7 @@
 <?php
 /*
- * heratio#145 — Strongroom browse (AtoM Heratio).
- * Pure HTML + Bootstrap utility classes — no inline <script> or <style>, so it
+ * heratio#145 - Strongroom browse (AtoM Heratio).
+ * Pure HTML + Bootstrap utility classes - no inline <script> or <style>, so it
  * needs no CSP nonce.
  */
 $capacityUnits = $sf_data->getRaw('capacityUnits');

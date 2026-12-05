@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ContextDerivationService — service for AtoM Heratio
+ * ContextDerivationService - service for AtoM Heratio
  *
  * Pure-PHP analyzer. Given a source text + a mention value + the co-occurring
  * NER entities for the same object, derives the neighbourhood-context packet

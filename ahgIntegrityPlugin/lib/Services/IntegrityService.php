@@ -155,7 +155,7 @@ class IntegrityService
             ->first();
 
         if (!$baseline) {
-            // No baseline — generate one via PreservationService
+            // No baseline - generate one via PreservationService
             try {
                 $this->getPreservationService()->generateChecksums($digitalObjectId, [$algorithm]);
                 $baseline = DB::table('preservation_checksum')
@@ -394,7 +394,7 @@ class IntegrityService
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Alert failures are non-fatal — never break verification
+            // Alert failures are non-fatal - never break verification
         }
 
         return $runResult;
@@ -432,7 +432,7 @@ class IntegrityService
                 }
                 break;
 
-            // 'global' — no extra filter
+            // 'global' - no extra filter
         }
 
         $query->select('do.id');
@@ -598,7 +598,7 @@ class IntegrityService
             if ($content && is_numeric(trim($content))) {
                 $pid = (int) trim($content);
                 if ($pid > 0 && !file_exists("/proc/{$pid}")) {
-                    // Stale lock — process is dead, break it
+                    // Stale lock - process is dead, break it
                     flock($handle, LOCK_UN);
                     fclose($handle);
 

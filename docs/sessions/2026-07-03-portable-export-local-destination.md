@@ -1,4 +1,4 @@
-# Portable Export — "This computer" local folder/drive destination
+# Portable Export - "This computer" local folder/drive destination
 
 **Date:** 2026-07-03
 **Repo:** atom-ahg-plugins · **Release:** v3.79.51 (patch)
@@ -38,7 +38,7 @@ A third `destination` value **`local`** alongside `zip` and `folder`.
   Save button also added to historical `local` rows in the exports list.
 
 ## Routing / cache note
-This added two RouteLoader routes (`addRoutes`), a config change — so it required a
+This added two RouteLoader routes (`addRoutes`), a config change - so it required a
 cache clear, unlike a pure-service edit. Cleared `cache/qubit/prod/config` on both
 roots, `sudo -u www-data php symfony cc`, then a single php-fpm restart. Routes resolve
 301/302 (auth redirect), not 404/500.

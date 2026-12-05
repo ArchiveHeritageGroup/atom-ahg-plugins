@@ -4,7 +4,7 @@ use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * GET /api/v2/events/correlation/:correlation_id — Events by correlation ID
+ * GET /api/v2/events/correlation/:correlation_id - Events by correlation ID
  */
 class apiv2EventsCorrelationAction extends AhgApiController
 {

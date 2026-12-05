@@ -20,7 +20,7 @@
 -- already created the row.
 
 -- ============================================================
--- Field definitions — admin-configurable schema
+-- Field definitions - admin-configurable schema
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `custom_field_definition` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS `custom_field_definition` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
--- Field values — EAV storage
+-- Field values - EAV storage
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `custom_field_value` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

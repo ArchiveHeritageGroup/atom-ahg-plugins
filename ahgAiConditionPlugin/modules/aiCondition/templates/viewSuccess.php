@@ -62,7 +62,7 @@ require_once dirname(__FILE__, 4).'/lib/Helpers/AiConditionHelper.php';
     <i class="fas fa-eye me-2"></i>
     <?php echo __('Assessment') ?> #<?php echo $assessment->id ?>
     <?php if ($assessment->object_title): ?>
-    — <?php echo esc_entities(mb_strimwidth($assessment->object_title, 0, 60, '...')) ?>
+    - <?php echo esc_entities(mb_strimwidth($assessment->object_title, 0, 60, '...')) ?>
     <?php endif ?>
 </h1>
 <p class="text-muted small mb-3"><?php echo __('AI damage detection results') ?></p>

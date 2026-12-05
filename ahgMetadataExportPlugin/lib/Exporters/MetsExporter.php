@@ -3,7 +3,7 @@
 namespace AhgMetadataExport\Exporters;
 
 /**
- * METS Exporter — Metadata Encoding & Transmission Standard.
+ * METS Exporter - Metadata Encoding & Transmission Standard.
  *
  * Wraps an AtoM information object in a METS document: a descriptive metadata
  * section (dmdSec) carrying embedded Dublin Core, plus a minimal structMap.

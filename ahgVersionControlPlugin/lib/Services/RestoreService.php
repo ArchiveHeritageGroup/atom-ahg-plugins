@@ -5,10 +5,10 @@ namespace AhgVersionControl\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * RestoreService — apply a stored version snapshot back to the live entity.
+ * RestoreService - apply a stored version snapshot back to the live entity.
  *
  * v0.2 scope (Phase L, 2026-05-16):
- *   ✓ base row (UPDATE in place — preserves entity id and all child FKs)
+ *   ✓ base row (UPDATE in place - preserves entity id and all child FKs)
  *   ✓ i18n rows (DELETE + INSERT per culture)
  *   ✓ custom_field_value rows from ahgCustomFieldsPlugin (DELETE + INSERT)
  *   - access points, events, relations and physical-object links are NOT
@@ -22,7 +22,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * the in-place writes by VersionContext::skip(), so the restore produces
  * exactly one new version row.
  *
- * @phase L (2026-05-16) — extends Phase H restore from base+i18n+custom_fields
+ * @phase L (2026-05-16) - extends Phase H restore from base+i18n+custom_fields
  *                        to full coverage including access_points/events/relations.
  */
 class RestoreService
@@ -52,7 +52,7 @@ class RestoreService
         $versionTable = $entityType === 'actor' ? 'actor_version' : 'information_object_version';
         $vfk = $entityType === 'actor' ? 'actor_id' : 'information_object_id';
 
-        // Phase J — clearance check against the CURRENT classification of the
+        // Phase J - clearance check against the CURRENT classification of the
         // entity (not the historical version being restored). Locked decision:
         // a security upgrade must not be reversible by a lower-cleared user.
         $clearance = new ClearanceCheck();
@@ -88,7 +88,7 @@ class RestoreService
         try {
             $connection->transaction(function () use ($cfg, $entityId, $base, $i18n, $customFields, $entityType) {
                 // 1. UPDATE base row. Exclude the primary key and noise columns
-                // (lft/rgt/oai_local_identifier — drift fields) to avoid breaking
+                // (lft/rgt/oai_local_identifier - drift fields) to avoid breaking
                 // the nested-set tree on information_object.
                 $baseUpdate = $base;
                 unset($baseUpdate['id'], $baseUpdate['lft'], $baseUpdate['rgt'], $baseUpdate['oai_local_identifier']);
@@ -130,7 +130,7 @@ class RestoreService
                         }
                     } catch (\Throwable $e) {
                         \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                        // ahgCustomFieldsPlugin not installed — silently skip.
+                        // ahgCustomFieldsPlugin not installed - silently skip.
                     }
                 }
 

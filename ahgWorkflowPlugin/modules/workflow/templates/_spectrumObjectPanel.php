@@ -1,4 +1,4 @@
-<?php /* Collections Procedures Phase C3 — per-object panel partial (PSIS port).
+<?php /* Collections Procedures Phase C3 - per-object panel partial (PSIS port).
 
   Embed from any IO-view template via:
 
@@ -30,7 +30,7 @@
       <div class="spectrum-obj-grid">
         <?php foreach ($summary as $code => $entry): ?>
           <div class="spectrum-obj-cell s-<?php echo esc_entities($entry['status']) ?>"
-               title="<?php echo esc_entities($entry['label']) ?> — <?php echo esc_entities($statuses[$entry['status']] ?? $entry['status']) ?>">
+               title="<?php echo esc_entities($entry['label']) ?> - <?php echo esc_entities($statuses[$entry['status']] ?? $entry['status']) ?>">
             <span><?php echo esc_entities($entry['label']) ?></span>
             <span class="icon">
               <?php if ($entry['status'] === 'completed'): ?>

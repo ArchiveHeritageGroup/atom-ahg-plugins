@@ -1,5 +1,5 @@
 # ============================================================
-# SLA Policy Configuration — ahgWorkflowPlugin V2.0
+# SLA Policy Configuration - ahgWorkflowPlugin V2.0
 #
 # Policies are matched in order: most specific first.
 # Scope keys: queue, object_type, priority
@@ -16,7 +16,7 @@ calendar:
   weekends: [saturday, sunday]
   holidays: []                      # Add: ['2026-12-25', '2026-12-16', '2026-01-01']
 
-# Default policy — applies when no queue-specific policy matches
+# Default policy - applies when no queue-specific policy matches
 default:
   due_days: 5
   warning_days: 3                  # days before due_date to show "at risk"
@@ -74,7 +74,7 @@ queues:
     escalation_days: 21
     escalation_action: notify_admin
 
-# Priority overrides — multiply due_days by factor
+# Priority overrides - multiply due_days by factor
 priority_factors:
   urgent: 0.4       # 40% of normal (e.g., 5 days → 2 days)
   high: 0.6          # 60% of normal (e.g., 5 days → 3 days)

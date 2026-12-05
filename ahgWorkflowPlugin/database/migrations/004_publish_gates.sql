@@ -1,5 +1,5 @@
 -- ============================================================================
--- Publish Gate Engine — Tables, Dropdowns, Default Rules
+-- Publish Gate Engine - Tables, Dropdowns, Default Rules
 -- ahgWorkflowPlugin migration 004
 -- ============================================================================
 

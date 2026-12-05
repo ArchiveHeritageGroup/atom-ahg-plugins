@@ -1,2 +1,2 @@
 <?php
-// JSON response handled in action — this template is not rendered.
+// JSON response handled in action - this template is not rendered.

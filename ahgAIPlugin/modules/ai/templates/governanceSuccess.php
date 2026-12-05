@@ -5,7 +5,7 @@
  * aiActions::executeGovernance(): $stats, $models, $inferences.
  */
 if (!function_exists('ahg_gov_dt')) {
-    function ahg_gov_dt($v) { return $v ? htmlspecialchars(substr((string) $v, 0, 16)) : '—'; }
+    function ahg_gov_dt($v) { return $v ? htmlspecialchars(substr((string) $v, 0, 16)) : '-'; }
 }
 ?>
 <div class="container-fluid py-4">
@@ -22,7 +22,7 @@ if (!function_exists('ahg_gov_dt')) {
       array('Active',              $stats['models_active'],    'fa-check-circle'),
       array('Inferences (total)',  $stats['inferences_total'], 'fa-stream'),
       array('Inferences (7 days)', $stats['inferences_7d'],    'fa-calendar-week'),
-      array('Avg confidence',      $avg !== null ? number_format(((float) $avg) * 100, 1) . '%' : '—', 'fa-percentage'),
+      array('Avg confidence',      $avg !== null ? number_format(((float) $avg) * 100, 1) . '%' : '-', 'fa-percentage'),
     );
   ?>
   <div class="row g-3 mb-4">
@@ -70,7 +70,7 @@ if (!function_exists('ahg_gov_dt')) {
             <td class="text-end"><?php echo htmlspecialchars((string) $m->temperature); ?></td>
             <td class="text-end"><?php echo (int) $m->inference_count; ?></td>
             <td class="small"><?php echo ahg_gov_dt($m->last_used); ?></td>
-            <td class="small"><?php if (is_array($m->model_manifest) && $m->model_manifest): ?><span class="badge bg-success" title="<?php echo htmlspecialchars(implode(', ', array_keys($m->model_manifest))); ?>"><?php echo count($m->model_manifest); ?> keys</span><?php else: ?><span class="text-muted">—</span><?php endif; ?></td>
+            <td class="small"><?php if (is_array($m->model_manifest) && $m->model_manifest): ?><span class="badge bg-success" title="<?php echo htmlspecialchars(implode(', ', array_keys($m->model_manifest))); ?>"><?php echo count($m->model_manifest); ?> keys</span><?php else: ?><span class="text-muted">-</span><?php endif; ?></td>
           </tr>
         <?php endforeach; endif; ?>
         </tbody>
@@ -97,18 +97,18 @@ if (!function_exists('ahg_gov_dt')) {
         <?php else: foreach ($inferences as $i): ?>
           <tr>
             <td class="small"><?php echo ahg_gov_dt($i->occurred_at); ?></td>
-            <td><?php echo htmlspecialchars((string) ($i->service_name !== null ? $i->service_name : '—')); ?></td>
-            <td><code><?php echo htmlspecialchars((string) ($i->model_name !== null ? $i->model_name : '—')); ?></code><?php if ($i->model_version): ?> <span class="text-muted small"><?php echo htmlspecialchars((string) $i->model_version); ?></span><?php endif; ?></td>
-            <td class="small"><?php echo $i->target_entity_type ? htmlspecialchars($i->target_entity_type . ' #' . $i->target_entity_id) : '—'; ?></td>
-            <td class="small"><?php echo htmlspecialchars((string) ($i->target_field !== null ? $i->target_field : '—')); ?></td>
+            <td><?php echo htmlspecialchars((string) ($i->service_name !== null ? $i->service_name : '-')); ?></td>
+            <td><code><?php echo htmlspecialchars((string) ($i->model_name !== null ? $i->model_name : '-')); ?></code><?php if ($i->model_version): ?> <span class="text-muted small"><?php echo htmlspecialchars((string) $i->model_version); ?></span><?php endif; ?></td>
+            <td class="small"><?php echo $i->target_entity_type ? htmlspecialchars($i->target_entity_type . ' #' . $i->target_entity_id) : '-'; ?></td>
+            <td class="small"><?php echo htmlspecialchars((string) ($i->target_field !== null ? $i->target_field : '-')); ?></td>
             <td class="text-end">
               <?php if ($i->confidence !== null): ?>
                 <?php echo number_format(((float) $i->confidence) * 100, 1); ?>%
               <?php else: ?>
-                <span class="text-muted">—</span>
+                <span class="text-muted">-</span>
               <?php endif; ?>
             </td>
-            <td class="text-end small"><?php echo $i->elapsed_ms !== null ? (int) $i->elapsed_ms . ' ms' : '—'; ?></td>
+            <td class="text-end small"><?php echo $i->elapsed_ms !== null ? (int) $i->elapsed_ms . ' ms' : '-'; ?></td>
             <td>
               <?php if ($i->signed): ?>
                 <span class="badge bg-success">signed</span>

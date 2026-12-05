@@ -60,7 +60,7 @@ class displayActions extends AhgController
         // Get all filter parameters
         $this->typeFilter = $request->getParameter('type');
         $this->parentId = $request->getParameter('parent');
-        // Default to top-level only — matches base AtoM /informationobject/browse
+        // Default to top-level only - matches base AtoM /informationobject/browse
         // convention (descendants are reachable via the parent's view page).
         // Users who want every level pass ?topLevel=0 explicitly.
         $this->topLevelOnly = $request->getParameter('topLevel', '1');
@@ -405,7 +405,7 @@ class displayActions extends AhgController
             }
         }
 
-        // Paginate — Discovery mode already sliced IDs, so fetch all matched
+        // Paginate - Discovery mode already sliced IDs, so fetch all matched
         try {
             if ($this->discoveryMode && !empty($this->esIds)) {
                 $this->objects = $query->limit($this->limit)->get()->toArray();
@@ -1012,7 +1012,7 @@ class displayActions extends AhgController
         if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
         $this->typeFilter = $request->getParameter('type');
         $this->parentId = $request->getParameter('parent');
-        // Same default as executeBrowse — top-level only unless explicit ?topLevel=0
+        // Same default as executeBrowse - top-level only unless explicit ?topLevel=0
         $this->topLevelOnly = $request->getParameter('topLevel', '1');
         $this->sort = $request->getParameter('sort', 'date');
         $this->sortDir = $request->getParameter('dir', 'desc');
@@ -1087,7 +1087,7 @@ class displayActions extends AhgController
         if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
         $typeFilter = $request->getParameter('type');
         $parentId = $request->getParameter('parent');
-        // Same default as executeBrowse — top-level only unless explicit ?topLevel=0
+        // Same default as executeBrowse - top-level only unless explicit ?topLevel=0
         $topLevelOnly = $request->getParameter('topLevel', '1');
         $sort = $request->getParameter('sort', 'date');
         $sortDir = $request->getParameter('dir', 'desc');
@@ -1369,8 +1369,8 @@ class displayActions extends AhgController
     }
 
     /**
-     * Return true when the query looks like an exact identifier — ISBN-10/13,
-     * ISSN, plain numeric call-number — rather than free-text. Used to bypass
+     * Return true when the query looks like an exact identifier - ISBN-10/13,
+     * ISSN, plain numeric call-number - rather than free-text. Used to bypass
      * the Discovery semantic pipeline for queries it can't reason about so
      * the SQL applySectorSearchClauses path matches library_item directly.
      */
@@ -1515,7 +1515,7 @@ class displayActions extends AhgController
 
         // Museum CCO JSON: object_number, work_type, materials_display,
         // creator_display, creation_place, condition_summary, subject_display,
-        // inscription_transcription, etc — all keys inside a single JSON blob
+        // inscription_transcription, etc - all keys inside a single JSON blob
         // stored in property_i18n.value where property.name='ccoData'. A LIKE
         // on the raw JSON catches any of them without parsing.
         $qb->orWhereExists(function ($sub) use ($likePattern) {
@@ -1607,7 +1607,7 @@ class displayActions extends AhgController
                 self::$sectorSearchTables[] = $table;
             } catch (\Exception $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // Table doesn't exist — skip
+                // Table doesn't exist - skip
             }
         }
 
@@ -1773,7 +1773,7 @@ class displayActions extends AhgController
         $keywordResults = $keywordSearch->search($expanded, 100);
         $entityResults  = $entitySearch->search($expanded, 200);
 
-        // Vector (semantic) search — gracefully skipped if Qdrant unavailable
+        // Vector (semantic) search - gracefully skipped if Qdrant unavailable
         $vectorResults = [];
         if (\AhgDiscovery\Services\VectorSearchStrategy::isAvailable()) {
             $vectorSearch = new \AhgDiscovery\Services\VectorSearchStrategy();

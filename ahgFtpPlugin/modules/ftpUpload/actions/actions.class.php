@@ -196,7 +196,7 @@ class ftpUploadActions extends AhgController
         // Count received chunks
         $receivedChunks = count(glob($uploadDir . '/chunk_*'));
 
-        // Not all chunks received yet — acknowledge this chunk
+        // Not all chunks received yet - acknowledge this chunk
         if ($receivedChunks < $totalChunks) {
             return $this->json([
                 'success' => true,
@@ -206,7 +206,7 @@ class ftpUploadActions extends AhgController
             ]);
         }
 
-        // All chunks received — reassemble and upload (read relativeDir from meta for robustness)
+        // All chunks received - reassemble and upload (read relativeDir from meta for robustness)
         $meta = @json_decode(@file_get_contents($metaPath), true) ?: [];
         $relDir = $relativeDir !== '' ? $relativeDir : (string) ($meta['relativeDir'] ?? '');
 
@@ -246,7 +246,7 @@ class ftpUploadActions extends AhgController
                     return $this->json(['success' => false, 'message' => 'Cannot read chunk ' . $i]);
                 }
 
-                // Stream copy — memory efficient
+                // Stream copy - memory efficient
                 stream_copy_to_stream($in, $out);
                 fclose($in);
             }
@@ -399,7 +399,7 @@ class ftpUploadActions extends AhgController
             return $this->json(['success' => false, 'message' => 'Missing filename or slug']);
         }
 
-        // Sanitize filename — only allow basename (no path traversal)
+        // Sanitize filename - only allow basename (no path traversal)
         $filename = basename($filename);
 
         // Get the disk path from settings
@@ -422,7 +422,7 @@ class ftpUploadActions extends AhgController
             return $this->json(['success' => false, 'message' => 'File not found or not readable: ' . $filename]);
         }
 
-        // Check file size — refuse files > 2 GB
+        // Check file size - refuse files > 2 GB
         $fileSize = filesize($filePath);
         if ($fileSize > 2 * 1024 * 1024 * 1024) {
             return $this->json(['success' => false, 'message' => 'File too large (max 2 GB)']);

@@ -26,9 +26,9 @@
 
   $sortOptions = [
     'sort_order|asc' => __('Default'),
-    'name|asc' => __('Name (A–Z)'),
-    'name|desc' => __('Name (Z–A)'),
-    'acronym|asc' => __('Acronym (A–Z)'),
+    'name|asc' => __('Name (A-Z)'),
+    'name|desc' => __('Name (Z-A)'),
+    'acronym|asc' => __('Acronym (A-Z)'),
     'publication_year|desc' => __('Newest publication'),
     'publication_year|asc' => __('Oldest publication'),
     'extension_count|desc' => __('Most extensions'),

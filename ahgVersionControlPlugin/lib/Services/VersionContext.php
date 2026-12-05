@@ -3,14 +3,14 @@
 namespace AhgVersionControl\Services;
 
 /**
- * VersionContext — request-scoped flags that govern automatic version capture.
+ * VersionContext - request-scoped flags that govern automatic version capture.
  *
- *   skip()      — short-circuits the next save observer/listener; cleared on
+ *   skip()      - short-circuits the next save observer/listener; cleared on
  *                 enable() or on the next request (the static state lives only
  *                 for the lifetime of the PHP process).
- *   setSummary  — sets the change_summary that the next captured version will
+ *   setSummary  - sets the change_summary that the next captured version will
  *                 record. Useful for "User edited Title" or "Imported from CSV".
- *   setUserId   — overrides the user_id for the next capture (default is the
+ *   setUserId   - overrides the user_id for the next capture (default is the
  *                 current authenticated user resolved by the listener).
  *
  * The flags are intentionally request-scoped. Bulk-import code paths should:

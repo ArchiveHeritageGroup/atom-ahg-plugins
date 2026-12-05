@@ -1,6 +1,6 @@
 # NARSSA Transfer (South Africa)
 
-South African National Archives and Records Service Act 1996 compliance — generates NARSSA-compliant transfer manifests (METS-EAD2002 XML + digital files + manifest.csv) for records reaching disposal-due via the ahgExtendedRightsPlugin disposal workflow.
+South African National Archives and Records Service Act 1996 compliance - generates NARSSA-compliant transfer manifests (METS-EAD2002 XML + digital files + manifest.csv) for records reaching disposal-due via the ahgExtendedRightsPlugin disposal workflow.
 
 | | |
 |---|---|

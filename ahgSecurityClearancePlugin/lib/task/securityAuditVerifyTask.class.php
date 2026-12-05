@@ -32,13 +32,13 @@ class securityAuditVerifyTask extends arBaseTask
         $r = SecurityClearanceService::verifyAuditChain();
 
         if ($r['intact']) {
-            $this->logSection('audit', sprintf('OK — chain intact (%d of %d entries verified).', $r['checked'], $r['total']));
+            $this->logSection('audit', sprintf('OK - chain intact (%d of %d entries verified).', $r['checked'], $r['total']));
 
             return;
         }
 
         $this->logSection('audit', sprintf(
-            'TAMPERED — break at entry id=%d: %s (verified %d of %d before the break).',
+            'TAMPERED - break at entry id=%d: %s (verified %d of %d before the break).',
             $r['broken_id'], $r['reason'], $r['checked'], $r['total']
         ), null, 'ERROR');
 

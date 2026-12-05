@@ -72,7 +72,7 @@
                         <td><code>#<?php echo $req->id ?></code></td>
                         <td><?php echo htmlspecialchars($req->item_title ?? 'Untitled') ?></td>
                         <td><?php echo htmlspecialchars(trim(($req->first_name ?? '') . ' ' . ($req->last_name ?? ''))) ?></td>
-                        <td><?php echo htmlspecialchars($req->shelf_location ?? $req->location_code ?? '—') ?></td>
+                        <td><?php echo htmlspecialchars($req->shelf_location ?? $req->location_code ?? '-') ?></td>
                         <td>
                             <span class="badge bg-<?php echo match($req->priority ?? 'normal') { 'rush' => 'danger', 'high' => 'warning', default => 'info' } ?>" role="status">
                                 <i class="fas fa-<?php echo match($req->priority ?? 'normal') { 'rush' => 'bolt', 'high' => 'arrow-up', default => 'minus' } ?> me-1" aria-hidden="true"></i>

@@ -284,7 +284,7 @@ $hotspots = $sf_data->getRaw('hotspots');
       $mv  = fn($f) => esc_entities((string) ($model->$f ?? ''));
       $sel = fn($f, $v) => ((string) ($model->$f ?? '') === (string) $v ? 'selected' : '');
       $yn  = function ($f) use ($model, $sel) {
-          return '<option value="" ' . $sel($f, '') . '>—</option>'
+          return '<option value="" ' . $sel($f, '') . '>-</option>'
                . '<option value="1" ' . $sel($f, '1') . '>Yes</option>'
                . '<option value="0" ' . $sel($f, '0') . '>No</option>';
       };

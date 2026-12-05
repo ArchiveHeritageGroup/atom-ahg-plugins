@@ -15,7 +15,7 @@ class DonorEditAction extends AhgController
         $this->form = new sfForm();
         $this->form->getValidatorSchema()->setOption('allow_extra_fields', true);
 
-        // ACL check — donors require authenticated editor/admin
+        // ACL check - donors require authenticated editor/admin
         $user = $this->context->user;
         if (!$user->isAuthenticated() || !($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID))) {
             \AtomExtensions\Services\AclService::forwardUnauthorized();

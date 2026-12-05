@@ -5,7 +5,7 @@ namespace AhgRecordsManage\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * FilePlanService — records-management file plan / classification scheme
+ * FilePlanService - records-management file plan / classification scheme
  * (nested-set tree of classification nodes). PSIS-parity port of the Heratio
  * AhgRecordsManage\Services\FilePlanService (#118 records-manage gap).
  *

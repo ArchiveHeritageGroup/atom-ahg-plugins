@@ -4,7 +4,7 @@ use AtomFramework\Http\Controllers\AhgController;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Researcher Self-Description Portal — create / edit a submission.
+ * Researcher Self-Description Portal - create / edit a submission.
  *
  * GET  ?new=1            → choose a submission type
  * GET  ?id=N             → ISAD(G) form for an editable (draft/returned) submission

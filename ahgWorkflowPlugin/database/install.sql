@@ -314,7 +314,7 @@ INSERT IGNORE INTO `ahg_dropdown` (`taxonomy`, `taxonomy_label`, `code`, `label`
 ('workflow_escalation_action', 'Workflow Escalation Action', 'auto_reassign', 'Auto-Reassign', '#dc3545', 'fa-exchange-alt', 3, 1, 'workflow');
 
 -- ============================================================
--- heratio#143 Phase 3 — workflow graph edges (drag-drop designer support).
+-- heratio#143 Phase 3 - workflow graph edges (drag-drop designer support).
 -- Optional; when present, the diagram renderer uses these edges to model
 -- branching/parallel flow. When absent, the renderer falls back to
 -- ahg_workflow_step.step_order (linear).
@@ -324,7 +324,7 @@ CREATE TABLE IF NOT EXISTS `ahg_workflow_edge` (
     `workflow_id` INT NOT NULL,
     `from_step_id` INT NOT NULL,
     `to_step_id` INT NOT NULL,
-    `condition_expr` VARCHAR(500) NULL COMMENT 'optional gating expression — free text for now, structure later',
+    `condition_expr` VARCHAR(500) NULL COMMENT 'optional gating expression - free text for now, structure later',
     `created_at` TIMESTAMP NULL,
     `updated_at` TIMESTAMP NULL,
     UNIQUE KEY `uq_workflow_edge` (`workflow_id`, `from_step_id`, `to_step_id`),
@@ -337,7 +337,7 @@ CREATE TABLE IF NOT EXISTS `ahg_workflow_edge` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- Spectrum Phase C — per-object compliance cache + cross-procedure chain rules
+-- Spectrum Phase C - per-object compliance cache + cross-procedure chain rules
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS `ahg_spectrum_object_compliance` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

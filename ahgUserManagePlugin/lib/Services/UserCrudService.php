@@ -140,7 +140,7 @@ class UserCrudService
 
             ObjectService::generateSlug($id, $data['username'] ?? null);
 
-            // User extends Actor in AtoM — actor row must exist first (FK constraint)
+            // User extends Actor in AtoM - actor row must exist first (FK constraint)
             $actorData = [
                 'id' => $id,
                 'parent_id' => \QubitActor::ROOT_ID,
@@ -250,7 +250,7 @@ class UserCrudService
             if (!empty($data['contact'])) {
                 ContactInformationService::save($id, $data['contact'], $culture, $existingContactId);
             } elseif ($existingContactId) {
-                // All contact fields empty — delete existing contact
+                // All contact fields empty - delete existing contact
                 ContactInformationService::delete($existingContactId);
             }
         }

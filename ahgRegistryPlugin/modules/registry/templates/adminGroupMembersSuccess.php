@@ -83,7 +83,7 @@
     <tbody>
       <?php foreach ($members['items'] as $m): ?>
       <tr<?php echo empty($m->is_active) ? ' class="table-secondary"' : ''; ?>>
-        <td><?php echo htmlspecialchars($m->name ?? '—', ENT_QUOTES, 'UTF-8'); ?></td>
+        <td><?php echo htmlspecialchars($m->name ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
         <td><a href="mailto:<?php echo htmlspecialchars($m->email, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($m->email, ENT_QUOTES, 'UTF-8'); ?></a></td>
         <td class="text-center">
           <form method="post" action="/registry/admin/groups/<?php echo $gid; ?>/members" class="d-inline">
@@ -111,7 +111,7 @@
             <span class="badge bg-light text-muted border"><i class="fas fa-bell-slash"></i></span>
           <?php endif; ?>
         </td>
-        <td><small class="text-muted"><?php echo !empty($m->joined_at) ? date('j M Y', strtotime($m->joined_at)) : '—'; ?></small></td>
+        <td><small class="text-muted"><?php echo !empty($m->joined_at) ? date('j M Y', strtotime($m->joined_at)) : '-'; ?></small></td>
         <td class="text-end">
           <div class="btn-group btn-group-sm">
             <form method="post" action="/registry/admin/groups/<?php echo $gid; ?>/members" class="d-inline">
@@ -218,7 +218,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label"><?php echo __('Message'); ?> <span class="text-danger">*</span></label>
-            <textarea class="form-control" name="email_body" rows="8" required placeholder="<?php echo __('Type your message here. Plain text — line breaks are preserved.'); ?>"></textarea>
+            <textarea class="form-control" name="email_body" rows="8" required placeholder="<?php echo __('Type your message here. Plain text - line breaks are preserved.'); ?>"></textarea>
           </div>
         </div>
         <div class="modal-footer">

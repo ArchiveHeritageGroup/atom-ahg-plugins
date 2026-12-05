@@ -1,4 +1,4 @@
-<?php /* Collections Procedures Phase C1 — collection-wide compliance dashboard (PSIS port) */ ?>
+<?php /* Collections Procedures Phase C1 - collection-wide compliance dashboard (PSIS port) */ ?>
 <?php $n = sfConfig::get('csp_nonce', ''); $nonceAttr = $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>
 <style <?php echo $nonceAttr; ?>>
   .spectrum-heatmap-row:hover { background: #f8f9fa; }

@@ -524,7 +524,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="131">
-        <source>Uncompressed — for large collections / mounted server drive</source>
+        <source>Uncompressed - for large collections / mounted server drive</source>
         <target></target>
       </trans-unit>
       <trans-unit id="132">
@@ -584,7 +584,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="146">
-        <source>You will be asked to choose a folder or drive on this computer after the export is built; the catalogue is written there uncompressed so it runs straight off the drive (double-click index.html). Requires a Chromium browser (Chrome, Edge, Opera) — on other browsers it falls back to a ZIP download.</source>
+        <source>You will be asked to choose a folder or drive on this computer after the export is built; the catalogue is written there uncompressed so it runs straight off the drive (double-click index.html). Requires a Chromium browser (Chrome, Edge, Opera) - on other browsers it falls back to a ZIP download.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="147">

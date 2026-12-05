@@ -1,5 +1,5 @@
 -- =========================================================================
--- Migration 002: Request Lifecycle — SLA, Triage, Correspondence
+-- Migration 002: Request Lifecycle - SLA, Triage, Correspondence
 -- Issues #178 (Request Lifecycle) + #179 (Retrieval/Custody prep)
 -- =========================================================================
 
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS research_request_correspondence (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- -------------------------------------------------------------------------
--- 2. ALTER research_reproduction_request — add lifecycle columns
+-- 2. ALTER research_reproduction_request - add lifecycle columns
 -- -------------------------------------------------------------------------
 -- MySQL 8 does not support ADD COLUMN IF NOT EXISTS.
 -- Use a procedure to conditionally add columns.
@@ -53,7 +53,7 @@ CALL _migration_002_repro();
 DROP PROCEDURE IF EXISTS _migration_002_repro;
 
 -- -------------------------------------------------------------------------
--- 3. ALTER research_material_request — add lifecycle columns
+-- 3. ALTER research_material_request - add lifecycle columns
 -- -------------------------------------------------------------------------
 DELIMITER //
 CREATE PROCEDURE _migration_002_material()
@@ -75,7 +75,7 @@ CALL _migration_002_material();
 DROP PROCEDURE IF EXISTS _migration_002_material;
 
 -- -------------------------------------------------------------------------
--- 4. Dropdown seeds — request lifecycle statuses
+-- 4. Dropdown seeds - request lifecycle statuses
 -- -------------------------------------------------------------------------
 INSERT IGNORE INTO ahg_dropdown (taxonomy, taxonomy_label, taxonomy_section, code, label, color, icon, sort_order, is_default, is_active)
 VALUES

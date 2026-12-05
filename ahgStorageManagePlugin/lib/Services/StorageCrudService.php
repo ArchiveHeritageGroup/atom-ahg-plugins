@@ -55,7 +55,7 @@ class StorageCrudService
         $i18n = I18nService::getWithFallback('physical_object_i18n', $id, $culture);
         $slug = ObjectService::getSlug($id);
 
-        // Extended data (AHG extension table — may not exist)
+        // Extended data (AHG extension table - may not exist)
         $extended = null;
         try {
             $extended = DB::table('physical_object_extended')
@@ -285,7 +285,7 @@ class StorageCrudService
 
     /**
      * Save or update extended physical object data (AHG extension).
-     * Note: available_capacity and available_linear_metres are STORED GENERATED — do not write them.
+     * Note: available_capacity and available_linear_metres are STORED GENERATED - do not write them.
      */
     protected static function saveExtended(int $physicalObjectId, array $data): void
     {

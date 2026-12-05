@@ -1,4 +1,4 @@
--- #131: DPIA (GDPR Article 35 Data Protection Impact Assessment) — PSIS twin of heratio ahg_dpia.
+-- #131: DPIA (GDPR Article 35 Data Protection Impact Assessment) - PSIS twin of heratio ahg_dpia.
 -- Workflow: draft -> review -> completed -> archived. Linked to privacy_processing_activity (ROPA).
 CREATE TABLE IF NOT EXISTS `privacy_dpia` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,

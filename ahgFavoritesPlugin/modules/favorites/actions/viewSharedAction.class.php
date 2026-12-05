@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 3).'/lib/Services/FavoritesShareService.php';
 use AtomAhgPlugins\ahgFavoritesPlugin\Services\FavoritesShareService;
 
 /**
- * View a shared folder (public — no auth required)
+ * View a shared folder (public - no auth required)
  *
  * @author Johan Pieterse <johan@theahg.co.za>
  */

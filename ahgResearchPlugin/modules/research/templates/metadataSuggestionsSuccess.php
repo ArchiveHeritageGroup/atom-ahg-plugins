@@ -27,7 +27,7 @@ $suggestUrl = url_for(['module' => 'research', 'action' => 'metadataSuggestions'
 <?php endif; ?>
 
 <p class="text-muted small">
-    <?php echo __('Corrections and additions proposed by researchers while working offline. Accepting or rejecting records your decision — it does not change the catalogue automatically; apply an accepted change to the record yourself.'); ?>
+    <?php echo __('Corrections and additions proposed by researchers while working offline. Accepting or rejecting records your decision - it does not change the catalogue automatically; apply an accepted change to the record yourself.'); ?>
 </p>
 
 <ul class="nav nav-pills mb-3">
@@ -71,7 +71,7 @@ $suggestUrl = url_for(['module' => 'research', 'action' => 'metadataSuggestions'
                         </td>
                         <td><span class="badge bg-light text-dark"><?php echo htmlspecialchars($s->field); ?></span></td>
                         <td data-ahg-style="max-width:340px;white-space:pre-wrap"><?php echo htmlspecialchars($s->suggestion); ?></td>
-                        <td class="small"><?php echo htmlspecialchars(trim(($s->first_name ?? '') . ' ' . ($s->last_name ?? '')) ?: '—'); ?></td>
+                        <td class="small"><?php echo htmlspecialchars(trim(($s->first_name ?? '') . ' ' . ($s->last_name ?? '')) ?: '-'); ?></td>
                         <td class="small text-muted"><?php echo $s->created_at ? date('d M Y', strtotime($s->created_at)) : ''; ?></td>
                         <?php if ($status === 'open'): ?>
                             <td class="text-end">

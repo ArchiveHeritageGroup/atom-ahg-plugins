@@ -121,7 +121,7 @@
                                     <?php if ($request->location_current): ?>
                                         <small><?php echo htmlspecialchars($request->location_current) ?></small>
                                     <?php else: ?>
-                                        <span class="text-muted">—</span>
+                                        <span class="text-muted">-</span>
                                     <?php endif ?>
                                 </td>
                                 <td>

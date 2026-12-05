@@ -787,7 +787,7 @@ PHP;
             return sfView::NONE;
         }
 
-        // Handle DELETE — remove transcription
+        // Handle DELETE - remove transcription
         if ($request->isMethod('delete') || $request->isMethod('post') && $request->getParameter('_method') === 'delete') {
             $this->getResponse()->setContentType('application/json');
 
@@ -1158,7 +1158,7 @@ PHP;
             ? DB::table('media_audio_description')->where('digital_object_id', $doId)->first()
             : null;
 
-        // Keep HTTP 200 even when empty — a 4xx makes AtoM render its themed
+        // Keep HTTP 200 even when empty - a 4xx makes AtoM render its themed
         // error page (swallowing the body). An empty WEBVTT is a valid track.
         $vtt = ($row && trim((string) ($row->vtt_content ?? '')) !== '') ? trim((string) $row->vtt_content) : 'WEBVTT';
         if (stripos($vtt, 'WEBVTT') !== 0) {

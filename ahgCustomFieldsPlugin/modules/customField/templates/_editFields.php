@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (el.value === '1' && el.checked) {
                         form.append(el.name, '1');
                     } else if (el.value === '0') {
-                        // Skip hidden field for checkboxes — handled by checkbox itself
+                        // Skip hidden field for checkboxes - handled by checkbox itself
                     }
                 }
             } else {

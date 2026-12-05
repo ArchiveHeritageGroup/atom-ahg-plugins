@@ -1,7 +1,7 @@
 <?php
 
 /**
- * research:orcid-sync — scheduled ORCID profile/works sync (#102).
+ * research:orcid-sync - scheduled ORCID profile/works sync (#102).
  *
  * For every researcher linked to an ORCID iD (research_orcid_link), pulls the
  * public profile (tokenless) and, when an OAuth token is present, pulls Works.

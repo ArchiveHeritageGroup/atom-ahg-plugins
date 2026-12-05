@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
- * Treeview sort action — drag-drop reordering via moveAfter/moveBefore.
+ * Treeview sort action - drag-drop reordering via moveAfter/moveBefore.
  * Replaces base AtoM InformationObjectTreeViewSortAction.
  */
 class treeviewSortAction extends AhgController
@@ -33,7 +33,7 @@ class treeviewSortAction extends AhgController
         }
         $target = $params['_sf_route']->resource;
 
-        // Execute the move — delegated to ORM MPTT operations
+        // Execute the move - delegated to ORM MPTT operations
         switch ($request->move) {
             case 'moveAfter':
                 $this->resource->moveToNextSiblingOf($target);

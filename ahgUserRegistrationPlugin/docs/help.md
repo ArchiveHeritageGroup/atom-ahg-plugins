@@ -6,20 +6,20 @@ The User Registration Plugin provides public self-registration with email verifi
 
 ## How It Works
 
-1. **User registers** at `/register` — fills in name, email, username, password, institution, research interest, and reason
-2. **Email verification** — user receives a verification email with a link (valid for 48 hours)
-3. **Admin notification** — after email verification, administrators receive an email about the new request
-4. **Admin reviews** at `/admin/registrations` — can approve or reject with notes
-5. **On approval** — user account is created (active), assigned to a group/role, and notified by email
-6. **On rejection** — user is notified by email with the rejection reason
+1. **User registers** at `/register` - fills in name, email, username, password, institution, research interest, and reason
+2. **Email verification** - user receives a verification email with a link (valid for 48 hours)
+3. **Admin notification** - after email verification, administrators receive an email about the new request
+4. **Admin reviews** at `/admin/registrations` - can approve or reject with notes
+5. **On approval** - user account is created (active), assigned to a group/role, and notified by email
+6. **On rejection** - user is notified by email with the rejection reason
 
 ## Key Design Decisions
 
-- **No user account is created on registration** — only a request record is stored. The actual AtoM user (object → actor → user chain) is only created upon admin approval.
+- **No user account is created on registration** - only a request record is stored. The actual AtoM user (object → actor → user chain) is only created upon admin approval.
 - **Password is hashed immediately** using AtoM's dual-layer approach (SHA1 + Argon2), so plaintext is never stored.
-- **Rate limiting** — max 5 registrations per IP per hour (configurable via `ahg_settings`).
-- **Email verification required** — admins only see requests that have been email-verified.
-- **48-hour token expiry** — unverified requests expire automatically.
+- **Rate limiting** - max 5 registrations per IP per hour (configurable via `ahg_settings`).
+- **Email verification required** - admins only see requests that have been email-verified.
+- **48-hour token expiry** - unverified requests expire automatically.
 
 ## Admin Interface
 
@@ -28,7 +28,7 @@ The User Registration Plugin provides public self-registration with email verifi
 - Filter by status: All, Awaiting Review, Approved, Rejected
 - Approve with group/role selection (default: contributor)
 - Reject with mandatory reason (sent to applicant)
-- All actions are AJAX — no page reload
+- All actions are AJAX - no page reload
 
 ### Settings (via `ahg_settings`)
 
@@ -48,7 +48,7 @@ The User Registration Plugin provides public self-registration with email verifi
 | `/admin/registrations/approve` | Admin (AJAX) | Approve request |
 | `/admin/registrations/reject` | Admin (AJAX) | Reject request |
 
-## CLI — Cleanup Expired Requests
+## CLI - Cleanup Expired Requests
 
 ```bash
 php symfony registration:cleanup
@@ -82,8 +82,8 @@ Marks unverified requests older than 48 hours as expired. Run via cron for autom
 
 ## Dependencies
 
-- `ahgCorePlugin` — ObjectService, I18nService, AhgSettingsService
-- Email: Uses `sfMailer` (base AtoM) — requires mailer configuration in `config/app.yml`
+- `ahgCorePlugin` - ObjectService, I18nService, AhgSettingsService
+- Email: Uses `sfMailer` (base AtoM) - requires mailer configuration in `config/app.yml`
 
 ## Email Configuration
 

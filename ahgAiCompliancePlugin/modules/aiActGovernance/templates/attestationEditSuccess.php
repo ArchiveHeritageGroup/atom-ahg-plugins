@@ -16,7 +16,7 @@ $postUrl = url_for(['module' => 'aiActGovernance', 'action' => 'attestationEdit'
           <?php foreach (AiActGovernanceService::ATTESTATION_TYPES as $o): ?><option value="<?php echo $o; ?>"<?php echo $sel('type', $o); ?>><?php echo __(ucwords(str_replace('_', ' ', $o))); ?></option><?php endforeach; ?>
         </select></div>
       <div class="col-md-6 mb-3"><label class="form-label"><?php echo __('AI system'); ?></label>
-        <select class="form-select" name="system_id"><option value=""><?php echo __('— none —'); ?></option>
+        <select class="form-select" name="system_id"><option value=""><?php echo __('- none -'); ?></option>
           <?php foreach ($systemOptions as $id => $name): ?><option value="<?php echo (int) $id; ?>"<?php echo $sel('system_id', $id); ?>><?php echo htmlspecialchars((string) $name); ?></option><?php endforeach; ?>
         </select></div>
     </div>

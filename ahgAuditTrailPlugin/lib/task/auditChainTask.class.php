@@ -54,17 +54,17 @@ class auditChainTask extends arBaseTask
 
         $r = $writer::verifyChain();
         if (!$r['sealed']) {
-            $this->logSection('audit', 'Chain not sealed yet — run `audit:chain --seal` first.');
+            $this->logSection('audit', 'Chain not sealed yet - run `audit:chain --seal` first.');
 
             return;
         }
         if ($r['intact']) {
-            $this->logSection('audit', sprintf('OK — chain intact (%d entries verified).', $r['checked']));
+            $this->logSection('audit', sprintf('OK - chain intact (%d entries verified).', $r['checked']));
             if (!empty($r['signed'])) {
                 $this->logSection('audit', sprintf(
                     'Seal: %d signed, %d signatures verified, %d failed%s.',
                     $r['signed'], $r['sig_verified'], $r['sig_failed'],
-                    $r['sig_failed'] ? ' (first at id=' . $r['first_sig_fail_id'] . ' — possible tampering or rotated key)' : ''
+                    $r['sig_failed'] ? ' (first at id=' . $r['first_sig_fail_id'] . ' - possible tampering or rotated key)' : ''
                 ));
             } else {
                 $this->logSection('audit', 'Seal: not enabled (run `audit:chain --keygen` to cryptographically sign new entries).');
@@ -74,7 +74,7 @@ class auditChainTask extends arBaseTask
         }
 
         $this->logSection('audit', sprintf(
-            'TAMPERED — break at id=%d: %s (verified %d of %d before the break).',
+            'TAMPERED - break at id=%d: %s (verified %d of %d before the break).',
             $r['broken_id'], $r['reason'], $r['checked'], $r['total']
         ), null, 'ERROR');
 

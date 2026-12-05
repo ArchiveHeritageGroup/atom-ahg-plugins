@@ -101,7 +101,7 @@
                     <span class="small"><?php echo number_format($pct, 1); ?>%</span>
                   </div>
                   <?php else: ?>
-                  <span class="text-muted">&mdash;</span>
+                  <span class="text-muted">-</span>
                   <?php endif; ?>
                 </td>
               </tr>
@@ -198,10 +198,10 @@
             <td>
               <?php if (!empty($rv->slug)): ?>
               <a href="<?php echo url_for('@accession_view_override?slug=' . $rv->slug); ?>">
-                <?php echo htmlspecialchars($rv->identifier ?? ''); ?><?php if (empty($rv->identifier)) echo '&mdash;'; ?>
+                <?php echo htmlspecialchars($rv->identifier ?? ''); ?><?php if (empty($rv->identifier)) echo '-'; ?>
               </a>
               <?php else: ?>
-              <?php echo htmlspecialchars($rv->identifier ?? ''); ?><?php if (empty($rv->identifier)) echo '&mdash;'; ?>
+              <?php echo htmlspecialchars($rv->identifier ?? ''); ?><?php if (empty($rv->identifier)) echo '-'; ?>
               <?php endif; ?>
             </td>
             <td>
@@ -209,7 +209,7 @@
               <?php $titleText = $rv->accession_title; $truncTitle = mb_strlen($titleText) > 50 ? mb_substr($titleText, 0, 50) . '...' : $titleText; ?>
               <?php echo htmlspecialchars($truncTitle); ?>
               <?php else: ?>
-              <span class="text-muted">&mdash;</span>
+              <span class="text-muted">-</span>
               <?php endif; ?>
             </td>
             <td><?php echo date('d M Y', strtotime($rv->valuation_date)); ?></td>
@@ -220,7 +220,7 @@
             </td>
             <td class="text-end fw-bold"><?php echo number_format($rv->monetary_value, 2); ?></td>
             <td><?php echo htmlspecialchars($rv->currency ?? 'ZAR'); ?></td>
-            <td><?php echo htmlspecialchars($rv->valuer ?? ''); ?><?php if (empty($rv->valuer)) echo '&mdash;'; ?></td>
+            <td><?php echo htmlspecialchars($rv->valuer ?? ''); ?><?php if (empty($rv->valuer)) echo '-'; ?></td>
           </tr>
           <?php endforeach; ?>
         </tbody>

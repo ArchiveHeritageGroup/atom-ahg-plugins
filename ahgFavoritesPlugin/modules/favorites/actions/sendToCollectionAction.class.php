@@ -25,7 +25,7 @@ class favoritesSendToCollectionAction extends AhgController
         $userId = $this->getUser()->getAttribute('user_id');
         $service = new ResearchBridgeService();
 
-        // List mode — return collections for picker
+        // List mode - return collections for picker
         if ($request->getParameter('list')) {
             $this->getResponse()->setContentType('application/json');
             $collections = $service->getResearcherCollections($userId);

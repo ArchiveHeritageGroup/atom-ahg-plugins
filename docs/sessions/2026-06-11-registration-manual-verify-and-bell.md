@@ -1,25 +1,25 @@
-# 2026-06-11 — Registration: manual "Mark verified" + notification bell
+# 2026-06-11 - Registration: manual "Mark verified" + notification bell
 
 ## Problem (Johan)
 A pending account-registration request (johanpiet2) was invisible and un-actionable:
 - The verification email never reached the applicant (host mailer points at a dead
   localhost SMTP; only `/usr/sbin/sendmail`→msmtp→gmail actually relays).
-- The admin queue showed **no Approve option** for a `pending` request — only the text
-  "Awaiting email verification" — and `approve()` itself rejects anything not `verified`.
+- The admin queue showed **no Approve option** for a `pending` request - only the text
+  "Awaiting email verification" - and `approve()` itself rejects anything not `verified`.
 - There was **no notification** of the request anywhere.
 
 So when email is down, a researcher can't self-verify, phones the admin, and the admin
 had no way to push the request through. Johan's ask: "I just want to set verified flag to true."
 
 ## Fix (ahgUserRegistrationPlugin + ahgThemeB5Plugin)
-1. **`RegistrationService::markVerified($requestId)`** — sets `status='verified'` +
+1. **`RegistrationService::markVerified($requestId)`** - sets `status='verified'` +
    `email_verified_at=NOW()` for a `pending` request (no-op otherwise).
 2. **`executeMarkVerified`** admin AJAX action (admin-gated via `boot()`).
 3. Route **`admin_registrations_verify` → `/admin/registrations/verify`** (runtime
    RouteLoader, same pattern as approve/reject).
-4. **`pendingSuccess.php`** — for `status==='pending'`, a yellow **Mark verified** button
+4. **`pendingSuccess.php`** - for `status==='pending'`, a yellow **Mark verified** button
    (confirm dialog → POST → reload). Once verified, the existing Approve/Reject buttons show.
-5. **`_adminNotifications.php`** (theme bell) — new source: counts
+5. **`_adminNotifications.php`** (theme bell) - new source: counts
    `ahg_registration_request` where `status IN ('pending','verified')` →
    "N account registration request(s) awaiting review" → links to `/admin/registrations`.
    Own try/catch (table absent on non-registration instances).
@@ -39,7 +39,7 @@ proven approve/reject AJAX path. NOT released yet.
 ## Email deliverability wired (settings-driven)
 All four `RegistrationService` email methods (`sendVerificationEmail`,
 `notifyAdminsNewRegistration`, `sendApprovalEmail`, `sendRejectionEmail`) were calling
-AtoM's Swift mailer `\sfContext::getInstance()->getMailer()` — which targets a dead
+AtoM's Swift mailer `\sfContext::getInstance()->getMailer()` - which targets a dead
 localhost:25 SMTP, so nothing ever delivered. Re-routed all four to
 **`\AhgCore\Services\EmailService::send()`**, which is driven by the mail settings page
 (`email_setting` table). PHPMailer is not installed, so `EmailService` falls back to native
@@ -57,4 +57,4 @@ from_name="AtoM Archive". Adjustable on the `ahgSettings/email` page. (If PHPMai
 installed, `EmailService` switches to direct gmail SMTP using these same values.)
 
 Note: `/var/log/msmtp.log` did not always capture www-data sends in testing (a logging
-quirk) — delivery itself is proven by receipt, not the log.
+quirk) - delivery itself is proven by receipt, not the log.

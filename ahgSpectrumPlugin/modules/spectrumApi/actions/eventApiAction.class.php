@@ -37,7 +37,7 @@ class spectrumApiEventApiAction extends AhgController
                     break;
 
                 case 'POST':
-                    // #185: creating a spectrum event is curation — require staff,
+                    // #185: creating a spectrum event is curation - require staff,
                     // not just any authenticated user.
                     if (!$this->context->user->isAuthenticated()) {
                         throw new Exception('Authentication required', 401);

@@ -43,7 +43,7 @@ function cov_bar($pct)
 
 <div class="card mb-4"><div class="card-body">
   <h6><?php echo __('By media type'); ?></h6>
-  <?php if (empty($byType)): ?><span class="text-muted">—</span><?php else: foreach ($byType as $name => $count): ?>
+  <?php if (empty($byType)): ?><span class="text-muted">-</span><?php else: foreach ($byType as $name => $count): ?>
     <span class="badge bg-light text-dark border me-1 mb-1"><?php echo htmlspecialchars((string) $name); ?>: <strong><?php echo (int) $count; ?></strong></span>
   <?php endforeach; endif; ?>
 </div></div>
@@ -64,7 +64,7 @@ function cov_bar($pct)
           <thead><tr><th><?php echo __('Object'); ?></th><th><?php echo __('File'); ?></th></tr></thead>
           <tbody>
           <?php if (empty($rows)): ?>
-            <tr><td colspan="2" class="text-muted p-3"><?php echo __('None — full coverage.'); ?></td></tr>
+            <tr><td colspan="2" class="text-muted p-3"><?php echo __('None - full coverage.'); ?></td></tr>
           <?php else: foreach ($rows as $row): ?>
             <tr>
               <td><?php if (!empty($row['slug'])): ?><a href="<?php echo url_for(['module' => 'informationobject', 'slug' => $row['slug']]); ?>" target="_blank"><?php echo htmlspecialchars((string) ($row['title'] ?? $row['slug'])); ?></a><?php else: ?>#<?php echo (int) ($row['object_id'] ?? 0); ?><?php endif; ?></td>

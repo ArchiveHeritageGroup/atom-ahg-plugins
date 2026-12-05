@@ -3,23 +3,23 @@
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
- * ahgResearcherPlugin actions — Researcher Collection Upload & Approval Workflow.
+ * ahgResearcherPlugin actions - Researcher Collection Upload & Approval Workflow.
  *
  * 14 actions:
- *  1. dashboard         – Researcher home (stats + recent submissions)
- *  2. submissions       – List with status filter
- *  3. newSubmission     – Create submission form
- *  4. viewSubmission    – Detail view with items, files, timeline
- *  5. editSubmission    – Edit draft metadata
- *  6. addItem           – Add item (ISAD(G) form)
- *  7. editItem          – Edit item + manage files
- *  8. deleteItem        – Delete item (POST)
- *  9. submit            – Submit for review → workflow
- * 10. resubmit          – Resubmit after return
- * 11. importExchange    – Upload researcher-exchange.json
- * 12. publish           – Publish approved → AtoM records
- * 13. apiUpload         – AJAX file upload
- * 14. apiDeleteFile     – AJAX file delete
+ *  1. dashboard         - Researcher home (stats + recent submissions)
+ *  2. submissions       - List with status filter
+ *  3. newSubmission     - Create submission form
+ *  4. viewSubmission    - Detail view with items, files, timeline
+ *  5. editSubmission    - Edit draft metadata
+ *  6. addItem           - Add item (ISAD(G) form)
+ *  7. editItem          - Edit item + manage files
+ *  8. deleteItem        - Delete item (POST)
+ *  9. submit            - Submit for review → workflow
+ * 10. resubmit          - Resubmit after return
+ * 11. importExchange    - Upload researcher-exchange.json
+ * 12. publish           - Publish approved → AtoM records
+ * 13. apiUpload         - AJAX file upload
+ * 14. apiDeleteFile     - AJAX file delete
  */
 class researcherActions extends AhgController
 {
@@ -109,7 +109,7 @@ class researcherActions extends AhgController
         $this->recent = array_slice($this->recent, 0, 10);
         $this->isAdmin = $this->isAdmin();
 
-        // Research integration — load projects, collections, annotations
+        // Research integration - load projects, collections, annotations
         $this->hasResearch = $service->hasResearchPlugin();
         $this->researcherProfile = null;
         $this->projects = [];

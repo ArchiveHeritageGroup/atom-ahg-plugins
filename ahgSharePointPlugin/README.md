@@ -6,13 +6,13 @@ Microsoft 365 SharePoint integration for AtoM. One-way ingest from SharePoint in
 
 **Plan:** [`atom-extensions-catalog/docs/technical/ahgSharePointPlugin_Implementation_Plan.md`](../../atom-extensions-catalog/docs/technical/ahgSharePointPlugin_Implementation_Plan.md)
 
-**Heratio counterpart:** [`heratio/packages/ahg-sharepoint/`](../../../heratio/packages/ahg-sharepoint/) — schema and feature parity required.
+**Heratio counterpart:** [`heratio/packages/ahg-sharepoint/`](../../../heratio/packages/ahg-sharepoint/) - schema and feature parity required.
 
 ## Phases
 
-1. **Foundation** (this scaffold) — tenant config, drive registration, manual delta sync (`sharepoint:sync`), settings UI, audit-trail.
-2. **Webhooks** — subscription lifecycle, records handoff via existing `IngestCommitService`, Purview retention-label mapping. Gated on a half-day verification spike.
-3. **Discovery** — AtoM-side federated search tab (staff-only), M365-side Microsoft Search connector feed.
+1. **Foundation** (this scaffold) - tenant config, drive registration, manual delta sync (`sharepoint:sync`), settings UI, audit-trail.
+2. **Webhooks** - subscription lifecycle, records handoff via existing `IngestCommitService`, Purview retention-label mapping. Gated on a half-day verification spike.
+3. **Discovery** - AtoM-side federated search tab (staff-only), M365-side Microsoft Search connector feed.
 
 ## Install (once services are implemented)
 

@@ -1,8 +1,8 @@
 -- ============================================================================
--- Spectrum Phase C — PSIS Symfony port (2026-05-23).
+-- Spectrum Phase C - PSIS Symfony port (2026-05-23).
 --
 -- Run this ONCE against an existing install to add per-object compliance
--- cache + cross-procedure chain rules. Idempotent — uses CREATE TABLE IF NOT EXISTS.
+-- cache + cross-procedure chain rules. Idempotent - uses CREATE TABLE IF NOT EXISTS.
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS `ahg_spectrum_object_compliance` (

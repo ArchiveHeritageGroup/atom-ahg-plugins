@@ -5,7 +5,7 @@ namespace AtomExtensions\SharePoint\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SharePointMappingService — projects Graph driveItem + listItem.fields
+ * SharePointMappingService - projects Graph driveItem + listItem.fields
  * into the same shape ingest_row.data uses.
  *
  * Mapping rows live in sharepoint_mapping (per-drive, optionally per-content-type).
@@ -96,7 +96,7 @@ class SharePointMappingService
             'html_strip' => trim(strip_tags((string) $value)),
             'lowercase' => strtolower((string) $value),
             'uppercase' => strtoupper((string) $value),
-            // taxonomy_lookup deferred — needs a taxonomy_id parameter, see plan.
+            // taxonomy_lookup deferred - needs a taxonomy_id parameter, see plan.
             default => $value,
         };
     }

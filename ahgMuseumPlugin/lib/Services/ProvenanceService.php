@@ -787,7 +787,7 @@ class ProvenanceService
         }
 
         // Extract dates (various formats)
-        if (preg_match('/(\d{4})\s*[-–]\s*(\d{4})/', $text, $matches)) {
+        if (preg_match('/(\d{4})\s*[--]\s*(\d{4})/', $text, $matches)) {
             $entry['start_date'] = $matches[1];
             $entry['end_date'] = $matches[2];
             $text = str_replace($matches[0], '', $text);

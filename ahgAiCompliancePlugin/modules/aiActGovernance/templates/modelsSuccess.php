@@ -22,7 +22,7 @@ $listUrl = url_for(['module' => 'aiActGovernance', 'action' => 'models']);
           <td><?php echo htmlspecialchars((string) ($r->version ?? '')); ?></td>
           <td><?php echo htmlspecialchars(ucfirst((string) $r->modality)); ?></td>
           <td><?php echo htmlspecialchars((string) ($r->provider ?? '')); ?></td>
-          <td><?php echo htmlspecialchars((string) ($r->system_name ?? '—')); ?></td>
+          <td><?php echo htmlspecialchars((string) ($r->system_name ?? '-')); ?></td>
           <td class="text-end">
             <a class="btn btn-outline-primary btn-sm" href="<?php echo url_for(['module' => 'aiActGovernance', 'action' => 'modelEdit', 'id' => $r->id]); ?>"><i class="fas fa-pen"></i></a>
             <form method="post" action="<?php echo $listUrl; ?>" class="d-inline" data-ahg-confirm="<?php echo __('Delete this model?'); ?>">

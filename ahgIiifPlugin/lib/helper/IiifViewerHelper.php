@@ -418,7 +418,7 @@ function render_iiif_viewer($resource, $options = [])
     $viewerHeight = $options['height'] ?? get_iiif_setting('viewer_height', '600px');
     $bgColor = get_iiif_setting('background_color', '#1a1a1a');
 
-    // Merge options — DB settings as defaults, $options overrides
+    // Merge options - DB settings as defaults, $options overrides
     $opts = array_merge([
         'viewer' => $defaultViewer,
         'height' => $viewerHeight,

@@ -6,8 +6,8 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once dirname(__FILE__).'/../../../lib/Services/CatalogerService.php';
 
 /**
- * GET  /ai/catalog/:id            — review page (shows latest draft if any).
- * POST /ai/catalog/:id  (generate) — generate a fresh full-record draft.
+ * GET  /ai/catalog/:id            - review page (shows latest draft if any).
+ * POST /ai/catalog/:id  (generate) - generate a fresh full-record draft.
  *
  * AI Cataloguer (#149 strand): drafts a full ISAD(G) record from the existing
  * fields + OCR + #113 embedded metadata + NER entities, for archivist review.

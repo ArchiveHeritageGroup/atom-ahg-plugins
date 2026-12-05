@@ -1,6 +1,6 @@
 <?php decorate_with(sfConfig::get('sf_plugins_dir').'/ahgRegistryPlugin/modules/registry/templates/layout_registry'); ?>
 
-<?php slot('title'); ?><?php echo __('Manage Newsletters'); ?> — Admin<?php end_slot(); ?>
+<?php slot('title'); ?><?php echo __('Manage Newsletters'); ?> - Admin<?php end_slot(); ?>
 
 <?php slot('content'); ?>
 
@@ -91,7 +91,7 @@
             <br><small class="text-muted"><?php echo htmlspecialchars(mb_strimwidth($nl->excerpt, 0, 80, '...'), ENT_QUOTES, 'UTF-8'); ?></small>
           <?php endif; ?>
         </td>
-        <td><small><?php echo htmlspecialchars($nl->author_name ?? '—', ENT_QUOTES, 'UTF-8'); ?></small></td>
+        <td><small><?php echo htmlspecialchars($nl->author_name ?? '-', ENT_QUOTES, 'UTF-8'); ?></small></td>
         <td class="text-center">
           <?php
             $stBg = ['draft' => 'bg-secondary', 'sent' => 'bg-success', 'scheduled' => 'bg-warning text-dark'];
@@ -104,12 +104,12 @@
             <span class="text-success fw-semibold"><?php echo (int) ($nl->sent_count ?? 0); ?></span>
             <span class="text-muted">/<?php echo (int) ($nl->recipient_count ?? 0); ?></span>
           <?php else: ?>
-            <span class="text-muted">—</span>
+            <span class="text-muted">-</span>
           <?php endif; ?>
         </td>
         <td class="text-center">
           <small class="text-muted">
-            <?php echo !empty($nl->sent_at) ? date('M j, Y H:i', strtotime($nl->sent_at)) : '—'; ?>
+            <?php echo !empty($nl->sent_at) ? date('M j, Y H:i', strtotime($nl->sent_at)) : '-'; ?>
           </small>
         </td>
         <td>

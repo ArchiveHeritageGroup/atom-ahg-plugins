@@ -1,4 +1,4 @@
-<?php /* heratio#146 PSIS port — Exhibition spaces browse (Heratio parity: AI Tools + pagination + actions) */ ?>
+<?php /* heratio#146 PSIS port - Exhibition spaces browse (Heratio parity: AI Tools + pagination + actions) */ ?>
 <?php
 $pageUrl = function ($p) use ($search) {
     $params = ['module' => 'exhibitionSpace', 'action' => 'browse', 'page' => $p];
@@ -67,11 +67,11 @@ $pageUrl = function ($p) use ($search) {
             <tr>
               <td><a href="<?php echo url_for(['module' => 'exhibitionSpace', 'action' => 'show', 'slug' => $row->slug]) ?>"><?php echo esc_entities($row->name) ?></a></td>
               <td><span class="badge bg-secondary"><?php echo esc_entities(ucwords(str_replace('_', ' ', $row->space_type))) ?></span></td>
-              <td><?php echo esc_entities(trim($row->building.($row->floor ? ' · '.$row->floor : ''))) ?: '—' ?></td>
+              <td><?php echo esc_entities(trim($row->building.($row->floor ? ' · '.$row->floor : ''))) ?: '-' ?></td>
               <td>
                 <?php if ($row->capacity_value !== null): ?>
                   <?php echo (float) $row->capacity_value ?> <?php echo esc_entities(__($capacityUnits[$row->capacity_unit] ?? $row->capacity_unit)) ?>
-                <?php else: ?><span class="text-muted small">—</span><?php endif ?>
+                <?php else: ?><span class="text-muted small">-</span><?php endif ?>
               </td>
               <td>
                 <?php if ($row->capacity_value !== null && (float) $row->capacity_value > 0): ?>

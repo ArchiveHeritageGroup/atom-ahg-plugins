@@ -1,7 +1,7 @@
 <?php
 
 /**
- * FusekiUpdateService — service for AtoM Heratio
+ * FusekiUpdateService - service for AtoM Heratio
  *
  * Thin SPARQL UPDATE client for the authority-resolution plugin. Reuses the
  * existing ahg_settings keys (fuseki_endpoint, fuseki_update_endpoint,

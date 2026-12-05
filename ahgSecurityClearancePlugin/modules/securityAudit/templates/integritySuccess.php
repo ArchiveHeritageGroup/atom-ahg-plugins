@@ -4,14 +4,14 @@
         <span class="h2"><i class="fas fa-link me-2"></i><?php echo __('Audit trail integrity'); ?></span>
         <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'dashboard']); ?>" class="btn btn-outline-secondary btn-sm"><?php echo __('Back to dashboard'); ?></a>
     </div>
-    <p class="text-muted"><?php echo __('Every entry in the security access log is hash-linked to the one before it. This check recomputes the whole chain — any altered, deleted or inserted entry breaks it and is reported below.'); ?></p>
+    <p class="text-muted"><?php echo __('Every entry in the security access log is hash-linked to the one before it. This check recomputes the whole chain - any altered, deleted or inserted entry breaks it and is reported below.'); ?></p>
 
     <?php if ($intact): ?>
     <div class="card border-success">
         <div class="card-body text-center py-5">
             <div class="display-1 text-success mb-3"><i class="fas fa-shield-check"></i></div>
             <h3 class="text-success"><?php echo __('Chain intact'); ?></h3>
-            <p class="mb-0"><?php echo __('%1% of %2% entries verified — no tampering detected.', ['%1%' => (int) $r['checked'], '%2%' => (int) $r['total']]); ?></p>
+            <p class="mb-0"><?php echo __('%1% of %2% entries verified - no tampering detected.', ['%1%' => (int) $r['checked'], '%2%' => (int) $r['total']]); ?></p>
         </div>
     </div>
     <?php else: ?>

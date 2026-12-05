@@ -1016,7 +1016,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="254">
-        <source>GDPR Article 35 — assessments of high-risk processing</source>
+        <source>GDPR Article 35 - assessments of high-risk processing</source>
         <target></target>
       </trans-unit>
       <trans-unit id="255">
@@ -1028,7 +1028,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="257">
-        <source>High-risk processing (special category / large-scale / biometric / cross-border) — auto-flagged from the text below if matched</source>
+        <source>High-risk processing (special category / large-scale / biometric / cross-border) - auto-flagged from the text below if matched</source>
         <target></target>
       </trans-unit>
       <trans-unit id="258">
@@ -2528,7 +2528,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="632">
-        <source>— none —</source>
+        <source>- none -</source>
         <target></target>
       </trans-unit>
     </body>

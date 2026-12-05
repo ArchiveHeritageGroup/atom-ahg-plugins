@@ -21,7 +21,7 @@ class apiv2DescriptionsDeleteAction extends AhgApiController
         $objectId = $slugRecord->object_id;
 
         // SECURITY: enforce AtoM's per-object/role ACL. The session-user scope
-        // grant (read/write/delete) is authentication, NOT authorization —
+        // grant (read/write/delete) is authentication, NOT authorization -
         // without this, any authenticated account (e.g. a self-registered
         // researcher) could DELETE any description in any repository via the API.
         $aclResource = \QubitInformationObject::getById((int) $objectId);

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * EmailSuppressionService (#145) — bounce capture + suppression list + send-time gate.
+ * EmailSuppressionService (#145) - bounce capture + suppression list + send-time gate.
  *
  * Parity with Heratio EmailBounceController / EmailSuppressionGate.
  *
@@ -18,7 +18,7 @@ class EmailSuppressionService
         'manual' => 'Manual', 'unsubscribe' => 'Unsubscribe',
     ];
 
-    /** Soft bounces are transient — only suppress after this many. */
+    /** Soft bounces are transient - only suppress after this many. */
     public const SOFT_BOUNCE_THRESHOLD = 3;
 
     private static string $table = 'ahg_email_suppression';

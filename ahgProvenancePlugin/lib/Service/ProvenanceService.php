@@ -109,7 +109,7 @@ class ProvenanceService
             if ($start && $end && $start === $end) {
                 $dateDisplay = $start;
             } elseif ($start && $end) {
-                $dateDisplay = $start . '–' . $end;
+                $dateDisplay = $start . '-' . $end;
             } elseif ($start) {
                 $dateDisplay = $start;
             } elseif ($end) {
@@ -442,7 +442,7 @@ class ProvenanceService
             'cultural_property_status' => $data['cultural_property_status'] ?? 'none',
             // Notes/summary fields live on the base provenance_record table AND are
             // read from it (getByInformationObjectId selects pr.*). They must be
-            // written here — not only to provenance_record_i18n — or they never
+            // written here - not only to provenance_record_i18n - or they never
             // round-trip on the edit form. (acquisition_notes has no base column, so
             // it stays i18n-only below.)
             'provenance_summary' => $data['provenance_summary'] ?? null,

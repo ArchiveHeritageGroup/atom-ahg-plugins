@@ -201,7 +201,7 @@ class LoanService
         $title = $isOutgoing ? 'OUTGOING LOAN AGREEMENT' : 'INCOMING LOAN AGREEMENT';
         
         $html = "<!DOCTYPE html><html><head><meta charset='utf-8'>";
-        $html .= "<style>
+        $html .= "<style" . (function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '') . ">
             body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; margin: 20mm; }
             .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
             .header h1 { font-size: 18pt; margin: 0; }

@@ -80,7 +80,7 @@
           <?php foreach ($rows as $r): ?>
             <tr>
               <td><a href="<?php echo url_for('@rdm_datasets_show?id=' . $r->id); ?>"><?php echo esc_specialchars($r->title); ?></a></td>
-              <td class="small text-muted"><?php echo esc_specialchars($r->institution ?? '—'); ?></td>
+              <td class="small text-muted"><?php echo esc_specialchars($r->institution ?? '-'); ?></td>
               <td>
                 <?php if (!empty($r->verdict)): ?>
                   <span class="badge bg-<?php echo $verdictColor[$r->verdict] ?? 'secondary'; ?>"><?php echo esc_specialchars($r->verdict); ?></span>
@@ -107,7 +107,7 @@
                 <?php if (!empty($r->doi)): ?>
                   <a href="https://doi.org/<?php echo esc_specialchars($r->doi); ?>" target="_blank" rel="noopener"><code><?php echo esc_specialchars($r->doi); ?></code></a>
                 <?php else: ?>
-                  <span class="text-muted">—</span>
+                  <span class="text-muted">-</span>
                 <?php endif; ?>
               </td>
               <td class="small">

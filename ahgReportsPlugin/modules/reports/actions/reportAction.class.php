@@ -1122,7 +1122,7 @@ class reportsreportAction extends AhgController
 <head>
     <meta charset="UTF-8">
     <title>' . htmlspecialchars($this->reportDef->name ?? 'Report') . '</title>
-    <style>
+    <style' . (function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '') . '>
         @media print {
             body { margin: 0; padding: 20px; }
             .no-print { display: none; }

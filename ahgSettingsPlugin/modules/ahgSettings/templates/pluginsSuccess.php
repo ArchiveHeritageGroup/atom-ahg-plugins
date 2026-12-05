@@ -120,7 +120,7 @@
                     </button>
                     <?php endif; ?>
                     <?php if (!empty($plugin['record_check_query']) && $isEnabled): ?>
-                    <span class="badge bg-info ms-1" title="This plugin has a record check query — cannot be disabled if records exist"><i class="fas fa-database me-1"></i>Record-linked</span>
+                    <span class="badge bg-info ms-1" title="This plugin has a record check query - cannot be disabled if records exist"><i class="fas fa-database me-1"></i>Record-linked</span>
                     <?php endif; ?>
                 </form>
             </div>

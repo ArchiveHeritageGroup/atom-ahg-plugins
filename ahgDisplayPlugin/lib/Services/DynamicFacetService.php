@@ -257,7 +257,7 @@ class DynamicFacetService
             });
         }
 
-        // Facet ID filters — skip the excluded one. The type filter is also
+        // Facet ID filters - skip the excluded one. The type filter is also
         // skipped when computing a library-only dimension so the per-library
         // facet doesn't vanish if default_sector is non-library: clicking a
         // library facet must always be allowed to pivot the user into the
@@ -353,7 +353,7 @@ class DynamicFacetService
         // with the museum-specific values inside a JSON blob; JSON_EXTRACT
         // pulls out a single key. Keys are the four CCO fields actually
         // populated on Heratio sites (work_type, materials_display,
-        // creation_place, repository) — see getMuseumCcoCounts for source.
+        // creation_place, repository) - see getMuseumCcoCounts for source.
         $museumFilterMap = [
             'work_type'         => $this->workTypeFilter,
             'materials_display' => $this->materialsFilter,
@@ -389,7 +389,7 @@ class DynamicFacetService
             });
         }
 
-        // Text search filters (always applied — never excluded)
+        // Text search filters (always applied - never excluded)
         $this->applyTextFilters($query);
 
         // Date range filters (always applied)
@@ -652,7 +652,7 @@ class DynamicFacetService
 
         // Museum CCO JSON: object_number, work_type, materials_display,
         // creator_display, creation_place, condition_summary, subject_display,
-        // inscription_transcription, etc — all live as keys inside a single JSON
+        // inscription_transcription, etc - all live as keys inside a single JSON
         // blob in property_i18n.value where property.name='ccoData'. A LIKE on
         // the raw JSON catches any of them without parsing.
         $qb->orWhereExists(function ($sub) use ($likePattern) {
@@ -744,7 +744,7 @@ class DynamicFacetService
                 self::$sectorSearchTables[] = $table;
             } catch (\Exception $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // Table doesn't exist — skip
+                // Table doesn't exist - skip
             }
         }
 
@@ -1029,7 +1029,7 @@ class DynamicFacetService
                 ->where('io_lf.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture())
                 ->whereNotNull('io_lf.languages')
                 ->where('io_lf.languages', '!=', '')
-                // REGEXP with $ bound — matches "en" as a word within the JSON array
+                // REGEXP with $ bound - matches "en" as a word within the JSON array
                 // but not as a substring of another code like "afr" or "ben".
                 ->whereRaw("io_lf.languages REGEXP ?", ['"(^|[^a-zA-Z])' . preg_quote($code, '/') . '($|[^a-zA-Z])']);
         });

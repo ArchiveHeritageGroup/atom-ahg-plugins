@@ -1,4 +1,4 @@
-<?php /* heratio#146 PSIS port — Exhibition space show */ ?>
+<?php /* heratio#146 PSIS port - Exhibition space show */ ?>
 <div class="container-fluid px-4 py-3 show exhibition-space">
   <div class="d-flex flex-wrap align-items-baseline mb-3 gap-2">
     <h1 class="mb-0 flex-grow-1">
@@ -26,8 +26,8 @@
       <div class="card mb-3">
         <div class="card-header"><strong><?php echo __('Location') ?></strong></div>
         <div class="card-body">
-          <p class="mb-1"><small class="text-muted"><?php echo __('Building') ?></small><br><?php echo esc_entities($space->building) ?: '—' ?></p>
-          <p class="mb-1"><small class="text-muted"><?php echo __('Floor') ?></small><br><?php echo esc_entities($space->floor) ?: '—' ?></p>
+          <p class="mb-1"><small class="text-muted"><?php echo __('Building') ?></small><br><?php echo esc_entities($space->building) ?: '-' ?></p>
+          <p class="mb-1"><small class="text-muted"><?php echo __('Floor') ?></small><br><?php echo esc_entities($space->floor) ?: '-' ?></p>
         </div>
       </div>
       <div class="card mb-3">
@@ -77,8 +77,8 @@
                       <?php endif ?>
                     </td>
                     <td><?php echo (float) $p->size_units_used ?></td>
-                    <td><?php echo esc_entities($p->starts_at) ?: '—' ?></td>
-                    <td><?php echo esc_entities($p->ends_at) ?: '—' ?></td>
+                    <td><?php echo esc_entities($p->starts_at) ?: '-' ?></td>
+                    <td><?php echo esc_entities($p->ends_at) ?: '-' ?></td>
                     <td><small class="text-muted"><?php echo esc_entities($p->notes) ?></small></td>
                     <?php if ($sf_user->isAuthenticated()): ?>
                     <td>

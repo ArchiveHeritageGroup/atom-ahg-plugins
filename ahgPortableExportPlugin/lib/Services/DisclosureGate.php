@@ -5,7 +5,7 @@ namespace AhgPortableExportPlugin\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * #1389 — disclosure gate for portable/offline exports.
+ * #1389 - disclosure gate for portable/offline exports.
  *
  * An offline package leaves the building ungated, so over-inclusion is
  * unrecoverable. Before anything is written we remove records that must not
@@ -16,7 +16,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  *   - ICIP/TK protocol-restricted records (icip_access_restriction), including
  *     whole subtrees flagged applies_to_descendants;
  *   - ODRL use-prohibited records (research_rights_policy prohibition on 'use');
- *   - records the EXPORTING USER is not permitted to see (per-user ACL) — the
+ *   - records the EXPORTING USER is not permitted to see (per-user ACL) - the
  *     same deny-set that hides records from that user's search/browse:
  *     security classification above clearance, donor-closed items, and active
  *     full embargoes (honouring that user's embargo exceptions). Admins are
@@ -42,7 +42,7 @@ class DisclosureGate
     /** @var int[]|null per-user ACL deny-set (lazy) */
     protected $aclRestricted = null;
 
-    /** @var bool the per-user ACL lookup threw — fail closed, withhold the whole scope */
+    /** @var bool the per-user ACL lookup threw - fail closed, withhold the whole scope */
     protected $aclFailed = false;
 
     /**
@@ -131,7 +131,7 @@ class DisclosureGate
     }
 
     /**
-     * Record that N asset/object files were withheld for PII redaction — set by
+     * Record that N asset/object files were withheld for PII redaction - set by
      * the asset copier, which is the only stage that inspects object-level
      * redaction.
      */

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:install — create plugin tables + ingest_session migration.
+ * sharepoint:install - create plugin tables + ingest_session migration.
  *
  * Idempotent. Safe to re-run. The framework rule forbids ADD COLUMN IF NOT
  * EXISTS, so this task introspects information_schema before applying ALTER
@@ -39,13 +39,13 @@ class sharepointInstallTask extends sfBaseTask
             throw new \RuntimeException("install.sql missing at {$installSql}");
         }
 
-        // Phase 1+2 base tables (CREATE TABLE IF NOT EXISTS — safe to re-run)
+        // Phase 1+2 base tables (CREATE TABLE IF NOT EXISTS - safe to re-run)
         $this->runSqlFile($installSql, $dryRun);
 
-        // ingest_session.source migration — guarded by information_schema check
+        // ingest_session.source migration - guarded by information_schema check
         $this->ensureIngestSessionSourceColumns($dryRun);
 
-        // sharepoint_drive.auto_ingest_labels migration — same pattern
+        // sharepoint_drive.auto_ingest_labels migration - same pattern
         $this->ensureColumnExists('sharepoint_drive', 'auto_ingest_labels', "TEXT DEFAULT NULL COMMENT 'JSON array of compliance tag names that trigger auto-ingest in mode B'", $dryRun);
 
         // Reporting views
@@ -81,7 +81,7 @@ class sharepointInstallTask extends sfBaseTask
     private function ensureIngestSessionSourceColumns(bool $dryRun): void
     {
         if (!$this->tableExists('ingest_session')) {
-            $this->logSection('sharepoint', 'skip ingest_session migration — table absent (ahgIngestPlugin not installed?)');
+            $this->logSection('sharepoint', 'skip ingest_session migration - table absent (ahgIngestPlugin not installed?)');
             return;
         }
         $this->ensureColumnExists(

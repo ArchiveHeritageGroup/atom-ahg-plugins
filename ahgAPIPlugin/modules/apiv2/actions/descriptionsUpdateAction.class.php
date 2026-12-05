@@ -21,7 +21,7 @@ class apiv2DescriptionsUpdateAction extends AhgApiController
         $objectId = $slugRecord->object_id;
 
         // SECURITY: enforce AtoM's per-object/role ACL. The session scope grant
-        // is authentication, not authorization — without this any authenticated
+        // is authentication, not authorization - without this any authenticated
         // account could overwrite any description (incl. publication status).
         $aclResource = \QubitInformationObject::getById((int) $objectId);
         if (!\AtomExtensions\Services\AclService::check($aclResource, 'update')) {

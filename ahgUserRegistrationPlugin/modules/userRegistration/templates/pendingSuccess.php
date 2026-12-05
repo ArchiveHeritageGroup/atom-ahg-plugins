@@ -109,10 +109,10 @@
                 <button type="button" class="btn btn-sm btn-warning btn-verify"
                         data-id="<?php echo $req->id; ?>"
                         data-name="<?php echo esc_entities($req->full_name); ?>"
-                        title="<?php echo __('Mark the email as verified — use when the applicant could not receive the verification email'); ?>">
+                        title="<?php echo __('Mark the email as verified - use when the applicant could not receive the verification email'); ?>">
                   <i class="fas fa-user-check me-1"></i><?php echo __('Mark verified'); ?>
                 </button>
-                <br><small class="text-muted"><?php echo __('Awaiting email verification — or mark verified to approve manually.'); ?></small>
+                <br><small class="text-muted"><?php echo __('Awaiting email verification - or mark verified to approve manually.'); ?></small>
               <?php endif; ?>
             </td>
           </tr>

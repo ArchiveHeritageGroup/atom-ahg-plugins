@@ -26,7 +26,7 @@ $accessionCount = $sf_data->getRaw('accessionCount') ?? 0;
                     <div class="mb-3">
                         <label for="repository_id" class="form-label"><?php echo __('Repository (optional)') ?></label>
                         <select class="form-select" id="repository_id" name="repository_id">
-                            <option value=""><?php echo __('— All repositories —') ?></option>
+                            <option value=""><?php echo __('- All repositories -') ?></option>
                             <?php foreach ($repositories as $repo): ?>
                                 <option value="<?php echo $repo->id ?>"><?php echo esc_entities($repo->name) ?></option>
                             <?php endforeach ?>

@@ -1383,7 +1383,7 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         $endDate = null;
 
         // Check for date range patterns like "1986-1990" or "1986 - 1990"
-        if (preg_match('/^(\d{4})\s*[-–]\s*(\d{4})$/', trim($dateStr), $m)) {
+        if (preg_match('/^(\d{4})\s*[--]\s*(\d{4})$/', trim($dateStr), $m)) {
             $startDate = $m[1] . '-01-01';
             $endDate = $m[2] . '-12-31';
         }

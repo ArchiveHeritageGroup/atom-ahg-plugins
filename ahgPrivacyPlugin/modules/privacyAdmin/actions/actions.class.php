@@ -2211,7 +2211,7 @@ class privacyAdminActions extends AhgController
     }
 
     // =====================
-    // DPIA — GDPR Art. 35 Data Protection Impact Assessment (#131)
+    // DPIA - GDPR Art. 35 Data Protection Impact Assessment (#131)
     // =====================
 
     protected function dpiaService(): \ahgPrivacyPlugin\Service\DpiaService
@@ -2268,7 +2268,7 @@ class privacyAdminActions extends AhgController
         }
         $note = $request->getParameter('signoff_note');
         $this->dpiaService()->signOff($id, $userId, $note !== '' ? $note : null);
-        $this->getUser()->setFlash('success', 'DPIA signed off — linked ROPA entry marked complete');
+        $this->getUser()->setFlash('success', 'DPIA signed off - linked ROPA entry marked complete');
         $this->redirect(['module' => 'privacyAdmin', 'action' => 'dpiaList']);
     }
 

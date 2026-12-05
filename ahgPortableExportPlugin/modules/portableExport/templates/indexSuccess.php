@@ -150,11 +150,11 @@ $nonceAttr = $cspNonce ? preg_replace('/^nonce=/', 'nonce="', $cspNonce) . '"' :
               <input type="radio" class="btn-check" name="destination" id="dest-folder" value="folder">
               <label class="btn btn-outline-primary" for="dest-folder">
                 <i class="bi bi-hdd-network me-1"></i><?php echo __('Server folder / drive'); ?>
-                <br><small class="fw-normal"><?php echo __('Uncompressed — for large collections / mounted server drive'); ?></small>
+                <br><small class="fw-normal"><?php echo __('Uncompressed - for large collections / mounted server drive'); ?></small>
               </label>
             </div>
             <div id="destination-local-note" class="form-text mt-2" data-ahg-style="display:none;">
-              <i class="bi bi-info-circle me-1"></i><?php echo __('You will be asked to choose a folder or drive on this computer after the export is built; the catalogue is written there uncompressed so it runs straight off the drive (double-click index.html). Requires a Chromium browser (Chrome, Edge, Opera) — on other browsers it falls back to a ZIP download.'); ?>
+              <i class="bi bi-info-circle me-1"></i><?php echo __('You will be asked to choose a folder or drive on this computer after the export is built; the catalogue is written there uncompressed so it runs straight off the drive (double-click index.html). Requires a Chromium browser (Chrome, Edge, Opera) - on other browsers it falls back to a ZIP download.'); ?>
             </div>
             <div id="destination-path-wrap" class="mt-2" data-ahg-style="display:none;">
               <input type="text" class="form-control" name="destination_path" id="destination-path"
@@ -425,7 +425,7 @@ $nonceAttr = $cspNonce ? preg_replace('/^nonce=/', 'nonce="', $cspNonce) . '"' :
                 <td>
                   <?php echo number_format($exp->total_descriptions); ?>
                   <?php
-                    // #1389 — show how many records/objects the disclosure gate withheld.
+                    // #1389 - show how many records/objects the disclosure gate withheld.
                     $disc = !empty($exp->disclosure_summary) ? json_decode($exp->disclosure_summary, true) : null;
                     $w = $disc['withheld'] ?? [];
                     $withheldTotal = ($w['unpublished'] ?? 0) + ($w['icip'] ?? 0) + ($w['odrl'] ?? 0) + ($w['acl'] ?? 0) + ($w['redacted_objects'] ?? 0);
@@ -716,7 +716,7 @@ $nonceAttr = $cspNonce ? preg_replace('/^nonce=/', 'nonce="', $cspNonce) . '"' :
     var brandParts = [];
     if (document.getElementById('branding-title').value) brandParts.push(document.getElementById('branding-title').value);
     if (document.getElementById('branding-subtitle').value) brandParts.push(document.getElementById('branding-subtitle').value);
-    document.getElementById('review-branding').textContent = brandParts.length > 0 ? brandParts.join(' — ') : 'Default';
+    document.getElementById('review-branding').textContent = brandParts.length > 0 ? brandParts.join(' - ') : 'Default';
   }
 
   // ─── Start Export ─────────────────────────────────────────────
@@ -852,7 +852,7 @@ $nonceAttr = $cspNonce ? preg_replace('/^nonce=/', 'nonce="', $cspNonce) . '"' :
     statusEl = statusEl || document.getElementById('result-save-status');
 
     if (!window.showDirectoryPicker) {
-      // Unsupported browser — fall back to the ZIP download.
+      // Unsupported browser - fall back to the ZIP download.
       window.location.href = '/portable-export/download?id=' + exportId;
       return;
     }

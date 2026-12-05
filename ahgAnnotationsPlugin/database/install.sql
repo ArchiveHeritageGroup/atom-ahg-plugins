@@ -1,4 +1,4 @@
--- ahgAnnotationsPlugin (#146) — W3C Web Annotation store.
+-- ahgAnnotationsPlugin (#146) - W3C Web Annotation store.
 -- Idempotent: safe to re-run.
 
 CREATE TABLE IF NOT EXISTS `ahg_web_annotation` (

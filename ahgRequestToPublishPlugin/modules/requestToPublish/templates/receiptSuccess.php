@@ -34,7 +34,7 @@ $triageLabels = ['new' => 'Received', 'triaged' => 'Being triaged', 'in_review' 
     <div class="card-body">
       <dl class="row mb-0">
         <dt class="col-sm-3"><?php echo __('Submitted by'); ?></dt>
-        <dd class="col-sm-9"><?php echo htmlspecialchars(trim((string) ($w->rtp_name ?? '') . ' ' . (string) ($w->rtp_surname ?? ''))) ?: '—'; ?></dd>
+        <dd class="col-sm-9"><?php echo htmlspecialchars(trim((string) ($w->rtp_name ?? '') . ' ' . (string) ($w->rtp_surname ?? ''))) ?: '-'; ?></dd>
         <dt class="col-sm-3"><?php echo __('Decision status'); ?></dt>
         <dd class="col-sm-9"><span class="badge bg-<?php echo $statusTone[(int) ($w->status_id ?? 0)] ?? 'secondary'; ?>"><?php echo htmlspecialchars($svc ? $svc->statusLabel((int) ($w->status_id ?? 0)) : ''); ?></span></dd>
         <dt class="col-sm-3"><?php echo __('Progress'); ?></dt>

@@ -433,7 +433,7 @@ class SubmissionService
     // ─── WORKFLOW ───────────────────────────────────────────────
 
     /**
-     * Submit a draft for review — starts the workflow.
+     * Submit a draft for review - starts the workflow.
      */
     public function submitForReview(int $id, int $userId): bool
     {
@@ -466,7 +466,7 @@ class SubmissionService
             }
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Workflow plugin not available — continue without it
+            // Workflow plugin not available - continue without it
         }
 
         DB::table('researcher_submission')->where('id', $id)->update([
@@ -844,7 +844,7 @@ class SubmissionService
             return $researcher ? (int) $researcher->id : null;
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table doesn't exist — ahgResearchPlugin not installed
+            // Table doesn't exist - ahgResearchPlugin not installed
             return null;
         }
     }

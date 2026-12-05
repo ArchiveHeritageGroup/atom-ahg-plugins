@@ -12,7 +12,7 @@
         </ol>
     </nav>
 
-    <?php /* heratio#143 Phase 2 — task progress diagram link */ ?>
+    <?php /* heratio#143 Phase 2 - task progress diagram link */ ?>
     <div class="mb-3">
         <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'taskDiagram', 'id' => $task->id]) ?>" class="btn btn-outline-info"><i class="fas fa-project-diagram me-1"></i><?php echo __('Progress diagram') ?></a>
     </div>

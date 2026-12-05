@@ -32,7 +32,7 @@ The plugin builds on the existing Digital Preservation plugin's checksum infrast
 
 ### Append-Only Verification Ledger
 - Complete audit trail of every verification attempt
-- Entries are never updated or deleted — full forensic history
+- Entries are never updated or deleted - full forensic history
 - **Actor and hostname tracking** for multi-server environments
 - **Previous hash chain** (v1.2.0): Each ledger entry records the computed hash of the prior successful verification, enabling tamper detection and chain-of-custody verification
 - Denormalized repository and information object IDs for efficient scoped queries
@@ -55,7 +55,7 @@ The plugin builds on the existing Digital Preservation plugin's checksum infrast
 - **Scope types**: Global, per-repository, or per-hierarchy node
 - **Object format filter** (v1.2.0): Restrict policies to specific MIME types (e.g., `image/tiff`, `application/pdf`) using prefix matching
 - **Disposition review queue**: Eligible, Pending Review, Approved, Rejected, Held, Disposed
-- **Safe disposition**: Marks as "disposed" only — no actual deletion (preserving archival integrity)
+- **Safe disposition**: Marks as "disposed" only - no actual deletion (preserving archival integrity)
 
 ### Legal Holds (v1.1.0)
 - Place legal holds on information objects to block disposition
@@ -75,7 +75,7 @@ The plugin builds on the existing Digital Preservation plugin's checksum infrast
 - **Throughput card**: Objects/hour and GB/hour over the last 7 days
 - **Storage growth KPI** (v1.2.0): Total storage scanned and average GB/day over 30 days
 - **Daily Trend chart**: Interactive Chart.js stacked bar chart (v1.2.0, upgraded from CSS bars), green=pass, red=fail
-- **Repository Breakdown table**: Per-repository totals, pass/fail counts, pass rate — clickable for drill-down filtering (v1.2.0)
+- **Repository Breakdown table**: Per-repository totals, pass/fail counts, pass rate - clickable for drill-down filtering (v1.2.0)
 - **Failure Type Breakdown table**: Outcome distribution with percentages
 - **Format Breakdown table** (v1.2.0): Verification results by file format (PRONOM)
 - **Repository filter** (v1.2.0): Dropdown filter to scope all dashboard statistics to a specific repository

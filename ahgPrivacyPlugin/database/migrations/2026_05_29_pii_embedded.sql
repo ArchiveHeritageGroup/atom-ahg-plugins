@@ -1,9 +1,9 @@
 -- ============================================================================
--- Embedded-metadata PII findings (Heratio #751 parity) — 2026-05-29
+-- Embedded-metadata PII findings (Heratio #751 parity) - 2026-05-29
 -- ============================================================================
 -- Records PII discovered in EMBEDDED file metadata (EXIF/IPTC/XMP already
 -- extracted into dam_iptc_metadata / digital_object_metadata / media_metadata)
--- — primarily GPS coordinates and people — so the privacy team can review and
+-- - primarily GPS coordinates and people - so the privacy team can review and
 -- the GPS-redaction gate can withhold flagged coordinates from downstream
 -- surfaces (OCFL, C2PA, IIIF, AI context).
 --
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS `ahg_pii_finding_embedded` (
   `pii_type`            VARCHAR(64) NOT NULL COMMENT 'ahg_dropdown.pii_type_embedded',
   `source_table`        VARCHAR(64) NOT NULL COMMENT 'digital_object_metadata | dam_iptc_metadata | media_metadata',
   `source_field`        VARCHAR(128) NOT NULL COMMENT 'Column / composite path that produced the hit',
-  `source_value`        TEXT DEFAULT NULL COMMENT 'Raw matched value — redactable via UI',
+  `source_value`        TEXT DEFAULT NULL COMMENT 'Raw matched value - redactable via UI',
   `confidence`          DECIMAL(3,2) NOT NULL DEFAULT 0.70,
   `resolution_status`   VARCHAR(32) NOT NULL DEFAULT 'pending' COMMENT 'ahg_dropdown.pii_resolution',
   `scanned_at`          DATETIME NOT NULL,

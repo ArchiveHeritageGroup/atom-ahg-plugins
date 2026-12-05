@@ -1,5 +1,5 @@
 /**
- * Portable Catalogue Viewer — Import / Edit Mode
+ * Portable Catalogue Viewer - Import / Edit Mode
  *
  * When the viewer is in "editable" mode, this module enables:
  * - Adding notes to descriptions
@@ -66,7 +66,7 @@
         });
       }
 
-      // New Item button — open modal
+      // New Item button - open modal
       var newBtn = document.getElementById('btn-new-item');
       if (newBtn) {
         newBtn.addEventListener('click', function () {

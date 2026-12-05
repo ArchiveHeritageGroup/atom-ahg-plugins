@@ -112,7 +112,7 @@ class ContentStateService
 
     /**
      * Build a Content State from a manifest + canvas + region parameters.
-     * Convenience method — normalises input from viewer state.
+     * Convenience method - normalises input from viewer state.
      *
      * @param string $manifestId    IIIF Manifest IRI
      * @param string $canvasId      IIIF Canvas IRI
@@ -318,7 +318,7 @@ class ContentStateService
      */
     protected function resolveContentStateUri(string $uri): ?array
     {
-        // mirador:// protocol — embedded state
+        // mirador:// protocol - embedded state
         if (str_starts_with($uri, 'mirador://')) {
             $json = substr($uri, strlen('mirador://'));
             $decoded = $this->base64urlDecode($json);
@@ -327,7 +327,7 @@ class ContentStateService
             }
         }
 
-        // HTTP(S) — fetch if same origin, else return placeholder
+        // HTTP(S) - fetch if same origin, else return placeholder
         if (str_starts_with($uri, 'http://') || str_starts_with($uri, 'https://')) {
             // Only fetch same-origin for security
             $baseHost = parse_url($this->baseUrl, PHP_URL_HOST);

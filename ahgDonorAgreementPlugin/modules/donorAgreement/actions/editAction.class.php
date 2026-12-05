@@ -282,7 +282,7 @@ class donorAgreementEditAction extends AhgController
             return false;
         }
 
-        // SECURITY: post-move magic-byte MIME check — reject disguised payloads.
+        // SECURITY: post-move magic-byte MIME check - reject disguised payloads.
         $mimeCheck = \AtomExtensions\Services\FileValidationService::validateMime($filepath);
         if (!$mimeCheck['valid']) {
             @unlink($filepath);

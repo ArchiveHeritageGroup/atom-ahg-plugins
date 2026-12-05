@@ -53,7 +53,7 @@ class ahgJobsManagePluginConfiguration extends sfPluginConfiguration
     {
         $routing = $event->getSubject();
 
-        // Routes registered via prependRoute — LAST in file = checked FIRST
+        // Routes registered via prependRoute - LAST in file = checked FIRST
         // Catch-all routes first (checked last), specific routes last (checked first)
         $router = new \AtomFramework\Routing\RouteLoader('jobsManage');
         $router->any('jobs_browse', '/jobs', 'browse');

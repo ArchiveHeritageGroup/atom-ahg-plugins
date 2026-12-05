@@ -24,7 +24,7 @@ class cartOrderConfirmationAction extends AhgController
             return;
         }
 
-        // Verify ownership — deny by default (#180). Closes the prior
+        // Verify ownership - deny by default (#180). Closes the prior
         // null-conditional bypass (guest orders leaked to any authed user,
         // account orders to any anonymous visitor).
         $userId = $this->getUser()->isAuthenticated() ? (int) $this->getUser()->getAttribute('user_id') : null;

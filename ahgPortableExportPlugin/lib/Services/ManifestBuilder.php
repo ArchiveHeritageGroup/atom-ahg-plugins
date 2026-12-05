@@ -208,13 +208,13 @@ class ManifestBuilder
         $lines[] = '## Package Contents';
         $lines[] = '';
         $lines[] = '```';
-        $lines[] = 'manifest.json     — Package manifest with SHA-256 checksums';
-        $lines[] = 'README.md         — This file';
-        $lines[] = 'data/             — Entity JSON files';
+        $lines[] = 'manifest.json     - Package manifest with SHA-256 checksums';
+        $lines[] = 'README.md         - This file';
+        $lines[] = 'data/             - Entity JSON files';
         foreach ($entityFiles as $type => $info) {
             $lines[] = '  ' . $type . '.json';
         }
-        $lines[] = 'objects/          — Digital object files (if included)';
+        $lines[] = 'objects/          - Digital object files (if included)';
         $lines[] = '```';
         $lines[] = '';
 
@@ -276,7 +276,7 @@ class ManifestBuilder
             $path = $dir . '/' . $item;
             $relative = $prefix ? $prefix . '/' . $item : $item;
 
-            // Skip manifest.json itself — it gets written after this runs
+            // Skip manifest.json itself - it gets written after this runs
             if ($relative === 'manifest.json') {
                 continue;
             }

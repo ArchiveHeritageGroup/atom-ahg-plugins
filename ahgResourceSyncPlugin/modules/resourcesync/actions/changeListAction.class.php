@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 /**
  * ResourceSync ChangeList endpoint.
  *
- * GET /resourcesync/changelist.xml — records updated or tombstoned within the
+ * GET /resourcesync/changelist.xml - records updated or tombstoned within the
  * configured horizon (default 30 days), paginated via ?page=N. Each entry
  * carries change="created"|"updated"|"deleted".
  *

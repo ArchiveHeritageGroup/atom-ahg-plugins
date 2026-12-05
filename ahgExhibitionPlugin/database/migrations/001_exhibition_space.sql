@@ -1,4 +1,4 @@
--- heratio#146 — front-of-house space allocation (PSIS port migration, 2026-05-23).
+-- heratio#146 - front-of-house space allocation (PSIS port migration, 2026-05-23).
 -- Run once against existing installs. Idempotent CREATE TABLE IF NOT EXISTS.
 
 CREATE TABLE IF NOT EXISTS `ahg_exhibition_space` (

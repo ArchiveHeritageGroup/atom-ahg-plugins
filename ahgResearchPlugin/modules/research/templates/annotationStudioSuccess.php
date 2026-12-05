@@ -997,7 +997,7 @@ document.addEventListener('DOMContentLoaded', function() {
     loadImage();
     } // end if (!skipCanvas)
 
-    // Common buttons (edit/delete) for both modes — always bind
+    // Common buttons (edit/delete) for both modes - always bind
     bindDeleteButtons();
     bindEditButtons();
 
@@ -1320,13 +1320,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 var cs = shadow.getElementById('ann-cursor-override');
                 if (cs) cs.textContent = '';
             }
-            if (status3d) status3d.innerHTML = 'Orbit mode — drag to rotate, scroll to zoom';
+            if (status3d) status3d.innerHTML = 'Orbit mode - drag to rotate, scroll to zoom';
         }
 
         if (btn3dPlace) btn3dPlace.addEventListener('click', enterPlaceMode);
         if (btn3dSelect) btn3dSelect.addEventListener('click', enterOrbitMode);
 
-        // Click handler — positionAndNormalFromPoint expects raw clientX/clientY
+        // Click handler - positionAndNormalFromPoint expects raw clientX/clientY
         mv.addEventListener('click', function(e) {
             if (!placing3D) return;
 
@@ -1334,7 +1334,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var hit = mv.positionAndNormalFromPoint(e.clientX, e.clientY);
 
             if (!hit || !hit.position) {
-                if (status3d) status3d.innerHTML = '<i class="fas fa-exclamation-triangle me-1 text-warning"></i>Missed the surface — click directly on the model';
+                if (status3d) status3d.innerHTML = '<i class="fas fa-exclamation-triangle me-1 text-warning"></i>Missed the surface - click directly on the model';
                 return;
             }
 
@@ -1376,7 +1376,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var hitInfo = document.getElementById('hit3dInfo');
             if (hitInfo) hitInfo.textContent = 'Point: (' + pending3DHit.x.toFixed(3) + ', ' + pending3DHit.y.toFixed(3) + ', ' + pending3DHit.z.toFixed(3) + ')';
 
-            if (status3d) status3d.innerHTML = '<i class="fas fa-check-circle me-1 text-success"></i>Point placed — enter note and click Save 3D Point';
+            if (status3d) status3d.innerHTML = '<i class="fas fa-check-circle me-1 text-success"></i>Point placed - enter note and click Save 3D Point';
         });
 
         // Save 3D annotation

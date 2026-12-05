@@ -5,7 +5,7 @@ namespace AhgAccessionManage\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * AccessionFinalisationService — accession finalisation gate, workflow upsert,
+ * AccessionFinalisationService - accession finalisation gate, workflow upsert,
  * rights inheritance and accession numbering. PSIS-parity port of the Heratio
  * AhgAccessionManage\Services\AccessionService finalisation/workflow methods
  * (#118 descriptive-manage gap). Settings come from sfConfig (app_*).

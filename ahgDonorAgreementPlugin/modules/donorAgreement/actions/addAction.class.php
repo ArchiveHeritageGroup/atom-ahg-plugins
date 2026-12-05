@@ -243,7 +243,7 @@ class donorAgreementAddAction extends AhgController
             return "Failed to move uploaded file: {$originalName}";
         }
 
-        // SECURITY: post-move magic-byte MIME check — reject disguised payloads.
+        // SECURITY: post-move magic-byte MIME check - reject disguised payloads.
         $mimeCheck = \AtomExtensions\Services\FileValidationService::validateMime($filepath);
         if (!$mimeCheck['valid']) {
             @unlink($filepath);

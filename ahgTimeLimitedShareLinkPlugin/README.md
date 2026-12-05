@@ -4,15 +4,15 @@ Time-limited, auditable share links for information_object records. Anonymous be
 
 ## Status
 
-Phase A — schema only. Service and UI phases land in subsequent build phases.
+Phase A - schema only. Service and UI phases land in subsequent build phases.
 
 ## Architecture
 
-- `database/install.sql` — schema: `information_object_share_token` + `information_object_share_access` tables, FK to `information_object` and `user`. Base AtoM schema is NOT modified.
-- `lib/Services/` (Phase B onwards) — TokenService, IssueService, AccessService, RevokeService.
-- `lib/Listeners/` (Phase E) — response-filter listener that injects the "Share link" button on IO view pages.
-- `modules/shareLink/` (Phase D+F) — recipient landing controller + admin index.
-- `templates/display/` (Phase E) — issue modal partial.
+- `database/install.sql` - schema: `information_object_share_token` + `information_object_share_access` tables, FK to `information_object` and `user`. Base AtoM schema is NOT modified.
+- `lib/Services/` (Phase B onwards) - TokenService, IssueService, AccessService, RevokeService.
+- `lib/Listeners/` (Phase E) - response-filter listener that injects the "Share link" button on IO view pages.
+- `modules/shareLink/` (Phase D+F) - recipient landing controller + admin index.
+- `templates/display/` (Phase E) - issue modal partial.
 
 ## Base AtoM impact
 

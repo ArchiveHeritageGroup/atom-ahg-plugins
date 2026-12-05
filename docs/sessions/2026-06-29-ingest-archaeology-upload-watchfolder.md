@@ -1,16 +1,16 @@
-# 2026-06-29 — Ingest: availability-gated options, local-folder upload, hot-folder auto-ingest (v3.79.18)
+# 2026-06-29 - Ingest: availability-gated options, local-folder upload, hot-folder auto-ingest (v3.79.18)
 
 Scope: archaeology instance (`/usr/share/nginx/archeology`, own checkout of the shared
 atom-ahg-plugins repo) + archive canonical repo. Three ingest improvements.
 
 ## 1. Processing options gated by service availability
-`ahgIngestPlugin/modules/ingest/templates/configureSuccess.php` — each Processing Option
+`ahgIngestPlugin/modules/ingest/templates/configureSuccess.php` - each Processing Option
 (Virus Scan, OCR, NER, Summarize, Spell Check, Format ID, Face Detection, Translate) now
 renders only when its backend is available. Detection mirrors the AHG Settings > Data
 Ingest "Service Availability" card exactly:
 - CLI tools probed on PATH: `clamdscan`, `tesseract`, `aspell`, `sf` (Siegfried).
 - AI tasks (NER/Summarize/Translate/Face) gated on `class_exists('ahgAIPluginConfiguration')`
-  — true only when ahgAIPlugin is ENABLED (disabled plugins are not autoloaded).
+  - true only when ahgAIPlugin is ENABLED (disabled plugins are not autoloaded).
 Added `$anyAvail` fallback note and null-guarded the translate-lang-panel JS so a hidden
 Translate option can't break the script. On archaeology (ahgAIPlugin disabled) this shows
 Virus Scan/OCR/Spell Check/Format ID and hides the 4 AI options.
@@ -50,7 +50,7 @@ Full unattended pipeline:
 ## Notes
 - Released from archive canonical as v3.79.18 (9 files). Archive's own DB needs
   `migration_watch_folder.sql` run before the watcher works there (archaeology already has
-  the table). archaeology is at v3.79.11 with local mods + hasn't fetched — files were
+  the table). archaeology is at v3.79.11 with local mods + hasn't fetched - files were
   mirrored directly rather than via git pull.
 - Reuses IngestService::createSession/processUpload/parseRows + IngestCommitService::
-  startJob/executeJob — no pipeline duplication.
+  startJob/executeJob - no pipeline duplication.

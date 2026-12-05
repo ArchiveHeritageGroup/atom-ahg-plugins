@@ -1,6 +1,6 @@
 # ISAD(G) Information Object Manage
 
-ISAD(G) information object CRUD management — create, edit, delete, digital object upload, treeview navigation via Laravel Query Builder
+ISAD(G) information object CRUD management - create, edit, delete, digital object upload, treeview navigation via Laravel Query Builder
 
 | | |
 |---|---|

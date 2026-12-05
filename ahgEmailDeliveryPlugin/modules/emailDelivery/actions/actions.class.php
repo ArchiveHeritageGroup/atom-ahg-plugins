@@ -1,7 +1,7 @@
 <?php
 
 /**
- * emailDelivery actions (#145) — bounce webhook + suppression admin.
+ * emailDelivery actions (#145) - bounce webhook + suppression admin.
  *
  * Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
  * Licensed under the GNU Affero General Public License v3.0 or later.
@@ -44,7 +44,7 @@ class emailDeliveryActions extends AhgController
         }
 
         // Optional shared secret: set app_email_webhook_secret in config.php to enforce.
-        // SECURITY: fail closed — require the shared secret to be BOTH configured
+        // SECURITY: fail closed - require the shared secret to be BOTH configured
         // and matched. Previously an empty secret (the default) skipped the check
         // entirely, so anyone could POST bounces and suppress arbitrary addresses
         // (blocking password-reset / notification mail).

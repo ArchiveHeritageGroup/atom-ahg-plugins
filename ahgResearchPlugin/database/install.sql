@@ -2061,7 +2061,7 @@ CREATE TABLE IF NOT EXISTS `research_offline_sync_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =============================================================================
--- §3 Training curriculum + LMS (#117) — folded in from training.sql so a base
+-- §3 Training curriculum + LMS (#117) - folded in from training.sql so a base
 -- install.sql run creates them. Previously these lived only in the standalone
 -- training.sql, so a fresh install (which runs install.sql) left them out,
 -- causing 500 "Table 'training_course' doesn't exist" on /research/training.
@@ -3426,7 +3426,7 @@ CREATE TABLE IF NOT EXISTS `research_dmp_dataset` (
 -- install.sql; there is no second file.
 -- ---------------------------------------------------------------------------
 
--- ahgResearchPlugin — research mode / experience level (cloned from Heratio)
+-- ahgResearchPlugin - research mode / experience level (cloned from Heratio)
 -- Per-researcher mode (beginning/intermediate/advanced) that curates the
 -- research sidebar: Beginning = core essentials, Intermediate adds the working
 -- tools, Advanced reveals everything. Defaults to 'intermediate'.
@@ -3543,7 +3543,7 @@ CREATE TABLE IF NOT EXISTS `research_journal_article` (
 -- ---------------------------------------------------------------------------
 
 -- =============================================================================
--- ahgResearchPlugin — Lecture Builder (#116)
+-- ahgResearchPlugin - Lecture Builder (#116)
 -- PSIS-parity port of Heratio ResearchLectureService / ResearchLectureController.
 --
 -- One model, three uses via the `type` column:
@@ -3554,7 +3554,7 @@ CREATE TABLE IF NOT EXISTS `research_journal_article` (
 -- A lecture has ordered content SECTIONS (heading, Markdown body, optional media)
 -- and RESOURCES (reading / slides / video / link / file).
 --
--- NEVER uses ENUM — VARCHAR + COMMENT listing valid values.
+-- NEVER uses ENUM - VARCHAR + COMMENT listing valid values.
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS `research_lecture` (
@@ -3619,19 +3619,19 @@ CREATE TABLE IF NOT EXISTS `research_lecture_resource` (
 -- install.sql; there is no second file.
 -- ---------------------------------------------------------------------------
 
--- Researcher Offline — sync-back targets for work done offline.
+-- Researcher Offline - sync-back targets for work done offline.
 --
 -- Extends the existing /research/mobile offline PWA + OfflineSyncService so a
 -- researcher can, while offline on their own collected records, capture metadata
 -- suggestions (curator-reviewed, never a live edit) and attach files, then sync
 -- them back. Notes/sources/annotations reuse existing tables (research_annotation,
--- research_collection_item.notes) — no new table needed for those.
+-- research_collection_item.notes) - no new table needed for those.
 --
 -- Additive only. Soft references (no FK to core tables). No ENUM. No atom_plugin insert.
 -- Run on both archive + archeology.
 
 -- Proposed metadata corrections/additions from offline work. These are PROPOSALS
--- queued for a curator to review — they never touch the live catalogue directly.
+-- queued for a curator to review - they never touch the live catalogue directly.
 CREATE TABLE IF NOT EXISTS research_metadata_suggestion (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     researcher_id INT NOT NULL,

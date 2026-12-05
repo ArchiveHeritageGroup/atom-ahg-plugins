@@ -1,11 +1,11 @@
-# 2026-07-03 — Portable export destination option (ZIP vs folder/drive)
+# 2026-07-03 - Portable export destination option (ZIP vs folder/drive)
 
 Release: atom-ahg-plugins v3.79.48. Both instances.
 
 Ported Heratio's destination choice to PSIS ahgPortableExportPlugin:
 - ZIP file (default) = downloadable compressed archive.
 - Folder / drive = uncompressed bundle built DIRECTLY on an operator-chosen writable
-  directory / mounted drive (no temp staging, no ZIP, no size cap) — for collections
+  directory / mounted drive (no temp staging, no ZIP, no size cap) - for collections
   too large for a ZIP or writing straight to USB.
 
 Files: migration_destination.sql (destination + destination_path columns);

@@ -178,7 +178,7 @@ class StandardRepository
     }
 
     // -------------------------------------------------------
-    // Software–Standard Conformance
+    // Software-Standard Conformance
     // -------------------------------------------------------
 
     public function getConformance(int $standardId): array

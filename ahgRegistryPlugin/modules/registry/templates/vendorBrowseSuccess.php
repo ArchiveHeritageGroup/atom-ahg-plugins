@@ -26,13 +26,13 @@
   ];
 
   $sortOptions = [
-    'name|asc' => __('Name (A–Z)'),
-    'name|desc' => __('Name (Z–A)'),
+    'name|asc' => __('Name (A-Z)'),
+    'name|desc' => __('Name (Z-A)'),
     'created_at|desc' => __('Newest first'),
     'created_at|asc' => __('Oldest first'),
     'client_count|desc' => __('Most clients'),
     'average_rating|desc' => __('Highest rated'),
-    'country|asc' => __('Country (A–Z)'),
+    'country|asc' => __('Country (A-Z)'),
   ];
   $sortCurrent = $sortKey . '|' . $sortDir;
   $sortLabel = $sortOptions[$sortCurrent] ?? __('Sort');

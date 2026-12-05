@@ -1,6 +1,6 @@
 <?php decorate_with(sfConfig::get('sf_plugins_dir').'/ahgRegistryPlugin/modules/registry/templates/layout_registry'); ?>
 
-<?php slot('title'); ?><?php echo __('Edit User'); ?> — Admin<?php end_slot(); ?>
+<?php slot('title'); ?><?php echo __('Edit User'); ?> - Admin<?php end_slot(); ?>
 
 <?php slot('content'); ?>
 
@@ -134,7 +134,7 @@
             <?php endif; ?>
           </dd>
           <dt class="text-muted small"><?php echo __('Registered'); ?></dt>
-          <dd><?php echo !empty($eu->created_at) ? date('F j, Y H:i', strtotime($eu->created_at)) : '—'; ?></dd>
+          <dd><?php echo !empty($eu->created_at) ? date('F j, Y H:i', strtotime($eu->created_at)) : '-'; ?></dd>
         </dl>
       </div>
     </div>

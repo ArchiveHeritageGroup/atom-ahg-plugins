@@ -1196,7 +1196,7 @@ class SecurityClearanceService
 
     /**
      * Walk the chain in insertion order and verify every link. Detects content
-     * tampering (entry_hash mismatch) and structural tampering — deletions or
+     * tampering (entry_hash mismatch) and structural tampering - deletions or
      * insertions (prev_hash linkage mismatch).
      *
      * @return array{intact:bool,broken_id:?int,reason:?string,checked:int,total:int}

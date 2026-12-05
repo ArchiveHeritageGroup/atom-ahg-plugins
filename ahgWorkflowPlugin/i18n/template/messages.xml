@@ -344,11 +344,11 @@
         <target></target>
       </trans-unit>
       <trans-unit id="86">
-        <source>— Not a Collections Procedure —</source>
+        <source>- Not a Collections Procedure -</source>
         <target></target>
       </trans-unit>
       <trans-unit id="87">
-        <source>— then come back here to connect them.</source>
+        <source>- then come back here to connect them.</source>
         <target></target>
       </trans-unit>
     </body>

@@ -1,6 +1,6 @@
 <?php decorate_with(sfConfig::get('sf_plugins_dir').'/ahgRegistryPlugin/modules/registry/templates/layout_registry'); ?>
 
-<?php slot('title'); ?><?php echo __('Footer Settings'); ?> — Admin<?php end_slot(); ?>
+<?php slot('title'); ?><?php echo __('Footer Settings'); ?> - Admin<?php end_slot(); ?>
 
 <?php slot('content'); ?>
 

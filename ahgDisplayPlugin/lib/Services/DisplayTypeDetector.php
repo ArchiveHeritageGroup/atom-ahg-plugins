@@ -59,7 +59,7 @@ class DisplayTypeDetector
         'map' => 'dam',
         'poster' => 'dam',
 
-        // Archive (default — parent/event detection overrides for other sectors)
+        // Archive (default - parent/event detection overrides for other sectors)
         'collection' => 'archive',
     ];
 

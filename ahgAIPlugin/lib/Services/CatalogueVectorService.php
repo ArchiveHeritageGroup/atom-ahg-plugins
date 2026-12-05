@@ -3,13 +3,13 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Catalogue Vector Service — gateway-fed semantic search over the catalogue.
+ * Catalogue Vector Service - gateway-fed semantic search over the catalogue.
  *
  * Embeds PUBLISHED information objects via the AHG AI gateway
  * (\AtomFramework\Services\AI\AiGatewayClient → nomic-embed-text) and stores
  * the vectors in a dedicated Qdrant collection ("{db}_io_nomic"). This is kept
  * SEPARATE from ahgDiscoveryPlugin's MiniLM "{db}_records" collection (384-dim,
- * locally embedded) — the two use different models / dimensions and must not
+ * locally embedded) - the two use different models / dimensions and must not
  * collide.
  *
  * Qdrant itself is a vector store, not a GPU inference node, so the direct
@@ -363,7 +363,7 @@ class CatalogueVectorService
 
     /**
      * Minimal Qdrant HTTP. Direct localhost call by design (Qdrant is a vector
-     * store, not a GPU node — not subject to the AI-gateway routing rule).
+     * store, not a GPU node - not subject to the AI-gateway routing rule).
      *
      * @return array{status:int,body:string}
      */

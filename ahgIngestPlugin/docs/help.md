@@ -1,4 +1,4 @@
-# Data Ingest — User & Admin Guide
+# Data Ingest - User & Admin Guide
 
 **Plugin:** ahgIngestPlugin v1.1.0
 
@@ -28,8 +28,8 @@
 
 The Data Ingest plugin provides an OAIS-aligned 6-step batch ingestion pipeline for AtoM. It supports importing:
 
-- **Archival Descriptions** — ISAD(G), RAD, DACS, Dublin Core, MODS, COLLECTIONS PROCEDURES, CCO records
-- **Accessions** — Accession records with donors, events, and extended fields
+- **Archival Descriptions** - ISAD(G), RAD, DACS, Dublin Core, MODS, COLLECTIONS PROCEDURES, CCO records
+- **Accessions** - Accession records with donors, events, and extended fields
 
 Data sources include CSV and Excel files, ZIP archives with digital objects, ONIX XML, and server directories.
 
@@ -88,21 +88,21 @@ Select the record type in Step 1 using the **Record Type** toggle.
 ## Step 1: Configure
 
 ### Record Type
-- **Archival Descriptions** — Standard archival record import
-- **Accessions** — Accession record import (sector locked to Archive, hierarchy hidden)
+- **Archival Descriptions** - Standard archival record import
+- **Accessions** - Accession record import (sector locked to Archive, hierarchy hidden)
 
 ### Sector & Standard (Descriptions only)
 - Select the GLAM sector (Archive, Museum, Library, Gallery, DAM)
-- Choose the descriptive standard — options filter based on sector
+- Choose the descriptive standard - options filter based on sector
 
 ### Repository
 Optional. All imported records will be linked to the selected repository.
 
 ### Hierarchy Placement (Descriptions only)
-- **Top-level** — Records placed directly under root
-- **Under existing record** — Search for and select a parent
-- **Create new parent** — Auto-create a fonds/collection as parent
-- **CSV hierarchy** — Use legacyId/parentId columns to build hierarchy from CSV data
+- **Top-level** - Records placed directly under root
+- **Under existing record** - Search for and select a parent
+- **Create new parent** - Auto-create a fonds/collection as parent
+- **CSV hierarchy** - Use legacyId/parentId columns to build hierarchy from CSV data
 
 ### Output Options
 - Create AtoM records (default: on)
@@ -117,10 +117,10 @@ AI and processing actions to run after commit. See [Processing Options](#process
 ## Step 2: Upload
 
 Upload one of the following:
-- **CSV file** — Column headers auto-detected, encoding/delimiter inferred
-- **ZIP archive** — Contains CSV + digital object files
-- **EAD XML** — Encoded Archival Description file
-- **Server directory** — Path to directory of files already on the server
+- **CSV file** - Column headers auto-detected, encoding/delimiter inferred
+- **ZIP archive** - Contains CSV + digital object files
+- **EAD XML** - Encoded Archival Description file
+- **Server directory** - Path to directory of files already on the server
 
 ---
 
@@ -151,8 +151,8 @@ When importing accessions, the target field dropdown shows accession-specific fi
 ## Step 4: Validate
 
 Validation runs automatically and reports:
-- **Errors** — Duplicate legacyIds, missing parent references (blocks commit)
-- **Warnings** — Empty required fields, unrecognized levels/dates, unmatched digital objects
+- **Errors** - Duplicate legacyIds, missing parent references (blocks commit)
+- **Warnings** - Empty required fields, unrecognized levels/dates, unmatched digital objects
 
 ### Accession Validation
 - Duplicate accession numbers within batch (error)
@@ -271,9 +271,9 @@ php symfony ingest:commit --session-id=456
 
 | Package | Description |
 |---------|-------------|
-| SIP | Submission Information Package — JSON manifest + checksums |
-| AIP | Archival Information Package — Structured directory with PREMIS metadata |
-| DIP | Dissemination Information Package — Access URLs and slugs |
+| SIP | Submission Information Package - JSON manifest + checksums |
+| AIP | Archival Information Package - Structured directory with PREMIS metadata |
+| DIP | Dissemination Information Package - Access URLs and slugs |
 
 ---
 

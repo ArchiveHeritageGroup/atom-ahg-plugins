@@ -3,7 +3,7 @@
 namespace AtomExtensions\SharePoint\Services;
 
 /**
- * SharePointBrowserService — pure Graph wrapper used by both
+ * SharePointBrowserService - pure Graph wrapper used by both
  *   - the ingest wizard "From SharePoint" picker (AJAX)
  *   - SharePointAutoIngestService (cron-driven scanner)
  *
@@ -11,7 +11,7 @@ namespace AtomExtensions\SharePoint\Services;
  * straight to JSON without intermediate DTOs.
  *
  * Listing endpoints page automatically up to MAX_PAGES (5000 items each)
- * — SharePoint UIs rarely list more, and the wizard picker streams
+ * - SharePoint UIs rarely list more, and the wizard picker streams
  * folder-by-folder anyway.
  *
  * @phase 2 (v2 ingest plan, step 2)
@@ -128,7 +128,7 @@ class SharePointBrowserService
      * Returns: [{name, displayName, type, indexed, readOnly, hidden, isSystem, columnGroup}, ...]
      *
      * `isSystem=true` matches columns SP's admin UI hides (a curated
-     * blacklist — Graph itself reports them as visible/non-system).
+     * blacklist - Graph itself reports them as visible/non-system).
      */
     public function listColumns(int $tenantId, string $driveId): array
     {
@@ -207,7 +207,7 @@ class SharePointBrowserService
             if (!is_string($next) || $next === '') {
                 break;
             }
-            // nextLink is absolute — strip the base so GraphClientService can re-add it.
+            // nextLink is absolute - strip the base so GraphClientService can re-add it.
             $path = $this->stripGraphBase($next);
         }
         return $out;
@@ -218,7 +218,7 @@ class SharePointBrowserService
         // Graph nextLink looks like https://graph.microsoft.com/v1.0/sites/...?$skiptoken=...
         $parsed = parse_url($absoluteUrl);
         $relative = ($parsed['path'] ?? '/') . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
-        // strip the version prefix (/v1.0 or /beta) — GraphClientService::resolveBase already includes it.
+        // strip the version prefix (/v1.0 or /beta) - GraphClientService::resolveBase already includes it.
         $relative = preg_replace('#^/(v1\.0|beta)#', '', $relative);
         return $relative === '' ? '/' : $relative;
     }

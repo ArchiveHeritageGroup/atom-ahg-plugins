@@ -1,4 +1,4 @@
--- ahgExtendedRightsPlugin — retention schedule + disposal workflow (2026-05-17)
+-- ahgExtendedRightsPlugin - retention schedule + disposal workflow (2026-05-17)
 --
 -- Records-management framework support: File-Plan-driven retention schedules
 -- with multi-stage disposal workflow (records officer → legal → executive)
@@ -11,7 +11,7 @@
 -- Idempotent: CREATE TABLE IF NOT EXISTS guards every table.
 
 -- ------------------------------------------------------------------
--- 1. retention_schedule — one row per File Plan record-series category.
+-- 1. retention_schedule - one row per File Plan record-series category.
 --    Operators supply their organisation's File Plan codes via this table.
 -- ------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS retention_schedule (
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS retention_schedule (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------
--- 2. retention_assignment — one row per (information_object, schedule).
+-- 2. retention_assignment - one row per (information_object, schedule).
 --    The actual link between a record and its retention rule.
 -- ------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS retention_assignment (
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS retention_assignment (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------
--- 3. disposal_action — one row per disposal decision (the workflow record).
+-- 3. disposal_action - one row per disposal decision (the workflow record).
 --    Multi-stage sign-off chain: records_officer → legal → executive → executed.
 -- ------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS disposal_action (
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS disposal_action (
 INSERT IGNORE INTO retention_schedule (code, title, description, active_period_years, dormant_period_years, trigger_event, disposal_action, legal_basis, requires_legal_signoff, requires_executive_signoff, is_active) VALUES
   ('COMM-001', 'Press releases (general)',           'Routine media releases', 2, 3, 'creation_date', 'destroy',         'NARSSA Act 1996 §13(2)(a)', 0, 0, 1),
   ('COMM-002', 'Cabinet briefings',                  'Briefings prepared for Cabinet',   5, 25, 'creation_date', 'transfer_narssa', 'NARSSA Act 1996 §13(2)(d)', 1, 1, 1),
-  ('CORP-001', 'Annual reports',                     'Annual reports — permanent retention', 5,  0, 'creation_date', 'permanent',       'NARSSA Act 1996 §13(2)(c)', 0, 1, 1),
+  ('CORP-001', 'Annual reports',                     'Annual reports - permanent retention', 5,  0, 'creation_date', 'permanent',       'NARSSA Act 1996 §13(2)(c)', 0, 1, 1),
   ('CORP-002', 'Procurement records',                'Section 217 audit trail',          5,  7, 'fiscal_year_end', 'destroy',       'PFMA + NARSSA',             1, 0, 1),
   ('HR-001',   'Employee personnel files',           'Employee records',                 7, 30, 'employment_end',  'destroy',       'BCEA + POPIA',              1, 0, 1),
   ('LEG-001',  'Legal opinions / counsel records',   'Legal advice retained 25y',        5, 20, 'creation_date',   'review',        'NARSSA + Attorney-Client',   1, 1, 1);

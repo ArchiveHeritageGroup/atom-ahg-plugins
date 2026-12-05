@@ -5,7 +5,7 @@ namespace AtomExtensions\SharePoint\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SharePointRetentionMapper — maps Purview retention labels to AtoM dispositions.
+ * SharePointRetentionMapper - maps Purview retention labels to AtoM dispositions.
  *
  * Reads listItem.fields (_ComplianceTag, _ComplianceTagWrittenTime, _IsRecord)
  * from the Graph response and resolves a target AtoM disposition based on a

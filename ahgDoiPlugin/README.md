@@ -1,6 +1,6 @@
 # DOI Integration
 
-DOI integration via DataCite — mint, deactivate, sync, queue processing, badge display, and verification
+DOI integration via DataCite - mint, deactivate, sync, queue processing, badge display, and verification
 
 | | |
 |---|---|

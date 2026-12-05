@@ -8,7 +8,7 @@
   <div class="col-md-9">
     <h1>{{ __('Auto-Update') }}</h1>
     <p class="text-muted">
-      {{ __('Keep this server current by pulling the latest framework and plugin code from GitHub on a schedule. Updates run via cron (or the CLI) — under this server\'s hardened php-fpm the web app cannot run git itself, so use the commands below to schedule or trigger a run.') }}
+      {{ __('Keep this server current by pulling the latest framework and plugin code from GitHub on a schedule. Updates run via cron (or the CLI) - under this server\'s hardened php-fpm the web app cannot run git itself, so use the commands below to schedule or trigger a run.') }}
     </p>
 
     @php
@@ -34,11 +34,11 @@
             <dt class="col-sm-3">{{ __('Result') }}</dt>
             <dd class="col-sm-9"><span class="badge bg-{{ $badge }}">{{ $result ?? 'unknown' }}</span></dd>
             <dt class="col-sm-3">{{ __('Detail') }}</dt>
-            <dd class="col-sm-9">{{ $state['MESSAGE'] ?? '—' }}</dd>
+            <dd class="col-sm-9">{{ $state['MESSAGE'] ?? '-' }}</dd>
             <dt class="col-sm-3">{{ __('Framework') }}</dt>
-            <dd class="col-sm-9"><code>{{ substr($state['FRAMEWORK_BEFORE'] ?? '', 0, 8) ?: '—' }} → {{ substr($state['FRAMEWORK_AFTER'] ?? '', 0, 8) ?: '—' }}</code></dd>
+            <dd class="col-sm-9"><code>{{ substr($state['FRAMEWORK_BEFORE'] ?? '', 0, 8) ?: '-' }} → {{ substr($state['FRAMEWORK_AFTER'] ?? '', 0, 8) ?: '-' }}</code></dd>
             <dt class="col-sm-3">{{ __('Plugins') }}</dt>
-            <dd class="col-sm-9"><code>{{ substr($state['PLUGINS_BEFORE'] ?? '', 0, 8) ?: '—' }} → {{ substr($state['PLUGINS_AFTER'] ?? '', 0, 8) ?: '—' }}</code></dd>
+            <dd class="col-sm-9"><code>{{ substr($state['PLUGINS_BEFORE'] ?? '', 0, 8) ?: '-' }} → {{ substr($state['PLUGINS_AFTER'] ?? '', 0, 8) ?: '-' }}</code></dd>
           </dl>
         @endif
       </div>
@@ -95,7 +95,7 @@ bash bin/auto-update            # pull, clear cache, validate (rolls back on fai
         <pre class="bg-light p-2 border rounded"><code>sudo bash {{ $frameworkPath }}/bin/auto-update --uninstall-cron</code></pre>
 
         <p class="text-muted small mb-0">
-          {{ __('Safety: a dirty git working tree (uncommitted local edits) is never overwritten — that repo is skipped with a warning. If a pull breaks the app, the repos are automatically reset to their previous commit.') }}
+          {{ __('Safety: a dirty git working tree (uncommitted local edits) is never overwritten - that repo is skipped with a warning. If a pull breaks the app, the repos are automatically reset to their previous commit.') }}
         </p>
       </div>
     </div>

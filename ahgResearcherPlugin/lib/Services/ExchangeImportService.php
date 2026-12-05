@@ -121,7 +121,7 @@ class ExchangeImportService
     }
 
     /**
-     * Import a "notes" collection — research notes referencing existing AtoM records.
+     * Import a "notes" collection - research notes referencing existing AtoM records.
      */
     public function importNotesCollection(int $submissionId, array $collection): int
     {
@@ -144,7 +144,7 @@ class ExchangeImportService
     }
 
     /**
-     * Import a "files" collection — files with captions.
+     * Import a "files" collection - files with captions.
      */
     public function importFilesCollection(int $submissionId, array $collection, bool $includeImages = true): array
     {
@@ -178,7 +178,7 @@ class ExchangeImportService
     }
 
     /**
-     * Import a "new_items" collection — new descriptive records with hierarchy.
+     * Import a "new_items" collection - new descriptive records with hierarchy.
      */
     public function importNewItemsCollection(int $submissionId, array $collection, bool $includeImages = true): array
     {
@@ -234,7 +234,7 @@ class ExchangeImportService
     }
 
     /**
-     * Import a "new_creators" collection — new creator/actor records.
+     * Import a "new_creators" collection - new creator/actor records.
      */
     public function importNewCreatorsCollection(int $submissionId, array $collection): int
     {
@@ -255,7 +255,7 @@ class ExchangeImportService
     }
 
     /**
-     * Import a "new_repositories" collection — new repository records.
+     * Import a "new_repositories" collection - new repository records.
      */
     public function importNewRepositoriesCollection(int $submissionId, array $collection): int
     {
@@ -308,7 +308,7 @@ class ExchangeImportService
             return $id !== null;
         }
 
-        // Metadata-only (no image data) — create placeholder record
+        // Metadata-only (no image data) - create placeholder record
         $item = DB::table('researcher_submission_item')->where('id', $itemId)->first();
         if (!$item) {
             return false;
@@ -330,7 +330,7 @@ class ExchangeImportService
     }
 
     /**
-     * Normalize access points — can be array or comma-separated string.
+     * Normalize access points - can be array or comma-separated string.
      */
     protected function normalizeAccessPoints($value): ?string
     {

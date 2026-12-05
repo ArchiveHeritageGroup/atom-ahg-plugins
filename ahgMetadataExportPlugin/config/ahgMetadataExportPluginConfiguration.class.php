@@ -26,7 +26,7 @@ class ahgMetadataExportPluginConfiguration extends sfPluginConfiguration
     /**
      * Available export formats [code => [name, sector, mime, extension, resourceType]].
      * Keys must match ExportService::$exporterClasses. (Previously referenced but
-     * undefined — the index UI fataled; defining it here fixes that + lists all formats.)
+     * undefined - the index UI fataled; defining it here fixes that + lists all formats.)
      */
     /**
      * One format's details, or null. The preview, download and bulk actions call

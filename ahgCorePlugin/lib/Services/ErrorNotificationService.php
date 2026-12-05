@@ -249,7 +249,7 @@ class ErrorNotificationService
                 }
             }
 
-            // Check environment gate — skip in debug mode
+            // Check environment gate - skip in debug mode
             $envGate = EmailService::getSetting('error_alert_env_gate', '1');
             if ($envGate === '1' || $envGate === 'true') {
                 // Check Symfony debug flag
@@ -383,7 +383,7 @@ class ErrorNotificationService
             if ($statusCode >= 500) {
                 $level = 'error';
             } else {
-                return; // Skip 4xx (404, 400, etc.) — not actionable
+                return; // Skip 4xx (404, 400, etc.) - not actionable
             }
 
             $statusMessages = [
@@ -416,7 +416,7 @@ class ErrorNotificationService
     }
 
     /**
-     * Log error to ahg_error_log table (public — also used by filters).
+     * Log error to ahg_error_log table (public - also used by filters).
      */
     public static function logToDatabase(string $level, string $message, ?string $file, ?int $line, ?string $trace, ?\Throwable $exception, ?int $statusCode = null): void
     {
@@ -504,7 +504,7 @@ class ErrorNotificationService
             'exception_class' => $exception ? get_class($exception) : 'FatalError',
         ];
 
-        // Request ID — from middleware static property or sfConfig
+        // Request ID - from middleware static property or sfConfig
         if (class_exists('AtomFramework\Http\Middleware\RequestIdMiddleware', false)
             && \AtomFramework\Http\Middleware\RequestIdMiddleware::$requestId) {
             $context['request_id'] = \AtomFramework\Http\Middleware\RequestIdMiddleware::$requestId;
@@ -515,7 +515,7 @@ class ErrorNotificationService
             }
         }
 
-        // Authenticated user ID (no PII — numeric ID only)
+        // Authenticated user ID (no PII - numeric ID only)
         try {
             if (class_exists('sfContext', false)) {
                 $sfContext = \sfContext::getInstance();
@@ -533,7 +533,7 @@ class ErrorNotificationService
             }
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Ignore — leave as 'anonymous'
+            // Ignore - leave as 'anonymous'
         }
 
         // PDOException extras
@@ -545,7 +545,7 @@ class ErrorNotificationService
     }
 
     /**
-     * Check daily cap — returns true if under limit.
+     * Check daily cap - returns true if under limit.
      */
     private static function checkDailyCap(): bool
     {
@@ -723,7 +723,7 @@ class ErrorNotificationService
                 'default',
                 10, // high priority
                 0,
-                1   // max 1 attempt — don't retry error emails
+                1   // max 1 attempt - don't retry error emails
             );
 
             return true;

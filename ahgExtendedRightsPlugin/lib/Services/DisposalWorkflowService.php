@@ -5,7 +5,7 @@ namespace AhgExtendedRights\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * DisposalWorkflowService — multi-stage sign-off chain for disposal of
+ * DisposalWorkflowService - multi-stage sign-off chain for disposal of
  * archival records, with full audit dual-write into ahg_audit_log.
  *
  * GCIS RFB-001 clause 4.1.1.13.b (controlled disposal workflows with audit logs).
@@ -15,13 +15,13 @@ use Illuminate\Database\Capsule\Manager as DB;
  *   proposed
  *     ↓ (officer signs)
  *   officer_signed
- *     ↓ (legal signs — only if schedule.requires_legal_signoff=1)
+ *     ↓ (legal signs - only if schedule.requires_legal_signoff=1)
  *   legal_signed
- *     ↓ (executive signs — only if schedule.requires_executive_signoff=1)
+ *     ↓ (executive signs - only if schedule.requires_executive_signoff=1)
  *   executive_signed
  *     ↓ (auto: approved when all required signoffs are in)
  *   approved
- *     ↓ (execute action — destroy / transfer / etc.)
+ *     ↓ (execute action - destroy / transfer / etc.)
  *   executed
  *
  *   At any non-terminal stage:

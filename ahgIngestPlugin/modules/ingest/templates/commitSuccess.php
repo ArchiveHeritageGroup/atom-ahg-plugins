@@ -126,7 +126,7 @@ $job = $sf_data->getRaw('job');
                                     $elapsed = $diff < 60 ? $diff . 's' : round($diff / 60, 1) . 'm';
                                 }
                                 ?>
-                                <h2 class="mb-0"><?php echo $elapsed ?: '—' ?></h2>
+                                <h2 class="mb-0"><?php echo $elapsed ?: '-' ?></h2>
                                 <small class="text-muted"><?php echo __('Duration') ?></small>
                             </div>
                         </div>
@@ -214,7 +214,7 @@ $job = $sf_data->getRaw('job');
     <?php endif ?>
 
 <?php else: ?>
-    <!-- No job yet — show start button -->
+    <!-- No job yet - show start button -->
     <div class="card mb-4">
         <div class="card-body text-center py-5">
             <i class="fas fa-rocket fa-3x text-primary mb-3"></i>

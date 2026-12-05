@@ -9,9 +9,9 @@
     <div class="card-body">
       <dl class="row mb-0">
         <dt class="col-sm-3"><?php echo __('Check date'); ?></dt>
-        <dd class="col-sm-9"><?php echo esc_specialchars((string) ($conditionData->check_date ?? '—')); ?></dd>
+        <dd class="col-sm-9"><?php echo esc_specialchars((string) ($conditionData->check_date ?? '-')); ?></dd>
         <dt class="col-sm-3"><?php echo __('Condition'); ?></dt>
-        <dd class="col-sm-9"><?php echo esc_specialchars((string) ($conditionData->condition_grade ?? $conditionData->condition ?? '—')); ?></dd>
+        <dd class="col-sm-9"><?php echo esc_specialchars((string) ($conditionData->condition_grade ?? $conditionData->condition ?? '-')); ?></dd>
         <?php if (!empty($conditionData->notes)): ?>
           <dt class="col-sm-3"><?php echo __('Notes'); ?></dt>
           <dd class="col-sm-9"><?php echo nl2br(esc_specialchars((string) $conditionData->notes)); ?></dd>

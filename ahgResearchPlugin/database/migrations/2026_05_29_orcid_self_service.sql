@@ -1,5 +1,5 @@
 -- ============================================================================
--- ORCID self-service (Heratio #102 parity) — 2026-05-29
+-- ORCID self-service (Heratio #102 parity) - 2026-05-29
 -- ============================================================================
 -- Per-researcher ORCID OAuth client credentials (so each researcher can run
 -- Connect & Sync with their own ORCID app, no admin/.env wall), plus a

@@ -11,10 +11,10 @@ namespace AhgRdm\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Enforce a dataset's human-gate disposition — reverse port of Heratio ahg-rdm
+ * Enforce a dataset's human-gate disposition - reverse port of Heratio ahg-rdm
  * DatasetReleaseService (heratio#1341). Applies ODRL access/embargo policies and,
  * on a finalised disposition, mints a DataCite DOI. Thin orchestration over
- * ahgResearchPlugin OdrlService + ahgDoiPlugin DoiService — no new policy or DOI
+ * ahgResearchPlugin OdrlService + ahgDoiPlugin DoiService - no new policy or DOI
  * machinery.
  *
  * Policies are written against the dataset's container IO AND each child file IO
@@ -58,7 +58,7 @@ class DatasetReleaseService
             $out['restored'] = $this->guard()->release($datasetId);
         }
 
-        // Mint a DOI for ANY finalised disposition — a restricted/embargoed dataset
+        // Mint a DOI for ANY finalised disposition - a restricted/embargoed dataset
         // is still a citable record (public metadata, gated files); access is
         // controlled by the ODRL policies above, independently of the DOI.
         $out['doi'] = $this->mintDoi($datasetId, (int) $ds->io_parent_id);

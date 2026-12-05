@@ -603,7 +603,7 @@ class reportBuilderActions extends AhgController
      */
     public function executeApiData($request)
     {
-        $this->checkAdminAccess(); // SECURITY: was unauthenticated — exposed donor/DSAR/breach/security-log/clearance data
+        $this->checkAdminAccess(); // SECURITY: was unauthenticated - exposed donor/DSAR/breach/security-log/clearance data
         $this->getResponse()->setContentType('application/json');
 
         try {

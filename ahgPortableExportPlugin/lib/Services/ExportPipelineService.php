@@ -132,7 +132,7 @@ class ExportPipelineService
         $descriptions = $catalogueData['descriptions'];
         $totalDescriptions = count($descriptions);
 
-        // #1389 — build the disclosure summary from what the gate withheld and
+        // #1389 - build the disclosure summary from what the gate withheld and
         // write it into the package so the recipient (and the operator, via the
         // stamped column) can see what was NOT exported.
         $excluded = $extractor->getDisclosureExcluded();
@@ -249,7 +249,7 @@ class ExportPipelineService
             'completed_at' => date('Y-m-d H:i:s'),
         ]);
 
-        // #1389 — stamp the disclosure summary separately and tolerantly, so the
+        // #1389 - stamp the disclosure summary separately and tolerantly, so the
         // export still completes on installations where migration_disclosure_summary.sql
         // has not been applied yet (the column simply stays unpopulated).
         $this->stampDisclosureSummary($exportId);
@@ -259,7 +259,7 @@ class ExportPipelineService
     }
 
     /**
-     * #1389 — persist the disclosure summary onto the export row if the column
+     * #1389 - persist the disclosure summary onto the export row if the column
      * exists (added by migration_disclosure_summary.sql). No-op otherwise.
      */
     protected function stampDisclosureSummary(int $exportId): void
@@ -272,7 +272,7 @@ class ExportPipelineService
                 ->where('id', $exportId)
                 ->update(['disclosure_summary' => $this->disclosureSummaryJson]);
         } catch (\Throwable $e) {
-            // Column not migrated yet — the disclosure-summary.json is still in the
+            // Column not migrated yet - the disclosure-summary.json is still in the
             // package; the stamped column is a convenience for the operator view.
             error_log('portable-export: disclosure_summary column not present yet: ' . $e->getMessage());
         }
@@ -317,7 +317,7 @@ class ExportPipelineService
         // Calculate total descriptions from extracted data
         $totalDescriptions = $entityFiles['descriptions']['count'] ?? 0;
 
-        // #1389 — archive mode is gated too: record what was withheld and write the
+        // #1389 - archive mode is gated too: record what was withheld and write the
         // disclosure summary into the package + stamp the column at completion.
         $excluded = $archiveExtractor->getDisclosureExcluded();
         $withheldTotal = $excluded['unpublished'] + $excluded['icip'] + $excluded['odrl'] + $excluded['acl'] + $excluded['redacted_objects'];
@@ -387,7 +387,7 @@ class ExportPipelineService
             'completed_at' => date('Y-m-d H:i:s'),
         ]);
 
-        // #1389 — stamp the archive-mode disclosure summary (column-tolerant).
+        // #1389 - stamp the archive-mode disclosure summary (column-tolerant).
         $this->stampDisclosureSummary($exportId);
 
         $this->notifyCompletion($export, $totalDescriptions, $totalObjects, $zipSize);
@@ -411,7 +411,7 @@ class ExportPipelineService
         $export = DB::table('portable_export')->where('id', $exportId)->first();
 
         // Folder destination: build the bundle DIRECTLY on the operator-chosen
-        // directory / mounted drive (no temp staging, never zipped) — for
+        // directory / mounted drive (no temp staging, never zipped) - for
         // collections too large for a ZIP.
         if ($export
             && ($export->destination ?? 'zip') === 'folder'
@@ -511,20 +511,20 @@ class ExportPipelineService
             if ($subtitle !== '') {
                 $L[] = '  ' . $subtitle;
             }
-            $L[] = '  Portable Catalogue — offline archive viewer';
+            $L[] = '  Portable Catalogue - offline archive viewer';
             $L[] = $bar;
             $L[] = '';
             $L[] = 'WHAT THIS IS';
             $L[] = '------------';
             $L[] = 'A self-contained copy of an archival catalogue that runs entirely in';
             $L[] = 'your web browser. There is no installation, no server and no internet';
-            $L[] = 'connection required — everything it needs is in this folder.';
+            $L[] = 'connection required - everything it needs is in this folder.';
             $L[] = '';
             $L[] = 'HOW TO OPEN IT';
             $L[] = '--------------';
             $L[] = '1. Open the file named  index.html  (double-click it).';
             $L[] = '2. It opens in your default web browser (Chrome, Firefox, Edge or';
-            $L[] = '   Safari — a recent version).';
+            $L[] = '   Safari - a recent version).';
             $L[] = '3. Browse the hierarchy on the left, or use the search box to find';
             $L[] = '   records. Click any record to see its full details and images.';
             if ($editable) {
@@ -534,12 +534,12 @@ class ExportPipelineService
                 $L[] = 'file that can be sent back to the archive.';
             }
             $L[] = '';
-            $L[] = 'TIP: to use it from a USB stick or CD, just copy this whole folder —';
+            $L[] = 'TIP: to use it from a USB stick or CD, just copy this whole folder -';
             $L[] = 'keep all the files and sub-folders together.';
             $L[] = '';
             $L[] = 'WHAT IS INSIDE';
             $L[] = '--------------';
-            $L[] = '  index.html                 The viewer — start here';
+            $L[] = '  index.html                 The viewer - start here';
             $L[] = '  data/                      The catalogue records and search index';
             $L[] = '  objects/                   Images and digital objects';
             $L[] = '  assets/                    The viewer program (styles and scripts)';
@@ -556,7 +556,7 @@ class ExportPipelineService
             if ($withheldTotal > 0) {
                 $L[] = 'This package deliberately does NOT contain every record in the';
                 $L[] = 'archive. ' . number_format($withheldTotal) . ' record(s)/object(s) were withheld to honour';
-                $L[] = 'access rules — the person who created it could only include records';
+                $L[] = 'access rules - the person who created it could only include records';
                 $L[] = 'they are permitted to see, and the following are never exported:';
                 $L[] = '  - unpublished / draft records';
                 $L[] = '  - culturally-restricted (ICIP/TK) records';
@@ -573,7 +573,7 @@ class ExportPipelineService
             if ($footer !== '') {
                 $L[] = '  ' . $footer;
             }
-            $L[] = '  Produced with AtoM Heratio — Portable Export';
+            $L[] = '  Produced with AtoM Heratio - Portable Export';
             $L[] = '  The Archive and Heritage Group (Pty) Ltd';
             $L[] = '  https://theahg.co.za';
             $L[] = '';
@@ -588,7 +588,7 @@ class ExportPipelineService
 
             file_put_contents($outputDir . '/README.txt', implode("\n", $L));
         } catch (\Throwable $e) {
-            // best-effort — a missing README must never fail an export
+            // best-effort - a missing README must never fail an export
             error_log('portable-export: could not write viewer README: ' . $e->getMessage());
         }
     }
@@ -646,7 +646,7 @@ class ExportPipelineService
                 ]);
             }
         } catch (\Exception $e) {
-            // Audit trail not available — just log
+            // Audit trail not available - just log
             error_log('[PortableExport] ' . $message);
         }
     }

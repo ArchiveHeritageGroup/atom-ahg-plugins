@@ -336,11 +336,11 @@
         <target></target>
       </trans-unit>
       <trans-unit id="84">
-        <source>— n/a —</source>
+        <source>- n/a -</source>
         <target></target>
       </trans-unit>
       <trans-unit id="85">
-        <source>— none —</source>
+        <source>- none -</source>
         <target></target>
       </trans-unit>
     </body>

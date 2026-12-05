@@ -168,7 +168,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="42">
-        <source>Each audit entry from the seal point on is SHA-256 hash-linked to the one before it. This check recomputes the chain — any altered, deleted or inserted entry breaks it and is reported below.</source>
+        <source>Each audit entry from the seal point on is SHA-256 hash-linked to the one before it. This check recomputes the chain - any altered, deleted or inserted entry breaks it and is reported below.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="43">

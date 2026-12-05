@@ -31,7 +31,7 @@ class skosValidateTask extends sfBaseTask
         $this->briefDescription = 'Validate a taxonomy against core SKOS integrity rules';
         $this->detailedDescription = <<<'EOF'
 Validate a taxonomy's terms against core SKOS rules (prefLabel presence,
-duplicate prefLabels, broader cycles). Read-only — reports violations only.
+duplicate prefLabels, broader cycles). Read-only - reports violations only.
 
   php symfony skos:validate --taxonomy-id=42
   php symfony skos:validate --taxonomy-id=42 --format=json

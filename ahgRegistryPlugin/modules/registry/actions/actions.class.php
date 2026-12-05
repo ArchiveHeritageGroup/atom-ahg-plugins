@@ -94,7 +94,7 @@ class registryActions extends AhgController
             );
         } catch (\Throwable $ignored) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($ignored, basename(__FILE__).':'.__LINE__);
-            // Silently fail — never let logging break the app
+            // Silently fail - never let logging break the app
         }
     }
 
@@ -176,7 +176,7 @@ class registryActions extends AhgController
         $userId = $this->getCurrentUserId();
         $db = \Illuminate\Database\Capsule\Manager::class;
 
-        // Junction table — same for admin and regular users
+        // Junction table - same for admin and regular users
         $linked = $db::table('registry_user_institution as rui')
             ->join('registry_institution as ri', 'ri.id', '=', 'rui.institution_id')
             ->where('rui.user_id', $userId)
@@ -1020,7 +1020,7 @@ class registryActions extends AhgController
 
         $this->post = $svc->view($slug);
         if (!$this->post && is_numeric($slug)) {
-            // Allow /registry/blog/:id as a shortcut — redirect to canonical slug URL
+            // Allow /registry/blog/:id as a shortcut - redirect to canonical slug URL
             $post = \Illuminate\Database\Capsule\Manager::table('registry_blog_post')
                 ->where('id', (int) $slug)
                 ->first();
@@ -2438,7 +2438,7 @@ class registryActions extends AhgController
         $userId = $this->getCurrentUserId();
 
         if ($editId) {
-            // Load specific vendor — admin can edit any, regular user only their own
+            // Load specific vendor - admin can edit any, regular user only their own
             $this->vendor = $db::table('registry_vendor')->where('id', $editId)->first();
             if ($this->vendor && !$this->isAdmin() && (int) ($this->vendor->created_by ?? 0) !== $userId) {
                 $this->vendor = null;
@@ -4841,7 +4841,7 @@ class registryActions extends AhgController
         }
 
         // Fetch all pending (inactive) users
-        // Note: user table has no created_at — it lives on the object table (AtoM inheritance)
+        // Note: user table has no created_at - it lives on the object table (AtoM inheritance)
         $this->pendingUsers = $db::table('user')
             ->leftJoin('actor_i18n', function ($j) {
                 $j->on('actor_i18n.id', '=', 'user.id')
@@ -5810,7 +5810,7 @@ class registryActions extends AhgController
                     'authorized_form_of_name' => $name,
                 ]);
 
-                // 4. Insert into user table (active=0 — requires admin approval)
+                // 4. Insert into user table (active=0 - requires admin approval)
                 // Argon2id over plaintext, empty salt (migration 2026-06-15).
                 $ph = \AtomFramework\Core\Security\PasswordService::hash((string) $password);
                 $db::table('user')->insert([
@@ -5838,7 +5838,7 @@ class registryActions extends AhgController
                 return;
             }
 
-            // 6. Join selected user groups (non-critical — outside transaction)
+            // 6. Join selected user groups (non-critical - outside transaction)
             if (is_array($selectedGroups)) {
                 foreach ($selectedGroups as $groupId) {
                     $groupId = (int) $groupId;
@@ -5858,7 +5858,7 @@ class registryActions extends AhgController
                                 ->increment('member_count');
                         } catch (\Throwable $e) {
                             if ($e instanceof \sfStopException) { throw $e; }
-                            // Non-critical — user account still created
+                            // Non-critical - user account still created
                         }
                     }
                 }
@@ -6013,7 +6013,7 @@ class registryActions extends AhgController
             }
 
             try {
-                // Update password — Argon2id over plaintext, empty salt (migration 2026-06-15).
+                // Update password - Argon2id over plaintext, empty salt (migration 2026-06-15).
                 $ph = \AtomFramework\Core\Security\PasswordService::hash((string) $password);
 
                 $db::table('user')->where('id', $reset->user_id)->update([
@@ -6042,7 +6042,7 @@ class registryActions extends AhgController
         $nlSvc = $this->loadService('NewsletterService');
         $smtp = $nlSvc->getSmtpSettings();
 
-        $subject = 'AtoM Registry — Password Reset';
+        $subject = 'AtoM Registry - Password Reset';
         $htmlContent = '<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">'
             . '<h2 style="color: #0d6efd;">Password Reset Request</h2>'
             . '<p>You (or someone) requested a password reset for your AtoM Registry account.</p>'
@@ -6196,7 +6196,7 @@ class registryActions extends AhgController
             }
         }
 
-        // No existing user — auto-register
+        // No existing user - auto-register
         $now = date('Y-m-d H:i:s');
         $name = $oauthData['name'] ?: 'User';
         $email = $oauthData['email'] ?: $provider . '_' . $oauthData['provider_user_id'] . '@oauth.local';
@@ -6769,7 +6769,7 @@ class registryActions extends AhgController
     // =========================================================================
 
     /**
-     * One-click "we use this" — links the current authenticated user's institution
+     * One-click "we use this" - links the current authenticated user's institution
      * to a software record. Handles the software-view page CTA so users don't have
      * to hunt for the My Institution > Software page just to add one entry.
      */

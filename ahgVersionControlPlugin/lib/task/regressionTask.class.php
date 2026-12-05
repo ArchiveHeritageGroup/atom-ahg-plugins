@@ -70,13 +70,13 @@ class regressionTask extends sfBaseTask
     }
 
     // =========================================================================
-    // F1 — Time-Limited Share Links (target: 34 assertions)
+    // F1 - Time-Limited Share Links (target: 34 assertions)
     // =========================================================================
 
     private function runF1(): void
     {
         $this->currentFeature = 'F1';
-        $this->logBanner('F1 — Time-Limited Share Links');
+        $this->logBanner('F1 - Time-Limited Share Links');
 
         // Schema (6 tables/columns)
         $this->assertTableExists('information_object_share_token');
@@ -86,7 +86,7 @@ class regressionTask extends sfBaseTask
         $this->assertColumnExists('information_object_share_token', 'revoked_at');
         $this->assertColumnExists('information_object_share_token', 'classification_level_at_issuance');
 
-        // Services (8) — autoloader handles loading; we only verify class existence.
+        // Services (8) - autoloader handles loading; we only verify class existence.
         $this->assert(class_exists('AhgShareLink\\Services\\IssueService'), 'IssueService class loadable');
         $this->assert(class_exists('AhgShareLink\\Services\\AccessService'), 'AccessService class loadable');
         $this->assert(class_exists('AhgShareLink\\Services\\AccessResult'), 'AccessResult class loadable');
@@ -136,13 +136,13 @@ class regressionTask extends sfBaseTask
     }
 
     // =========================================================================
-    // F2 — Version Control with Diff and Restore (target: 22 assertions)
+    // F2 - Version Control with Diff and Restore (target: 22 assertions)
     // =========================================================================
 
     private function runF2(): void
     {
         $this->currentFeature = 'F2';
-        $this->logBanner('F2 — Version Control with Diff and Restore');
+        $this->logBanner('F2 - Version Control with Diff and Restore');
 
         // Schema (4)
         $this->assertTableExists('information_object_version');
@@ -150,7 +150,7 @@ class regressionTask extends sfBaseTask
         $this->assertColumnExists('information_object_version', 'snapshot');
         $this->assertColumnExists('actor_version', 'is_restore');
 
-        // Services (6) — autoloader handles loading.
+        // Services (6) - autoloader handles loading.
         $this->assert(class_exists('AhgVersionControl\\Services\\SnapshotBuilder'), 'SnapshotBuilder class loadable');
         $this->assert(class_exists('AhgVersionControl\\Services\\VersionWriter'),    'VersionWriter class loadable');
         $this->assert(class_exists('AhgVersionControl\\Services\\DiffComputer'),     'DiffComputer class loadable');
@@ -171,7 +171,7 @@ class regressionTask extends sfBaseTask
         $this->assertRouteExists($routing, 'version_control_diff');
         $this->assertRouteExists($routing, 'version_control_restore');
 
-        // Coverage (3) — 100% baselines on PSIS
+        // Coverage (3) - 100% baselines on PSIS
         $ioTotal = $this->db()->table('information_object')->count();
         $actorTotal = $this->db()->table('actor')->count();
         $ioVersionedDistinct = $this->db()->table('information_object_version')->distinct()->count('information_object_id');
@@ -180,7 +180,7 @@ class regressionTask extends sfBaseTask
         $this->assertEquals($actorTotal, $actorVersionedDistinct, 'Every actor has a version (100% coverage)');
         $this->assertGreaterThan(0, $this->db()->table('information_object_version')->where('version_number', '>', 1)->count(), 'At least one v>1 row exists (listener has fired or seed data present)');
 
-        // Round-trip (3) — snapshot, write, diff
+        // Round-trip (3) - snapshot, write, diff
         $builder = new \AhgVersionControl\Services\SnapshotBuilder();
         $writer = new \AhgVersionControl\Services\VersionWriter();
         $diffComputer = new \AhgVersionControl\Services\DiffComputer();
@@ -193,20 +193,20 @@ class regressionTask extends sfBaseTask
     }
 
     // =========================================================================
-    // F3 — Federated Search (target: 24 assertions)
+    // F3 - Federated Search (target: 24 assertions)
     // =========================================================================
 
     private function runF3(): void
     {
         $this->currentFeature = 'F3';
-        $this->logBanner('F3 — Federated Search (AtoM + SharePoint connector port)');
+        $this->logBanner('F3 - Federated Search (AtoM + SharePoint connector port)');
 
         // Schema (3)
         $this->assertTableExists('federation_peer');
         $this->assertColumnExists('federation_peer', 'peer_type');
         $this->assertColumnExists('federation_peer', 'config');
 
-        // PeerConnector interface + base + ported connectors (4) — load explicitly because
+        // PeerConnector interface + base + ported connectors (4) - load explicitly because
         // ahgFederationPlugin doesn't register a PSR-4 autoloader for AhgFederation\Connectors.
         $connDir = sfConfig::get('sf_plugins_dir') . '/ahgFederationPlugin/lib/Connectors';
         if (!interface_exists('AhgFederation\\Connectors\\PeerConnector', false))         { include_once $connDir . '/PeerConnector.php'; }
@@ -244,7 +244,7 @@ class regressionTask extends sfBaseTask
             $this->failed++;
         }
 
-        // FederatedSearchService dispatch hook (4) — already loaded via autoloader
+        // FederatedSearchService dispatch hook (4) - already loaded via autoloader
         $fssPath = sfConfig::get('sf_plugins_dir') . '/ahgFederationPlugin/lib/FederatedSearchService.php';
         $this->assertFileExists($fssPath, 'FederatedSearchService file exists');
         $this->assert(class_exists('AhgFederation\\FederatedSearchService'), 'FederatedSearchService class loadable');

@@ -1,5 +1,5 @@
 /**
- * Portable Catalogue Viewer — Main Application
+ * Portable Catalogue Viewer - Main Application
  *
  * Loads catalogue data, initializes tree/search, handles routing and rendering.
  * Designed to run entirely client-side with zero server dependency.
@@ -62,7 +62,7 @@
     },
 
     /**
-     * Load data — use embedded JS globals first, XHR as fallback.
+     * Load data - use embedded JS globals first, XHR as fallback.
      * Global names: DATA_CONFIG, DATA_CATALOGUE, DATA_SEARCH_INDEX
      */
     loadData: function (key, xhrPath, callback) {
@@ -472,10 +472,10 @@
     renderContent: function (text) {
       if (!text) return '';
       if (/<[a-z][\s\S]*>/i.test(text)) {
-        // Contains HTML — render it (was sanitized server-side)
+        // Contains HTML - render it (was sanitized server-side)
         return text;
       }
-      // Plain text — escape and preserve line breaks
+      // Plain text - escape and preserve line breaks
       return this.esc(text).replace(/\n/g, '<br>');
     },
 

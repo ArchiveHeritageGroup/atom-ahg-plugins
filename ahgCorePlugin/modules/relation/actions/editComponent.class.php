@@ -95,7 +95,7 @@ class RelationEditComponent extends sfComponent
                 break;
 
             case 'resource':
-                // Forbid linking the resource to itself — but only when it already
+                // Forbid linking the resource to itself - but only when it already
                 // exists. For a NEW/unsaved resource (e.g. /accession/add) there is
                 // no self to link yet, and routing->generate() has no canonical
                 // route to build, so it falls through to a route whose offsetExists()
@@ -107,7 +107,7 @@ class RelationEditComponent extends sfComponent
                         $forbiddenValues[] = $this->context->routing->generate(null, $this->resource);
                     } catch (\Throwable $e) {
                         \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                        // No canonical route for this resource yet — nothing to forbid.
+                        // No canonical route for this resource yet - nothing to forbid.
                     }
                 }
                 $this->form->setValidator('resource', new sfValidatorAnd([

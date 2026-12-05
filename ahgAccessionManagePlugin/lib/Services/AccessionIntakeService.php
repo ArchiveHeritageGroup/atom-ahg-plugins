@@ -602,7 +602,7 @@ class AccessionIntakeService
 
         move_uploaded_file($file['tmp_name'], $uploadDir . '/' . $filename);
 
-        // SECURITY: post-move magic-byte MIME check — reject disguised payloads.
+        // SECURITY: post-move magic-byte MIME check - reject disguised payloads.
         $mimeCheck = \AtomExtensions\Services\FileValidationService::validateMime($uploadDir . '/' . $filename);
         if (!$mimeCheck['valid']) {
             @unlink($uploadDir . '/' . $filename);

@@ -6,7 +6,7 @@ use AtomExtensions\SharePoint\Repositories\SharePointTenantRepository;
 use AtomFramework\Services\HttpClientService;
 
 /**
- * GraphClientService — hand-rolled Microsoft Graph wrapper.
+ * GraphClientService - hand-rolled Microsoft Graph wrapper.
  *
  * Decision (locked 2026-05-10): no microsoft/microsoft-graph SDK.
  * Reuses framework HttpClientService for SSRF protection, timeouts, blocked hosts.
@@ -91,7 +91,7 @@ class GraphClientService
     }
 
     /**
-     * On-Behalf-Of flow — exchange a user's bearer token for a Graph token
+     * On-Behalf-Of flow - exchange a user's bearer token for a Graph token
      * impersonating that user. Used by the manual-push file fetch path.
      */
     public function acquireOboToken(int $tenantId, string $userToken, string $graphScope): string
@@ -130,7 +130,7 @@ class GraphClientService
             throw new \RuntimeException('OBO token response malformed');
         }
 
-        // OBO tokens are NOT cached at the tenant key — they're per-user.
+        // OBO tokens are NOT cached at the tenant key - they're per-user.
         // Caller can re-acquire as needed; tokens are short-lived.
         return (string) $payload['access_token'];
     }
@@ -199,7 +199,7 @@ class GraphClientService
 
     /**
      * Stream a driveItem to a local path using the drive-scoped URL
-     * (no siteId required). Used by SharePointBrowserService — the v2 ingest
+     * (no siteId required). Used by SharePointBrowserService - the v2 ingest
      * flow keys on drive_id only (sites are resolved upfront when drives are
      * registered in sharepoint_drive).
      */

@@ -123,9 +123,9 @@ foreach ($backups as $backup) {
                                     <br><small class="text-muted">
                                         <?php echo ucfirst($sched->frequency) ?>
                                         <?php if ($sched->frequency === 'weekly' && $sched->day_of_week !== null): ?>
-                                            — <?php echo ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(int)$sched->day_of_week] ?>
+                                            - <?php echo ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(int)$sched->day_of_week] ?>
                                         <?php elseif ($sched->frequency === 'monthly' && $sched->day_of_month !== null): ?>
-                                            — Day <?php echo (int)$sched->day_of_month ?>
+                                            - Day <?php echo (int)$sched->day_of_month ?>
                                         <?php endif; ?>
                                         @ <?php echo substr($sched->time ?? '02:00', 0, 5) ?>
                                         · <?php echo (int)$sched->retention_days ?>d retention
@@ -138,7 +138,7 @@ foreach ($backups as $backup) {
                                     <form method="post" action="<?php echo url_for(['module' => 'backup', 'action' => 'toggleSchedule']) ?>" class="d-inline">
 <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(function_exists('csrf_token') ? csrf_token() : (class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : ''), ENT_QUOTES); ?>">
                                         <input type="hidden" name="id" value="<?php echo $sched->id ?>">
-                                        <button type="submit" class="btn btn-sm <?php echo $sched->is_active ? 'btn-success' : 'btn-outline-secondary' ?>" title="<?php echo $sched->is_active ? __('Active — click to pause') : __('Paused — click to activate') ?>">
+                                        <button type="submit" class="btn btn-sm <?php echo $sched->is_active ? 'btn-success' : 'btn-outline-secondary' ?>" title="<?php echo $sched->is_active ? __('Active - click to pause') : __('Paused - click to activate') ?>">
                                             <i class="fas <?php echo $sched->is_active ? 'fa-check' : 'fa-pause' ?>"></i>
                                         </button>
                                     </form>

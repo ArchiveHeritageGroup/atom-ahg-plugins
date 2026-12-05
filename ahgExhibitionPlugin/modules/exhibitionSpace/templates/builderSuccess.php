@@ -1,7 +1,7 @@
 <?php /* AtoM escaping_strategy=true wraps action vars in sfOutputEscaper; unescape before json_encode/use. */ foreach (["space","days","data","visitors","heatmap","sensor","rooms","timeline","building","placements","roomDims","guidedTour","walls","doors","windows","shape","capacityUnits","furniture","tourObjects","plan","navBtns","stairs","corridorObjects","bootData","wtConfig"] as $__ev) { if (isset($$__ev)) { $$__ev = sfOutputEscaper::unescape($$__ev); } } ?>
 <?php
 /*
- * Exhibition Space — Digital Twin Builder (Konva.js 2D floor-plan builder).
+ * Exhibition Space - Digital Twin Builder (Konva.js 2D floor-plan builder).
  * Faithful port of Heratio packages/ahg-exhibition resources/views/exhibition-space/builder.blade.php
  * (heratio#1138+). Blade -> Symfony PHP template; route() -> url_for(); fetch URLs map to the
  * shared CONTRACT actions on module "exhibitionSpace".
@@ -10,7 +10,7 @@
  *   placement_id -> id ;  size_units_used -> size_units ;  roomDims room_w/d/h -> w/d/h.
  *
  * Object search uses the existing JSON endpoint /api/autocomplete/glam (ahgAPIPlugin),
- * which returns [{id,label,value,...}] — not part of the builder contract but already shipped.
+ * which returns [{id,label,value,...}] - not part of the builder contract but already shipped.
  *
  * Phase-2 stubs (no CONTRACT endpoint): wall-view per-item u/v persistence + wall-place,
  * floorplan/ceiling/wall-paint/floor-image/scan-shell uploads, furniture library, AI recs,
@@ -34,7 +34,7 @@ $tourObjects = isset($tourObjects) && is_array($tourObjects) ? $tourObjects : []
 
 $JSON = JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT;
 
-// URL map — every CONTRACT action via url_for().
+// URL map - every CONTRACT action via url_for().
 $urls = [
     'autocomplete' => '/api/autocomplete/glam',
     'place' => url_for(['module' => 'exhibitionSpace', 'action' => 'builderPlace', 'slug' => $space->slug]),
@@ -628,7 +628,7 @@ $bootData = [
     renderDoorList();
   })();
 
-  // Save room size (width / depth / wall height) — CONTRACT roomDims body {w,d,h}.
+  // Save room size (width / depth / wall height) - CONTRACT roomDims body {w,d,h}.
   var rdBtn = document.getElementById('rdSave');
   if (rdBtn) rdBtn.addEventListener('click', function () {
     var body = {
@@ -770,7 +770,7 @@ $bootData = [
     postJSON(URLS.size, { id: selected.getAttr('placementId'), size_units: v });
   });
 
-  // ---- edit 3D orientation (tilt) — CONTRACT body {id,tilt_x,tilt_z} ----
+  // ---- edit 3D orientation (tilt) - CONTRACT body {id,tilt_x,tilt_z} ----
   function saveTilt() {
     if (!selected) return;
     var xs = document.getElementById('tiltX').value;
@@ -1001,7 +1001,7 @@ $bootData = [
           p.wall_u = 0.12 + (fresh % 6) * 0.15;
           p.wall_v = (p.wall_v === null || p.wall_v === undefined) ? 0.55 : p.wall_v;
           fresh++;
-          // TODO(parity-phase-2): no wallPos CONTRACT action — keep the layout local-only.
+          // TODO(parity-phase-2): no wallPos CONTRACT action - keep the layout local-only.
         }
       });
       if (!items.length) { loadingTxt.text('<?php echo __('No objects on this wall yet - assign one via "Hang on wall".') ?>'); wvLayer.draw(); return; }
@@ -1031,7 +1031,7 @@ $bootData = [
       g.x(Math.max(wvOX, Math.min(wvOX + wvEW, x)));
       g.y(Math.max(wvOY, Math.min(wvOY + wvEH, y)));
     });
-    // TODO(parity-phase-2): no wallPos CONTRACT action — wall-view drags are local-only.
+    // TODO(parity-phase-2): no wallPos CONTRACT action - wall-view drags are local-only.
     wvLayer.add(g); wvLayer.draw();
   }
 

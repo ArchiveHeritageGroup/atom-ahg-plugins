@@ -263,8 +263,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         '<h6>' + escHtml(found.title) + '</h6>' +
                         '<dl class="mb-0">' +
                         '<dt>Row</dt><dd>#' + found.row_number + '</dd>' +
-                        '<dt>Level</dt><dd>' + escHtml(found.level || '—') + '</dd>' +
-                        '<dt>Legacy ID</dt><dd>' + escHtml(found.legacy_id || '—') + '</dd>' +
+                        '<dt>Level</dt><dd>' + escHtml(found.level || '-') + '</dd>' +
+                        '<dt>Legacy ID</dt><dd>' + escHtml(found.legacy_id || '-') + '</dd>' +
                         '<dt>Digital Object</dt><dd>' + (found.has_do ? '<i class="fas fa-check text-success"></i> Yes' : 'No') + '</dd>' +
                         '<dt>Valid</dt><dd>' + (found.is_valid ? '<span class="text-success">Yes</span>' : '<span class="text-danger">No</span>') + '</dd>' +
                         '</dl>';

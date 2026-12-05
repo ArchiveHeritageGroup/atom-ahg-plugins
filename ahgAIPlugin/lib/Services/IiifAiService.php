@@ -52,7 +52,7 @@ class IiifAiService
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table may not have iiif_ai entries yet — use defaults
+            // Table may not have iiif_ai entries yet - use defaults
         }
 
         // Merge defaults
@@ -114,7 +114,7 @@ class IiifAiService
 
         $results = [];
 
-        // Step 1: OCR (must run first — other steps depend on text)
+        // Step 1: OCR (must run first - other steps depend on text)
         if (in_array('ocr', $extractTypes)) {
             $results['ocr'] = $this->extractOcr($objectId, $createdBy);
         }
@@ -125,7 +125,7 @@ class IiifAiService
         if (empty($ocrText)) {
             return array_merge($results, [
                 'success' => true,
-                'warning' => 'No OCR text available — skipping text-dependent extractions',
+                'warning' => 'No OCR text available - skipping text-dependent extractions',
             ]);
         }
 
@@ -163,7 +163,7 @@ class IiifAiService
      */
     public function extractForManifest(int $objectId, array $extractTypes = [], ?int $createdBy = null): array
     {
-        // For manifests, we just extract for the object — OCR is stored per object
+        // For manifests, we just extract for the object - OCR is stored per object
         return $this->extractForObject($objectId, $extractTypes, $createdBy);
     }
 

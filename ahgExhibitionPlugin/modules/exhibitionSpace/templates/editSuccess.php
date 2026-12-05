@@ -1,4 +1,4 @@
-<?php /* heratio#146 PSIS port — Exhibition space create/edit */ ?>
+<?php /* heratio#146 PSIS port - Exhibition space create/edit */ ?>
 <?php $isNew = ($space === null); ?>
 <div class="container-fluid px-4 py-3 edit exhibition-space">
   <h1><i class="fas fa-palette me-2"></i><?php echo $isNew ? __('Add exhibition space') : __('Edit %1%', ['%1%' => $space->name]) ?></h1>

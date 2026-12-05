@@ -135,7 +135,7 @@ class workflowActions extends AhgController
 
             try {
                 $this->getService()->approveTask($taskId, $this->getCurrentUserId(), $comment, $checklist);
-                // Spectrum Phase C2 — fire chain rules (best-effort, doesn't block approval)
+                // Spectrum Phase C2 - fire chain rules (best-effort, doesn't block approval)
                 try {
                     require_once dirname(dirname(dirname(dirname(__FILE__)))).'/lib/Services/SpectrumComplianceService.php';
                     $chain = (new SpectrumComplianceService())->applyChainOnTaskApproved($taskId);
@@ -276,7 +276,7 @@ class workflowActions extends AhgController
         $this->showInactive = (bool) $request->getParameter('show_inactive', 0);
         $filters = $this->showInactive ? [] : ['is_active' => 1];
 
-        // Spectrum#A — optional filter
+        // Spectrum#A - optional filter
         require_once dirname(dirname(dirname(dirname(__FILE__)))).'/lib/Services/SpectrumProcedureCatalog.php';
         $spectrumFilter = SpectrumProcedureCatalog::normalize($request->getParameter('spectrum'));
         if ($spectrumFilter !== null) {
@@ -1037,7 +1037,7 @@ class workflowActions extends AhgController
     }
 
     // =========================================================================
-    // heratio#143 Phase 1 — read-only diagram
+    // heratio#143 Phase 1 - read-only diagram
     // =========================================================================
 
     public function executeDiagram($request)
@@ -1064,7 +1064,7 @@ class workflowActions extends AhgController
     }
 
     // =========================================================================
-    // heratio#143 Phase 2 — task progress overlay
+    // heratio#143 Phase 2 - task progress overlay
     // =========================================================================
 
     public function executeTaskDiagram($request)
@@ -1096,7 +1096,7 @@ class workflowActions extends AhgController
     }
 
     // =========================================================================
-    // heratio#143 Phase 3 — drag-drop designer
+    // heratio#143 Phase 3 - drag-drop designer
     // =========================================================================
 
     public function executeDesigner($request)
@@ -1120,7 +1120,7 @@ class workflowActions extends AhgController
     }
 
     /**
-     * POST /workflow/designerSave?id=N — AJAX save endpoint.
+     * POST /workflow/designerSave?id=N - AJAX save endpoint.
      * Request body: { "edges": [{"from_step_id":1, "to_step_id":2}, ...] }
      */
     public function executeDesignerSave($request)
@@ -1167,11 +1167,11 @@ class workflowActions extends AhgController
     }
 
     // =========================================================================
-    // Spectrum#B — install seed pack
+    // Spectrum#B - install seed pack
     // =========================================================================
 
     // =========================================================================
-    // Spectrum Phase C — compliance dashboard, chain rules, CSV export
+    // Spectrum Phase C - compliance dashboard, chain rules, CSV export
     // =========================================================================
 
     public function executeSpectrumDashboard($request)

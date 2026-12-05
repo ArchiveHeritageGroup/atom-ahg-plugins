@@ -113,8 +113,8 @@
               <td>
                 <a href="<?php echo url_for(['module' => 'accessRequest', 'action' => 'view', 'id' => $log->request_id]); ?>">#<?php echo $log->request_id; ?></a>
               </td>
-              <td><?php echo $log->request_status ? '<span class="badge bg-' . ($log->request_status === 'approved' ? 'success' : ($log->request_status === 'denied' ? 'danger' : 'warning')) . '">' . ucfirst($log->request_status) . '</span>' : '—'; ?></td>
-              <td><small><?php echo esc_specialchars($log->actor_username ?: '—'); ?></small></td>
+              <td><?php echo $log->request_status ? '<span class="badge bg-' . ($log->request_status === 'approved' ? 'success' : ($log->request_status === 'denied' ? 'danger' : 'warning')) . '">' . ucfirst($log->request_status) . '</span>' : '-'; ?></td>
+              <td><small><?php echo esc_specialchars($log->actor_username ?: '-'); ?></small></td>
               <td><small class="text-muted"><?php echo esc_specialchars($log->details ?: ''); ?></small></td>
             </tr>
           <?php endforeach; ?>

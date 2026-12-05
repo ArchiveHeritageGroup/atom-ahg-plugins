@@ -280,7 +280,7 @@ jobs:
           if (!class_exists('InformationObjectEditAction', false)) { class InformationObjectEditAction { public function execute($req) {} } }
 
           // ============================================================
-          // Zend (legacy) — used by ahgRightsPlugin etc.
+          // Zend (legacy) - used by ahgRightsPlugin etc.
           // ============================================================
           if (!class_exists('Zend_Acl', false)) { class Zend_Acl { public function addRole($r) {} public function addResource($r) {} public function allow($r = null, $res = null, $priv = null, $a = null) {} public function deny($r = null, $res = null, $priv = null, $a = null) {} public function isAllowed($r = null, $res = null, $priv = null) { return true; } } }
 
@@ -332,7 +332,7 @@ jobs:
           if (!class_exists('TableMap', false)) { class TableMap { public static function getTableMap() {} public static function getPrimaryKey() {} public static function getColumnName() {} } }
 
           // ============================================================
-          // Illuminate (Eloquent) — used by new plugins
+          // Illuminate (Eloquent) - used by new plugins
           // ============================================================
           if (!class_exists('Illuminate\\Database\\Eloquent\\Model', false)) {
             eval("class _EloquentModelStub { public static function query() {} public static function find(\$id = null) {} public static function findOrFail(\$id = null) {} public static function where(\$c, \$o = null) {} public static function create(\$a = []) {} public static function firstOrCreate(\$a = []) {} public static function firstOrNew(\$a = []) {} public function save() {} public function delete() {} public function fill(\$a) {} public function setAttribute(\$k, \$v) {} public function getAttribute(\$k) { return null; } public function __get(\$k) { return null; } public function __set(\$k, \$v) {} public function __isset(\$k) { return false; } public function __unset(\$k) {} public function hasMany(\$r, \$fk = null) {} public function belongsTo(\$r, \$fk = null) {} public function belongsToMany(\$r, \$t = null) {} public function hasOne(\$r, \$fk = null) {} public function morphTo(\$n = null, \$t = null) {} public function morphMany(\$r, \$n) {} public function getTable() { return ''; } public function getKey() { return null; } }");
@@ -371,7 +371,7 @@ jobs:
           PHPSTAN_RC=$?
           set -e
           if [ "$PHPSTAN_RC" -ne 0 ]; then
-            echo "::warning::PHPStan reported findings (exit code $PHPSTAN_RC). This step is configured as advisory-only — the workflow does not fail on PHPStan errors. See the log above for details; remediation is tracked in follow-up issues."
+            echo "::warning::PHPStan reported findings (exit code $PHPSTAN_RC). This step is configured as advisory-only - the workflow does not fail on PHPStan errors. See the log above for details; remediation is tracked in follow-up issues."
           else
             echo "::notice::PHPStan clean. No findings."
           fi

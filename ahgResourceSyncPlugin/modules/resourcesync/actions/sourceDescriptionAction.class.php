@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 /**
  * ResourceSync SourceDescription endpoint.
  *
- * GET /.well-known/resourcesync — the discovery file every ResourceSync
+ * GET /.well-known/resourcesync - the discovery file every ResourceSync
  * aggregator looks up first. Points to the CapabilityList.
  *
  * @package    ahgResourceSyncPlugin
@@ -14,7 +14,7 @@ use AtomFramework\Http\Controllers\AhgController;
  */
 class resourcesyncSourceDescriptionAction extends AhgController
 {
-    // Public read-only XML endpoint — no CSRF token round-trip.
+    // Public read-only XML endpoint - no CSRF token round-trip.
     protected bool $csrfProtection = false;
 
     public function executeSourceDescription($request)

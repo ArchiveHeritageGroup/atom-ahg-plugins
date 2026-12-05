@@ -11,7 +11,7 @@ use AhgUserRegistration\Services\RegistrationService;
 class userRegistrationActions extends AhgController
 {
     /**
-     * Pre-execute — check permissions for admin actions.
+     * Pre-execute - check permissions for admin actions.
      */
     public function boot(): void
     {
@@ -29,7 +29,7 @@ class userRegistrationActions extends AhgController
     }
 
     /**
-     * Public — Registration form + submission.
+     * Public - Registration form + submission.
      */
     public function executeRegister($request)
     {
@@ -85,7 +85,7 @@ class userRegistrationActions extends AhgController
     }
 
     /**
-     * Public — Verify email via token.
+     * Public - Verify email via token.
      */
     public function executeVerify($request)
     {
@@ -105,7 +105,7 @@ class userRegistrationActions extends AhgController
     }
 
     /**
-     * Admin — Pending registrations queue.
+     * Admin - Pending registrations queue.
      */
     public function executePending($request)
     {
@@ -138,7 +138,7 @@ class userRegistrationActions extends AhgController
     }
 
     /**
-     * Admin — Manually mark a pending registration as email-verified (AJAX).
+     * Admin - Manually mark a pending registration as email-verified (AJAX).
      * For use when the verification email cannot be delivered to the applicant.
      */
     public function executeMarkVerified($request)
@@ -158,7 +158,7 @@ class userRegistrationActions extends AhgController
     }
 
     /**
-     * Admin — Approve a registration (AJAX).
+     * Admin - Approve a registration (AJAX).
      */
     public function executeApprove($request)
     {
@@ -180,7 +180,7 @@ class userRegistrationActions extends AhgController
     }
 
     /**
-     * Admin — Reject a registration (AJAX).
+     * Admin - Reject a registration (AJAX).
      */
     public function executeReject($request)
     {

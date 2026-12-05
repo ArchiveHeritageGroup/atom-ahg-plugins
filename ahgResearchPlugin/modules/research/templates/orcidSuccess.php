@@ -67,7 +67,7 @@
   </div>
   <div class="card-body">
     <p class="text-muted small">
-      <?php echo __('Register your own ORCID API client (Member or Public) and store its credentials here — no administrator or server configuration required. Fetch/Pull of public profiles works even without credentials.'); ?>
+      <?php echo __('Register your own ORCID API client (Member or Public) and store its credentials here - no administrator or server configuration required. Fetch/Pull of public profiles works even without credentials.'); ?>
     </p>
     <?php if ($hasCredentials && $cred): ?>
       <p class="mb-2"><?php echo __('Client ID'); ?>: <code><?php echo esc_entities($cred->client_id); ?></code></p>

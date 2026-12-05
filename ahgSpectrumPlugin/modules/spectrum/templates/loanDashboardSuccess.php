@@ -26,12 +26,12 @@
           <tbody>
             <?php foreach ($rawLoans as $loan): ?>
               <tr>
-                <td><?php echo esc_entities($loan->loan_out_number ?? '—'); ?></td>
+                <td><?php echo esc_entities($loan->loan_out_number ?? '-'); ?></td>
                 <td><?php echo esc_entities($loan->borrower_name ?? ''); ?></td>
                 <td><?php echo esc_entities($loan->venue_name ?? ''); ?></td>
                 <td><?php echo esc_entities($loan->loan_out_date ?? ''); ?></td>
                 <td><?php echo esc_entities($loan->loan_return_date ?? ''); ?></td>
-                <td><span class="badge bg-secondary"><?php echo esc_entities(ucfirst((string) ($loan->loan_status ?? '—'))); ?></span></td>
+                <td><span class="badge bg-secondary"><?php echo esc_entities(ucfirst((string) ($loan->loan_status ?? '-'))); ?></span></td>
               </tr>
             <?php endforeach; ?>
           </tbody>

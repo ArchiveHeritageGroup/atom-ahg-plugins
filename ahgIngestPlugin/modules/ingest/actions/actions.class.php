@@ -339,7 +339,7 @@ class ingestActions extends sfActions
                 // restricted to administrators. Session ownership alone is NOT
                 // enough: any logged-in user can create their own session, so
                 // without this gate a non-admin could ingest /etc, /root, etc.
-                // (security audit 2026-06-15 — arbitrary directory read).
+                // (security audit 2026-06-15 - arbitrary directory read).
                 if (!$this->getUser()->isAdministrator()) {
                     $this->getUser()->setFlash('error', 'Server directory ingest requires administrator access.');
                     return;
@@ -357,7 +357,7 @@ class ingestActions extends sfActions
 
                     return;
                 }
-                // Server directory path — register as directory type
+                // Server directory path - register as directory type
                 $svc->processUpload($id, [
                     'original_name' => basename($dirPath),
                     'stored_path' => $dirPath,
@@ -379,7 +379,7 @@ class ingestActions extends sfActions
         $this->files = $svc->getFiles($id);
         $this->xlsxPending = $this->getUser()->getAttribute($pendingKey);
 
-        // SharePoint picker — populate tenants + drives if plugin is enabled
+        // SharePoint picker - populate tenants + drives if plugin is enabled
         $this->sp_tenants = [];
         $this->sp_drives = [];
         if (file_exists(sfConfig::get('sf_plugins_dir') . '/ahgSharePointPlugin')) {
@@ -395,7 +395,7 @@ class ingestActions extends sfActions
                     ->all();
             } catch (\Throwable $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // Plugin not installed yet — leave empty
+                // Plugin not installed yet - leave empty
             }
         }
     }
@@ -522,7 +522,7 @@ class ingestActions extends sfActions
             $db::table('ingest_watch_folder')->insert($row);
         }
 
-        $this->getUser()->setFlash('notice', 'Watched folder set: ' . $path . ' — new files dropped here will be auto-ingested once the ingest:watch cron is active.');
+        $this->getUser()->setFlash('notice', 'Watched folder set: ' . $path . ' - new files dropped here will be auto-ingested once the ingest:watch cron is active.');
         $this->redirect(['module' => 'ingest', 'action' => 'upload', 'id' => $id]);
     }
 

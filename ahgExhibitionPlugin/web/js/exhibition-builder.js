@@ -1,4 +1,4 @@
-/* #136 — Exhibition Space builder: drag/resize objects on a floor plan, save layout. */
+/* #136 - Exhibition Space builder: drag/resize objects on a floor plan, save layout. */
 (function () {
   'use strict';
   var cfg = window.EXH_BUILDER || {};

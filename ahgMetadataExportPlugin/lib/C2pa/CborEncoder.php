@@ -7,7 +7,7 @@ namespace AhgMetadataExport\C2pa;
 use InvalidArgumentException;
 
 /**
- * Minimal deterministic CBOR encoder (CTAP2 canonical) for C2PA manifests —
+ * Minimal deterministic CBOR encoder (CTAP2 canonical) for C2PA manifests -
  * the binary form used when embedding into JUMBF. Pure PHP. Supports the CBOR
  * subset C2PA manifests use: ints, byte/text strings, arrays, string-keyed
  * maps, bool, null. Floats are rejected (manifests are integer/string/

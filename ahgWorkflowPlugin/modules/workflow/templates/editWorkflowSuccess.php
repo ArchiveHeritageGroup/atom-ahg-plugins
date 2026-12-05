@@ -11,7 +11,7 @@
         </ol>
     </nav>
 
-    <?php /* heratio#143 — diagram + designer buttons */ ?>
+    <?php /* heratio#143 - diagram + designer buttons */ ?>
     <div class="d-flex gap-2 flex-wrap mb-3">
         <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'diagram', 'id' => $workflow->id]) ?>" class="btn btn-outline-info"><i class="fas fa-project-diagram me-1"></i><?php echo __('View diagram') ?></a>
         <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'designer', 'id' => $workflow->id]) ?>" class="btn btn-outline-primary"><i class="fas fa-pencil-ruler me-1"></i><?php echo __('Designer') ?></a>
@@ -100,14 +100,14 @@
                             </div>
                         </div>
 
-                        <?php /* Collections Procedures#A — procedure dropdown */ ?>
+                        <?php /* Collections Procedures#A - procedure dropdown */ ?>
                         <div class="mb-3">
                             <label for="spectrum_procedure" class="form-label">
                                 <i class="fas fa-university me-1"></i><?php echo __('Collections Procedure') ?>
                                 <span class="badge bg-secondary ms-1"><?php echo __('Optional') ?></span>
                             </label>
                             <select class="form-select" id="spectrum_procedure" name="spectrum_procedure">
-                                <option value=""><?php echo __('— Not a Collections Procedure —') ?></option>
+                                <option value=""><?php echo __('- Not a Collections Procedure -') ?></option>
                                 <?php foreach (($spectrumProcedures ?? []) as $code => $label): ?>
                                     <option value="<?php echo esc_entities($code) ?>" <?php echo (($workflow->spectrum_procedure ?? '') === $code) ? 'selected' : '' ?>><?php echo esc_entities(__($label)) ?></option>
                                 <?php endforeach ?>

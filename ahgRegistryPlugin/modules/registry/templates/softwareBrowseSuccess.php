@@ -27,8 +27,8 @@
   ];
 
   $sortOptions = [
-    'name|asc' => __('Name (A–Z)'),
-    'name|desc' => __('Name (Z–A)'),
+    'name|asc' => __('Name (A-Z)'),
+    'name|desc' => __('Name (Z-A)'),
     'created_at|desc' => __('Newest first'),
     'created_at|asc' => __('Oldest first'),
     'download_count|desc' => __('Most downloads'),

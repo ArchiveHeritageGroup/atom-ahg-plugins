@@ -1,8 +1,8 @@
-# Routes are loaded via prependRoute() — last entry in this file
+# Routes are loaded via prependRoute() - last entry in this file
 # gets prepended last (checked first). Put catch-all slug FIRST
 # so it ends up checked LAST after prepending.
 #
-# We do NOT override /:slug (view) — base AtoM + ahgUiOverridesPlugin handles that.
+# We do NOT override /:slug (view) - base AtoM + ahgUiOverridesPlugin handles that.
 # We only intercept /informationobject/ prefixed edit/add/delete routes.
 # Digital object management routes are also registered here.
 

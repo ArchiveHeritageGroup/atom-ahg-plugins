@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# heratio#145 — Strongroom space allocation. Specific paths (browse, add) MUST
+# heratio#145 - Strongroom space allocation. Specific paths (browse, add) MUST
 # come before /strongroom/:slug or the slug pattern swallows them.
 # ---------------------------------------------------------------------------
 strongroom_browse:

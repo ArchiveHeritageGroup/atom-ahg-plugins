@@ -3,7 +3,7 @@
 namespace AhgMetadataExport\Exporters;
 
 /**
- * MODS Exporter — Metadata Object Description Schema v3.7.
+ * MODS Exporter - Metadata Object Description Schema v3.7.
  *
  * Maps an AtoM information object to a MODS record. Mirrors the existing
  * AbstractXmlExporter pattern (default-namespace elements built on $this->dom).

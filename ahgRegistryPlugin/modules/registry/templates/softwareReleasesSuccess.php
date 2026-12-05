@@ -16,7 +16,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h1 class="h3 mb-1"><?php echo htmlspecialchars($detail->name, ENT_QUOTES, 'UTF-8'); ?> &mdash; <?php echo __('Releases'); ?></h1>
+    <h1 class="h3 mb-1"><?php echo htmlspecialchars($detail->name, ENT_QUOTES, 'UTF-8'); ?> - <?php echo __('Releases'); ?></h1>
     <?php if (!empty($detail->latest_version)): ?>
     <p class="text-muted mb-0"><?php echo __('Latest version: %1%', ['%1%' => htmlspecialchars($detail->latest_version, ENT_QUOTES, 'UTF-8')]); ?></p>
     <?php endif; ?>

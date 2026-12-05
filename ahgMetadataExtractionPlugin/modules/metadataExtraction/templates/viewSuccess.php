@@ -160,11 +160,11 @@
         </div>
         <?php if (!empty($gpsGatedForViewer)): ?>
           <div class="alert alert-warning mb-0 rounded-0 small">
-            <i class="bi bi-geo-alt-fill me-1"></i><?php echo __('Location (GPS) tags are hidden — visible to administrators only.'); ?>
+            <i class="bi bi-geo-alt-fill me-1"></i><?php echo __('Location (GPS) tags are hidden - visible to administrators only.'); ?>
           </div>
         <?php elseif (!empty($fullHasGps)): ?>
           <div class="alert alert-info mb-0 rounded-0 small">
-            <i class="bi bi-geo-alt-fill me-1"></i><?php echo __('This image carries GPS/location data — hidden from public display.'); ?>
+            <i class="bi bi-geo-alt-fill me-1"></i><?php echo __('This image carries GPS/location data - hidden from public display.'); ?>
           </div>
         <?php endif ?>
         <div class="card-body p-0" id="ahgFullMetadataBody">

@@ -130,7 +130,7 @@ class arNerExtractJob extends arBaseJob
         }
 
         // entities_v2 is the flat per-entity list from the new API response.
-        // Absent on pre-deploy versions — storeEntities() falls back to null.
+        // Absent on pre-deploy versions - storeEntities() falls back to null.
         $entitiesV2 = $data['entities_v2'] ?? null;
         $this->storeEntities($objectId, $data['entities'], $entitiesV2);
         $this->info("Extracted " . count($data['entities']) . " entity groups");
@@ -143,7 +143,7 @@ class arNerExtractJob extends arBaseJob
      * When $entitiesV2 is a non-empty array, each entry carries a real
      * per-entity score and confidence is written from that (real float or null).
      * When $entitiesV2 is null/empty, the legacy dict is iterated and
-     * confidence is written as null — no fabricated 0.95.
+     * confidence is written as null - no fabricated 0.95.
      *
      * @param int        $objectId
      * @param array      $entities    legacy {TYPE: [values]} dict
@@ -209,7 +209,7 @@ class arNerExtractJob extends arBaseJob
             return;
         }
 
-        // Legacy dict path — no real scores available
+        // Legacy dict path - no real scores available
         foreach ($entities as $type => $values) {
             if (!is_array($values)) continue;
             if ($allowedTypes !== null && !in_array(strtoupper($type), $allowedTypes)) continue;

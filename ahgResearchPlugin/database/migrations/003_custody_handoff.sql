@@ -1,5 +1,5 @@
 -- =========================================================================
--- Migration 003: Custody Handoff — Chain of Custody for Material Requests
+-- Migration 003: Custody Handoff - Chain of Custody for Material Requests
 -- Issue #179 (Retrieval Queue + Custody Movement Trail)
 -- =========================================================================
 
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS research_custody_handoff (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- -------------------------------------------------------------------------
--- 2. ALTER research_material_request — add custody columns
+-- 2. ALTER research_material_request - add custody columns
 -- -------------------------------------------------------------------------
 DELIMITER //
 CREATE PROCEDURE _migration_003_material()
@@ -54,7 +54,7 @@ CALL _migration_003_material();
 DROP PROCEDURE IF EXISTS _migration_003_material;
 
 -- -------------------------------------------------------------------------
--- 3. Dropdown seeds — custody types and conditions
+-- 3. Dropdown seeds - custody types and conditions
 -- -------------------------------------------------------------------------
 INSERT IGNORE INTO ahg_dropdown (taxonomy, taxonomy_label, taxonomy_section, code, label, color, icon, sort_order, is_default, is_active)
 VALUES

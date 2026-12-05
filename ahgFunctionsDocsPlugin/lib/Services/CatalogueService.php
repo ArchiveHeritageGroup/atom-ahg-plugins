@@ -1,7 +1,7 @@
 <?php
 
 /**
- * CatalogueService (#148) — introspect the live system into a browsable catalogue.
+ * CatalogueService (#148) - introspect the live system into a browsable catalogue.
  *
  * Routes come from the live routing table; CLI tasks and services are scanned
  * from the plugin + framework source trees.
@@ -42,7 +42,7 @@ class CatalogueService
             }
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // routing unavailable — return what we have
+            // routing unavailable - return what we have
         }
         usort($out, fn ($a, $b) => strcmp($a['pattern'], $b['pattern']));
         return $out;

@@ -1,6 +1,6 @@
 <?php
 /*
- * heratio#145 — Strongroom create/edit (one template for both, switches on $room).
+ * heratio#145 - Strongroom create/edit (one template for both, switches on $room).
  * Action: strongroom/create or strongroom/edit.
  */
 $capacityUnits = $sf_data->getRaw('capacityUnits');

@@ -3,7 +3,7 @@
 /**
  * ahgRdmPlugin configuration.
  *
- * Sovereign research-data-management module — a thin orchestration layer over
+ * Sovereign research-data-management module - a thin orchestration layer over
  * ahgIngestPlugin (file deposit), ahgInformationObjectManagePlugin (container IO),
  * ahgResearchPlugin (projects / DMP / ODRL), ahgAIPlugin (gateway NER) and
  * ahgDoiPlugin (DOI). Reverse port of Heratio ahg-rdm (heratio#1337).
@@ -76,7 +76,7 @@ class ahgRdmPluginConfiguration extends sfPluginConfiguration
     {
         $routing = $event->getSubject();
 
-        // All paths sit under /research/datasets — the 'research' prefix is
+        // All paths sit under /research/datasets - the 'research' prefix is
         // excluded from the locked /:slug catch-all, and every route is >= 2
         // segments. The numeric :id constraint keeps /create from colliding
         // with /:id.
@@ -98,7 +98,7 @@ class ahgRdmPluginConfiguration extends sfPluginConfiguration
         $r->any('rdm_datasets_dmp_link', '/research/datasets/:id/dmp', 'linkDmp', ['id' => '\d+']);
         $r->any('rdm_datasets_dmp_unlink', '/research/datasets/:id/dmp/unlink', 'unlinkDmp', ['id' => '\d+']);
 
-        // Public citable landing (no auth) — a DOI resolves here. Metadata +
+        // Public citable landing (no auth) - a DOI resolves here. Metadata +
         // citation + access badge only; binaries stay gated by the disposition.
         $r->any('rdm_datasets_landing', '/research/datasets/:id/landing', 'landing', ['id' => '\d+']);
 

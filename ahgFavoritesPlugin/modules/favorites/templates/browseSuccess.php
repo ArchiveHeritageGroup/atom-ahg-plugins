@@ -692,7 +692,7 @@ $n = sfConfig::get('csp_nonce', '');
             <input type="file" class="form-control" id="csvFile" name="csv_file" accept=".csv">
             <small class="text-muted"><?php echo __('CSV must contain a "slug" or "reference_code" column.'); ?></small>
           </div>
-          <div class="text-center text-muted my-2">&mdash; <?php echo __('or'); ?> &mdash;</div>
+          <div class="text-center text-muted my-2">- <?php echo __('or'); ?> -</div>
           <div class="mb-3">
             <label for="slugList" class="form-label"><?php echo __('Paste Slugs'); ?></label>
             <textarea class="form-control" id="slugList" name="slug_list" rows="4" placeholder="<?php echo __('One slug per line, or comma-separated...'); ?>"></textarea>
@@ -1016,7 +1016,7 @@ $n = sfConfig::get('csp_nonce', '');
         });
     });
 
-    // Cite button — populate modal
+    // Cite button - populate modal
     document.querySelectorAll('.cite-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             var favId = btn.getAttribute('data-fav-id');

@@ -604,7 +604,7 @@
                 html += '</div>';
                 container.innerHTML = html;
 
-                // Bind join checkboxes — reload columns when joins change
+                // Bind join checkboxes - reload columns when joins change
                 container.querySelectorAll('.qb-join-check').forEach(function(cb) {
                     cb.addEventListener('change', function() {
                         self._updateActiveJoins();

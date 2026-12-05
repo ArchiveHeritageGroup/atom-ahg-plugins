@@ -1,5 +1,5 @@
 /**
- * Portable Catalogue Viewer — Styles
+ * Portable Catalogue Viewer - Styles
  * Built on Bootstrap 5, extending with viewer-specific styles.
  */
 
@@ -117,7 +117,7 @@
   }
 }
 
-/* Edit toolbar — floating bottom bar */
+/* Edit toolbar - floating bottom bar */
 #edit-toolbar .position-fixed {
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
 }

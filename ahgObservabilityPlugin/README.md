@@ -35,16 +35,16 @@ Empty token **and** empty allow-list = deny all (401). This is intentional:
 an unconfigured endpoint must not be scrapeable from the public internet.
 
 The route is registered **without** the AtoM ACL/login filter so Prometheus
-can scrape without a session cookie — the action does its own auth.
+can scrape without a session cookie - the action does its own auth.
 
 ## Storage backends (auto-selected, fail-soft)
 
 Resolved by `obs_storage_driver` (default `auto`):
 
-- **redis** — phpredis loaded + reachable (multi-host, shared across php-fpm
+- **redis** - phpredis loaded + reachable (multi-host, shared across php-fpm
   and queue workers)
-- **apcu** — APCu loaded + enabled for the SAPI (single host, cross-worker)
-- **inmemory** — process-local fallback (tests/CLI, or when nothing else is
+- **apcu** - APCu loaded + enabled for the SAPI (single host, cross-worker)
+- **inmemory** - process-local fallback (tests/CLI, or when nothing else is
   usable)
 
 An unreachable Redis or disabled APCu silently degrades to in-memory; a
@@ -69,9 +69,9 @@ Seeded by `database/install.sql` (idempotent):
 
 ## External dependencies (all optional)
 
-- `ext-apcu` / `ext-redis` — shared counter storage (in-memory fallback otherwise)
-- Prometheus server — scrapes `/metrics`
-- node_exporter textfile collector — for `emit-textfile`
+- `ext-apcu` / `ext-redis` - shared counter storage (in-memory fallback otherwise)
+- Prometheus server - scrapes `/metrics`
+- node_exporter textfile collector - for `emit-textfile`
 
 The plugin has **zero composer dependency**; the Prometheus client + text
 renderer are self-contained (the locked AtoM `vendor/` tree has no PromPHP).

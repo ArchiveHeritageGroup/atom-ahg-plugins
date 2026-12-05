@@ -133,7 +133,7 @@ class CustomFieldService
     }
 
     /**
-     * Save repeatable field values — delete existing then re-insert.
+     * Save repeatable field values - delete existing then re-insert.
      */
     protected function saveRepeatableValues(object $def, int $objectId, array $rawValues): void
     {

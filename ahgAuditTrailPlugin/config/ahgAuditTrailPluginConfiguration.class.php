@@ -160,7 +160,7 @@ class ahgAuditTrailPluginConfiguration extends sfPluginConfiguration
             $auditableActions = ['create', 'edit', 'update', 'delete', 'copy', 'import', 'export', 'publish', 'unpublish'];
             $isWriteOperation = $request->isMethod('POST') || $request->isMethod('PUT') || $request->isMethod('DELETE');
 
-            // Broader module list — includes AHG manage plugin module names
+            // Broader module list - includes AHG manage plugin module names
             $auditableModules = [
                 'informationobject', 'actor', 'repository', 'term', 'taxonomy',
                 'accession', 'deaccession', 'donor', 'rightsholder', 'function',
@@ -215,7 +215,7 @@ class ahgAuditTrailPluginConfiguration extends sfPluginConfiguration
                     $username = $user->getAttribute('username') ?? $user->getUsername();
                 }
 
-                // Determine action type — normalize to standard labels
+                // Determine action type - normalize to standard labels
                 $actionType = $action;
                 if ($request->isMethod('POST') && in_array($action, ['index', 'edit'])) {
                     $actionType = $request->getParameter('id') ? 'update' : 'create';

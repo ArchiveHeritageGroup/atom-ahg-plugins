@@ -1,13 +1,13 @@
--- ahgRdmPlugin install schema — reverse port of Heratio ahg-rdm (heratio#1338).
+-- ahgRdmPlugin install schema - reverse port of Heratio ahg-rdm (heratio#1338).
 -- PSIS/AtoM port: atom-ahg-plugins#168 (Phase 1).
 --
 -- A Dataset is a thin wrapper: it links a research project to a container
 -- information_object (io_parent_id) under which deposited files live as child
 -- IOs (each with a digital_object), created the same way ahgIngestPlugin creates
--- them. No bespoke file storage — digital_object stays the single source of truth.
+-- them. No bespoke file storage - digital_object stays the single source of truth.
 --
 -- These are AHG SIDECAR tables only. They NEVER ALTER a Qubit/AtoM base table
--- (information_object, digital_object, object, …) and use no MySQL ENUM —
+-- (information_object, digital_object, object, …) and use no MySQL ENUM -
 -- controlled values come from ahg_dropdown (taxonomies dataset_status /
 -- rdm_disposition), per the project rules.
 
@@ -123,8 +123,8 @@ CREATE TABLE IF NOT EXISTS rdm_protected_object (
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- ahgRdmPlugin dropdown seed — reverse port of Heratio ahg-rdm (heratio#1338/#1340).
--- INSERT IGNORE so re-runs never duplicate. Views read these from ahg_dropdown —
+-- ahgRdmPlugin dropdown seed - reverse port of Heratio ahg-rdm (heratio#1338/#1340).
+-- INSERT IGNORE so re-runs never duplicate. Views read these from ahg_dropdown -
 -- no hardcoded <option> lists, no ENUM column.
 
 -- Dataset lifecycle statuses (taxonomy 'dataset_status').

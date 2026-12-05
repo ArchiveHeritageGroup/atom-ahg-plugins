@@ -266,7 +266,7 @@ class ProvenanceRepository
 
     /**
      * Read-bridge: legacy ahgMuseumPlugin provenance_entry rows (soft-retired).
-     * Non-destructive — lets existing museum provenance still surface in the
+     * Non-destructive - lets existing museum provenance still surface in the
      * unified, sector-agnostic view. Returns [] if the table is absent/empty.
      */
     public function getLegacyMuseumEntries(int $objectId): array

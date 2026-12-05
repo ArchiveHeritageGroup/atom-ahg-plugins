@@ -1,4 +1,4 @@
-# Issue #220 — IIIF AI Extract — Phase 3 (BUILT + VERIFIED)
+# Issue #220 - IIIF AI Extract - Phase 3 (BUILT + VERIFIED)
 
 **Date:** 2026-07-05
 **Issue:** [ArchiveHeritageGroup/atom-extensions-catalog#220](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/220)
@@ -17,17 +17,17 @@ Two pieces: (a) an MCP tool descriptor (tiny-iiif parity), and (b) `tags`/`entit
 | `modules/iiif/templates/aiExtractReviewSuccess.php` | review select offers `subject access points` for tags/entities rows |
 
 ### (a) MCP tool descriptor
-- `GET /iiif/ai/mcp` (auth) → tiny-iiif-style manifest: server name/version + 3 tools (`iiif_manifest_canvases`, `iiif_region_extract`, `iiif_list_extractions`) each with an `http` block (method + path template) and a JSON `inputSchema`. Lets an external AI client / thin MCP wrapper drive the existing endpoints deterministically. No new server process — the routes ARE the tools.
+- `GET /iiif/ai/mcp` (auth) → tiny-iiif-style manifest: server name/version + 3 tools (`iiif_manifest_canvases`, `iiif_region_extract`, `iiif_list_extractions`) each with an `http` block (method + path template) and a JSON `inputSchema`. Lets an external AI client / thin MCP wrapper drive the existing endpoints deterministically. No new server process - the routes ARE the tools.
 
 ### (b) Subject access-point write-back
 - Approving a `tags` or `entities` extraction to target `subject_access_points` turns the extraction into Subjects-taxonomy terms (`QubitTaxonomy::SUBJECT_ID = 35`) linked to the record.
 - `extractTermNames()`: entities → each JSON entity `text`; tags → comma/semicolon/newline split; cleaned (strip list markers/quotes), CI-deduped, capped at 25, ≤100 chars each.
-- Term create/find + link uses the proven **ahgAIPlugin pattern**: find-or-create term via Propel (nested-set-safe), then a **direct Capsule `object_term_relation` insert** — NOT `$io->save()`.
+- Term create/find + link uses the proven **ahgAIPlugin pattern**: find-or-create term via Propel (nested-set-safe), then a **direct Capsule `object_term_relation` insert** - NOT `$io->save()`.
 
 ## Key findings / fixes (verification caught two real bugs)
 
-1. **`$io->save()` rolls back the term relation when ES is down.** First attempt used `$io->setTermRelationByName(...)` + `$io->save()`. The arOpenSearch post-save hook throws a `TypeError` (`in_array(null)`) in CLI/no-ES; the term persisted but the `object_term_relation` did NOT — an **orphan term**, while `approve()` falsely reported success. Fix: link via direct Capsule insert (no IO save, no ES) — the ahgAIPlugin approach.
-2. **`QubitTerm::save()` also throws on its own ES hook** (after inserting the term with lft/rgt). So `findOrCreateSubjectTerm()` must **re-query the term id after save** rather than trust the return — the row is committed before the hook fires. With that, both create and link are reliable regardless of ES state.
+1. **`$io->save()` rolls back the term relation when ES is down.** First attempt used `$io->setTermRelationByName(...)` + `$io->save()`. The arOpenSearch post-save hook throws a `TypeError` (`in_array(null)`) in CLI/no-ES; the term persisted but the `object_term_relation` did NOT - an **orphan term**, while `approve()` falsely reported success. Fix: link via direct Capsule insert (no IO save, no ES) - the ahgAIPlugin approach.
+2. **`QubitTerm::save()` also throws on its own ES hook** (after inserting the term with lft/rgt). So `findOrCreateSubjectTerm()` must **re-query the term id after save** rather than trust the return - the row is committed before the hook fires. With that, both create and link are reliable regardless of ES state.
 
 Both are CLI/no-ES artifacts; the web path indexes normally. `search:populate` reconciles the ES index for new subjects (noted in the approve response).
 

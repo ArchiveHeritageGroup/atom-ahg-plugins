@@ -5,7 +5,7 @@ namespace AtomExtensions\SharePoint\Repositories;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SharePointTenantRepository — CRUD + secret resolution for sharepoint_tenant rows.
+ * SharePointTenantRepository - CRUD + secret resolution for sharepoint_tenant rows.
  *
  * Secrets are NEVER stored in this table. client_secret_ref points to an
  * encrypted blob in ahg_settings; resolveSecret() decrypts via framework
@@ -68,11 +68,11 @@ class SharePointTenantRepository
         }
 
         if (!class_exists('\\AtomFramework\\Core\\Security\\EncryptionService')) {
-            throw new \RuntimeException('EncryptionService not available — cannot decrypt client_secret');
+            throw new \RuntimeException('EncryptionService not available - cannot decrypt client_secret');
         }
 
         try {
-            // ahg_settings.setting_value is utf8mb4 TEXT — secrets are base64 wrapped at rest
+            // ahg_settings.setting_value is utf8mb4 TEXT - secrets are base64 wrapped at rest
             $blob = base64_decode((string) $row->setting_value, true);
             if ($blob === false) {
                 throw new \RuntimeException('client_secret blob is not valid base64');
@@ -90,7 +90,7 @@ class SharePointTenantRepository
     public function persistSecret(int $tenantId, string $plaintextSecret): string
     {
         if (!class_exists('\\AtomFramework\\Core\\Security\\EncryptionService')) {
-            throw new \RuntimeException('EncryptionService not available — cannot encrypt client_secret');
+            throw new \RuntimeException('EncryptionService not available - cannot encrypt client_secret');
         }
         // EncryptionService returns raw binary; base64 wrap so it survives utf8mb4 TEXT column
         $ciphertext = base64_encode(\AtomFramework\Core\Security\EncryptionService::encrypt($plaintextSecret));

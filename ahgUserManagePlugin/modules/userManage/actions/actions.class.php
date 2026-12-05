@@ -156,7 +156,7 @@ class userManageActions extends AhgController
             }
 
             if (empty($this->errors)) {
-                // Password-only update — update() leaves groups/profile untouched.
+                // Password-only update - update() leaves groups/profile untouched.
                 \AhgUserManage\Services\UserCrudService::update((int) $this->userRecord['id'], ['password' => $new]);
                 $this->getUser()->setFlash('notice', __('Password updated successfully.'));
                 $this->redirect('@user_view_override?slug=' . $this->userRecord['slug']);

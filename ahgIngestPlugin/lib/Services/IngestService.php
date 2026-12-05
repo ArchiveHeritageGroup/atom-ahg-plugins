@@ -296,7 +296,7 @@ class IngestService
     {
         $vocabularies = [];
 
-        // Level of description — common across archival standards
+        // Level of description - common across archival standards
         $vocabularies['levelOfDescription'] = [
             'label' => 'ISAD(G) Levels',
             'values' => ['Fonds', 'Subfonds', 'Collection', 'Series', 'Subseries', 'File', 'Item', 'Part'],
@@ -498,7 +498,7 @@ class IngestService
         $req = self::getRequiredFields($standard);
         $r = function (string $field) use ($req) { return in_array($field, $req); };
 
-        // ── ISAD(G) — default archival standard ──
+        // ── ISAD(G) - default archival standard ──
         if ($standard === 'isadg' || $standard === 'rad' || $standard === 'dacs') {
             $groups = [
                 'identity' => [
@@ -1322,7 +1322,7 @@ class IngestService
     }
 
     /**
-     * Parse an ONIX (for Books / ONIX-PL) message into ingest_row entries —
+     * Parse an ONIX (for Books / ONIX-PL) message into ingest_row entries -
      * one row per <Product> (#107). Namespace-agnostic; maps the common ONIX
      * 3.0 reference elements (ISBN/title/contributor/publisher/date). ISBN
      * validation + dedupe are applied downstream by the existing pipeline.
@@ -1414,7 +1414,7 @@ class IngestService
      * sp_list_item_fields. We merge those with Name/Title fallbacks into the
      * row's data column so the standard mapping pipeline can pick it up.
      *
-     * @phase 2 (v2 ingest plan, step 5 — shared by wizard manual + cron auto)
+     * @phase 2 (v2 ingest plan, step 5 - shared by wizard manual + cron auto)
      */
     public function parseRowsFromSharePoint(int $sessionId): int
     {
@@ -2211,7 +2211,7 @@ class IngestService
             $rowErrors = 0;
             $rowWarnings = 0;
 
-            // Required field checks (warnings — do not block ingestion)
+            // Required field checks (warnings - do not block ingestion)
             // creationDatesStart is the pre-2.6 column name; AtoM's current CSV
             // carries the same date as eventStartDates (or eventDates /
             // creationDates text), and mapping to those still warned on every row.
@@ -2285,7 +2285,7 @@ class IngestService
                                 ->exists();
                             if (!$termExists) {
                                 $this->addValidation($sessionId, $row->row_number, 'warning', $taxField,
-                                    "Term '{$termVal}' not found in taxonomy '{$taxName}' — will be created");
+                                    "Term '{$termVal}' not found in taxonomy '{$taxName}' - will be created");
                                 $rowWarnings++;
                             }
                         }
@@ -2530,13 +2530,6 @@ class IngestService
         return $tree;
     }
 
-    public function getPreviewRow(int $sessionId, int $rowNumber): ?object
-    {
-        return DB::table('ingest_row')
-            ->where('session_id', $sessionId)
-            ->where('row_number', $rowNumber)
-            ->first();
-    }
 
     public function getRowCount(int $sessionId): int
     {
@@ -2577,40 +2570,5 @@ class IngestService
 
     // ─── Cleanup ────────────────────────────────────────────────────────
 
-    public function deleteSession(int $id): void
-    {
-        // Delete uploaded files from disk
-        $files = DB::table('ingest_file')->where('session_id', $id)->get();
-        foreach ($files as $file) {
-            if ($file->stored_path && file_exists($file->stored_path)) {
-                @unlink($file->stored_path);
-            }
-            if ($file->extracted_path && is_dir($file->extracted_path)) {
-                $this->removeDirectory($file->extracted_path);
-            }
-        }
 
-        // Cascade delete from DB
-        DB::table('ingest_validation')->where('session_id', $id)->delete();
-        DB::table('ingest_mapping')->where('session_id', $id)->delete();
-        DB::table('ingest_row')->where('session_id', $id)->delete();
-        DB::table('ingest_file')->where('session_id', $id)->delete();
-        DB::table('ingest_job')->where('session_id', $id)->delete();
-        DB::table('ingest_session')->where('id', $id)->delete();
-    }
-
-    protected function removeDirectory(string $dir): void
-    {
-        if (!is_dir($dir)) {
-            return;
-        }
-        $items = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($dir, \RecursiveDirectoryIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::CHILD_FIRST
-        );
-        foreach ($items as $item) {
-            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
-        }
-        rmdir($dir);
-    }
 }

@@ -113,7 +113,7 @@ class reportsActions extends AhgController
             ->where('information_object.id', '!=', 1)
             ->count();
 
-        // Data Ingest stats (guarded — tables exist only if the plugin is installed)
+        // Data Ingest stats (guarded - tables exist only if the plugin is installed)
         $ingestJobsCompleted = 0;
         $ingestRecords = 0;
         $ingestDOs = 0;
@@ -128,7 +128,7 @@ class reportsActions extends AhgController
             // ahgIngestPlugin not installed
         }
 
-        // Digital Preservation stats (guarded — Archivematica-style pipeline)
+        // Digital Preservation stats (guarded - Archivematica-style pipeline)
         $preservedObjects = 0;
         $premisEvents = 0;
         try {

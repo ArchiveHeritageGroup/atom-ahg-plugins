@@ -112,7 +112,7 @@ EOF;
             $status = $p->is_enabled ? 'ENABLED' : 'disabled';
             $retention = $p->retention_period_days > 0 ? $p->retention_period_days . ' days' : 'indefinite';
             $this->logSection('retention',
-                "  #{$p->id} [{$status}] {$p->name} — {$retention} ({$p->trigger_type}, {$p->scope_type})",
+                "  #{$p->id} [{$status}] {$p->name} - {$retention} ({$p->trigger_type}, {$p->scope_type})",
                 null, $p->is_enabled ? 'INFO' : 'COMMENT');
         }
     }

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * annotation actions (#146) — W3C Web Annotation Protocol endpoints.
+ * annotation actions (#146) - W3C Web Annotation Protocol endpoints.
  *
  * container: GET (query by ?target=) + POST (create)
  * single:    GET / PUT / DELETE on /annotations/:uuid

@@ -1,1 +1,1 @@
-<?php // Heratio: update check disabled — no output ?>
+<?php // Heratio: update check disabled - no output ?>

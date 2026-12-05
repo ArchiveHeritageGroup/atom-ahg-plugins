@@ -6,7 +6,7 @@ use AtomExtensions\SharePoint\Repositories\SharePointUserMappingRepository;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SharePointUserMappingService — resolves AAD claims to AtoM user identity.
+ * SharePointUserMappingService - resolves AAD claims to AtoM user identity.
  *
  * Three lookup behaviors per locked decision (plan §6.5.5):
  *   1. Existing mapping (preferred path)
@@ -77,7 +77,7 @@ class SharePointUserMappingService
 
     /**
      * Create an AtoM user record. AtoM's user table extends actor (FK chain),
-     * so this is non-trivial — it must INSERT actor first, then user.
+     * so this is non-trivial - it must INSERT actor first, then user.
      *
      * Phase 2.B implementation note (TODO): use the framework's
      * Services\Write\PropelUserWriteService instead of hand-rolling INSERTs.
@@ -92,7 +92,7 @@ class SharePointUserMappingService
         //   4. Return user.id.
         // For now, fail loudly so this gap is obvious during integration.
         throw new \RuntimeException(
-            'SharePointUserMappingService::createAtomUser not implemented yet — '
+            'SharePointUserMappingService::createAtomUser not implemented yet - '
             . 'wire to WriteServiceFactory::user()->create($claims).'
         );
     }

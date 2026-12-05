@@ -31,12 +31,12 @@ The Data Ingest plugin provides an OAIS-aligned 6-step batch ingestion pipeline 
 - NARSSA transfer manifest workflow support
 
 ### 6-Step Wizard
-1. **Configure** — Record type, sector, standard, repository, hierarchy, processing
-2. **Upload** — File upload with auto-detection
-3. **Map & Enrich** — Column mapping, transforms, metadata extraction
-4. **Validate** — Required fields, duplicates, hierarchy, dates
-5. **Preview** — Hierarchical tree visualization, row approve/exclude
-6. **Commit** — Background processing with real-time progress
+1. **Configure** - Record type, sector, standard, repository, hierarchy, processing
+2. **Upload** - File upload with auto-detection
+3. **Map & Enrich** - Column mapping, transforms, metadata extraction
+4. **Validate** - Required fields, duplicates, hierarchy, dates
+5. **Preview** - Hierarchical tree visualization, row approve/exclude
+6. **Commit** - Background processing with real-time progress
 
 ### AI Processing Pipeline
 - Virus scanning (ClamAV)

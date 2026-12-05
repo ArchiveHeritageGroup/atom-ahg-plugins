@@ -6,7 +6,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">
             <i class="fas fa-history me-2"></i>Workflow history
-            <small class="text-muted">&mdash; <?php echo esc_entities($object->title ?? "Object #{$objectId}") ?></small>
+            <small class="text-muted">- <?php echo esc_entities($object->title ?? "Object #{$objectId}") ?></small>
         </h1>
         <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'history']) ?>" class="btn btn-outline-secondary">
             <i class="fas fa-arrow-left me-1"></i>All activity

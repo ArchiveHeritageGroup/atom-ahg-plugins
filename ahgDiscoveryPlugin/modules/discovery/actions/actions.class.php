@@ -42,14 +42,14 @@ class discoveryActions extends AhgController
     }
 
     /**
-     * AJAX search endpoint — runs the search pipeline.
+     * AJAX search endpoint - runs the search pipeline.
      *
      * GET /discovery/search?q=...&page=1&limit=20&mode=standard|semantic|vector
      *
      * Modes:
-     *   standard  — Keyword + hierarchical only (default)
-     *   semantic  — Keyword + entity/NER + hierarchical
-     *   vector    — Keyword + entity + vector + hierarchical (full pipeline)
+     *   standard  - Keyword + hierarchical only (default)
+     *   semantic  - Keyword + entity/NER + hierarchical
+     *   vector    - Keyword + entity + vector + hierarchical (full pipeline)
      */
     public function executeSearch($request)
     {
@@ -169,7 +169,7 @@ class discoveryActions extends AhgController
     }
 
     /**
-     * AJAX related content endpoint — finds records sharing entities with a given record.
+     * AJAX related content endpoint - finds records sharing entities with a given record.
      *
      * GET /discovery/related/:id
      */
@@ -244,7 +244,7 @@ class discoveryActions extends AhgController
                 ->update(['clicked_object' => $objectId]);
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table may not exist yet — degrade gracefully
+            // Table may not exist yet - degrade gracefully
         }
 
         return $this->renderJson(['success' => true]);
@@ -329,7 +329,7 @@ class discoveryActions extends AhgController
     // ── PageIndex Actions ─────────────────────────────────────────────
 
     /**
-     * PageIndex search UI — search across all indexed trees using LLM reasoning.
+     * PageIndex search UI - search across all indexed trees using LLM reasoning.
      *
      * GET /discovery/pageindex?q=...&type=ead|pdf|rico|all
      */
@@ -409,8 +409,8 @@ class discoveryActions extends AhgController
     /**
      * Build/rebuild a PageIndex tree for a record.
      *
-     * GET  /discovery/build?id=123&type=ead  — show index status
-     * POST /discovery/build                  — trigger build (AJAX returns JSON)
+     * GET  /discovery/build?id=123&type=ead  - show index status
+     * POST /discovery/build                  - trigger build (AJAX returns JSON)
      */
     public function executeBuild($request)
     {
@@ -474,7 +474,7 @@ class discoveryActions extends AhgController
     }
 
     /**
-     * PageIndex API — JSON endpoint for async retrieval queries.
+     * PageIndex API - JSON endpoint for async retrieval queries.
      *
      * POST /discovery/pageindex/api
      * Body: {query, tree_id} or {query, object_id, object_type}

@@ -1,7 +1,7 @@
 <?php /* AtoM escaping_strategy=true wraps action vars in sfOutputEscaper; unescape before json_encode/use. */ foreach (["space","days","data","visitors","heatmap","sensor","rooms","timeline","building","placements","roomDims","guidedTour","walls","doors","windows","shape","capacityUnits","furniture","tourObjects","plan","navBtns","stairs","corridorObjects","bootData","wtConfig"] as $__ev) { if (isset($$__ev)) { $$__ev = sfOutputEscaper::unescape($$__ev); } } ?>
 <?php
 /*
- * Exhibition Space — ANALYTICS dashboard (historical reading trends + visitors + heatmap).
+ * Exhibition Space - ANALYTICS dashboard (historical reading trends + visitors + heatmap).
  * Faithful port of Heratio packages/ahg-exhibition resources/views/exhibition-space/analytics.blade.php
  * (heratio#1148 / #1173 / #1187 / #1188). Blade -> Symfony PHP; route() -> url_for(); @json -> json_encode.
  *
@@ -65,7 +65,7 @@ $u = function ($action, $extra = []) use ($space) {
     return url_for(array_merge(['module' => 'exhibitionSpace', 'action' => $action, 'slug' => $space->slug], $extra));
 };
 
-// Inline nav-action bar (port of _nav-actions.blade.php) — same buttons/order, "analytics" active.
+// Inline nav-action bar (port of _nav-actions.blade.php) - same buttons/order, "analytics" active.
 $navBtns = [
     ['key' => 'browse', 'url' => url_for(['module' => 'exhibitionSpace', 'action' => 'browse']), 'icon' => 'fa-th-list', 'label' => __('All spaces')],
     ['key' => 'builder', 'url' => $u('builder'), 'icon' => 'fa-pen-ruler', 'label' => __('Builder')],
@@ -101,7 +101,7 @@ $chartMetrics = ['lux' => __('Light (lux)'), 'temp_c' => __('Temperature (C)'), 
     <span class="small text-muted ms-2"><?php echo __('Bucketed by') ?> <?php echo esc_entities($data['bucket']) ?></span>
   </div>
 
-  <?php // heratio#1188 — live sensor binding + conservation alerts (staff only: token is sensitive) ?>
+  <?php // heratio#1188 - live sensor binding + conservation alerts (staff only: token is sensitive) ?>
   <?php if ($sensor): ?>
   <div class="card mb-3">
     <div class="card-header py-2"><strong><i class="fas fa-satellite-dish me-1"></i><?php echo __('Live sensor feed') ?></strong> <small class="text-muted"><?php echo __('bind a real light / temperature / humidity sensor to this space') ?></small></div>
@@ -143,7 +143,7 @@ $chartMetrics = ['lux' => __('Light (lux)'), 'temp_c' => __('Temperature (C)'), 
   </script>
   <?php endif ?>
 
-  <?php // heratio#1173 — automatic visitor analytics ?>
+  <?php // heratio#1173 - automatic visitor analytics ?>
   <?php if ($visitors !== null): ?>
   <div class="card mb-3">
     <div class="card-header py-2"><strong><i class="fas fa-users me-1"></i><?php echo __('Visitors') ?></strong> <small class="text-muted"><?php echo __('tracked automatically from the walkthrough') ?></small></div>
@@ -176,7 +176,7 @@ $chartMetrics = ['lux' => __('Light (lux)'), 'temp_c' => __('Temperature (C)'), 
   </div>
   <?php endif ?>
 
-  <?php // heratio#1187 — visitor heatmap (rooms shaded by dwell, dots = object attention) ?>
+  <?php // heratio#1187 - visitor heatmap (rooms shaded by dwell, dots = object attention) ?>
   <?php if ($heatmap !== null && count($heatmap['rooms'])): ?>
   <div class="card mb-3">
     <div class="card-header py-2"><strong><i class="fas fa-fire me-1"></i><?php echo __('Visitor heatmap') ?></strong> <small class="text-muted"><?php echo __('rooms shaded by time spent; red dots = object attention') ?></small></div>
@@ -259,10 +259,10 @@ $chartMetrics = ['lux' => __('Light (lux)'), 'temp_c' => __('Temperature (C)'), 
           <?php $s = $data['summary'][$rm['id']] ?? []; ?>
           <tr>
             <td><?php echo esc_entities($rm['name']) ?></td>
-            <td class="text-end"><?php echo esc_entities($s['lux']['avg'] ?? '—') ?> / <?php echo esc_entities($s['lux']['latest'] ?? '—') ?></td>
-            <td class="text-end"><?php echo esc_entities($s['temp_c']['avg'] ?? '—') ?> / <?php echo esc_entities($s['temp_c']['latest'] ?? '—') ?></td>
-            <td class="text-end"><?php echo esc_entities($s['humidity']['avg'] ?? '—') ?> / <?php echo esc_entities($s['humidity']['latest'] ?? '—') ?></td>
-            <td class="text-end"><?php echo esc_entities($s['visitors']['avg'] ?? '—') ?> / <?php echo esc_entities($s['visitors']['max'] ?? '—') ?></td>
+            <td class="text-end"><?php echo esc_entities($s['lux']['avg'] ?? '-') ?> / <?php echo esc_entities($s['lux']['latest'] ?? '-') ?></td>
+            <td class="text-end"><?php echo esc_entities($s['temp_c']['avg'] ?? '-') ?> / <?php echo esc_entities($s['temp_c']['latest'] ?? '-') ?></td>
+            <td class="text-end"><?php echo esc_entities($s['humidity']['avg'] ?? '-') ?> / <?php echo esc_entities($s['humidity']['latest'] ?? '-') ?></td>
+            <td class="text-end"><?php echo esc_entities($s['visitors']['avg'] ?? '-') ?> / <?php echo esc_entities($s['visitors']['max'] ?? '-') ?></td>
           </tr>
         <?php endforeach ?>
         </tbody>

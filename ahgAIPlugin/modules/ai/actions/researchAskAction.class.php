@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 require_once dirname(__FILE__).'/../../../lib/Services/ResearchCopilotService.php';
 
 /**
- * POST /ai/research/ask {session_id?, message} — ask within a session.
+ * POST /ai/research/ask {session_id?, message} - ask within a session.
  * Creates a session on the fly when session_id is absent. Returns JSON.
  */
 class aiResearchAskAction extends AhgController

@@ -1,4 +1,4 @@
-/* #147 — 2D image AR: WebXR hit-test placement of a flat textured plane.
+/* #147 - 2D image AR: WebXR hit-test placement of a flat textured plane.
  * Uses three.js core only (no addons) to stay CSP/CDN-light. */
 import * as THREE from 'three';
 

@@ -4,8 +4,8 @@ use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * GET /api/v2/audit — Browse audit log with filters
- * NOTE: old_values/new_values excluded by default (PII) — add ?include_values=true with audit:admin scope
+ * GET /api/v2/audit - Browse audit log with filters
+ * NOTE: old_values/new_values excluded by default (PII) - add ?include_values=true with audit:admin scope
  */
 class apiv2AuditBrowseAction extends AhgApiController
 {

@@ -57,7 +57,7 @@ $posterUrl = $model->poster_image ? "{$baseUrl}/uploads/{$model->poster_image}" 
 <?php endif ?>
 
 <?php
-// Capture / provenance / rights metadata panel — shows only populated fields.
+// Capture / provenance / rights metadata panel - shows only populated fields.
 $dims = array_filter([$model->real_width ?? null, $model->real_height ?? null, $model->real_depth ?? null], fn ($v) => $v !== null && $v !== '');
 $metaRows = [
     'Dimensions'      => $dims ? (implode(' × ', array_map(fn ($v) => rtrim(rtrim((string) $v, '0'), '.'), [$model->real_width, $model->real_height, $model->real_depth])) . ' ' . esc_entities((string) ($model->dimension_unit ?? ''))) : '',
@@ -75,7 +75,7 @@ $metaRows = [
     'Accuracy (mm)'   => esc_entities((string) ($model->accuracy_mm ?? '')),
     'Processing'      => esc_entities((string) ($model->processing_software ?? '')),
     'Author'          => esc_entities((string) ($model->model_author ?? '')),
-    'Licence'         => esc_entities(trim(((string) ($model->model_license ?? '')) . ($model->model_license_holder ? ' — ' . $model->model_license_holder : ''))),
+    'Licence'         => esc_entities(trim(((string) ($model->model_license ?? '')) . ($model->model_license_holder ? ' - ' . $model->model_license_holder : ''))),
     'Attribution'     => esc_entities((string) ($model->attribution ?? '')),
 ];
 $metaRows = array_filter($metaRows, fn ($v) => $v !== '' && $v !== null);

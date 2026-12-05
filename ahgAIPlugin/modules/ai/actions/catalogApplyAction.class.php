@@ -6,7 +6,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once dirname(__FILE__).'/../../../lib/Services/CatalogerService.php';
 
 /**
- * POST /ai/catalog/:id/apply — apply the archivist-selected draft fields to the record.
+ * POST /ai/catalog/:id/apply - apply the archivist-selected draft fields to the record.
  */
 class aiCatalogApplyAction extends AhgController
 {
@@ -16,7 +16,7 @@ class aiCatalogApplyAction extends AhgController
             $this->redirect('user/login');
             return sfView::NONE;
         }
-        // Cataloguing writes to the record — require edit credential.
+        // Cataloguing writes to the record - require edit credential.
         if (!$this->getUser()->hasCredential('editor') && !$this->getUser()->hasCredential('administrator')) {
             $this->forward404('Editor access required');
         }

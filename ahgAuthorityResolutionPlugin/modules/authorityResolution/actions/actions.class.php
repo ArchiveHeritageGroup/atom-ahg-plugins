@@ -26,7 +26,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 class authorityResolutionActions extends sfActions
 {
     // =========================================================================
-    // SERVICE LOADERS (explicit require_once — SF1.4 + AHG plugin convention)
+    // SERVICE LOADERS (explicit require_once - SF1.4 + AHG plugin convention)
     // =========================================================================
 
     protected function decisionRecorder(): \AtomFramework\Services\AuthorityResolution\DecisionRecorder
@@ -136,7 +136,7 @@ class authorityResolutionActions extends sfActions
     }
 
     // =========================================================================
-    // ACL — reuse AtoM's user credential check (matches ahgAuthorityPlugin)
+    // ACL - reuse AtoM's user credential check (matches ahgAuthorityPlugin)
     // =========================================================================
 
     protected function requireAuth(): int
@@ -166,7 +166,7 @@ class authorityResolutionActions extends sfActions
     }
 
     // =========================================================================
-    // INDEX — pending queue
+    // INDEX - pending queue
     // =========================================================================
 
     public function executeIndex(sfWebRequest $request)
@@ -255,7 +255,7 @@ class authorityResolutionActions extends sfActions
     }
 
     // =========================================================================
-    // REVIEW — three-region screen for one mention
+    // REVIEW - three-region screen for one mention
     // =========================================================================
 
     public function executeReview(sfWebRequest $request)
@@ -270,7 +270,7 @@ class authorityResolutionActions extends sfActions
 
         $this->mention = $mention;
 
-        // Task 12: current assignment — powers the Assign modal's "currently
+        // Task 12: current assignment - powers the Assign modal's "currently
         // assigned to" banner and pre-selects the archivist in the picker.
         $this->assignment = DB::table('ahg_mention as m')
             ->leftJoin('user as u', 'u.id', '=', 'm.assigned_to_user_id')
@@ -288,7 +288,7 @@ class authorityResolutionActions extends sfActions
             ->where('mention_id', $mentionId)
             ->first();
 
-        // Full source-document text for the "view full document" modal — the
+        // Full source-document text for the "view full document" modal - the
         // archival scope_and_content the NER pass ran on. Prefer the 'en'
         // culture row but accept any culture that actually carries text. Lets
         // an archivist read the whole document when the context packet is
@@ -351,7 +351,7 @@ class authorityResolutionActions extends sfActions
 
         // Place coordinates for map preview (term -> term_relation -> geocoord shape varies in AtoM).
         // Best-effort: if any candidate is a term, try to pull lat/lng from term_i18n description JSON
-        // OR from object property where appropriate. Empty array if not resolvable — view degrades gracefully.
+        // OR from object property where appropriate. Empty array if not resolvable - view degrades gracefully.
         $this->place_coords = [];
         if (in_array($mention->entity_type, ['GPE', 'LOC', 'PLACE', 'ISAD_PLACE'], true)) {
             foreach ($this->candidates as $c) {
@@ -769,7 +769,7 @@ class authorityResolutionActions extends sfActions
     }
 
     // =========================================================================
-    // TASK 7 — PARK QUEUE
+    // TASK 7 - PARK QUEUE
     // =========================================================================
 
     /**
@@ -883,7 +883,7 @@ class authorityResolutionActions extends sfActions
     }
 
     // =========================================================================
-    // LOOKUP — JSON typeahead for "link different"
+    // LOOKUP - JSON typeahead for "link different"
     // =========================================================================
 
     public function executeLookup(sfWebRequest $request)
@@ -908,7 +908,7 @@ class authorityResolutionActions extends sfActions
     }
 
     // =========================================================================
-    // TASK 12 — ASSIGN / WORKFLOW
+    // TASK 12 - ASSIGN / WORKFLOW
     // =========================================================================
 
     /**
@@ -1207,7 +1207,7 @@ class authorityResolutionActions extends sfActions
      * AtoM-side place terms typically don't carry geocoords on the term row
      * itself; some installs store them on a linked information_object (place
      * homepage) or in term_i18n.description JSON. We probe a few cheap paths
-     * and accept that for many places we get back null — the UI degrades
+     * and accept that for many places we get back null - the UI degrades
      * gracefully.
      */
     private function resolvePlaceCoord(int $termId): ?array

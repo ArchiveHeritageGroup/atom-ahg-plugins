@@ -3,7 +3,7 @@
 /**
  * php symfony version:backfill [--entity=information_object,actor] [--batch=500] [--dry-run] [--user-id=N]
  *
- * Phase L — backfill v1 baselines for entities that have no version history.
+ * Phase L - backfill v1 baselines for entities that have no version history.
  * Idempotent: entities that already have any version row are skipped.
  *
  * Run after plugin install on existing corpora so the version timeline doesn't
@@ -54,7 +54,7 @@ class versionBackfillTask extends sfBaseTask
                 : ['base' => 'information_object', 'ver' => 'information_object_version', 'fk' => 'information_object_id'];
 
             $startedAt = microtime(true);
-            $this->logSection('backfill', "{$entityType} — scanning…");
+            $this->logSection('backfill', "{$entityType} - scanning…");
 
             // Find entities with NO version row at all (idempotent guard).
             $todo = \Illuminate\Database\Capsule\Manager::table($cfg['base'])
@@ -63,13 +63,13 @@ class versionBackfillTask extends sfBaseTask
                 ->pluck($cfg['base'] . '.id')
                 ->all();
             $total = count($todo);
-            $this->logSection('backfill', "{$entityType} — {$total} entity/entities to backfill");
+            $this->logSection('backfill', "{$entityType} - {$total} entity/entities to backfill");
 
             if ($total === 0) {
                 continue;
             }
             if ($dryRun) {
-                $this->logSection('backfill', '[dry-run] — no rows would be written');
+                $this->logSection('backfill', '[dry-run] - no rows would be written');
                 continue;
             }
 
@@ -99,7 +99,7 @@ class versionBackfillTask extends sfBaseTask
                 $rate = $elapsed > 0 ? round($processed / $elapsed, 1) : 0;
                 $this->logSection(
                     'backfill',
-                    sprintf('%s — batch %d/%d done · processed=%d · errors=%d · rate=%.1f/s',
+                    sprintf('%s - batch %d/%d done · processed=%d · errors=%d · rate=%.1f/s',
                         $entityType, $chunkIdx + 1, count($chunks), $processed, $errors, $rate),
                 );
             }
@@ -108,7 +108,7 @@ class versionBackfillTask extends sfBaseTask
             $rate = $elapsed > 0 ? round($processed / $elapsed, 1) : 0;
             $this->logSection(
                 'backfill',
-                sprintf('%s — DONE · processed=%d · errors=%d · total=%.1fs · rate=%.1f/s',
+                sprintf('%s - DONE · processed=%d · errors=%d · total=%.1fs · rate=%.1f/s',
                     $entityType, $processed, $errors, $elapsed, $rate),
             );
         }

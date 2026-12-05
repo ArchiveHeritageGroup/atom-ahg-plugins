@@ -7,7 +7,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once __DIR__.'/SharePointWorkDir.php';
 
 /**
- * PostIngestHookService — runs after ingest:commit to close GCIS RFB-001
+ * PostIngestHookService - runs after ingest:commit to close GCIS RFB-001
  * compliance gaps 1, 2, 4, 5:
  *
  *   1. PII pre-scan (clause 4.1.1.14.c)
@@ -18,7 +18,7 @@ require_once __DIR__.'/SharePointWorkDir.php';
  * Plus gap 3: write the sp_* cross-reference columns onto each new IO so the
  * link back to the active SharePoint item survives outside the sidecar.
  *
- * Inputs come from ingest_file.sidecar_json — the SP auto-ingest path writes
+ * Inputs come from ingest_file.sidecar_json - the SP auto-ingest path writes
  * sp_item_id / sp_drive_id / sp_etag / sp_retention_label / sp_web_url there.
  *
  * LOCAL ONLY per SP NO-PUSH policy. Lives in atom-ahg-plugins/ahgSharePointPlugin/
@@ -93,7 +93,7 @@ class PostIngestHookService
     }
 
     /**
-     * Gap 3 — write sp_item_id / sp_drive_id / sp_etag / sp_retention_label /
+     * Gap 3 - write sp_item_id / sp_drive_id / sp_etag / sp_retention_label /
      * sp_web_url onto information_object so the cross-reference is queryable
      * and surfaces on the IO show page (via a small partial).
      */
@@ -116,7 +116,7 @@ class PostIngestHookService
     }
 
     /**
-     * Gap 5 — write a v1 baseline via VersionWriter if version control is
+     * Gap 5 - write a v1 baseline via VersionWriter if version control is
      * installed and this IO has no version row yet.
      */
     private function writeV1Baseline(int $atomId): bool
@@ -146,7 +146,7 @@ class PostIngestHookService
     }
 
     /**
-     * Gap 2 — map M365 retention label → MISS security_classification level
+     * Gap 2 - map M365 retention label → MISS security_classification level
      * via ahg_settings:sharepoint.label_classification_map (JSON).
      */
     private function applyClassificationFromLabel(int $atomId, ?string $label): bool
@@ -191,7 +191,7 @@ class PostIngestHookService
      */
     private function defaultLabelMap(): array
     {
-        // Look up classification IDs by code (idempotent — only emits a mapping
+        // Look up classification IDs by code (idempotent - only emits a mapping
         // when the target classification row actually exists in the DB).
         $rows = DB::table('security_classification')->select('id', 'code')->get();
         $byCode = [];
@@ -213,7 +213,7 @@ class PostIngestHookService
     }
 
     /**
-     * Gap 4 — generate an OAIS AIP package (objects + metadata + manifest).
+     * Gap 4 - generate an OAIS AIP package (objects + metadata + manifest).
      */
     private function generateAip(int $atomId, ?object $session): bool
     {
@@ -306,7 +306,7 @@ class PostIngestHookService
     }
 
     /**
-     * Gap 1 — invoke ahgPrivacyPlugin's PII scan on this IO.
+     * Gap 1 - invoke ahgPrivacyPlugin's PII scan on this IO.
      * Best-effort: if the plugin isn't installed OR the symfony task fails,
      * we don't block the ingest.
      */

@@ -3,13 +3,13 @@
 namespace AhgApi\Services;
 
 /**
- * OpenApiGenerator — emits an OpenAPI 3.1 document for the apiv2 REST API (#129).
+ * OpenApiGenerator - emits an OpenAPI 3.1 document for the apiv2 REST API (#129).
  *
  * The apiv2 routes are registered programmatically in
  * ahgAPIPluginConfiguration::initialize() as
  *   $apiv2->VERB('name', '/api/v2/...', 'action', [constraints]);
  * so this generator parses those declarations (the single source of truth) and
- * builds paths/operations/parameters/security from them — no hand-maintained
+ * builds paths/operations/parameters/security from them - no hand-maintained
  * duplicate. Response bodies use the API's standard success/error envelopes.
  *
  * @package ahgAPIPlugin
@@ -31,11 +31,11 @@ class OpenApiGenerator
             'info' => [
                 'title' => 'AtoM Heratio API',
                 'version' => '2.0',
-                'description' => 'REST API (v2) for AtoM Heratio — archival descriptions, authorities, '
+                'description' => 'REST API (v2) for AtoM Heratio - archival descriptions, authorities, '
                     . 'repositories, taxonomies, conditions, heritage assets, valuations, privacy (DSAR/breach), '
                     . 'events/audit, search, batch, sync and webhooks. Responses use a `{success, data}` envelope; '
                     . 'errors use `{success:false, error, message}`. Authenticate with an API key.',
-                'license' => ['name' => 'Proprietary — The Archive and Heritage Group (Pty) Ltd'],
+                'license' => ['name' => 'Proprietary - The Archive and Heritage Group (Pty) Ltd'],
             ],
             'servers' => [['url' => '/', 'description' => 'This instance']],
             'security' => [['apiKey' => []], ['bearer' => []]],
@@ -63,7 +63,7 @@ class OpenApiGenerator
                         'required' => ['success', 'data'],
                         'properties' => [
                             'success' => ['type' => 'boolean', 'const' => true],
-                            'data' => ['description' => 'Endpoint payload (object, array, or scalar — shape varies by endpoint)'],
+                            'data' => ['description' => 'Endpoint payload (object, array, or scalar - shape varies by endpoint)'],
                         ],
                     ],
                     'ErrorEnvelope' => [
@@ -174,7 +174,7 @@ class OpenApiGenerator
         if ($verb !== 'any') {
             return [$verb];
         }
-        // 'any' routes are the update/delete handlers — infer from the action name.
+        // 'any' routes are the update/delete handlers - infer from the action name.
         if (str_contains($action, 'Update')) {
             return ['put', 'patch'];
         }
@@ -234,7 +234,7 @@ class OpenApiGenerator
         $re = '/\$apiv2->(get|post|put|patch|delete|any)\(\s*'
             . "'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'"
             // Constraints array may contain ']' (e.g. '[a-z0-9_-]+'); greedy to the
-            // last ']' on the (single) line — the route regex has no /s flag.
+            // last ']' on the (single) line - the route regex has no /s flag.
             . '(?:\s*,\s*(\[.*\]))?\s*\)/';
         if (preg_match_all($re, $src, $m, PREG_SET_ORDER)) {
             foreach ($m as $row) {

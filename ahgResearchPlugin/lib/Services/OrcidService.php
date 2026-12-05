@@ -813,7 +813,7 @@ XML;
     }
 
     // ========================================================================
-    // Per-researcher OAuth credentials (self-service — Heratio #102 parity)
+    // Per-researcher OAuth credentials (self-service - Heratio #102 parity)
     // ========================================================================
 
     /**
@@ -867,7 +867,7 @@ XML;
             'updated_at'   => $now,
             'created_at'   => $now,
         ];
-        // Only (re)write the secret when one was supplied — a blank secret on
+        // Only (re)write the secret when one was supplied - a blank secret on
         // edit preserves the stored value.
         if ($clientSecret !== '') {
             $values['client_secret_encrypted'] = $this->encryptToken(trim($clientSecret));
@@ -955,7 +955,7 @@ XML;
     }
 
     // ========================================================================
-    // Tokenless public-record read (pub.orcid.org) — Fetch / Pull profile
+    // Tokenless public-record read (pub.orcid.org) - Fetch / Pull profile
     // ========================================================================
 
     /** Extract a bare ORCID iD (####-####-####-###X) from a raw string / URL. */
@@ -1071,7 +1071,7 @@ XML;
                 DB::table('research_researcher')->where('id', $researcherId)->update($update);
             } catch (\Throwable $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // best-effort — leave existing data intact on failure
+                // best-effort - leave existing data intact on failure
             }
         }
 

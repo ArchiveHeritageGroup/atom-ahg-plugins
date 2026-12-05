@@ -112,7 +112,7 @@ $entityTypeVal = $session->entity_type ?? 'description';
                     <div class="mb-3">
                         <label for="repository_id" class="form-label"><?php echo __('Repository') ?></label>
                         <select class="form-select" id="repository_id" name="repository_id">
-                            <option value=""><?php echo __('— Select repository —') ?></option>
+                            <option value=""><?php echo __('- Select repository -') ?></option>
                             <?php foreach ($repositories as $repo): ?>
                                 <option value="<?php echo $repo->id ?>"
                                     <?php echo ($session->repository_id ?? '') == $repo->id ? 'selected' : '' ?>>
@@ -251,7 +251,7 @@ $entityTypeVal = $session->entity_type ?? 'description';
                 </div>
                 <div class="card-body">
                     <select class="form-select" name="security_classification_id">
-                        <option value=""><?php echo __('— None —') ?></option>
+                        <option value=""><?php echo __('- None -') ?></option>
                         <?php foreach ($classifications as $cl): ?>
                             <option value="<?php echo $cl->id ?>"
                                 <?php echo ($session->security_classification_id ?? '') == $cl->id ? 'selected' : '' ?>>

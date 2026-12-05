@@ -4,7 +4,7 @@ require_once sfConfig::get('sf_plugins_dir').'/ahgDisplayPlugin/lib/TreeviewVisi
 
 use AtomFramework\Http\Controllers\AhgController;
 /**
- * Treeview data action — returns JSON for sidebar and full-width treeview.
+ * Treeview data action - returns JSON for sidebar and full-width treeview.
  * Replaces base AtoM InformationObjectTreeViewAction.
  *
  * Three modes:

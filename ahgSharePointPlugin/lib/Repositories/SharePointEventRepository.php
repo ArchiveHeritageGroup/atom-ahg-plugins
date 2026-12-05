@@ -5,7 +5,7 @@ namespace AtomExtensions\SharePoint\Repositories;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SharePointEventRepository — CRUD + idempotency for sharepoint_event rows.
+ * SharePointEventRepository - CRUD + idempotency for sharepoint_event rows.
  *
  * Idempotency strategy (plan §6.3 step 2):
  *   Reject duplicate (drive_id, sp_item_id, sp_etag) where status='completed'.

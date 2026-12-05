@@ -57,7 +57,7 @@ class ahgAuthorityPluginConfiguration extends sfPluginConfiguration
     public function addRoutes(sfEvent $event)
     {
         // =====================================================================
-        // AUTHORITY MODULE — Dashboard, Identifiers, Completeness, Graph,
+        // AUTHORITY MODULE - Dashboard, Identifiers, Completeness, Graph,
         //                    Occupations, Functions, Merge/Split, Config, Contact
         // =====================================================================
         $r = new \AtomFramework\Routing\RouteLoader('authority');

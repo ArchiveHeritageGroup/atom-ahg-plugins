@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Portable Export actions — Admin UI for generating self-contained
+ * Portable Export actions - Admin UI for generating self-contained
  * catalogue viewers for CD/USB/ZIP distribution.
  */
 class portableExportActions extends sfActions
@@ -90,14 +90,14 @@ class portableExportActions extends sfActions
         $includeMasters = $request->getParameter('include_masters', '0');
 
         // Export destination:
-        //   'zip'    — downloadable ZIP (default)
-        //   'local'  — unzipped tree written into a folder/drive the operator picks
+        //   'zip'    - downloadable ZIP (default)
+        //   'local'  - unzipped tree written into a folder/drive the operator picks
         //              on their OWN PC/laptop, via the browser File System Access
         //              API. Server-side this is identical to 'zip' (it builds the
         //              staging tree AND a ZIP so unsupported browsers fall back to a
         //              download); the client pulls the tree from api/manifest+api/file.
-        //   'folder' — uncompressed dump straight to a SERVER directory / mounted
-        //              drive — for collections too large for a ZIP.
+        //   'folder' - uncompressed dump straight to a SERVER directory / mounted
+        //              drive - for collections too large for a ZIP.
         // Admin-only surface; a server 'folder' path is validated as writable.
         $destination = in_array($request->getParameter('destination', 'zip'), ['zip', 'local', 'folder'], true)
             ? $request->getParameter('destination', 'zip') : 'zip';
@@ -246,7 +246,7 @@ class portableExportActions extends sfActions
             $this->forward404('Export not found or not ready');
         }
 
-        // Folder-destination exports are an uncompressed directory on a drive —
+        // Folder-destination exports are an uncompressed directory on a drive -
         // there is nothing to download; point the operator at the path instead.
         if (($export->destination ?? 'zip') === 'folder') {
             $this->getUser()->setFlash('info', 'This export was written to a folder on the server: ' . $export->output_path);
@@ -399,7 +399,7 @@ class portableExportActions extends sfActions
     /**
      * Resolve an export's server-side staging directory, but ONLY when it lives
      * under the plugin's exports base (downloads/portable-exports). Server 'folder'
-     * exports write to an arbitrary operator path and MUST NOT be reachable here —
+     * exports write to an arbitrary operator path and MUST NOT be reachable here -
      * they resolve outside the base and return null. Returns a realpath or null.
      */
     protected function localStagingDir(int $exportId): ?string
@@ -740,7 +740,7 @@ class portableExportActions extends sfActions
             } elseif (is_dir($serverPath)) {
                 $archiveDir = $serverPath;
             } else {
-                return $this->jsonResponse(['error' => 'Invalid path — provide a ZIP file or directory'], 400);
+                return $this->jsonResponse(['error' => 'Invalid path - provide a ZIP file or directory'], 400);
             }
         } else {
             // Handle uploaded file
@@ -949,7 +949,7 @@ class portableExportActions extends sfActions
      */
     protected function launchImportBackground(int $importId): void
     {
-        // nohup launch (not QueueService) — the ahg_queue_job queue has no worker
+        // nohup launch (not QueueService) - the ahg_queue_job queue has no worker
         // draining it on these instances, so a dispatched import would hang
         // 'pending'. nohup runs it immediately and needs no worker.
         $atomRoot = sfConfig::get('sf_root_dir');
@@ -1009,7 +1009,7 @@ class portableExportActions extends sfActions
      */
     protected function launchBackground(int $exportId): void
     {
-        // Launch via nohup — a detached CLI run that processes the job
+        // Launch via nohup - a detached CLI run that processes the job
         // immediately and streams progress. We deliberately do NOT use
         // QueueService here: on these instances the ahg_queue_job queue has no
         // worker draining it, so a dispatched export would sit 'pending' forever

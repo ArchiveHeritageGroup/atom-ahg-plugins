@@ -224,7 +224,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="56">
-        <source>supports files up to 2 GB — chunked upload with resume</source>
+        <source>supports files up to 2 GB - chunked upload with resume</source>
         <target></target>
       </trans-unit>
       <trans-unit id="57">

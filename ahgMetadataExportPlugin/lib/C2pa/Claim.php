@@ -7,7 +7,7 @@ namespace AhgMetadataExport\C2pa;
 use InvalidArgumentException;
 
 /**
- * The C2PA "claim" — the one structure inside a manifest that gets signed.
+ * The C2PA "claim" - the one structure inside a manifest that gets signed.
  * References every assertion by URI + content hash, pins the asset hash, and
  * declares generator/title/format. Ported from Heratio ahg-c2pa.
  *

@@ -50,7 +50,7 @@ $filterStatus = $sf_data->getRaw('filterStatus');
                   <td><?php echo $e->consecutive_failures; ?></td>
                   <td><?php echo $e->first_failure_at; ?></td>
                   <td><?php echo $e->last_failure_at; ?></td>
-                  <td><?php echo htmlspecialchars($e->last_error_detail ?? '—'); ?></td>
+                  <td><?php echo htmlspecialchars($e->last_error_detail ?? '-'); ?></td>
                 </tr>
               <?php endforeach; ?>
             <?php endif; ?>

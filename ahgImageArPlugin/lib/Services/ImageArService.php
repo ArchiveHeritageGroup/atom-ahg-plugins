@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ImageArService (#147) — resolve the best display image for a digital object.
+ * ImageArService (#147) - resolve the best display image for a digital object.
  *
  * Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
  * Licensed under the GNU Affero General Public License v3.0 or later.

@@ -107,7 +107,7 @@ class authorityDedupActions extends sfActions
     {
         $this->requireEditor();
 
-        // Mark a pair as dismissed (false positive) — store in merge table as rejected
+        // Mark a pair as dismissed (false positive) - store in merge table as rejected
         $pairId = (int) $request->getParameter('id');
         $merge = $this->mergeService()->getMerge($pairId);
 

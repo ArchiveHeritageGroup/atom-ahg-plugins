@@ -39,8 +39,8 @@
                   <td><code><?php echo $s->algorithm; ?></code></td>
                   <td><?php echo $s->batch_size ?: 'All'; ?></td>
                   <td><span class="badge <?php echo $s->is_enabled ? 'bg-success' : 'bg-secondary'; ?>"><?php echo $s->is_enabled ? __('Enabled') : __('Disabled'); ?></span></td>
-                  <td><?php echo $s->last_run_at ?? '—'; ?></td>
-                  <td><?php echo $s->next_run_at ?? '—'; ?></td>
+                  <td><?php echo $s->last_run_at ?? '-'; ?></td>
+                  <td><?php echo $s->next_run_at ?? '-'; ?></td>
                   <td><?php echo $s->total_runs; ?></td>
                   <td>
                     <div class="btn-group btn-group-sm" role="group">

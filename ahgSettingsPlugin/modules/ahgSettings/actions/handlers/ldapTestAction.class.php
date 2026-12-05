@@ -7,7 +7,7 @@ use AtomFramework\Http\Controllers\AhgController;
  * Test LDAP Connection (#29).
  *
  * Connectivity/bind probe against the saved LDAP settings. Supplying a test
- * user also attempts an authenticated bind. Read-only — no settings or auth
+ * user also attempts an authenticated bind. Read-only - no settings or auth
  * state are changed. Result is surfaced via a flash message on the LDAP
  * settings page (CSP-safe; no inline JS).
  */
@@ -70,7 +70,7 @@ class AhgSettingsLdapTestAction extends AhgController
             if (@ldap_bind($conn)) {
                 $this->getUser()->setFlash('notice', sprintf('LDAP connectivity OK: reached %s:%d (anonymous bind). Supply a test user to verify authentication.', $host, $port));
             } else {
-                $this->getUser()->setFlash('notice', sprintf('LDAP reachable at %s:%d, but anonymous bind was refused (%s) — normal for many directories. Supply a test user to verify authentication.', $host, $port, ldap_error($conn)));
+                $this->getUser()->setFlash('notice', sprintf('LDAP reachable at %s:%d, but anonymous bind was refused (%s) - normal for many directories. Supply a test user to verify authentication.', $host, $port, ldap_error($conn)));
             }
         }
 

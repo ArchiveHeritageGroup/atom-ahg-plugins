@@ -3705,7 +3705,7 @@ INSERT IGNORE INTO `ahg_dropdown` (`taxonomy`, `taxonomy_label`, `code`, `label`
 -- PART B: Workflow V2.0 dropdown seeds
 -- ============================================================
 
--- workflow_history_action (NEW — extends workflow_action with event types)
+-- workflow_history_action (NEW - extends workflow_action with event types)
 INSERT IGNORE INTO `ahg_dropdown` (`taxonomy`, `taxonomy_label`, `code`, `label`, `color`, `icon`, `sort_order`, `taxonomy_section`) VALUES
 -- Existing actions (from ahg_workflow_history ENUM)
 ('workflow_history_action', 'Workflow History Action', 'started', 'Started', '#17a2b8', 'fa-play', 10, 'reporting_workflow'),
@@ -3762,7 +3762,7 @@ INSERT IGNORE INTO `ahg_dropdown` (`taxonomy`, `taxonomy_label`, `code`, `label`
 ('workflow_notification_type', 'Workflow Notification Type', 'sla_breached', 'SLA Breached', 'fa-exclamation-circle', 110, 'reporting_workflow'),
 ('workflow_notification_type', 'Workflow Notification Type', 'bulk_complete', 'Bulk Operation Complete', 'fa-tasks', 120, 'reporting_workflow');
 
--- workflow_escalation_action (NEW — for SLA policy)
+-- workflow_escalation_action (NEW - for SLA policy)
 INSERT IGNORE INTO `ahg_dropdown` (`taxonomy`, `taxonomy_label`, `code`, `label`, `sort_order`, `taxonomy_section`) VALUES
 ('workflow_escalation_action', 'Workflow Escalation Action', 'notify_lead', 'Notify Team Lead', 10, 'reporting_workflow'),
 ('workflow_escalation_action', 'Workflow Escalation Action', 'notify_admin', 'Notify Administrator', 20, 'reporting_workflow'),

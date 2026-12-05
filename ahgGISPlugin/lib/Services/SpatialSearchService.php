@@ -24,7 +24,7 @@ class SpatialSearchService
     private const EARTH_RADIUS_KM = 6371.0;
 
     /**
-     * Bounding box search — find records within a lat/lng rectangle.
+     * Bounding box search - find records within a lat/lng rectangle.
      *
      * @param float $latMin Southern boundary
      * @param float $latMax Northern boundary
@@ -71,7 +71,7 @@ class SpatialSearchService
     }
 
     /**
-     * Radius search — find records within N km of a centre point.
+     * Radius search - find records within N km of a centre point.
      * Uses the Haversine formula.
      *
      * @param float $lat    Centre latitude
@@ -281,7 +281,7 @@ class SpatialSearchService
 
     private function bboxIptc(float $latMin, float $latMax, float $lngMin, float $lngMax, int $limit): array
     {
-        // dam_iptc_metadata.object_id is the information_object id directly —
+        // dam_iptc_metadata.object_id is the information_object id directly -
         // there is no digital_object_id column, so join straight to the IO.
         $rows = DB::table('dam_iptc_metadata as dim')
             ->leftJoin('information_object_i18n as ioi', function ($j) {

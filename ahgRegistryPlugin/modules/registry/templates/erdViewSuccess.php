@@ -1,6 +1,6 @@
 <?php decorate_with(sfConfig::get('sf_plugins_dir').'/ahgRegistryPlugin/modules/registry/templates/layout_registry'); ?>
 
-<?php slot('title'); ?><?php echo sfOutputEscaper::unescape($erd->display_name); ?> — <?php echo __('Schema & ERD'); ?><?php end_slot(); ?>
+<?php slot('title'); ?><?php echo sfOutputEscaper::unescape($erd->display_name); ?> - <?php echo __('Schema & ERD'); ?><?php end_slot(); ?>
 
 <?php slot('content'); ?>
 

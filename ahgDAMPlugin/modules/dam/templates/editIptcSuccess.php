@@ -792,9 +792,9 @@
                placeholder="<?php echo __('Filter tags…'); ?>" autocomplete="off">
       </div>
       <?php if (!empty($fullEmbeddedGated)): ?>
-        <div class="alert alert-warning mb-0 rounded-0 small"><i class="fas fa-map-marker-alt me-1"></i><?php echo __('Location (GPS) tags hidden — administrators only.'); ?></div>
+        <div class="alert alert-warning mb-0 rounded-0 small"><i class="fas fa-map-marker-alt me-1"></i><?php echo __('Location (GPS) tags hidden - administrators only.'); ?></div>
       <?php elseif (!empty($fullEmbeddedHasGps)): ?>
-        <div class="alert alert-info mb-0 rounded-0 small"><i class="fas fa-map-marker-alt me-1"></i><?php echo __('Contains GPS/location data — hidden from public display.'); ?></div>
+        <div class="alert alert-info mb-0 rounded-0 small"><i class="fas fa-map-marker-alt me-1"></i><?php echo __('Contains GPS/location data - hidden from public display.'); ?></div>
       <?php endif ?>
       <div class="card-body p-0" id="ahgFullMetaBody">
         <?php foreach ($fullEmbedded as $group => $tags): ?>

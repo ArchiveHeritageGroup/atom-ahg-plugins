@@ -86,7 +86,7 @@ class JobsService
             case 'completed':
                 $query->where('job.status_id', self::STATUS_COMPLETED);
                 break;
-            // 'all' — no filter
+            // 'all' - no filter
         }
 
         // Get total before pagination

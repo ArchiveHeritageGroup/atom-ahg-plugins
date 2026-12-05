@@ -158,7 +158,7 @@ class AccessionCrudService
                 }
             } catch (\Exception $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // V2 tables may not be installed yet — graceful degradation
+                // V2 tables may not be installed yet - graceful degradation
             }
 
             return $id;

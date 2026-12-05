@@ -61,7 +61,7 @@
                     <span class="badge bg-warning text-dark">Warning</span>
                   <?php endif; ?>
                 </td>
-                <td><?php echo htmlspecialchars($rule->field_name ?? '—'); ?></td>
+                <td><?php echo htmlspecialchars($rule->field_name ?? '-'); ?></td>
                 <td>
                   <?php
                     $scope = [];

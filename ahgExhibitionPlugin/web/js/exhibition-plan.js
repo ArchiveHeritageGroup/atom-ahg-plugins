@@ -1,5 +1,5 @@
 /*
- * Exhibition Space — Building PLAN editor (Konva.js 2D blueprint).
+ * Exhibition Space - Building PLAN editor (Konva.js 2D blueprint).
  * Faithful port of Heratio plan.blade.php inline script (heratio#1143/#1169/#1171/#1172).
  *
  * Boot data + URL map come from window.AHG_PLAN_BOOT (set in planSuccess.php) instead of
@@ -903,7 +903,7 @@
     });
   })();
 
-  // Add a new room WITHOUT rescaling — existing rooms + blueprint stay aligned.
+  // Add a new room WITHOUT rescaling - existing rooms + blueprint stay aligned.
   (function () {
     var b = document.getElementById('addRoomBtn'); if (!b) return;
     b.addEventListener('click', function () {

@@ -575,7 +575,7 @@ class iiifActions extends AhgController
             }
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Auth check failure is non-fatal — treat as public
+            // Auth check failure is non-fatal - treat as public
         }
 
         // Set CORS header: restricted for protected, open for public
@@ -744,7 +744,7 @@ class iiifActions extends AhgController
         $db = \Illuminate\Database\Capsule\Manager::class;
         $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
 
-        // Look up the object — try as information_object.id first, then digital_object.id
+        // Look up the object - try as information_object.id first, then digital_object.id
         $result = $db::table('information_object as io')
             ->leftJoin('information_object_i18n as i18n', function ($join) use ($culture) {
                 $join->on('io.id', '=', 'i18n.id')
@@ -963,7 +963,7 @@ class iiifActions extends AhgController
             return $this->executeAnnotationsUpdate($request);
         }
 
-        // GET — return single annotation
+        // GET - return single annotation
         $this->response->setContentType('application/json');
         $this->response->setHttpHeader('Access-Control-Allow-Origin', '*');
         $annotationId = $request->getParameter('id');
@@ -1225,7 +1225,7 @@ class iiifActions extends AhgController
     /**
      * GET /iiif/v3/manifest/:slug/search?q=<term>
      *
-     * IIIF Content Search 2.0 — mirrors IiifContentSearchService from heratio.
+     * IIIF Content Search 2.0 - mirrors IiifContentSearchService from heratio.
      * Searches OCR text stored in iiif_ocr_text for the matching object.
      * Returns a W3C AnnotationPage with highlighted matches.
      *
@@ -1255,7 +1255,7 @@ class iiifActions extends AhgController
     /**
      * GET /iiif/v3/manifest/:slug/autocomplete?q=<prefix>
      *
-     * IIIF Content Search 2.0 autocomplete — returns terms from stored OCR
+     * IIIF Content Search 2.0 autocomplete - returns terms from stored OCR
      * block text that prefix-match the supplied query.
      *
      * @see https://iiif.io/api/search/2.0/
@@ -1281,7 +1281,7 @@ class iiifActions extends AhgController
     }
 
     /**
-     * Shared content search logic — identical to IiifContentSearchService::search().
+     * Shared content search logic - identical to IiifContentSearchService::search().
      */
     private function runContentSearch(string $slug, string $query, ?string $motivation): array
     {
@@ -1421,7 +1421,7 @@ class iiifActions extends AhgController
     }
 
     /**
-     * Shared autocomplete logic — mirrors IiifContentSearchService::autocomplete().
+     * Shared autocomplete logic - mirrors IiifContentSearchService::autocomplete().
      */
     private function runAutocomplete(string $slug, string $query): array
     {
@@ -1544,7 +1544,7 @@ class iiifActions extends AhgController
         return new \AhgIiif\Services\IiifDiscoveryService();
     }
 
-    /** GET /iiif/activity — Change Discovery OrderedCollection. */
+    /** GET /iiif/activity - Change Discovery OrderedCollection. */
     public function executeActivity($request)
     {
         $body = json_encode($this->discoveryService()->collection(), JSON_UNESCAPED_SLASHES);
@@ -1554,7 +1554,7 @@ class iiifActions extends AhgController
         return $this->renderText($body);
     }
 
-    /** GET /iiif/activity/page/:n — one OrderedCollectionPage. */
+    /** GET /iiif/activity/page/:n - one OrderedCollectionPage. */
     public function executeActivityPage($request)
     {
         $body = json_encode($this->discoveryService()->page((int) $request->getParameter('n')), JSON_UNESCAPED_SLASHES);
@@ -1564,7 +1564,7 @@ class iiifActions extends AhgController
         return $this->renderText($body);
     }
 
-    /** GET /iiif/ocr/object/:id(.:format) — export stored OCR (txt|json|alto). */
+    /** GET /iiif/ocr/object/:id(.:format) - export stored OCR (txt|json|alto). */
     public function executeOcrExport($request)
     {
         $svc = $this->discoveryService();
@@ -1605,7 +1605,7 @@ class iiifActions extends AhgController
     }
 
     // =====================================================================
-    // IIIF AI Extract (#220) — region-scoped VLM extraction over canvases.
+    // IIIF AI Extract (#220) - region-scoped VLM extraction over canvases.
     // The two JSON endpoints below double as the MCP-tool surface
     // (iiif_manifest_canvases, iiif_region_extract). AI routes via the gateway.
     // =====================================================================
@@ -1617,7 +1617,7 @@ class iiifActions extends AhgController
         return new \AhgIiif\Services\IiifAiExtractService();
     }
 
-    /** GET /iiif/ai/canvases/object/:id — list canvases (index, cantaloupe id, dims). */
+    /** GET /iiif/ai/canvases/object/:id - list canvases (index, cantaloupe id, dims). */
     public function executeAiCanvases($request)
     {
         $this->getResponse()->setContentType('application/json');
@@ -1651,7 +1651,7 @@ class iiifActions extends AhgController
     }
 
     /**
-     * POST /iiif/ai/extract — run a VLM extraction task on a canvas region.
+     * POST /iiif/ai/extract - run a VLM extraction task on a canvas region.
      * Body (JSON): {object_id, canvas_index?, region?, task}
      */
     public function executeAiExtract($request)
@@ -1698,7 +1698,7 @@ class iiifActions extends AhgController
         return $this->renderText(json_encode($result, JSON_UNESCAPED_SLASHES));
     }
 
-    /** GET /iiif/ai/extract/object/:id — stored extractions for an object. */
+    /** GET /iiif/ai/extract/object/:id - stored extractions for an object. */
     public function executeAiExtractList($request)
     {
         $this->getResponse()->setContentType('application/json');
@@ -1731,7 +1731,7 @@ class iiifActions extends AhgController
         ], JSON_UNESCAPED_SLASHES));
     }
 
-    /** GET /iiif/ai/mcp — tiny-iiif style MCP tool manifest for the extract endpoints. */
+    /** GET /iiif/ai/mcp - tiny-iiif style MCP tool manifest for the extract endpoints. */
     public function executeAiMcp($request)
     {
         $this->getResponse()->setContentType('application/json');
@@ -1751,7 +1751,7 @@ class iiifActions extends AhgController
         ));
     }
 
-    /** GET /iiif/ai/extract/review/object/:id — admin review + approve/reject UI. */
+    /** GET /iiif/ai/extract/review/object/:id - admin review + approve/reject UI. */
     public function executeAiExtractReview($request)
     {
         if (!$this->getUser()->isAuthenticated() || !$this->getUser()->isAdministrator()) {
@@ -1791,7 +1791,7 @@ class iiifActions extends AhgController
         $this->objectSlug = $obj->slug ?? null;
     }
 
-    /** POST /iiif/ai/extract/approve — write extraction to an IO field (admin). */
+    /** POST /iiif/ai/extract/approve - write extraction to an IO field (admin). */
     public function executeAiExtractApprove($request)
     {
         $this->getResponse()->setContentType('application/json');
@@ -1829,7 +1829,7 @@ class iiifActions extends AhgController
         return $this->renderText(json_encode($result, JSON_UNESCAPED_SLASHES));
     }
 
-    /** POST /iiif/ai/extract/reject — mark extraction rejected (admin). */
+    /** POST /iiif/ai/extract/reject - mark extraction rejected (admin). */
     public function executeAiExtractReject($request)
     {
         $this->getResponse()->setContentType('application/json');

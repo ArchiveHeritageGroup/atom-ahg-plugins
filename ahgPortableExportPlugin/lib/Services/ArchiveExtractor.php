@@ -71,7 +71,7 @@ class ArchiveExtractor
         // Resolve scope for scoped entity types
         $scopeIds = $this->resolveScopeIds($scopeType, $scopeSlug, $repositoryId, $scopeItems);
 
-        // #1389 disclosure gate — apply to archive-mode exports too. resolveScopeIds
+        // #1389 disclosure gate - apply to archive-mode exports too. resolveScopeIds
         // returns null for scope 'all' (no filter); resolve that to a concrete id
         // list first so the gate can act, then remove records that must not enter an
         // ungated offline package (unpublished / ICIP-TK / ODRL). From here on every
@@ -762,7 +762,7 @@ class ArchiveExtractor
             'permissions' => [],
         ];
 
-        // Users — join actor_i18n for names, exclude password_hash and salt
+        // Users - join actor_i18n for names, exclude password_hash and salt
         $users = DB::table('user as u')
             ->leftJoin('actor_i18n as ai', function ($join) {
                 $join->on('u.id', '=', 'ai.id')

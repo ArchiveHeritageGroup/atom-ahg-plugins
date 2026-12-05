@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ResearchOfflinePackageService — build a self-contained, downloadable offline
+ * ResearchOfflinePackageService - build a self-contained, downloadable offline
  * research package for a researcher.
  *
  * The researcher selects which of their own Collections / Projects / Favourites
@@ -12,7 +12,7 @@
  * then "Save for sync" a researcher-sync.json. That file is uploaded back and
  * consumed by OfflineSyncService::applyQueue().
  *
- * Built synchronously in the web request — no background job / queue (so it can
+ * Built synchronously in the web request - no background job / queue (so it can
  * never hang like the ahg_queue_job export queue did).
  */
 
@@ -101,7 +101,7 @@ class ResearchOfflinePackageService
             $groups[] = ['heading' => 'Favourites folders', 'name' => (string) $folder->name, 'ids' => $ids];
         }
 
-        // Individually picked records (from the search box). No ownership concept —
+        // Individually picked records (from the search box). No ownership concept -
         // the ACL filter in filterAllowed() keeps them to records the user may see.
         $recIds = array_values(array_unique(array_filter(array_map('intval', $sources['records'] ?? []))));
         if ($recIds) {
@@ -328,13 +328,13 @@ class ResearchOfflinePackageService
 
         return <<<TXT
 ================================================================================
- Offline Research Package — {$researcher}
+ Offline Research Package - {$researcher}
 ================================================================================
 
 {$count} record(s). Runs in any web browser with NO internet or login.
 
 HOW TO USE
-  1. Unzip this folder (keep all files together — a USB stick works well).
+  1. Unzip this folder (keep all files together - a USB stick works well).
   2. Double-click  index.html . It opens in any web browser; no internet or login.
   3. The list on the left is grouped by source (your Collections / Projects /
      Favourites). Pick a record, then add Notes / Sources / Suggestions / Files
@@ -342,14 +342,14 @@ HOW TO USE
      browser automatically; the search box filters the list.
   4. When you are back online, click  "Save for sync"  to download a
      researcher-sync.json file. Your attached files are embedded inside it, so it
-     is self-contained — you can upload it from any computer.
+     is self-contained - you can upload it from any computer.
   5. In Heratio, go to  Research > Work Offline  and UPLOAD that file to bring
      your work back. Metadata suggestions are reviewed by a curator; your notes,
      sources and files are added to your research.
 
 Only records you are permitted to see are in this package. Images are thumbnails.
 
-Produced with Heratio — The Archive & Heritage Group — https://theahg.co.za
+Produced with Heratio - The Archive & Heritage Group - https://theahg.co.za
 Copyright (C) {$year} The Archive & Heritage Group. Catalogue content remains the
 property of its rights holders and originating repository.
 ================================================================================
@@ -395,7 +395,7 @@ main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 6.5rem
 (function(){
   var PKG=window.PKG||{},RECS=window.RECORDS||[],GROUPS=window.GROUPS||[],byId={},cur=null;
   var QK='hros:'+(PKG.sync_token||'x')+':';
-  document.getElementById('hdr').textContent=RECS.length+' record(s) — '+(PKG.researcher||'');
+  document.getElementById('hdr').textContent=RECS.length+' record(s) - '+(PKG.researcher||'');
   RECS.forEach(function(r){byId[r.id]=r;});
   function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c];});}
   function getA(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];}}
@@ -428,7 +428,7 @@ main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 6.5rem
     document.getElementById('detail').innerHTML='<h2>'+esc(r.title||'Untitled')+'</h2>'+(r.thumbnail?'<img src="'+esc(r.thumbnail)+'" alt="" style="max-width:220px;max-height:220px;float:right;margin:0 0 .6rem .8rem;border:1px solid #ddd;border-radius:.25rem;background:#fff;padding:.2rem">':'')+dl+(ex?'<h4>Your existing notes</h4>'+ex:'')
       +'<h4>Add offline work</h4><div class="tabs"><button data-t="n" class="on">Note</button><button data-t="s">Source ('+srcs.length+')</button><button data-t="g">Suggestion ('+sugs.length+')</button><button data-t="f">File ('+files.length+')</button></div>'
       +'<div class="pane on" data-p="n"><textarea id="cn" rows="3" placeholder="Your note">'+esc(note)+'</textarea><button class="btn" id="cnb">Save note</button></div>'
-      +'<div class="pane" data-p="s"><input id="st" placeholder="Title"><input id="sa" placeholder="Author"><input id="sy" placeholder="Year"><input id="su" placeholder="URL/reference"><button class="btn" id="sb">Add source</button><div id="sl">'+ents(srcs,function(e){return esc((e.title||'')+(e.author?' — '+e.author:''));},'s')+'</div></div>'
+      +'<div class="pane" data-p="s"><input id="st" placeholder="Title"><input id="sa" placeholder="Author"><input id="sy" placeholder="Year"><input id="su" placeholder="URL/reference"><button class="btn" id="sb">Add source</button><div id="sl">'+ents(srcs,function(e){return esc((e.title||'')+(e.author?' - '+e.author:''));},'s')+'</div></div>'
       +'<div class="pane" data-p="g"><input id="gf" placeholder="Field (e.g. Title, Dates)"><textarea id="gt" rows="2" placeholder="Suggested correction/addition"></textarea><button class="btn" id="gb">Add suggestion</button><div style="font-size:.78rem;color:#888">Reviewed by a curator before any change.</div><div id="gl">'+ents(sugs,function(e){return esc((e.field||'')+': '+(e.text||''));},'g')+'</div></div>'
       +'<div class="pane" data-p="f"><input type="file" id="ff"><div style="font-size:.78rem;color:#888">Max 5 MB; embedded in your sync file.</div><div id="fl">'+ents(files,function(e){return esc(e.name+' ('+Math.round((e.size||0)/1024)+' KB)');},'f')+'</div></div>';
     wire(r);}

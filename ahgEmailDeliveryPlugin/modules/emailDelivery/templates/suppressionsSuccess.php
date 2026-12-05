@@ -1,4 +1,4 @@
-<?php /* #145 — Email suppression list admin */ ?>
+<?php /* #145 - Email suppression list admin */ ?>
 <div class="container-fluid px-4 py-3 email-suppressions">
   <div class="d-flex flex-wrap align-items-baseline mb-3 gap-2">
     <h1 class="mb-0 flex-grow-1"><i class="fas fa-envelope-circle-check me-2"></i><?php echo __('Email suppression list') ?></h1>
@@ -54,7 +54,7 @@
               <tr>
                 <td><code><?php echo esc_entities($r->email) ?></code></td>
                 <td><span class="badge bg-<?php echo $r->reason === 'complaint' ? 'danger' : ($r->reason === 'manual' ? 'secondary' : 'warning text-dark') ?>"><?php echo esc_entities($r->reason) ?></span></td>
-                <td><?php echo esc_entities($r->bounce_type) ?: '—' ?></td>
+                <td><?php echo esc_entities($r->bounce_type) ?: '-' ?></td>
                 <td><?php echo (int) $r->bounce_count ?></td>
                 <td><small class="text-muted"><?php echo esc_entities($r->source) ?></small></td>
                 <td><small class="text-muted"><?php echo esc_entities($r->last_event_at) ?></small></td>

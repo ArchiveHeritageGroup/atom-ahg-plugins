@@ -402,7 +402,7 @@ EOF;
                 }
 
                 $this->logSection('linked-data', sprintf(
-                    '  [%s] %s — %s (occ: %d)',
+                    '  [%s] %s - %s (occ: %d)',
                     $sample->entity_type,
                     $sample->canonical_value,
                     implode(', ', $ids),

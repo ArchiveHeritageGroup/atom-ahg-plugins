@@ -25,7 +25,7 @@
             <div class="accordion-body">
               {!! render_field($form->ldap_enabled->label(__('Enable LDAP authentication'))) !!}
               <p class="form-text mt-0 mb-3">
-                {{ __('When enabled (and the user class is switched to ahgLdapUser — see Activation below), logins authenticate against the LDAP/AD directory below, falling back to the local password. When off, behaviour is unchanged (local accounts only).') }}
+                {{ __('When enabled (and the user class is switched to ahgLdapUser - see Activation below), logins authenticate against the LDAP/AD directory below, falling back to the local password. When off, behaviour is unchanged (local accounts only).') }}
               </p>
 
               {!! render_field($form->ldapHost->label(__('Host'))) !!}

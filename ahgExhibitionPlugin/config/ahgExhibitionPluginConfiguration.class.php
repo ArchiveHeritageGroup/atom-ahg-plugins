@@ -58,11 +58,11 @@ class ahgExhibitionPluginConfiguration extends sfPluginConfiguration
     {
         $router = new \AtomFramework\Routing\RouteLoader('exhibition');
 
-        // IMPORTANT: Routes are prepended — LAST registered = checked FIRST.
+        // IMPORTANT: Routes are prepended - LAST registered = checked FIRST.
         // Catch-all slug route MUST be registered FIRST (checked last).
         // Specific routes MUST be registered LAST (checked first).
 
-        // View exhibition by slug (catch-all — registered first, checked last)
+        // View exhibition by slug (catch-all - registered first, checked last)
         $router->any('exhibition_view', '/exhibition/:slug', 'show', ['slug' => '[a-z0-9-]+']);
 
         // Exhibition browse/index
@@ -101,7 +101,7 @@ class ahgExhibitionPluginConfiguration extends sfPluginConfiguration
         // Create/Add exhibition
         $router->any('exhibition_add', '/exhibition/add', 'add');
 
-        // Exhibition dashboard (specific — registered last, checked first)
+        // Exhibition dashboard (specific - registered last, checked first)
         $router->any('exhibition_dashboard', '/exhibition/dashboard', 'dashboard');
 
         $router->register($event->getSubject());

@@ -1,4 +1,4 @@
--- ahgGISPlugin — Spatial index for coordinate columns
+-- ahgGISPlugin - Spatial index for coordinate columns
 -- No new tables needed; uses existing contact_information, research_map_point, etc.
 
 -- Add spatial index on contact_information if not already present

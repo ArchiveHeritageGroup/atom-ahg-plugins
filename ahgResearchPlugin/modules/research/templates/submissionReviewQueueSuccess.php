@@ -29,7 +29,7 @@
         <td><?php echo esc_specialchars($s['title']); ?></td>
         <td><small class="text-muted"><?php echo esc_specialchars(SubmissionService::typeLabel((string) $s['source_type'])); ?></small></td>
         <td><span class="badge bg-<?php echo $badge; ?>"><?php echo SubmissionService::statusLabel($s['status']); ?></span></td>
-        <td><small><?php echo esc_specialchars((string) ($s['submitted_at'] ?? '—')); ?></small></td>
+        <td><small><?php echo esc_specialchars((string) ($s['submitted_at'] ?? '-')); ?></small></td>
         <td class="text-end"><a class="btn btn-sm btn-primary" href="<?php echo url_for(['module' => 'research', 'action' => 'submissionReview', 'id' => $s['id']]); ?>"><?php echo __('Review'); ?></a></td>
       </tr>
     <?php endforeach ?>

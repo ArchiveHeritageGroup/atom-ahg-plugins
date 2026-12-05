@@ -11,13 +11,13 @@ namespace AhgRdm\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Link an RDM dataset to a Data Management Plan — reverse port of Heratio
+ * Link an RDM dataset to a Data Management Plan - reverse port of Heratio
  * ahg-rdm DmpLinkService (heratio#1337 Feature 1).
  *
  * Pure orchestration over the EXISTING ahgResearchPlugin DMP builder (global
  * `DmpService` + research_dmp): a DMP is authored once in the research portal,
  * and a dataset just carries a reference to it (rdm_dataset.dmp_id). This package
- * never owns DMP data and never duplicates the authoring tool — it reads the plan
+ * never owns DMP data and never duplicates the authoring tool - it reads the plan
  * for display and writes only the single FK-by-convention column.
  *
  * A DMP is project-scoped, so linkage requires the dataset to have a project.
@@ -132,14 +132,14 @@ class DmpLinkService
             return null;
         }
 
-        // research_project.owner_id is a research_researcher id — reuse it as the
+        // research_project.owner_id is a research_researcher id - reuse it as the
         // plan owner so the DMP shows up correctly in the researcher's portal.
         $ownerId = DB::table('research_project')->where('id', $ds->project_id)->value('owner_id');
         if (!$ownerId) {
             return null;
         }
 
-        // AtoM DmpService::create(researcherId, data) — project_id flows through
+        // AtoM DmpService::create(researcherId, data) - project_id flows through
         // mapFields; never write research_dmp directly.
         $dmpId = $this->dmp()->create((int) $ownerId, array_merge($meta, [
             'project_id' => (int) $ds->project_id,

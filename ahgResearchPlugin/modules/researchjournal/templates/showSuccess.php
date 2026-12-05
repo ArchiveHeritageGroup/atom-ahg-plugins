@@ -90,7 +90,7 @@ $badge = function ($status) {
               <?php foreach ($issue['articles'] as $a): ?>
                 <li class="mb-1">
                   <a href="<?php echo url_for(['module' => 'researchjournal', 'action' => 'article', 'id' => $a['id']]); ?>"><?php echo htmlspecialchars((string) $a['title']); ?></a>
-                  <?php if (!empty($a['authors'])): ?><span class="text-muted small"> — <?php echo htmlspecialchars((string) $a['authors']); ?></span><?php endif; ?>
+                  <?php if (!empty($a['authors'])): ?><span class="text-muted small"> - <?php echo htmlspecialchars((string) $a['authors']); ?></span><?php endif; ?>
                   <span class="text-muted small">(<?php echo (int) ($a['word_count'] ?? 0); ?> <?php echo __('words'); ?>)</span>
                   <?php echo $badge($a['status'] ?? 'draft'); ?>
                 </li>

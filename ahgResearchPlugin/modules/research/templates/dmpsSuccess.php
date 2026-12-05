@@ -32,7 +32,7 @@ $statusTone = ['draft' => 'secondary', 'active' => 'primary', 'final' => 'succes
         <tr>
           <td><a href="<?php echo url_for(['module' => 'research', 'action' => 'dmpView', 'id' => $d->id]); ?>"><strong><?php echo htmlspecialchars((string) $d->title); ?></strong></a> <span class="text-muted small">v<?php echo htmlspecialchars((string) $d->version); ?></span></td>
           <td><?php echo htmlspecialchars((string) ($d->funder ?? '')); ?></td>
-          <td><?php echo htmlspecialchars((string) ($d->project_title ?? '—')); ?></td>
+          <td><?php echo htmlspecialchars((string) ($d->project_title ?? '-')); ?></td>
           <td><span class="badge bg-<?php echo $statusTone[$d->status] ?? 'secondary'; ?>"><?php echo __(ucfirst((string) $d->status)); ?></span></td>
           <td data-ahg-style="min-width:120px">
             <div class="progress" data-ahg-style="height:14px"><div class="progress-bar<?php echo $pct < 100 ? ' bg-warning' : ' bg-success'; ?>" data-ahg-style="width:<?php echo (int) $pct; ?>%"><?php echo (int) $pct; ?>%</div></div>

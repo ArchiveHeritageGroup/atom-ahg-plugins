@@ -204,7 +204,7 @@ class ResultEnricher
             $start = $row->start_date ? substr($row->start_date, 0, 4) : '';
             $end = $row->end_date ? substr($row->end_date, 0, 4) : '';
             if ($start && $end && $start !== $end) {
-                $map[$id]['dates'] = $start . '–' . $end;
+                $map[$id]['dates'] = $start . '-' . $end;
             } elseif ($start) {
                 $map[$id]['dates'] = $start;
             }

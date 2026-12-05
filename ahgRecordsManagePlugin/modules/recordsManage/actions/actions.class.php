@@ -1,7 +1,7 @@
 <?php
 
 /**
- * recordsManage module — file plan / classification scheme admin (#118).
+ * recordsManage module - file plan / classification scheme admin (#118).
  */
 class recordsManageActions extends sfActions
 {

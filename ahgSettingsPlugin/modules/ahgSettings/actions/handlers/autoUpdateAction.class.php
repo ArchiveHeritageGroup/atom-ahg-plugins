@@ -7,7 +7,7 @@ use AtomFramework\Http\Controllers\AhgController;
  *
  * Config + status + CLI page. Because php-fpm runs under ProtectSystem=full
  * (the code tree under /usr is read-only for the worker), the web app cannot
- * run git itself — so this page SAVES the schedule/notify config, DISPLAYS the
+ * run git itself - so this page SAVES the schedule/notify config, DISPLAYS the
  * last-run status that bin/auto-update records, and SHOWS the exact cron line
  * and CLI commands the admin runs. The hardened engine lives in
  * atom-framework/bin/auto-update.
@@ -71,7 +71,7 @@ class SettingsAutoUpdateAction extends AhgController
             }
 
             if (false === $written) {
-                $this->getUser()->setFlash('error', 'Settings saved to database, but ' . $confFile . ' is not writable — the cron script will use defaults until that path is writable.');
+                $this->getUser()->setFlash('error', 'Settings saved to database, but ' . $confFile . ' is not writable - the cron script will use defaults until that path is writable.');
             } else {
                 $this->getUser()->setFlash('notice', 'Auto-update settings saved.');
             }
@@ -79,7 +79,7 @@ class SettingsAutoUpdateAction extends AhgController
             $this->redirect(['module' => 'ahgSettings', 'action' => 'autoUpdate']);
         }
 
-        // GET — load config (conf file is authoritative for the script).
+        // GET - load config (conf file is authoritative for the script).
         $config = $this->parseKeyValueFile($confFile) + [
             'AUTO_UPDATE_ENABLED' => '1',
             'AUTO_UPDATE_FREQUENCY' => 'daily',

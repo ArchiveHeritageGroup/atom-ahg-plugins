@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 class customFieldActions extends AhgController
 {
     /**
-     * Boot — handle AJAX actions.
+     * Boot - handle AJAX actions.
      */
     public function boot(): void
     {
@@ -52,7 +52,7 @@ class customFieldActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Save values — POST from entity edit forms
+    // Save values - POST from entity edit forms
     // ----------------------------------------------------------------
 
     public function executeSaveValues($request)
@@ -73,7 +73,7 @@ class customFieldActions extends AhgController
             return $this->jsonResponse(['success' => false, 'error' => 'Missing entity_type or object_id.']);
         }
 
-        // SECURITY: require update authorization on the target object — previously
+        // SECURITY: require update authorization on the target object - previously
         // any authenticated user could write custom-field values on ANY object
         // (incl. records they cannot edit) by supplying an arbitrary object_id.
         $aclObj = \QubitObject::getById($objectId);
@@ -130,7 +130,7 @@ class customFieldActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Get values — AJAX GET for an entity
+    // Get values - AJAX GET for an entity
     // ----------------------------------------------------------------
 
     public function executeGetValues($request)

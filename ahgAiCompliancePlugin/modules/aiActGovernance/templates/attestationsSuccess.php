@@ -22,7 +22,7 @@ $listUrl = url_for(['module' => 'aiActGovernance', 'action' => 'attestations']);
           $overdue = $r->next_review_date && $r->next_review_date < $today && in_array($r->status, ['draft', 'attested'], true); ?>
         <tr>
           <td><?php echo htmlspecialchars(__(ucwords(str_replace('_', ' ', (string) $r->type)))); ?></td>
-          <td><?php echo htmlspecialchars((string) ($r->system_name ?? '—')); ?></td>
+          <td><?php echo htmlspecialchars((string) ($r->system_name ?? '-')); ?></td>
           <td><span class="badge bg-<?php echo $statusTone[$r->status] ?? 'secondary'; ?>"><?php echo __(ucfirst((string) $r->status)); ?></span></td>
           <td><?php echo htmlspecialchars((string) ($r->attested_by ?? '')); ?></td>
           <td><?php echo htmlspecialchars((string) ($r->next_review_date ?? '')); ?><?php if ($overdue): ?> <span class="badge bg-warning"><?php echo __('overdue'); ?></span><?php endif; ?></td>

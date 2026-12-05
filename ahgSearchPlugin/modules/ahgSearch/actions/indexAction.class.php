@@ -2,7 +2,7 @@
 
 use AtomFramework\Http\Controllers\AhgController;
 /**
- * Search index XHR action — used by treeview search.
+ * Search index XHR action - used by treeview search.
  * Replaces base AtoM SearchIndexAction.
  * Returns JSON: {results: [...], more: "html"}
  */

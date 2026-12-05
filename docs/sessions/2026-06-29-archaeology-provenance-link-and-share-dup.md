@@ -1,4 +1,4 @@
-# 2026-06-29 — Archaeology fixes: CCO provenance link + duplicate Share button (v3.79.19, v3.79.20)
+# 2026-06-29 - Archaeology fixes: CCO provenance link + duplicate Share button (v3.79.19, v3.79.20)
 
 Scope: archaeology instance (`/usr/share/nginx/archeology`) + archive canonical repo.
 
@@ -7,9 +7,9 @@ Symptom: on a CCO-rendered record, the actions-menu "Provenance" link went to
 `/:slug/cco/provenance` (museum) which 404s, instead of the unified sector-neutral
 provenance.
 
-Root cause: the provenance sector-unification (v3.79.13–15) added unified provenance to
+Root cause: the provenance sector-unification (v3.79.13-15) added unified provenance to
 the mods/dc/rad/dacs/gallery standard templates and added a redirect to the museum cco
-*action* — but it never updated the cco record-view's actions-menu LINK in
+*action* - but it never updated the cco record-view's actions-menu LINK in
 `ahgMuseumPlugin/modules/cco/templates/_actions.php`. That link still built the museum URL
 via `cco_url($resource,'cco','provenance')`. Live: `/<slug>/cco/provenance` → 404,
 `/provenance/<slug>` → 200. (Latent in archive canonical too, not just archaeology.)
@@ -27,7 +27,7 @@ Symptom: duplicate "Share this record" button on the legacy information_object v
 Root cause: `ahgTimeLimitedShareLinkPlugin/lib/Listeners/ViewLinkInjector.php` injects the
 share button/modal by hooking `response.filter_content` (preg_replace after the first
 content div, limit 1). The listener is connected once, but `response.filter_content` can
-fire more than once per request in Symfony 1.x — and `maybeInject()` had no idempotency
+fire more than once per request in Symfony 1.x - and `maybeInject()` had no idempotency
 guard, so it injected a second button on the second fire.
 
 Fix: idempotency guard at the top of `maybeInject()`:

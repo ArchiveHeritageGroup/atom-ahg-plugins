@@ -643,7 +643,7 @@ class JobQueueService
      * When $entitiesV2 is a non-empty array, each entry carries a real
      * per-entity score and confidence is written from that (real float or null).
      * When $entitiesV2 is null/empty, the legacy dict is iterated and
-     * confidence is written as null — no fabricated 0.95.
+     * confidence is written as null - no fabricated 0.95.
      *
      * @param int        $objectId
      * @param array      $entities    legacy {TYPE: [values]} dict

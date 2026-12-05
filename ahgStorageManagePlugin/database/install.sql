@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS `physical_object_extended` (
 
 
 -- ============================================================================
--- heratio#145 — Strongroom space allocation (AtoM Heratio / PSIS port of #144).
+-- heratio#145 - Strongroom space allocation (AtoM Heratio / PSIS port of #144).
 -- ============================================================================
 -- Schema is kept literally identical to the Heratio Laravel side
 -- (packages/ahg-storage-manage/database/install.sql in the heratio repo).

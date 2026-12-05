@@ -1,5 +1,5 @@
 /**
- * Portable Catalogue Viewer — Search Engine
+ * Portable Catalogue Viewer - Search Engine
  *
  * Client-side full-text search using FlexSearch.
  * Loads pre-built search index from data/search-index.json.

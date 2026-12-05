@@ -5,7 +5,7 @@ use AtomFramework\Services\Pagination\PaginationService;
 use AtomFramework\Services\Pagination\SimplePager;
 
 /**
- * Description updates — list of recently updated records.
+ * Description updates - list of recently updated records.
  * Replaces base AtoM SearchDescriptionUpdatesAction.
  */
 class ahgSearchDescriptionUpdatesAction extends AhgController

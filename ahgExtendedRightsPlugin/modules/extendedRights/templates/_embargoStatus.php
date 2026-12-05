@@ -49,7 +49,7 @@ $isPerpetual = isset($embargo->auto_release) ? !$embargo->auto_release : false;
     <?php elseif ($isPerpetual): ?>
       <br><small><?php echo __('No scheduled release date'); ?></small>
     <?php endif; ?>
-    <?php // reason_note may hold internal context — only expose to authenticated staff. ?>
+    <?php // reason_note may hold internal context - only expose to authenticated staff. ?>
     <?php if ($user->isAuthenticated() && $i18n && !empty($i18n->reason_note)): ?>
       <br><small><?php echo esc_entities($i18n->reason_note); ?></small>
     <?php endif; ?>

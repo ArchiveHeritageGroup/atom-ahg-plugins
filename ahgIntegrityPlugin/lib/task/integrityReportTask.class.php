@@ -201,7 +201,7 @@ EOF;
             $this->logSection('report', '  Recent Runs:');
             foreach ($recentRuns as $run) {
                 $this->logSection('report',
-                    "    #{$run->id} [{$run->status}] {$run->started_at} — " .
+                    "    #{$run->id} [{$run->status}] {$run->started_at} - " .
                     "scanned: {$run->objects_scanned}, passed: {$run->objects_passed}, " .
                     "failed: {$run->objects_failed}");
             }
@@ -252,7 +252,7 @@ EOF;
             $this->logSection('report', '  Active entries:');
             foreach ($open as $e) {
                 $this->logSection('report',
-                    "    DO#{$e->digital_object_id} [{$e->failure_type}] {$e->status} — " .
+                    "    DO#{$e->digital_object_id} [{$e->failure_type}] {$e->status} - " .
                     "{$e->consecutive_failures} failures since {$e->first_failure_at}",
                     null, 'ERROR');
             }
@@ -320,7 +320,7 @@ EOF;
             foreach (array_slice($failures, 0, 20) as $e) {
                 $this->logSection('report',
                     "    DO#{$e->digital_object_id} [{$e->outcome}] {$e->verified_at}" .
-                    ($e->error_detail ? " — {$e->error_detail}" : ''),
+                    ($e->error_detail ? " - {$e->error_detail}" : ''),
                     null, 'ERROR');
             }
             if (count($failures) > 20) {

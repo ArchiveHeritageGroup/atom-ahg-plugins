@@ -73,7 +73,7 @@ foreach ($standardsAllFlat as $code => $info) {
     <div class="col-md-5">
         <label class="form-label"><?php echo __('Drive') ?></label>
         <select name="drive_id" class="form-select" data-ahg-submit-form="1">
-            <option value="">— <?php echo __('Select drive') ?> —</option>
+            <option value="">- <?php echo __('Select drive') ?> -</option>
             <?php foreach ($drives as $d): ?>
                 <option value="<?php echo (int) $d->id ?>" <?php echo $selectedDriveId === (int) $d->id ? 'selected' : '' ?>>
                     <?php echo esc_entities($d->site_title ?: '?') ?> / <?php echo esc_entities($d->drive_name ?: '?') ?>
@@ -86,7 +86,7 @@ foreach ($standardsAllFlat as $code => $info) {
         <label class="form-label"><?php echo __('Template') ?></label>
         <select name="template_id" class="form-select" data-ahg-submit-form="1">
             <?php if ($templates->isEmpty()): ?>
-                <option value="">— <?php echo __('No templates yet — create one below') ?> —</option>
+                <option value="">- <?php echo __('No templates yet - create one below') ?> -</option>
             <?php endif ?>
             <?php foreach ($templates as $t): ?>
                 <option value="<?php echo (int) $t->id ?>" <?php echo ($selectedTemplate && (int) $selectedTemplate->id === (int) $t->id) ? 'selected' : '' ?>>
@@ -95,7 +95,7 @@ foreach ($standardsAllFlat as $code => $info) {
                     (<?php echo esc_entities($t->sector) ?>/<?php echo esc_entities($t->standard) ?>)
                 </option>
             <?php endforeach ?>
-            <option value="new" <?php echo (!$selectedTemplate && $selectedDriveId) ? 'selected' : '' ?>>— <?php echo __('+ New template…') ?> —</option>
+            <option value="new" <?php echo (!$selectedTemplate && $selectedDriveId) ? 'selected' : '' ?>>- <?php echo __('+ New template…') ?> -</option>
         </select>
     </div>
     <div class="col-md-2">
@@ -121,7 +121,7 @@ foreach ($standardsAllFlat as $code => $info) {
                 <label class="form-label"><?php echo __('Template name') ?> <span class="text-danger">*</span></label>
                 <input type="text" name="template_name" class="form-control" required
                        value="<?php echo esc_entities($selectedTemplate->name ?? '') ?>"
-                       placeholder="<?php echo __('e.g. Heritage Photos — ISAD(G)') ?>">
+                       placeholder="<?php echo __('e.g. Heritage Photos - ISAD(G)') ?>">
             </div>
             <div class="col-md-3 mb-3">
                 <label class="form-label" for="sector"><?php echo __('Sector') ?></label>

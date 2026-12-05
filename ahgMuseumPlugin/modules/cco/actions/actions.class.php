@@ -46,7 +46,7 @@ class ccoActions extends AhgController
                 $entry->date_display = $entry->start_date_qualifier . ' ' . $entry->date_display;
             }
             if ($entry->end_date && $entry->end_date !== $entry->start_date) {
-                $entry->date_display .= ' – ' . $entry->end_date;
+                $entry->date_display .= ' - ' . $entry->end_date;
             }
         }
 

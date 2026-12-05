@@ -10,7 +10,7 @@ class exportActions extends AhgController
         }
 
         // SECURITY: export dumps full catalogue rows incl. unpublished records
-        // and repository contact PII — restrict to editors/administrators
+        // and repository contact PII - restrict to editors/administrators
         // (was any authenticated user, e.g. a self-registered researcher).
         if (!$this->getUser()->isAdministrator() && !$this->getUser()->hasCredential('editor')) {
             \AtomExtensions\Services\AclService::forwardUnauthorized();

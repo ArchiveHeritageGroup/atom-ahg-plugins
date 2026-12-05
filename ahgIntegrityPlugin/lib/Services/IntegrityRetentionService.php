@@ -173,7 +173,7 @@ class IntegrityRetentionService
 
         foreach ($policies as $policy) {
             if ($policy->retention_period_days <= 0) {
-                continue; // Indefinite retention — never eligible
+                continue; // Indefinite retention - never eligible
             }
 
             $cutoff = date('Y-m-d H:i:s', strtotime("-{$policy->retention_period_days} days"));
@@ -190,7 +190,7 @@ class IntegrityRetentionService
                     $ioQuery->where('io.updated_at', '<=', $cutoff);
                     break;
                 case 'closure_date':
-                    // Closure date is not a standard field — use created_at as fallback
+                    // Closure date is not a standard field - use created_at as fallback
                     $ioQuery->where('io.created_at', '<=', $cutoff);
                     break;
                 case 'last_access':
@@ -216,7 +216,7 @@ class IntegrityRetentionService
                         }
                     }
                     break;
-                // 'global' — no extra filter
+                // 'global' - no extra filter
             }
 
             // Issue #189: Filter by object_format (MIME type) if set
@@ -333,7 +333,7 @@ class IntegrityRetentionService
                 continue;
             }
 
-            // Mark as disposed — NO actual deletion
+            // Mark as disposed - NO actual deletion
             DB::table('integrity_disposition_queue')
                 ->where('id', $entry->id)
                 ->update(['status' => 'disposed', 'updated_at' => $now]);

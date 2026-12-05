@@ -3,7 +3,7 @@
 /**
  * ahgTimeLimitedShareLinkPlugin Configuration
  *
- * Phase A — schema scaffolding only. Listeners + routes register in subsequent
+ * Phase A - schema scaffolding only. Listeners + routes register in subsequent
  * phases (B onwards).
  */
 class ahgTimeLimitedShareLinkPluginConfiguration extends sfPluginConfiguration
@@ -32,8 +32,8 @@ class ahgTimeLimitedShareLinkPluginConfiguration extends sfPluginConfiguration
             sfConfig::set('sf_enabled_modules', $enabledModules);
         }
 
-        // Phase D — register the public recipient route.
-        // Phase E — register the authenticated issue endpoint + UI injector.
+        // Phase D - register the public recipient route.
+        // Phase E - register the authenticated issue endpoint + UI injector.
         $this->dispatcher->connect('routing.load_configuration', [$this, 'loadRoutes']);
 
         $injector = new \AhgShareLink\Listeners\ViewLinkInjector();
@@ -53,8 +53,8 @@ class ahgTimeLimitedShareLinkPluginConfiguration extends sfPluginConfiguration
             ['module' => 'shareLink', 'action' => 'issue'],
             [],
         ));
-        // Phase F — admin index + detail (admin auth gated in the action).
-        // Phase G — revoke action.
+        // Phase F - admin index + detail (admin auth gated in the action).
+        // Phase G - revoke action.
         $r->prependRoute('share_link_admin_revoke', new \sfRoute(
             '/admin/share-links/:id/revoke',
             ['module' => 'shareLink', 'action' => 'revoke'],

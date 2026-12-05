@@ -3,7 +3,7 @@
 /**
  * WorkflowDiagramService - PSIS Symfony port of Heratio heratio#143 Phases 1+2.
  *
- * Renders an ahg_workflow + its steps as an SVG flow chart. Pure server-side —
+ * Renders an ahg_workflow + its steps as an SVG flow chart. Pure server-side -
  * no JS, no CDN dependency. Phase 2 overlay re-uses the renderer with a
  * step_id => status map derived from task history.
  *
@@ -189,7 +189,7 @@ class WorkflowDiagramService
     }
 
     /**
-     * Phase 2 — task progress overlay.
+     * Phase 2 - task progress overlay.
      */
     public function renderForTask(int $taskId): array
     {
@@ -265,7 +265,7 @@ class WorkflowDiagramService
         $out = [];
         foreach ($steps as $s) {
             $marker = $s->is_optional ? ' '.__('(optional)') : '';
-            $out[] = sprintf('%d. %s — %s%s', $s->step_order, $s->name, ucwords(str_replace('_', ' ', (string) $s->step_type)), $marker);
+            $out[] = sprintf('%d. %s - %s%s', $s->step_order, $s->name, ucwords(str_replace('_', ' ', (string) $s->step_type)), $marker);
         }
         return $out;
     }

@@ -28,7 +28,7 @@
                     <dt class="col-sm-4"><?php echo __('Item') ?></dt>
                     <dd class="col-sm-8"><?php echo htmlspecialchars($materialRequest->item_title ?? 'Untitled') ?></dd>
                     <dt class="col-sm-4"><?php echo __('Location') ?></dt>
-                    <dd class="col-sm-8"><?php echo htmlspecialchars($materialRequest->shelf_location ?? $materialRequest->location_code ?? '—') ?></dd>
+                    <dd class="col-sm-8"><?php echo htmlspecialchars($materialRequest->shelf_location ?? $materialRequest->location_code ?? '-') ?></dd>
                     <dt class="col-sm-4"><?php echo __('Researcher') ?></dt>
                     <dd class="col-sm-8"><?php echo htmlspecialchars(trim(($materialRequest->first_name ?? '') . ' ' . ($materialRequest->last_name ?? ''))) ?></dd>
                     <dt class="col-sm-4"><?php echo __('Priority') ?></dt>

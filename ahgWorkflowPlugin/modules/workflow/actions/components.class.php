@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Workflow components — embeddable partials usable from any template via
+ * Workflow components - embeddable partials usable from any template via
  * include_component('workflow', '<name>', $params).
  *
  * Currently provides spectrumObjectPanel (Spectrum Phase C3 PSIS port).

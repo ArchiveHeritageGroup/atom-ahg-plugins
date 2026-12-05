@@ -36,7 +36,7 @@ $postUrl = url_for(['module' => 'research', 'action' => 'dmpEdit', 'id' => $d->i
       <div class="col-md-4 mb-3"><label class="form-label"><?php echo __('Grant number'); ?></label>
         <input class="form-control" name="grant_number" value="<?php echo $v('grant_number'); ?>"></div>
       <div class="col-md-4 mb-3"><label class="form-label"><?php echo __('Linked project'); ?></label>
-        <select class="form-select" name="project_id"><option value=""><?php echo __('— none —'); ?></option>
+        <select class="form-select" name="project_id"><option value=""><?php echo __('- none -'); ?></option>
           <?php foreach ($projects as $p): ?><option value="<?php echo (int) $p->id; ?>"<?php echo ((int) ($d->project_id ?? 0) === (int) $p->id) ? ' selected' : ''; ?>><?php echo htmlspecialchars((string) $p->title); ?></option><?php endforeach; ?>
         </select></div>
     </div>

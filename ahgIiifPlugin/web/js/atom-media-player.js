@@ -188,7 +188,7 @@
             extractBtn.onclick = function() { window._ahgExtract(id); };
             row.appendChild(extractBtn);
 
-            // Transcribe placeholder — will be replaced by loadTranscript()
+            // Transcribe placeholder - will be replaced by loadTranscript()
             const transcribeSlot = document.createElement('span');
             transcribeSlot.id = 'ahg-transcribe-slot-' + id;
             row.appendChild(transcribeSlot);
@@ -316,7 +316,7 @@
             var slot = document.getElementById('ahg-transcribe-slot-' + id);
 
             if (!this.options.transcriptUrl) {
-                // No transcript — show Generate Transcript button
+                // No transcript - show Generate Transcript button
                 this.hasTranscription = false;
                 if (slot) {
                     slot.innerHTML =
@@ -637,7 +637,7 @@
                     btn.innerHTML = '<i class="fas fa-microphone"></i> Generate Transcript';
                     return;
                 }
-                // Background job started — poll for completion
+                // Background job started - poll for completion
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Transcribing (background)...';
                 var body = document.getElementById('ahg-transcript-body-' + id);
                 if (body) body.innerHTML = '<div class="text-center py-3"><i class="fas fa-spinner fa-spin fa-2x mb-2"></i><br>Transcription running in background...<br><small class="text-muted">This may take a few minutes. The page will update automatically.</small></div>';

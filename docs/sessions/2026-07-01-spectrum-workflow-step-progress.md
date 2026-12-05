@@ -1,9 +1,9 @@
-# 2026-07-01 — Spectrum workflow step indicator never completes (v3.79.28)
+# 2026-07-01 - Spectrum workflow step indicator never completes (v3.79.28)
 
 ## Symptom
-Cataloguing workflow "does not complete — step 2/3 does not go to 4."
+Cataloguing workflow "does not complete - step 2/3 does not go to 4."
 
-## Root cause — steps vs states conflation
+## Root cause - steps vs states conflation
 Each spectrum procedure config has TWO independent lists: `steps` (procedure sub-tasks) and
 `states` (the approval state machine). They are different lengths and unrelated:
 - cataloguing: 6 steps / 4 states (pending, in_progress, review, completed)
@@ -16,7 +16,7 @@ in the `states` array:
 $stateIndex = array_search($currentStateName, $states);   // 0..3 for cataloguing
 if ($index < $stateIndex) completed; elseif ($index == $stateIndex) current;
 ```
-So the terminal state `completed` (index 3) only ever lit step 4 — steps 5-6 stayed
+So the terminal state `completed` (index 3) only ever lit step 4 - steps 5-6 stayed
 `pending` forever, and the workflow never appeared to finish; at `review` (index 2) it was
 stuck showing step 3 as current, never reaching step 4.
 
@@ -33,7 +33,7 @@ $doneSteps = $isFinalState ? count($steps) : (int) floor($progress * count($step
 Cataloguing now: pending→step1 current; in_progress→steps1-2 done/3 current;
 review→steps1-4 done/5 current (passes step 4); completed→all 6 done.
 
-Reaching `completed` requires clicking the state transitions (start→submit→approve) — those
+Reaching `completed` requires clicking the state transitions (start→submit→approve) - those
 no longer 500 after v3.79.27 (the `user_role_relation` fix).
 
 ## Deploy

@@ -411,7 +411,7 @@ class OAuthService
 
             case 'github':
                 $email = $data['email'] ?? null;
-                // GitHub may not return email in profile — fetch from emails API
+                // GitHub may not return email in profile - fetch from emails API
                 if (!$email && $accessToken) {
                     $email = self::fetchGitHubEmail($accessToken);
                 }

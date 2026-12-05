@@ -1,6 +1,6 @@
 # Static Page Manage
 
-Static page management — list, edit, and delete AtoM static pages via Laravel Query Builder
+Static page management - list, edit, and delete AtoM static pages via Laravel Query Builder
 
 | | |
 |---|---|

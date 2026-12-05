@@ -118,7 +118,7 @@ $xlsxPending = isset($xlsxPending) ? $sf_data->getRaw('xlsxPending') : null;
                                 <label for="ingest_folder" class="form-label"><?php echo __('Or upload an entire local folder') ?></label>
                                 <input type="file" class="form-control" id="ingest_folder" name="ingest_folder[]"
                                        webkitdirectory directory multiple>
-                                <small class="text-muted"><?php echo __('Pick a folder on your computer — every file inside is uploaded as a batch of digital objects (no CSV required).') ?></small>
+                                <small class="text-muted"><?php echo __('Pick a folder on your computer - every file inside is uploaded as a batch of digital objects (no CSV required).') ?></small>
                                 <div id="folder-info" class="alert alert-info mt-2" data-ahg-style="display:none;"></div>
                             </div>
 
@@ -182,12 +182,12 @@ $xlsxPending = isset($xlsxPending) ? $sf_data->getRaw('xlsxPending') : null;
 
                             <div class="mb-3">
                                 <label for="sp_site" class="form-label"><?php echo __('Site') ?></label>
-                                <select class="form-select" id="sp_site"><option value="">— <?php echo __('Loading sites...') ?> —</option></select>
+                                <select class="form-select" id="sp_site"><option value="">- <?php echo __('Loading sites...') ?> -</option></select>
                             </div>
 
                             <div class="mb-3">
                                 <label for="sp_drive" class="form-label"><?php echo __('Drive (document library)') ?></label>
-                                <select class="form-select" id="sp_drive" disabled><option value="">— <?php echo __('Select a site first') ?> —</option></select>
+                                <select class="form-select" id="sp_drive" disabled><option value="">- <?php echo __('Select a site first') ?> -</option></select>
                                 <input type="hidden" name="sp_drive_id" id="sp_drive_id_hidden">
                                 <input type="hidden" name="sp_drive_name" id="sp_drive_name_hidden">
                                 <input type="hidden" name="sp_site_id" id="sp_site_id_hidden">
@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function() {
         fileInfo.innerHTML = '<strong>' + file.name + '</strong> (' + size + ' MB)';
     }
 
-    // Local folder picker — summarise the selection (file count + total size)
+    // Local folder picker - summarise the selection (file count + total size)
     var folderInput = document.getElementById('ingest_folder');
     var folderInfo = document.getElementById('folder-info');
     if (folderInput && folderInfo) {
@@ -350,9 +350,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function loadSites() {
-        spSite.innerHTML = '<option value="">— Loading sites... —</option>';
+        spSite.innerHTML = '<option value="">- Loading sites... -</option>';
         fetchSP({ op: 'sites', tenant_id: spTenant.value }).then(function (json) {
-            spSite.innerHTML = '<option value="">— Select site —</option>';
+            spSite.innerHTML = '<option value="">- Select site -</option>';
             (json.sites || []).forEach(function (s) {
                 var o = document.createElement('option');
                 o.value = s.id;
@@ -368,9 +368,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function loadDrives() {
         if (!spSite.value) { spDrive.disabled = true; return; }
         spDrive.disabled = true;
-        spDrive.innerHTML = '<option value="">— Loading drives... —</option>';
+        spDrive.innerHTML = '<option value="">- Loading drives... -</option>';
         fetchSP({ op: 'drives', tenant_id: spTenant.value, site_id: spSite.value }).then(function (json) {
-            spDrive.innerHTML = '<option value="">— Select drive —</option>';
+            spDrive.innerHTML = '<option value="">- Select drive -</option>';
             (json.drives || []).forEach(function (d) {
                 var o = document.createElement('option');
                 o.value = d.id;
@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderChildren(parentEl, items) {
         parentEl.innerHTML = '';
         if (!items.length) {
-            parentEl.innerHTML = '<small class="text-muted">— ' + 'empty' + ' —</small>';
+            parentEl.innerHTML = '<small class="text-muted">- ' + 'empty' + ' -</small>';
             return;
         }
         var ul = document.createElement('ul');

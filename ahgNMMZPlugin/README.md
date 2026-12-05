@@ -1,6 +1,6 @@
 # Zimbabwe NMMZ Compliance
 
-Zimbabwe National Museums and Monuments Act [Chapter 25:11] compliance — monument register, antiquities, export permits, archaeological sites, heritage impact assessments
+Zimbabwe National Museums and Monuments Act [Chapter 25:11] compliance - monument register, antiquities, export permits, archaeological sites, heritage impact assessments
 
 | | |
 |---|---|

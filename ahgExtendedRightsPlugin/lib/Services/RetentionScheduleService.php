@@ -5,7 +5,7 @@ namespace AhgExtendedRights\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * RetentionScheduleService — manages File-Plan retention schedules and the
+ * RetentionScheduleService - manages File-Plan retention schedules and the
  * (record × schedule) assignments that drive disposal due-dates.
  *
  * GCIS RFB-001 clauses 4.1.1.8 (configure per File Plan) and 4.1.1.13.a

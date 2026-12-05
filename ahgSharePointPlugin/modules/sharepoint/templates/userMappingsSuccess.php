@@ -14,11 +14,11 @@
     <?php foreach ($mappings as $m): ?>
         <tr>
             <td><?php echo (int) $m->id; ?></td>
-            <td class="small"><?php echo htmlspecialchars($m->aad_upn ?? '—'); ?></td>
-            <td class="small"><?php echo htmlspecialchars($m->aad_email ?? '—'); ?></td>
+            <td class="small"><?php echo htmlspecialchars($m->aad_upn ?? '-'); ?></td>
+            <td class="small"><?php echo htmlspecialchars($m->aad_email ?? '-'); ?></td>
             <td><?php echo (int) $m->atom_user_id; ?></td>
             <td><span class="badge bg-secondary"><?php echo htmlspecialchars($m->created_by); ?></span></td>
-            <td><?php echo htmlspecialchars($m->last_seen_at ?? '—'); ?></td>
+            <td><?php echo htmlspecialchars($m->last_seen_at ?? '-'); ?></td>
             <td><a class="btn btn-sm btn-outline-secondary" href="<?php echo url_for(['module' => 'sharepoint', 'action' => 'userMappingEdit', 'id' => $m->id]); ?>"><?php echo __('Edit'); ?></a></td>
         </tr>
     <?php endforeach; ?>

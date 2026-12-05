@@ -70,10 +70,10 @@ class ahgDiscoveryPluginConfiguration extends sfPluginConfiguration
         $routing = $event->getSubject();
         $loader = new \AtomFramework\Routing\RouteLoader('discovery');
 
-        // Note: prependRoute order — LAST defined = checked FIRST
+        // Note: prependRoute order - LAST defined = checked FIRST
         // So catch-all / main page must be defined FIRST (checked last)
 
-        // Main discovery page (catch-all — defined first, checked last)
+        // Main discovery page (catch-all - defined first, checked last)
         $loader->get('discovery_index', '/discovery', 'index');
 
         // Specific routes (defined last, checked first)

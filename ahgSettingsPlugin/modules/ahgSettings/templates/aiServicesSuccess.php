@@ -608,7 +608,7 @@ $settings = $rawSettings;
           <i class="fas fa-check-circle me-1"></i>
           <strong>Qdrant is running</strong>
           <?php if ($qdrantStatus['version']): ?>
-            — v<?php echo $qdrantStatus['version'] ?>
+            - v<?php echo $qdrantStatus['version'] ?>
           <?php endif; ?>
         </div>
         <?php if (!empty($qdrantStatus['collections'])): ?>

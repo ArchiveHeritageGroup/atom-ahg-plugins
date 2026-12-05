@@ -29,7 +29,7 @@
                             <strong><?php echo __('Reproduction') ?></strong> <code><?php echo htmlspecialchars($requestData->reference_number ?? 'N/A') ?></code>
                         <?php else: ?>
                             <strong><?php echo __('Material Request') ?></strong> <code>#<?php echo $requestData->id ?></code>
-                            — <?php echo htmlspecialchars($requestData->item_title ?? 'Untitled') ?>
+                            - <?php echo htmlspecialchars($requestData->item_title ?? 'Untitled') ?>
                         <?php endif ?>
                     </div>
                     <span class="badge bg-info" role="status"><?php echo ucfirst(str_replace('_', ' ', $requestData->status ?? '')) ?></span>

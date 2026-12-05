@@ -253,7 +253,7 @@ class AccessionCommitHandler
             $relation->save();
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Non-fatal — donor still exists
+            // Non-fatal - donor still exists
         }
     }
 
@@ -415,7 +415,7 @@ class AccessionCommitHandler
                 }
             } catch (\Throwable $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // Table may not exist — non-fatal
+                // Table may not exist - non-fatal
             }
         }
     }

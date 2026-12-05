@@ -1,7 +1,7 @@
 <?php
 
 /**
- * authResPromoteSampleTask — Symfony 1.4 task for AtoM Heratio
+ * authResPromoteSampleTask - Symfony 1.4 task for AtoM Heratio
  *
  * Demonstrate authority-resolution mention extraction with neighbourhood
  * context against a sample information object. Used for the Task 2

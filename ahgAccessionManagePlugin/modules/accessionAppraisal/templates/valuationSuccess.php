@@ -3,7 +3,7 @@
 <?php slot('title'); ?>
   <h1>
     <?php echo __('Valuation History'); ?>
-    <small class="text-muted">&mdash; <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></small>
+    <small class="text-muted">- <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></small>
   </h1>
 <?php end_slot(); ?>
 
@@ -89,11 +89,11 @@
               </tr>
               <tr>
                 <th class="text-muted pe-3"><?php echo __('Method'); ?></th>
-                <td><?php echo $methodLabels[$currentValuation->method ?? ''] ?? ($currentValuation->method ? ucfirst($currentValuation->method) : '&mdash;'); ?></td>
+                <td><?php echo $methodLabels[$currentValuation->method ?? ''] ?? ($currentValuation->method ? ucfirst($currentValuation->method) : '-'); ?></td>
               </tr>
               <tr>
                 <th class="text-muted pe-3"><?php echo __('Valuer'); ?></th>
-                <td><?php echo htmlspecialchars($currentValuation->valuer ?? ''); ?><?php if (empty($currentValuation->valuer)) echo '&mdash;'; ?></td>
+                <td><?php echo htmlspecialchars($currentValuation->valuer ?? ''); ?><?php if (empty($currentValuation->valuer)) echo '-'; ?></td>
               </tr>
               <tr>
                 <th class="text-muted pe-3"><?php echo __('Type'); ?></th>
@@ -141,14 +141,14 @@
                 </td>
                 <td class="text-end fw-bold"><?php echo number_format($v->monetary_value, 2); ?></td>
                 <td><?php echo htmlspecialchars($v->currency ?? 'ZAR'); ?></td>
-                <td><?php echo htmlspecialchars($v->valuer ?? ''); ?><?php if (empty($v->valuer)) echo '&mdash;'; ?></td>
-                <td><?php echo $methodLabels[$v->method ?? ''] ?? ($v->method ? ucfirst($v->method) : '&mdash;'); ?></td>
+                <td><?php echo htmlspecialchars($v->valuer ?? ''); ?><?php if (empty($v->valuer)) echo '-'; ?></td>
+                <td><?php echo $methodLabels[$v->method ?? ''] ?? ($v->method ? ucfirst($v->method) : '-'); ?></td>
                 <td>
                   <?php if (!empty($v->notes)): ?>
                   <?php $notesText = $v->notes; $truncated = mb_strlen($notesText) > 40 ? mb_substr($notesText, 0, 40) . '...' : $notesText; ?>
                   <span class="text-muted small" title="<?php echo htmlspecialchars($notesText); ?>"><?php echo htmlspecialchars($truncated); ?></span>
                   <?php else: ?>
-                  <span class="text-muted">&mdash;</span>
+                  <span class="text-muted">-</span>
                   <?php endif; ?>
                 </td>
               </tr>

@@ -51,7 +51,7 @@
                             <?php if ($event->event_date): ?>
                                 <span title="<?php echo $event->event_date ?>"><?php echo date('M j, Y H:i', strtotime($event->event_date)) ?></span>
                             <?php else: ?>
-                                <span class="text-muted">—</span>
+                                <span class="text-muted">-</span>
                             <?php endif ?>
                         </td>
                         <td>
@@ -98,7 +98,7 @@
                                     <?php echo ucfirst($event->condition_status) ?>
                                 </span>
                             <?php else: ?>
-                                <span class="text-muted">—</span>
+                                <span class="text-muted">-</span>
                             <?php endif ?>
                         </td>
                         <td>
@@ -106,7 +106,7 @@
                                 <i class="fas fa-check-circle text-success" aria-hidden="true" title="<?php echo __('Confirmed') ?>"></i>
                                 <span class="visually-hidden"><?php echo __('Confirmed') ?></span>
                             <?php else: ?>
-                                <span class="text-muted">—</span>
+                                <span class="text-muted">-</span>
                             <?php endif ?>
                         </td>
                         <td><small><?php echo htmlspecialchars(substr($event->notes ?? '', 0, 60)) ?></small></td>

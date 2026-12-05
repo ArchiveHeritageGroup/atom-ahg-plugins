@@ -49,7 +49,7 @@
         <?php else: ?>
           <?php echo __('Shared collection'); ?>
         <?php endif; ?>
-        &mdash; <?php echo count($items); ?> <?php echo __('items'); ?>
+        - <?php echo count($items); ?> <?php echo __('items'); ?>
       </small>
     </div>
 

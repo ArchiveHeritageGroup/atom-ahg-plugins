@@ -5,7 +5,7 @@ namespace AhgRecordsManage\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * EmailCaptureService — capture business email as records (#118).
+ * EmailCaptureService - capture business email as records (#118).
  *
  * PSIS-parity port of the Heratio AhgRecordsManage\Services\EmailCaptureService.
  * MVP: .eml file upload (one message per file). Each captured email lands in

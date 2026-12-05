@@ -159,13 +159,13 @@ class DmpService
             $md .= "## Datasets\n\n";
             foreach ($datasets as $d) {
                 $md .= '### ' . $d->name . "\n\n";
-                $md .= '- Type: ' . ($d->data_type ?: '—') . "\n";
-                $md .= '- Formats: ' . ($d->formats ?: '—') . "\n";
-                $md .= '- Volume: ' . ($d->est_volume ?: '—') . "\n";
+                $md .= '- Type: ' . ($d->data_type ?: '-') . "\n";
+                $md .= '- Formats: ' . ($d->formats ?: '-') . "\n";
+                $md .= '- Volume: ' . ($d->est_volume ?: '-') . "\n";
                 $md .= '- Sensitivity: ' . $d->sensitivity . ($d->personal_data ? ' (personal data)' : '') . "\n";
-                $md .= '- License: ' . ($d->license ?: '—') . "\n";
-                $md .= '- Repository: ' . ($d->repository ?: '—') . "\n";
-                $md .= '- Retention: ' . ($d->retention_period ?: '—') . "\n\n";
+                $md .= '- License: ' . ($d->license ?: '-') . "\n";
+                $md .= '- Repository: ' . ($d->repository ?: '-') . "\n";
+                $md .= '- Retention: ' . ($d->retention_period ?: '-') . "\n\n";
             }
         }
 

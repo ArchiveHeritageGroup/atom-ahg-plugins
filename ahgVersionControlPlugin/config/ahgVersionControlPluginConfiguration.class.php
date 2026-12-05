@@ -4,7 +4,7 @@
  * ahgVersionControlPlugin Configuration
  *
  * Version history with diff and restore for information_object and actor.
- * Phase A — schema scaffolding only. Listeners and routes wire up in later phases.
+ * Phase A - schema scaffolding only. Listeners and routes wire up in later phases.
  */
 class ahgVersionControlPluginConfiguration extends sfPluginConfiguration
 {
@@ -21,20 +21,20 @@ class ahgVersionControlPluginConfiguration extends sfPluginConfiguration
             sfConfig::set('sf_enabled_modules', $enabledModules);
         }
 
-        // Phase D — hook the response filter for post-save version capture.
+        // Phase D - hook the response filter for post-save version capture.
         // Base AtoM does not dispatch model-save events, so we mirror the
         // approach used by ahgAuditTrailPlugin: inspect the just-completed
         // request and decide whether it was an entity save.
         $listener = new \AhgVersionControl\Listeners\SaveListener();
         $this->dispatcher->connect('response.filter_content', [$listener, 'onResponseFilterContent']);
 
-        // Phase G — inject a "Version history (N)" banner on the legacy IO/actor
+        // Phase G - inject a "Version history (N)" banner on the legacy IO/actor
         // view page. Listener runs after SaveListener so any just-written version
         // is included in the count.
         $injector = new \AhgVersionControl\Listeners\ViewLinkInjector();
         $this->dispatcher->connect('response.filter_content', [$injector, 'onResponseFilterContent']);
 
-        // Phase F — register UI routes.
+        // Phase F - register UI routes.
         $this->dispatcher->connect('routing.load_configuration', [$this, 'loadRoutes']);
     }
 

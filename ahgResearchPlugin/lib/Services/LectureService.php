@@ -302,7 +302,7 @@ class LectureService
             return '<code>' . $m[1] . '</code>';
         }, $text);
 
-        // Links [label](http(s)://url) — only safe http(s) schemes
+        // Links [label](http(s)://url) - only safe http(s) schemes
         $text = preg_replace_callback('/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/', function ($m) {
             return '<a href="' . $m[2] . '" target="_blank" rel="noopener noreferrer">' . $m[1] . '</a>';
         }, $text);

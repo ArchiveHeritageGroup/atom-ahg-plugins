@@ -32,7 +32,7 @@ class AhgSettingsAiServicesAction extends AhgController
             'processing_mode' => 'job',
             'summary_field' => 'scopeAndContent',
             'api_url' => 'https://ai.theahg.co.za/ai/v1', // gateway, not direct node (2026-06-15)
-            'api_key' => '', // no embedded credential — configure per deployment (security audit 2026-06-15)
+            'api_key' => '', // no embedded credential - configure per deployment (security audit 2026-06-15)
             'api_timeout' => '60',
             'auto_extract_on_upload' => '0',
             'ner_entity_types' => '["PERSON","ORG","GPE","DATE"]',

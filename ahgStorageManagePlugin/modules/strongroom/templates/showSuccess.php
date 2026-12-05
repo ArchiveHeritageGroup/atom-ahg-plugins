@@ -1,6 +1,6 @@
 <?php
 /*
- * heratio#145 — Strongroom show (AtoM Heratio).
+ * heratio#145 - Strongroom show (AtoM Heratio).
  */
 $capacityUnits = $sf_data->getRaw('capacityUnits');
 $capacity = (null !== $room->capacity_value) ? (float) $room->capacity_value : null;
@@ -48,10 +48,10 @@ $barClass = null === $pct ? 'bg-secondary'
             <dd class="col-sm-8"><code><?php echo esc_specialchars($room->slug); ?></code></dd>
 
             <dt class="col-sm-4"><?php echo __('Location'); ?></dt>
-            <dd class="col-sm-8"><?php echo esc_specialchars($room->location_description ?: '—'); ?></dd>
+            <dd class="col-sm-8"><?php echo esc_specialchars($room->location_description ?: '-'); ?></dd>
 
             <dt class="col-sm-4"><?php echo __('Notes'); ?></dt>
-            <dd class="col-sm-8" data-ahg-style="white-space: pre-wrap;"><?php echo esc_specialchars($room->notes ?: '—'); ?></dd>
+            <dd class="col-sm-8" data-ahg-style="white-space: pre-wrap;"><?php echo esc_specialchars($room->notes ?: '-'); ?></dd>
           </dl>
         </div>
       </div>
@@ -150,7 +150,7 @@ $barClass = null === $pct ? 'bg-secondary'
       <div class="card-header"><?php echo __('Assign a physical object'); ?></div>
       <div class="card-body">
         <p class="text-muted small mb-3">
-          <?php echo __('Paste the physical object\'s slug (find it on the physical object\'s page URL — the segment after /physicalobject/).'); ?>
+          <?php echo __('Paste the physical object\'s slug (find it on the physical object\'s page URL - the segment after /physicalobject/).'); ?>
         </p>
         <form method="post" action="<?php echo url_for(['module' => 'strongroom', 'action' => 'assign', 'slug' => $room->slug]); ?>">
           <div class="row g-3 align-items-end">

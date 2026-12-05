@@ -1516,7 +1516,7 @@ class aiActions extends AhgController
      *
      * Prepends "[AI Summarized] " to the summary text.
      * - If existing text starts with "[AI Summarized]", it is replaced (re-summarization).
-     * - If existing text does NOT start with "[AI Summarized]", it has been moderated — do not overwrite.
+     * - If existing text does NOT start with "[AI Summarized]", it has been moderated - do not overwrite.
      */
     private function saveScopeAndContent($objectId, $summary)
     {
@@ -1534,12 +1534,12 @@ class aiActions extends AhgController
                 $currentText = $existing->scope_and_content ?? '';
 
                 // If field has content that does NOT start with [AI Summarized], it has been
-                // moderated by a human — do not overwrite.
+                // moderated by a human - do not overwrite.
                 if (!empty(trim($currentText)) && strpos($currentText, '[AI Summarized]') !== 0) {
                     return false;
                 }
 
-                // Empty or starts with [AI Summarized] — safe to replace
+                // Empty or starts with [AI Summarized] - safe to replace
                 Illuminate\Database\Capsule\Manager::table('information_object_i18n')
                     ->where('id', $objectId)
                     ->where('culture', $culture)

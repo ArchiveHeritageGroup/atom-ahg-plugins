@@ -5,7 +5,7 @@ namespace AhgShareLink\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * TokenService — generates and parses time-limited share-link tokens.
+ * TokenService - generates and parses time-limited share-link tokens.
  *
  * Token structure (per locked decision #4):
  *   1. A random 16-byte nonce ensures two same-input calls produce different tokens.
@@ -14,7 +14,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  *      (auto-bootstrapped to 32 random bytes hex on first call).
  *   4. HMAC output (32 bytes) is base64url-encoded without padding → 43 chars.
  *
- * The HMAC's job is unguessability, not at-rest secrecy — tokens are stored
+ * The HMAC's job is unguessability, not at-rest secrecy - tokens are stored
  * plain in the DB for direct lookup. Equality comparison is enough; the
  * 256-bit nonce gives the unguessable bit.
  *
@@ -73,7 +73,7 @@ class TokenService
 
     /**
      * Resolve (or auto-bootstrap) the per-install HMAC secret.
-     * Secret rotation is a future enhancement — out of scope for v1.
+     * Secret rotation is a future enhancement - out of scope for v1.
      */
     private function getSecret(): string
     {
@@ -99,7 +99,7 @@ class TokenService
     }
 
     /**
-     * RFC 4648 §5 — base64url, no padding. 32 bytes → 43 chars.
+     * RFC 4648 §5 - base64url, no padding. 32 bytes → 43 chars.
      */
     private function base64urlEncode(string $bytes): string
     {

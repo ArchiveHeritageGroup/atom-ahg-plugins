@@ -258,7 +258,7 @@ class LabelService
         $height = $template['height'];
         
         $html = "<!DOCTYPE html><html><head><meta charset='utf-8'>";
-        $html .= "<style>
+        $html .= "<style" . (function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '') . ">
             .label { 
                 width: {$width}mm; 
                 height: {$height}mm; 

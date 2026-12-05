@@ -74,7 +74,7 @@
               <?php endif; ?>
             <?php endif; ?>
             <?php if ($p->start_date || $p->end_date): ?>
-              <dt class="col-sm-3">Validity</dt><dd class="col-sm-9"><?php echo $p->start_date ? date('j M Y', strtotime($p->start_date)) : '?'; ?> &ndash; <?php echo $p->end_date ? date('j M Y', strtotime($p->end_date)) : '?'; ?></dd>
+              <dt class="col-sm-3">Validity</dt><dd class="col-sm-9"><?php echo $p->start_date ? date('j M Y', strtotime($p->start_date)) : '?'; ?> - <?php echo $p->end_date ? date('j M Y', strtotime($p->end_date)) : '?'; ?></dd>
             <?php endif; ?>
             <?php if ($p->project_description): ?>
               <dt class="col-sm-3">Description</dt><dd class="col-sm-9"><?php echo nl2br(htmlspecialchars($p->project_description)); ?></dd>

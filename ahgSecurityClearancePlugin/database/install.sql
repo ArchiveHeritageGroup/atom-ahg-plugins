@@ -679,7 +679,7 @@ CALL ahg_sec_add_index('security_access_log', 'idx_sal_entry_hash', '`idx_sal_en
 
 -- An audit trail must be append-only and independent of the lifecycle of the
 -- things it records. Drop the FKs so deleting a described object (CASCADE) or
--- a classification (RESTRICT) can neither erase nor block audit history — the
+-- a classification (RESTRICT) can neither erase nor block audit history - the
 -- ids remain as plain snapshot values and the hash chain stays intact.
 -- Guarded for the same reason: the CREATE TABLE above no longer declares these
 -- constraints, so on a clean install there is nothing to drop and an unguarded

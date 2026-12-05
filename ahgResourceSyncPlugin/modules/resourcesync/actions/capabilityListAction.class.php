@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 /**
  * ResourceSync CapabilityList endpoint.
  *
- * GET /resourcesync/capabilitylist.xml — describes which ResourceSync
+ * GET /resourcesync/capabilitylist.xml - describes which ResourceSync
  * capabilities this source offers (ResourceList + ChangeList).
  *
  * @package    ahgResourceSyncPlugin

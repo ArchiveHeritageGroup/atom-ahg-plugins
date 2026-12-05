@@ -49,7 +49,7 @@ class WorkflowEventService
     private ?string $correlationId = null;
 
     /**
-     * Start a bulk operation — generates a shared correlation ID.
+     * Start a bulk operation - generates a shared correlation ID.
      */
     public function startBulkOperation(): string
     {
@@ -379,7 +379,7 @@ class WorkflowEventService
             ]);
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Audit trail not available — silently ignore
+            // Audit trail not available - silently ignore
         }
     }
 

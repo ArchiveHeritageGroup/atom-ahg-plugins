@@ -532,7 +532,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="133">
-        <source>Pick a folder on your computer — every file inside is uploaded as a batch of digital objects (no CSV required).</source>
+        <source>Pick a folder on your computer - every file inside is uploaded as a batch of digital objects (no CSV required).</source>
         <target></target>
       </trans-unit>
       <trans-unit id="134">
@@ -888,19 +888,19 @@
         <target></target>
       </trans-unit>
       <trans-unit id="222">
-        <source>— None —</source>
+        <source>- None -</source>
         <target></target>
       </trans-unit>
       <trans-unit id="223">
-        <source>— Select repository —</source>
+        <source>- Select repository -</source>
         <target></target>
       </trans-unit>
       <trans-unit id="224">
-        <source>— Select —</source>
+        <source>- Select -</source>
         <target></target>
       </trans-unit>
       <trans-unit id="225">
-        <source>— unmapped —</source>
+        <source>- unmapped -</source>
         <target></target>
       </trans-unit>
     </body>

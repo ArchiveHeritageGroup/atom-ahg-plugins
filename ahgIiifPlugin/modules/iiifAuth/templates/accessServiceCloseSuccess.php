@@ -7,7 +7,7 @@
 </style>
 <?php
 /**
- * Auth 2.0 — Access service close page
+ * Auth 2.0 - Access service close page
  * Displayed after successful authentication. Closes the tab.
  */
 $n = sfConfig::get('csp_nonce', '');

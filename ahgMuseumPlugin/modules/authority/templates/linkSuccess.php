@@ -99,7 +99,7 @@
                                 <?php if (!empty($data['birthDate']) || !empty($data['deathDate'])): ?>
                                     <div class="preview-item">
                                         <i class="fa fa-calendar"></i>
-                                        <?php echo ($data['birthDate'] ?? '?') . ' – ' . ($data['deathDate'] ?? '?'); ?>
+                                        <?php echo ($data['birthDate'] ?? '?') . ' - ' . ($data['deathDate'] ?? '?'); ?>
                                     </div>
                                 <?php endif; ?>
                                 <?php if (!empty($data['nationality'])): ?>
@@ -266,7 +266,7 @@
                                                 <?php if (!empty($result['birthDate']) || !empty($result['deathDate'])): ?>
                                                     <span class="meta-item">
                                                         <i class="fa fa-calendar"></i>
-                                                        <?php echo ($result['birthDate'] ?? '?') . ' – ' . ($result['deathDate'] ?? '?'); ?>
+                                                        <?php echo ($result['birthDate'] ?? '?') . ' - ' . ($result['deathDate'] ?? '?'); ?>
                                                     </span>
                                                 <?php endif; ?>
                                                 <?php if (!empty($result['nationality'])): ?>

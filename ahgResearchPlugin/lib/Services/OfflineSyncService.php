@@ -38,7 +38,7 @@ class OfflineSyncService
             ]);
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Logging is non-fatal — sync still proceeds
+            // Logging is non-fatal - sync still proceeds
         }
 
         $errors = [];
@@ -174,7 +174,7 @@ class OfflineSyncService
     }
 
     /**
-     * A proposed metadata correction/addition — queued for curator review, never a
+     * A proposed metadata correction/addition - queued for curator review, never a
      * live catalogue edit.
      */
     protected function applyMetadataSuggestion(int $researcherId, array $entry): void
@@ -246,7 +246,7 @@ class OfflineSyncService
         $absPath = $absDir . '/' . $safeName;
         if (@file_put_contents($absPath, $binary) === false) {
             throw new \RuntimeException('Could not write attachment "' . $name . '" to ' . $relDir
-                . ' — check web-server write permissions (chown -R www-data:www-data ' . $base . ').');
+                . ' - check web-server write permissions (chown -R www-data:www-data ' . $base . ').');
         }
 
         $mime = '';
@@ -266,7 +266,7 @@ class OfflineSyncService
     }
 
     /**
-     * Update the per-item note on a research_collection_item — but ONLY when the
+     * Update the per-item note on a research_collection_item - but ONLY when the
      * item's collection belongs to THIS researcher (server-side ownership check;
      * the payload's researcher is never trusted).
      */

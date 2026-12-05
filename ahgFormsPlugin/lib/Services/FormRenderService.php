@@ -11,7 +11,7 @@ namespace ahgFormsPlugin\Services;
  * field[<field_name>] so FormSubmitService can resolve each posted value back
  * to its ahg_form_field_mapping target.
  *
- * Pure string rendering — no inline <script>/<style> (CSP-safe); tab switching
+ * Pure string rendering - no inline <script>/<style> (CSP-safe); tab switching
  * relies on Bootstrap 5 data attributes only.
  */
 class FormRenderService

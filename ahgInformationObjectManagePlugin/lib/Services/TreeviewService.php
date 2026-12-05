@@ -568,7 +568,7 @@ class TreeviewService
 
                 break;
 
-            default: // 'none' — sort by lft
+            default: // 'none' - sort by lft
                 if ($position === 'next') {
                     $query->where('io.lft', '>', $node->lft);
                     $query->orderBy('io.lft');

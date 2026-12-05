@@ -6,7 +6,7 @@ require_once dirname(__FILE__) . '/../LlmProviderInterface.php';
  * AHG AI Gateway LLM Provider.
  *
  * Routes completions through the AHG AI gateway (https://ai.theahg.co.za/ai/v1)
- * instead of a direct GPU-node port — the fleet-wide compliance requirement.
+ * instead of a direct GPU-node port - the fleet-wide compliance requirement.
  * Thin adapter over \AtomFramework\Services\AI\AiGatewayClient so the existing
  * LlmService factory + #141 guardrail pipeline keep working unchanged: switch a
  * row in ahg_llm_config to provider='gateway' and generation moves to the

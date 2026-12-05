@@ -37,7 +37,7 @@
       <?php foreach ($datasets as $d): ?>
         <tr>
           <td><a href="<?php echo url_for('@rdm_datasets_show?id=' . $d->id); ?>"><?php echo esc_specialchars($d->title); ?></a></td>
-          <td><?php echo esc_specialchars($d->project_title ?? '—'); ?></td>
+          <td><?php echo esc_specialchars($d->project_title ?? '-'); ?></td>
           <td><span class="badge bg-secondary"><?php echo esc_specialchars($d->status); ?></span></td>
           <td class="text-end"><?php echo (int) $d->file_count; ?></td>
           <td><?php echo esc_specialchars((string) $d->created_at); ?></td>

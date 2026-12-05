@@ -1,4 +1,4 @@
-# Routes are loaded via prependRoute() — last entry in this file
+# Routes are loaded via prependRoute() - last entry in this file
 # gets prepended last (checked first). Put catch-all /:slug FIRST
 # so it ends up checked LAST after prepending.
 

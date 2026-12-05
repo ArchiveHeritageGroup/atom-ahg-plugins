@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GIS module actions — JSON API for spatial queries and GeoJSON export.
+ * GIS module actions - JSON API for spatial queries and GeoJSON export.
  *
  * Routes:
  *   GET /gis/bbox?lat_min=&lat_max=&lng_min=&lng_max=&sources=&limit=
@@ -16,7 +16,7 @@ class gisActions extends sfActions
     public function preExecute()
     {
         parent::preExecute();
-        // Symfony 1.x does not autoload namespaced plugin classes — require it
+        // Symfony 1.x does not autoload namespaced plugin classes - require it
         // explicitly (was a "class not found" 500 on every /gis/* endpoint).
         if (!class_exists('AhgGIS\\Services\\SpatialSearchService', false)) {
             require_once dirname(__FILE__, 4).'/lib/Services/SpatialSearchService.php';

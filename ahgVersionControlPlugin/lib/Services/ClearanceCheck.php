@@ -5,21 +5,21 @@ namespace AhgVersionControl\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * ClearanceCheck — focused single-record clearance lookup for restore guards.
+ * ClearanceCheck - focused single-record clearance lookup for restore guards.
  *
  * Uses the schema established by ahgSecurityClearancePlugin:
  *
- *   security_classification        — code, level (tinyint), name, ...
- *   object_security_classification — links {object_id, classification_id, active}
- *   user_security_clearance        — links {user_id, classification_id, expires_at}
+ *   security_classification        - code, level (tinyint), name, ...
+ *   object_security_classification - links {object_id, classification_id, active}
+ *   user_security_clearance        - links {user_id, classification_id, expires_at}
  *
- * Rules (Phase J — aligned with build plan):
+ * Rules (Phase J - aligned with build plan):
  *   1) Administrators always pass.
  *   2) If the entity has NO active classification → no restriction; pass.
  *   3) Otherwise the user's effective clearance level must be >= the entity's
  *      classification level (higher level = stricter). The clearance level
  *      taken from the CURRENT classification of the entity, not from the
- *      historical version being restored — a security upgrade is not
+ *      historical version being restored - a security upgrade is not
  *      reversible by a lower-cleared user.
  *
  * CLI / system context (userId === null) → always pass; the CLI is admin-equivalent.

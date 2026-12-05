@@ -4,7 +4,7 @@ use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * POST /api/v2/publish/execute/:slug — Publish a record via API
+ * POST /api/v2/publish/execute/:slug - Publish a record via API
  * Requires scopes: write + publish:write
  */
 class apiv2PublishExecuteAction extends AhgApiController
@@ -55,7 +55,7 @@ class apiv2PublishExecuteAction extends AhgApiController
             ]);
         }
 
-        // Not published — return blockers
+        // Not published - return blockers
         return $this->success([
             'published' => false,
             'object_id' => $objectId,

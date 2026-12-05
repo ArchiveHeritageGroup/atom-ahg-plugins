@@ -102,7 +102,7 @@ class ResearchBridgeService
             return ['success' => false, 'added' => 0, 'skipped' => 0, 'message' => \__('You are not registered as a researcher.')];
         }
 
-        // SECURITY: the destination collection must belong to this researcher —
+        // SECURITY: the destination collection must belong to this researcher -
         // collectionId comes from the request and was previously unchecked, so a
         // user could inject items into another researcher's collection.
         if ((int) DB::table('research_collection')->where('id', $collectionId)->value('researcher_id') !== (int) $researcherId) {

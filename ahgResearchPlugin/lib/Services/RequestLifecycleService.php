@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * RequestLifecycleService — Bridges research requests with V2.0 SLA + WorkflowEventService
+ * RequestLifecycleService - Bridges research requests with V2.0 SLA + WorkflowEventService
  *
  * Handles triage, assignment, correspondence, closure, SLA computation,
  * and combined timeline for material and reproduction requests.

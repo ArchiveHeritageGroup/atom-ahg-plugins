@@ -26,7 +26,7 @@
           }
       } catch (\Throwable $_e) {
           \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($_e, basename(__FILE__).':'.__LINE__);
-          // Notifications table not present or query failed — render layout without bar
+          // Notifications table not present or query failed - render layout without bar
       }
   }
 ?>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ahgGISPlugin — Configuration
+ * ahgGISPlugin - Configuration
  *
  * Geospatial search and GeoJSON export for heritage records.
  */

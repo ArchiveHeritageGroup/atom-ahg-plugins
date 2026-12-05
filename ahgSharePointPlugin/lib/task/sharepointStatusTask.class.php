@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:status — print health summary across all configured tenants.
+ * sharepoint:status - print health summary across all configured tenants.
  *
  * @phase 1
  */
@@ -57,7 +57,7 @@ class sharepointStatusTask extends sfBaseTask
         foreach ($sync as $s) {
             $this->log(sprintf(
                 '  drive=%d  last_run=%s  status=%s  items=%d%s',
-                $s->drive_id, $s->last_run_at ?? 'never', $s->last_status ?? '—', $s->items_processed,
+                $s->drive_id, $s->last_run_at ?? 'never', $s->last_status ?? '-', $s->items_processed,
                 $s->last_error ? ' ERROR: ' . substr($s->last_error, 0, 80) : '',
             ));
         }

@@ -1,6 +1,6 @@
 # Custom Fields
 
-Admin-configurable custom metadata fields for any entity type. Define fields via UI — no code changes needed.
+Admin-configurable custom metadata fields for any entity type. Define fields via UI - no code changes needed.
 
 | | |
 |---|---|

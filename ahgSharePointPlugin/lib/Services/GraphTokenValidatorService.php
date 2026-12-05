@@ -7,7 +7,7 @@ use Firebase\JWT\JWT;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * GraphTokenValidatorService — validates inbound AAD bearer tokens.
+ * GraphTokenValidatorService - validates inbound AAD bearer tokens.
  *
  * Used by Phase 2.B push endpoints AND Phase 3 connector feed. Two
  * dependencies:
@@ -67,7 +67,7 @@ class GraphTokenValidatorService
         }
 
         if (empty($decoded['oid'])) {
-            throw new \RuntimeException('JWT missing oid claim — cannot identify user');
+            throw new \RuntimeException('JWT missing oid claim - cannot identify user');
         }
 
         return [

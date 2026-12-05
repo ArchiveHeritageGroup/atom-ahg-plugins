@@ -27,7 +27,7 @@ $ro = $editable ? '' : 'readonly disabled';
 </ol></nav>
 
 <?php if (!$submission): ?>
-  <?php // Step 1 — choose a submission type ?>
+  <?php // Step 1 - choose a submission type ?>
   <div class="card"><div class="card-body">
     <p class="text-muted"><?php echo __('Choose the kind of archaeological archive you are describing. Each type is described against ISAD(G).'); ?></p>
     <form method="post" action="<?php echo url_for(['module' => 'research', 'action' => 'submissionEdit']); ?>">
@@ -48,7 +48,7 @@ $ro = $editable ? '' : 'readonly disabled';
     </form>
   </div></div>
 <?php else: ?>
-  <?php // Step 2 — ISAD(G) description form ?>
+  <?php // Step 2 - ISAD(G) description form ?>
   <?php if (!$editable): ?>
     <div class="alert alert-secondary"><i class="fas fa-lock me-2"></i>
       <?php echo __('This submission is'); ?> <strong><?php echo SubmissionService::statusLabel($submission['status']); ?></strong>
@@ -74,7 +74,7 @@ $ro = $editable ? '' : 'readonly disabled';
         <div class="col-md-6"><label class="form-label"><?php echo __('Reference / identifier'); ?></label>
           <input type="text" class="form-control" name="identifier" value="<?php echo esc_specialchars($val('identifier')); ?>" <?php echo $ro; ?>></div>
         <div class="col-md-6"><label class="form-label"><?php echo __('Date range of research'); ?></label>
-          <input type="text" class="form-control" name="date_display" placeholder="e.g. 1995–1998" value="<?php echo esc_specialchars($val('date_display')); ?>" <?php echo $ro; ?>></div>
+          <input type="text" class="form-control" name="date_display" placeholder="e.g. 1995-1998" value="<?php echo esc_specialchars($val('date_display')); ?>" <?php echo $ro; ?>></div>
         <div class="col-12"><label class="form-label"><?php echo __('What does this material document? (scope and content)'); ?></label>
           <textarea class="form-control" rows="4" name="scope_and_content" <?php echo $ro; ?>><?php echo esc_specialchars($val('scope_and_content')); ?></textarea></div>
         <div class="col-md-6"><label class="form-label"><?php echo __('Researcher / principal investigator(s)'); ?></label>

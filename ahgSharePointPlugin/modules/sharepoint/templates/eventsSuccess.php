@@ -31,7 +31,7 @@
             <td><?php echo (int) $ev->id; ?></td>
             <td><?php echo htmlspecialchars($ev->received_at); ?></td>
             <td><?php echo (int) $ev->drive_id; ?></td>
-            <td class="small text-muted"><?php echo htmlspecialchars($ev->sp_item_id ?? '—'); ?></td>
+            <td class="small text-muted"><?php echo htmlspecialchars($ev->sp_item_id ?? '-'); ?></td>
             <td><?php echo htmlspecialchars($ev->change_type); ?></td>
             <td>
                 <?php
@@ -49,7 +49,7 @@
                 <span class="badge bg-<?php echo $cls; ?>"><?php echo htmlspecialchars($ev->status); ?></span>
             </td>
             <td><?php echo (int) $ev->attempts; ?></td>
-            <td><?php echo $ev->information_object_id ? (int) $ev->information_object_id : '—'; ?></td>
+            <td><?php echo $ev->information_object_id ? (int) $ev->information_object_id : '-'; ?></td>
             <td>
                 <a href="<?php echo url_for(['module' => 'sharepoint', 'action' => 'eventDetail', 'id' => $ev->id]); ?>" class="btn btn-sm btn-outline-secondary"><?php echo __('Detail'); ?></a>
             </td>

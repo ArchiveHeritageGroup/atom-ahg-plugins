@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DecisionProvenanceWriter — service for AtoM Heratio
+ * DecisionProvenanceWriter - service for AtoM Heratio
  *
  * Writes RDF-Star provenance for every authority-resolution decision to the
  * AtoM Heratio Fuseki dataset (default named graph

@@ -108,7 +108,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                             </label>
                             <?php if ($fieldDef['type'] === 'select' && !empty($vocabOptions)): ?>
                                 <select class="form-select" id="meta_<?php echo $fieldName ?>" name="metadata[<?php echo $fieldName ?>]">
-                                    <option value=""><?php echo __('— Select —') ?></option>
+                                    <option value=""><?php echo __('- Select -') ?></option>
                                     <?php foreach ($vocabOptions as $opt): ?>
                                         <option value="<?php echo esc_entities($opt) ?>"
                                             <?php echo ($fieldName === 'levelOfDescription' && $opt === 'Item') ? 'selected' : '' ?>>
@@ -142,7 +142,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                         <?php foreach ($sampleRows as $i => $sr): ?>
                             <div class="mb-2 p-2 border rounded">
                                 <small class="text-muted"><?php echo __('Row') ?> <?php echo $sr->row_number ?></small>
-                                <div><strong><?php echo esc_entities($sr->title ?: '—') ?></strong></div>
+                                <div><strong><?php echo esc_entities($sr->title ?: '-') ?></strong></div>
                                 <?php if ($sr->digital_object_path): ?>
                                     <small class="text-muted"><i class="fas fa-file me-1"></i><?php echo esc_entities(basename((string) $sr->digital_object_path)) ?></small>
                                 <?php endif ?>
@@ -191,7 +191,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
             <input type="hidden" name="form_action" value="load_profile">
             <label class="form-label mb-0 me-2 text-nowrap"><?php echo __('Load saved profile:') ?></label>
             <select class="form-select form-select-sm me-2" name="mapping_profile_id" data-ahg-style="max-width: 300px;">
-                <option value=""><?php echo __('— Select —') ?></option>
+                <option value=""><?php echo __('- Select -') ?></option>
                 <?php foreach ($savedProfiles as $p): ?>
                     <option value="<?php echo $p->id ?>"><?php echo esc_entities($p->name) ?> (<?php echo $p->target_type ?>)</option>
                 <?php endforeach ?>
@@ -241,7 +241,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                                         </td>
                                         <td>
                                             <select class="form-select form-select-sm" name="target_field[<?php echo $map->id ?>]">
-                                                <option value=""><?php echo __('— unmapped —') ?></option>
+                                                <option value=""><?php echo __('- unmapped -') ?></option>
                                                 <?php foreach ($targetFields as $tf): ?>
                                                     <option value="<?php echo $tf ?>"
                                                         <?php echo $map->target_field === $tf ? 'selected' : '' ?>>
@@ -292,7 +292,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                             <?php $data = json_decode($sr->data, true) ?: []; ?>
                             <div class="mb-2 p-2 border rounded <?php echo $i === 0 ? 'border-primary' : '' ?>">
                                 <small class="text-muted"><?php echo __('Row') ?> <?php echo $sr->row_number ?></small>
-                                <div><strong><?php echo esc_entities($sr->title ?: '—') ?></strong></div>
+                                <div><strong><?php echo esc_entities($sr->title ?: '-') ?></strong></div>
                                 <?php if ($sr->level_of_description): ?>
                                     <small class="badge bg-secondary"><?php echo esc_entities((string) $sr->level_of_description) ?></small>
                                 <?php endif ?>

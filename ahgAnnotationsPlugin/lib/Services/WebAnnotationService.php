@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WebAnnotationService (#146) — W3C Web Annotation Data Model + Protocol persistence.
+ * WebAnnotationService (#146) - W3C Web Annotation Data Model + Protocol persistence.
  *
  * Spec: https://www.w3.org/TR/annotation-model/ + https://www.w3.org/TR/annotation-protocol/
  *
@@ -52,7 +52,7 @@ class WebAnnotationService
             if (isset($target['id'])) {
                 return $target['id'];
             }
-            // list of targets — use the first
+            // list of targets - use the first
             if (isset($target[0])) {
                 return $this->targetUri($target[0]);
             }
@@ -111,7 +111,7 @@ class WebAnnotationService
         if (!$row) {
             return null;
         }
-        // SECURITY: only the annotation's author (or an admin) may modify it —
+        // SECURITY: only the annotation's author (or an admin) may modify it -
         // previously any authenticated user could overwrite any annotation by UUID.
         if (!$isAdmin && $userId !== null && (int) ($row->created_by ?? 0) !== (int) $userId) {
             return null;

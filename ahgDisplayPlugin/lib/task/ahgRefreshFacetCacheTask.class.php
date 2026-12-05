@@ -38,7 +38,7 @@ class ahgRefreshFacetCacheTask extends sfBaseTask
         $this->briefDescription = 'Refresh display facet cache';
         $this->detailedDescription = <<<EOF
 The [ahg:refresh-facet-cache|INFO] task refreshes the cached facet counts
-for the display browse page — both guest (published) and authenticated (all) sets.
+for the display browse page - both guest (published) and authenticated (all) sets.
 
 For cron / automation use the standalone runner instead:
   [ahgDisplayPlugin/bin/refresh-facet-cache.php|INFO]

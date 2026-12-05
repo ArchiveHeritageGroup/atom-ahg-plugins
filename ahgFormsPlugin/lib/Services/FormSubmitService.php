@@ -16,7 +16,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * clears the user's draft.
  *
  * Unmapped fields are reported back (not silently dropped) so the caller can
- * surface a warning — honest about what was and wasn't saved.
+ * surface a warning - honest about what was and wasn't saved.
  */
 class FormSubmitService
 {
@@ -54,7 +54,7 @@ class FormSubmitService
             $raw = $values[$row->field_name] ?? null;
             $value = $this->normaliseValue($raw);
 
-            // A field with no mapping cannot be persisted — record it.
+            // A field with no mapping cannot be persisted - record it.
             if (null === $row->target_table) {
                 if (null !== $value && '' !== $value) {
                     $unmapped[] = $row->field_name;

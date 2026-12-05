@@ -74,7 +74,7 @@ class AhgSettingsEmailAction extends AhgController
             ->toArray();
 
         // The error_alert_* keys live in the 'notifications' group but are NOT
-        // email-address fields — they have their own dedicated section (rendered
+        // email-address fields - they have their own dedicated section (rendered
         // from $errorAlertSettings and saved via the error_alert[] params). Exclude
         // them here so they aren't ALSO rendered as bogus type="email" inputs in the
         // notifications loop (which made them appear unsaveable).

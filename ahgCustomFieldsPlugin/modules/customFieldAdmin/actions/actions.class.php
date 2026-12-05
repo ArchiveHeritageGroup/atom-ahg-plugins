@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 class customFieldAdminActions extends AhgController
 {
     /**
-     * Boot — handle AJAX actions.
+     * Boot - handle AJAX actions.
      */
     public function boot(): void
     {
@@ -44,7 +44,7 @@ class customFieldAdminActions extends AhgController
     }
 
     /**
-     * Load the service (lazy — Symfony 1.x doesn't autoload namespaced plugin classes).
+     * Load the service (lazy - Symfony 1.x doesn't autoload namespaced plugin classes).
      */
     protected function getService(): \AhgCustomFieldsPlugin\Service\CustomFieldService
     {
@@ -56,7 +56,7 @@ class customFieldAdminActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Index — list all field definitions
+    // Index - list all field definitions
     // ----------------------------------------------------------------
 
     public function executeIndex($request)
@@ -88,7 +88,7 @@ class customFieldAdminActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Edit — create or edit a field definition
+    // Edit - create or edit a field definition
     // ----------------------------------------------------------------
 
     public function executeEdit($request)
@@ -116,7 +116,7 @@ class customFieldAdminActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Save — create or update
+    // Save - create or update
     // ----------------------------------------------------------------
 
     public function executeSave($request)
@@ -203,7 +203,7 @@ class customFieldAdminActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Delete — soft or hard delete
+    // Delete - soft or hard delete
     // ----------------------------------------------------------------
 
     public function executeDelete($request)
@@ -250,7 +250,7 @@ class customFieldAdminActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Reorder — AJAX drag-drop
+    // Reorder - AJAX drag-drop
     // ----------------------------------------------------------------
 
     public function executeReorder($request)
@@ -277,7 +277,7 @@ class customFieldAdminActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Export — download field definitions as JSON
+    // Export - download field definitions as JSON
     // ----------------------------------------------------------------
 
     public function executeExport($request)
@@ -311,7 +311,7 @@ class customFieldAdminActions extends AhgController
     }
 
     // ----------------------------------------------------------------
-    // Import — upload JSON field definitions
+    // Import - upload JSON field definitions
     // ----------------------------------------------------------------
 
     public function executeImport($request)

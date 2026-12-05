@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Collection chatbot — RAG-grounded natural-language Q&A over the archival
+ * Collection chatbot - RAG-grounded natural-language Q&A over the archival
  * catalogue (#121).
  *
  * Retrieve: MySQL FULLTEXT over published information_object titles + scope.

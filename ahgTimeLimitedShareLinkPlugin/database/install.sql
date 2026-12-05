@@ -1,4 +1,4 @@
--- ahgTimeLimitedShareLinkPlugin — schema (Phase A)
+-- ahgTimeLimitedShareLinkPlugin - schema (Phase A)
 --
 -- Two tables for time-limited share links on information_object records.
 -- BASE ATOM IS NOT MODIFIED. FKs reference base tables for read-only
@@ -14,14 +14,14 @@ CREATE TABLE IF NOT EXISTS information_object_share_token (
     id                    BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     information_object_id INT NOT NULL,
     token                 VARCHAR(64) NOT NULL COMMENT 'URL-safe base64; HMAC-derived; unguessable',
-    issued_by             INT NOT NULL COMMENT 'FK user.id — the curator/officer who issued the link',
+    issued_by             INT NOT NULL COMMENT 'FK user.id - the curator/officer who issued the link',
     recipient_email       VARCHAR(255) DEFAULT NULL COMMENT 'Informational only; not enforced as an access gate',
     recipient_note        VARCHAR(500) DEFAULT NULL COMMENT 'Free-text reason captured at issuance',
     expires_at            DATETIME NOT NULL COMMENT 'Cap on link validity',
     max_access            INT UNSIGNED DEFAULT NULL COMMENT 'NULL = unlimited within window',
     access_count          INT UNSIGNED NOT NULL DEFAULT 0,
     revoked_at            DATETIME DEFAULT NULL,
-    revoked_by            INT DEFAULT NULL COMMENT 'FK user.id — admin or original issuer',
+    revoked_by            INT DEFAULT NULL COMMENT 'FK user.id - admin or original issuer',
     revoke_reason         VARCHAR(255) DEFAULT NULL,
     classification_level_at_issuance TINYINT UNSIGNED DEFAULT NULL COMMENT 'Snapshot of record classification level when issued',
     issuer_download_at_issuance      TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Whether the issuer could download the DO at the moment of issuance',
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS information_object_share_access (
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- ahgTimeLimitedShareLinkPlugin — Phase I seed
+-- ahgTimeLimitedShareLinkPlugin - Phase I seed
 --
 -- Idempotent ACL grants for the 5 share-link permissions.
 -- Group ids (AtoM defaults):
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS information_object_share_access (
 --
 -- Run via: mysql archive < seed-acl-permissions.sql
 
--- editor (101) — create + list_all + revoke_others
+-- editor (101) - create + list_all + revoke_others
 INSERT IGNORE INTO acl_permission (user_id, group_id, object_id, action, grant_deny, created_at, updated_at)
 SELECT NULL, 101, NULL, 'share_link.create', 1, NOW(), NOW()
 WHERE NOT EXISTS (SELECT 1 FROM acl_permission WHERE group_id=101 AND action='share_link.create');
@@ -97,7 +97,7 @@ INSERT IGNORE INTO acl_permission (user_id, group_id, object_id, action, grant_d
 SELECT NULL, 101, NULL, 'share_link.revoke_others', 1, NOW(), NOW()
 WHERE NOT EXISTS (SELECT 1 FROM acl_permission WHERE group_id=101 AND action='share_link.revoke_others');
 
--- contributor (102) — create only
+-- contributor (102) - create only
 INSERT IGNORE INTO acl_permission (user_id, group_id, object_id, action, grant_deny, created_at, updated_at)
 SELECT NULL, 102, NULL, 'share_link.create', 1, NOW(), NOW()
 WHERE NOT EXISTS (SELECT 1 FROM acl_permission WHERE group_id=102 AND action='share_link.create');

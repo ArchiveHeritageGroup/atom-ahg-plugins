@@ -61,7 +61,7 @@ decremented 2 -> 1. Invisible to anonymous visitors and to approved non-admin us
 ## ahgLibraryPlugin: 321 long dashes, not 4
 
 An earlier count of "4 em dashes" was of user-visible strings spotted by eye and was
-wrong by two orders of magnitude. Actual: 318 em, 1 en, 2 `&mdash;` across 100 files.
+wrong by two orders of magnitude. Actual: 318 em, 1 en, 2 `-` across 100 files.
 
 Contexts were checked before replacing rather than running a blind `sed`, because a
 dash that is *matched* rather than *displayed* breaks silently. None were: code

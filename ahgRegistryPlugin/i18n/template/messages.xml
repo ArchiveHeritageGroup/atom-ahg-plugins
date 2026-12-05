@@ -76,7 +76,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="19">
-        <source>Acronym (A–Z)</source>
+        <source>Acronym (A-Z)</source>
         <target></target>
       </trans-unit>
       <trans-unit id="20">
@@ -104,7 +104,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="26">
-        <source>Add all URLs relevant to this vendor — website, GitHub / GitLab, LinkedIn, blog, social profiles. Use the type selector to classify each link.</source>
+        <source>Add all URLs relevant to this vendor - website, GitHub / GitLab, LinkedIn, blog, social profiles. Use the type selector to classify each link.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="27">
@@ -116,7 +116,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="29">
-        <source>Add a standard or compliance instrument not yet listed — e.g., regional legislation, niche sector standards. Once saved, it will appear in the list above and be available to all institutions.</source>
+        <source>Add a standard or compliance instrument not yet listed - e.g., regional legislation, niche sector standards. Once saved, it will appear in the list above and be available to all institutions.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="30">
@@ -148,7 +148,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="37">
-        <source>Add every URL relevant to this institution — main website, AtoM instance, digital repository, online catalogue, social profiles, etc. Contact details (email, phone) belong in the Contacts section.</source>
+        <source>Add every URL relevant to this institution - main website, AtoM instance, digital repository, online catalogue, social profiles, etc. Contact details (email, phone) belong in the Contacts section.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="38">
@@ -604,15 +604,15 @@
         <target></target>
       </trans-unit>
       <trans-unit id="151">
-        <source>Born-digital and digitised holdings — free-form.</source>
+        <source>Born-digital and digitised holdings - free-form.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="152">
-        <source>Born-digital and digitised holdings — free-form. Use any units (TB, GB, files, records).</source>
+        <source>Born-digital and digitised holdings - free-form. Use any units (TB, GB, files, records).</source>
         <target></target>
       </trans-unit>
       <trans-unit id="153">
-        <source>Brief description of this instance — purpose, audience, notable collections</source>
+        <source>Brief description of this instance - purpose, audience, notable collections</source>
         <target></target>
       </trans-unit>
       <trans-unit id="154">
@@ -980,7 +980,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="245">
-        <source>Country (A–Z)</source>
+        <source>Country (A-Z)</source>
         <target></target>
       </trans-unit>
       <trans-unit id="246">
@@ -1876,7 +1876,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="469">
-        <source>Free-form keywords that help users find your institution in the registry directory. Tags appear as clickable filters on the browse page — use broad terms (region, era, theme, collection type) that users might search for.</source>
+        <source>Free-form keywords that help users find your institution in the registry directory. Tags appear as clickable filters on the browse page - use broad terms (region, era, theme, collection type) that users might search for.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="470">
@@ -2300,7 +2300,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="575">
-        <source>Internal notes about this contact — availability, preferences, responsibilities. Visible only to administrators unless the contact itself is publicly visible.</source>
+        <source>Internal notes about this contact - availability, preferences, responsibilities. Visible only to administrators unless the contact itself is publicly visible.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="576">
@@ -2644,7 +2644,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="661">
-        <source>Manage Users — %1%</source>
+        <source>Manage Users - %1%</source>
         <target></target>
       </trans-unit>
       <trans-unit id="662">
@@ -2692,7 +2692,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="673">
-        <source>Medium (6–20 staff)</source>
+        <source>Medium (6-20 staff)</source>
         <target></target>
       </trans-unit>
       <trans-unit id="674">
@@ -2848,11 +2848,11 @@
         <target></target>
       </trans-unit>
       <trans-unit id="712">
-        <source>Name (A–Z)</source>
+        <source>Name (A-Z)</source>
         <target></target>
       </trans-unit>
       <trans-unit id="713">
-        <source>Name (Z–A)</source>
+        <source>Name (Z-A)</source>
         <target></target>
       </trans-unit>
       <trans-unit id="714">
@@ -3156,11 +3156,11 @@
         <target></target>
       </trans-unit>
       <trans-unit id="789">
-        <source>Notifications OFF — click to enable</source>
+        <source>Notifications OFF - click to enable</source>
         <target></target>
       </trans-unit>
       <trans-unit id="790">
-        <source>Notifications ON — click to disable</source>
+        <source>Notifications ON - click to disable</source>
         <target></target>
       </trans-unit>
       <trans-unit id="791">
@@ -3276,7 +3276,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="819">
-        <source>Optional — shown as preview in email clients.</source>
+        <source>Optional - shown as preview in email clients.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="820">
@@ -3404,11 +3404,11 @@
         <target></target>
       </trans-unit>
       <trans-unit id="851">
-        <source>Physical holdings — free-form. Use any units (linear metres, cubic feet, items, boxes, volumes).</source>
+        <source>Physical holdings - free-form. Use any units (linear metres, cubic feet, items, boxes, volumes).</source>
         <target></target>
       </trans-unit>
       <trans-unit id="852">
-        <source>Physical holdings — free-form. Use any units.</source>
+        <source>Physical holdings - free-form. Use any units.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="853">
@@ -4092,7 +4092,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1023">
-        <source>Select every category that applies — software can serve multiple sectors or functions.</source>
+        <source>Select every category that applies - software can serve multiple sectors or functions.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1024">
@@ -4280,7 +4280,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1070">
-        <source>Small (1–5 staff)</source>
+        <source>Small (1-5 staff)</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1071">
@@ -4776,7 +4776,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1194">
-        <source>Type your message here. Plain text — line breaks are preserved.</source>
+        <source>Type your message here. Plain text - line breaks are preserved.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1195">
@@ -4816,7 +4816,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1204">
-        <source>Unlinking removes the vendor association — this software will no longer appear under any vendor and cannot be managed via the vendor dashboard until a new vendor is set.</source>
+        <source>Unlinking removes the vendor association - this software will no longer appear under any vendor and cannot be managed via the vendor dashboard until a new vendor is set.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1205">
@@ -5140,7 +5140,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1285">
-        <source>What this institution collects, why, and for whom — scope, geographic focus, time periods, donor relationships.</source>
+        <source>What this institution collects, why, and for whom - scope, geographic focus, time periods, donor relationships.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="1286">
@@ -5248,7 +5248,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="1312">
-        <source>— None —</source>
+        <source>- None -</source>
         <target></target>
       </trans-unit>
     </body>

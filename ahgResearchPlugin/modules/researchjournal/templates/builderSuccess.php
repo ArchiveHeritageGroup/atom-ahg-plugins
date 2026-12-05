@@ -70,7 +70,7 @@ $val = function ($k) use ($j) { return htmlspecialchars((string) ($j[$k] ?? ''))
             <label class="form-label"><?php echo __('Target journal'); ?></label>
             <?php if (!empty($targetJournals)): ?>
               <select name="target_journal_id" class="form-select">
-                <option value=""><?php echo __('— None —'); ?></option>
+                <option value=""><?php echo __('- None -'); ?></option>
                 <?php foreach ($targetJournals as $tj): ?>
                   <option value="<?php echo (int) $tj['id']; ?>" <?php echo (isset($j['target_journal_id']) && (int) $j['target_journal_id'] === (int) $tj['id']) ? 'selected' : ''; ?>>
                     <?php echo htmlspecialchars((string) $tj['title']); ?>
@@ -79,7 +79,7 @@ $val = function ($k) use ($j) { return htmlspecialchars((string) ($j[$k] ?? ''))
               </select>
             <?php else: ?>
               <input type="number" name="target_journal_id" class="form-control" value="<?php echo $val('target_journal_id'); ?>">
-              <small class="text-muted"><?php echo __('Target-journal directory (#114) not installed — enter an id manually if known.'); ?></small>
+              <small class="text-muted"><?php echo __('Target-journal directory (#114) not installed - enter an id manually if known.'); ?></small>
             <?php endif; ?>
           </div>
         <?php endif; ?>

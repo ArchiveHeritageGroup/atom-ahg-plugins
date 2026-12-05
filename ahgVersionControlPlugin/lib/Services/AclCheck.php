@@ -5,13 +5,13 @@ namespace AhgVersionControl\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * AclCheck — version-control permission helper.
+ * AclCheck - version-control permission helper.
  *
  * Permissions (action strings):
- *   version.list                — see the version history of a record
- *   version.diff                — compare two versions
- *   version.restore             — restore a non-classified record
- *   version.restore_classified  — additional gate to restore a classified record
+ *   version.list                - see the version history of a record
+ *   version.diff                - compare two versions
+ *   version.restore             - restore a non-classified record
+ *   version.restore_classified  - additional gate to restore a classified record
  *                                 (composes with Phase J clearance check)
  *
  * Resolution rules (in priority order):
@@ -21,7 +21,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  *   4) A group-scoped allow-all (action = NULL, grant_deny = 1) for any of the user's groups → allowed.
  *   5) Otherwise → denied.
  *
- * Phase K — class-action ACL only. The Phase J clearance check runs in parallel:
+ * Phase K - class-action ACL only. The Phase J clearance check runs in parallel:
  *   - version.restore_classified MUST be granted AND clearance must be sufficient.
  *
  * @phase K

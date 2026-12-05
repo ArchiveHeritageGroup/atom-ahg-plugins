@@ -6,7 +6,7 @@ namespace AhgIiif\Services\Renderers;
 /**
  * Mirador 3 renderer for rich IIIF viewing with comparison and annotation.
  *
- * Lower priority than ImageRenderer (OpenSeadragon) — used as alternative viewer.
+ * Lower priority than ImageRenderer (OpenSeadragon) - used as alternative viewer.
  *
  * @author Johan Pieterse - The Archive and Heritage Group
  */
@@ -53,6 +53,6 @@ class MiradorRenderer implements RendererInterface
 
     public function getPriority(): int
     {
-        return 5; // Lower than ImageRenderer (10) — used as alternative
+        return 5; // Lower than ImageRenderer (10) - used as alternative
     }
 }

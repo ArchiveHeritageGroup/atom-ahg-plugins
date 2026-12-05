@@ -191,7 +191,7 @@ $accessCheck = $rightsService->checkAccess($objectId, 'information_object', $sf_
                                     <?php elseif ($right['rights_holder_name']): ?>
                                         <?php echo esc_entities($right['rights_holder_name']); ?>
                                     <?php else: ?>
-                                        <span class="text-muted">—</span>
+                                        <span class="text-muted">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
@@ -202,16 +202,16 @@ $accessCheck = $rightsService->checkAccess($objectId, 'information_object', $sf_
                                             </span>
                                         <?php endforeach; ?>
                                     <?php else: ?>
-                                        <span class="text-muted">—</span>
+                                        <span class="text-muted">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
                                     <?php if ($right['start_date'] || $right['end_date']): ?>
                                         <?php echo $right['start_date'] ? date('Y-m-d', strtotime($right['start_date'])) : '...'; ?>
-                                        —
+                                        -
                                         <?php echo $right['end_date'] ? date('Y-m-d', strtotime($right['end_date'])) : ($right['end_date_open'] ? __('Open') : '...'); ?>
                                     <?php else: ?>
-                                        <span class="text-muted">—</span>
+                                        <span class="text-muted">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <?php if ($canEdit): ?>

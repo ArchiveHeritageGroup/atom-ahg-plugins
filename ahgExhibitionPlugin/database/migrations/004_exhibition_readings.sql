@@ -7,7 +7,7 @@
 -- Column names match Heratio so the ported ExhibitionSpaceService methods run verbatim.
 -- Idempotent: CREATE TABLE IF NOT EXISTS (MySQL native). Safe to re-run.
 
--- ── heratio#1146 — sensor / occupancy readings per space ────────────────────
+-- ── heratio#1146 - sensor / occupancy readings per space ────────────────────
 CREATE TABLE IF NOT EXISTS `ahg_exhibition_reading` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `exhibition_space_id` INT NOT NULL,
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS `ahg_exhibition_reading` (
     INDEX `idx_space_metric_time` (`exhibition_space_id`, `metric`, `recorded_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ── heratio#1173 — automatic visitor analytics: one row per walkthrough session ─
+-- ── heratio#1173 - automatic visitor analytics: one row per walkthrough session ─
 CREATE TABLE IF NOT EXISTS `ahg_exhibition_visit` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `building_id` VARCHAR(64) NOT NULL,
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `ahg_exhibition_visit` (
     INDEX `idx_building_started` (`building_id`, `started_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ── heratio#1173 — per-object / tour / door events within a visit ───────────
+-- ── heratio#1173 - per-object / tour / door events within a visit ───────────
 CREATE TABLE IF NOT EXISTS `ahg_exhibition_visit_event` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `building_id` VARCHAR(64) NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS `ahg_exhibition_visit_event` (
     INDEX `idx_building_type` (`building_id`, `type`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ── heratio#1188 — conservation threshold alerts raised on sensor ingest ────
+-- ── heratio#1188 - conservation threshold alerts raised on sensor ingest ────
 CREATE TABLE IF NOT EXISTS `ahg_exhibition_alert` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `exhibition_space_id` INT NOT NULL,

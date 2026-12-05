@@ -70,7 +70,7 @@
                 </td>
                 <td>
                   <?php echo htmlspecialchars($link->date_from ?? ''); ?>
-                  <?php if ($link->date_from || $link->date_to): ?> &ndash; <?php endif; ?>
+                  <?php if ($link->date_from || $link->date_to): ?> - <?php endif; ?>
                   <?php echo htmlspecialchars($link->date_to ?? ''); ?>
                 </td>
                 <td><small><?php echo htmlspecialchars($link->notes ?? ''); ?></small></td>

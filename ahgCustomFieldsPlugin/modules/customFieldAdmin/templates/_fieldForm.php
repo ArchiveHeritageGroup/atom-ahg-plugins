@@ -16,7 +16,7 @@ $indexUrl = url_for(['module' => 'customFieldAdmin', 'action' => 'index']);
     <?php endif; ?>
 
     <div class="row">
-        <!-- Left column — main fields -->
+        <!-- Left column - main fields -->
         <div class="col-md-8">
             <div class="mb-3">
                 <label for="cf-field-label" class="form-label">Field Label <span class="text-danger">*</span></label>
@@ -51,7 +51,7 @@ $indexUrl = url_for(['module' => 'customFieldAdmin', 'action' => 'index']);
                     <label for="cf-entity-type" class="form-label">Entity Type <span class="text-danger">*</span></label>
                     <select class="form-select" id="cf-entity-type" name="entity_type" required
                             <?php echo $isEdit ? 'disabled' : ''; ?>>
-                        <option value="">— Select —</option>
+                        <option value="">- Select -</option>
                         <?php foreach ($entityTypes as $etKey => $etLabel): ?>
                             <option value="<?php echo $etKey; ?>"
                                 <?php echo ($def->entity_type ?? '') === $etKey ? 'selected' : ''; ?>>
@@ -69,7 +69,7 @@ $indexUrl = url_for(['module' => 'customFieldAdmin', 'action' => 'index']);
             <div class="mb-3" id="cf-dropdown-taxonomy-wrap" data-ahg-style="display:none;">
                 <label for="cf-dropdown-taxonomy" class="form-label">Dropdown Taxonomy</label>
                 <select class="form-select" id="cf-dropdown-taxonomy" name="dropdown_taxonomy">
-                    <option value="">— Select taxonomy —</option>
+                    <option value="">- Select taxonomy -</option>
                     <?php foreach ($taxonomies as $tax): ?>
                         <option value="<?php echo htmlspecialchars($tax->taxonomy); ?>"
                             <?php echo ($def->dropdown_taxonomy ?? '') === $tax->taxonomy ? 'selected' : ''; ?>>
@@ -121,7 +121,7 @@ $indexUrl = url_for(['module' => 'customFieldAdmin', 'action' => 'index']);
             </div>
         </div>
 
-        <!-- Right column — checkboxes -->
+        <!-- Right column - checkboxes -->
         <div class="col-md-4">
             <div class="card bg-light">
                 <div class="card-header"><h6 class="mb-0">Options</h6></div>

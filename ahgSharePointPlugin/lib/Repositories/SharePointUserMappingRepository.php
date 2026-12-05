@@ -5,7 +5,7 @@ namespace AtomExtensions\SharePoint\Repositories;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SharePointUserMappingRepository — CRUD for sharepoint_user_mapping rows.
+ * SharePointUserMappingRepository - CRUD for sharepoint_user_mapping rows.
  *
  * @phase 2.B
  */

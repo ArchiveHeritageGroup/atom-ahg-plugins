@@ -11,7 +11,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * Parses a SKOS RDF/XML document and creates terms in a target taxonomy.
  * Round-trips with SkosExportService output. Concepts are created
  * parent-before-child (topological order on skos:broader) so each term is
- * created with its correct parentId — no nested-set re-parenting.
+ * created with its correct parentId - no nested-set re-parenting.
  *
  * parse() performs NO database writes (safe for --dry-run verification).
  */
@@ -98,7 +98,7 @@ class SkosImportService
         $rootId = \QubitTerm::ROOT_ID;
         $parentDefault = $defaultParentId ?: $rootId;
 
-        // Existing prefLabels in this taxonomy (lowercased) — used to skip duplicates.
+        // Existing prefLabels in this taxonomy (lowercased) - used to skip duplicates.
         $existing = [];
         $rows = DB::table('term')
             ->join('term_i18n', function ($j) {

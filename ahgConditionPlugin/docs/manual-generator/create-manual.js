@@ -653,7 +653,7 @@ async function createManual() {
                 new Paragraph({ text: "", spacing: { after: 400 } }),
                 new Paragraph({
                     children: [new TextRun({ 
-                        text: "— End of Manual —",
+                        text: "- End of Manual -",
                         font: "Arial", size: 22, italics: true, color: "666666"
                     })],
                     alignment: AlignmentType.CENTER

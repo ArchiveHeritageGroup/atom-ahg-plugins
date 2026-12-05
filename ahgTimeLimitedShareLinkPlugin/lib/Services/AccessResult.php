@@ -3,7 +3,7 @@
 namespace AhgShareLink\Services;
 
 /**
- * AccessResult — the outcome of an access-token validation.
+ * AccessResult - the outcome of an access-token validation.
  *
  * On success: `allowed=true`, `tokenRow` and `action` populated, `httpStatus=200`.
  * On denial: `allowed=false`, `reason` and `httpStatus=410` populated.

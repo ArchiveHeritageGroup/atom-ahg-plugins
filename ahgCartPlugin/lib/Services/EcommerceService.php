@@ -402,13 +402,13 @@ class EcommerceService
             }
         }
 
-        // 3. Source IP — advisory only (reverse proxies can rewrite REMOTE_ADDR);
+        // 3. Source IP - advisory only (reverse proxies can rewrite REMOTE_ADDR);
         // logged but not fatal, the server validate-callback is the hard check.
         if (!$this->payFastSourceIpValid()) {
             error_log('[ahgCart] ITN source IP not in PayFast ranges (advisory)');
         }
 
-        // 4. Server-to-server validate-callback — the authoritative check: ask
+        // 4. Server-to-server validate-callback - the authoritative check: ask
         // PayFast whether it really sent this. No false positives.
         $sandbox = $settings ? (bool) ($settings->payfast_sandbox ?? true) : true;
         if (!$this->payFastServerConfirm($data, $sandbox)) {
@@ -487,7 +487,7 @@ class EcommerceService
      * Deny-by-default order ownership check (#180). The viewer owns the order
      * ONLY when: they are an admin; OR an authenticated user whose id equals the
      * order's user_id; OR an anonymous visitor whose session matches the order's
-     * (non-empty) session_id. A NULL user_id/session_id never passes — closing
+     * (non-empty) session_id. A NULL user_id/session_id never passes - closing
      * the prior null-conditional bypass that leaked guest orders to any user and
      * account orders to any anon.
      */

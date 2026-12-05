@@ -749,7 +749,7 @@ class model3dActions extends AhgController
             return sfView::NONE;
         }
 
-        // #185: hotspots are curation data — require staff, not just any login
+        // #185: hotspots are curation data - require staff, not just any login
         // (was an IDOR: any authed user could add hotspots to any model).
         if (!$this->getUser()->hasCredential(['editor', 'administrator'], false)) {
             $this->getResponse()->setStatusCode(403);
@@ -858,7 +858,7 @@ class model3dActions extends AhgController
             return sfView::NONE;
         }
 
-        // #185: require staff (was login-only IDOR — any authed user could delete
+        // #185: require staff (was login-only IDOR - any authed user could delete
         // any hotspot by id).
         if (!$this->getUser()->hasCredential(['editor', 'administrator'], false)) {
             $this->getResponse()->setStatusCode(403);
@@ -917,7 +917,7 @@ class model3dActions extends AhgController
 
     /**
      * #186: may the current viewer see this model's data? Staff always; a guest
-     * only when the model is_public AND its IO is published — so the by-id JSON
+     * only when the model is_public AND its IO is published - so the by-id JSON
      * read endpoints can't surface hotspots/bookmarks of a draft model.
      */
     private function modelVisibleToViewer(int $modelId): bool
@@ -1019,7 +1019,7 @@ class model3dActions extends AhgController
             return sfView::NONE;
         }
         // #186: bookmarks are shared per-model curation (no user_id), so require
-        // staff — not just any login (was a login-only IDOR on any model).
+        // staff - not just any login (was a login-only IDOR on any model).
         if (!$this->getUser()->hasCredential(['editor', 'administrator'], false)) {
             $this->getResponse()->setStatusCode(403);
             $this->getResponse()->setContentType('application/json');
@@ -1071,7 +1071,7 @@ class model3dActions extends AhgController
             $this->getResponse()->setStatusCode(401);
             return sfView::NONE;
         }
-        // #186: shared per-model curation — require staff (was login-only IDOR).
+        // #186: shared per-model curation - require staff (was login-only IDOR).
         if (!$this->getUser()->hasCredential(['editor', 'administrator'], false)) {
             $this->getResponse()->setStatusCode(403);
             return sfView::NONE;

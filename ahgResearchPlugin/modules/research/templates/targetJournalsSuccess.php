@@ -68,7 +68,7 @@ $journals = isset($journals) && is_array($journals) ? $journals
             </td>
             <td class="text-muted small"><?php echo htmlspecialchars(mb_strimwidth((string) ($j['subject_scope'] ?? ''), 0, 90, '…')); ?></td>
             <td class="small"><?php echo htmlspecialchars((string) ($j['accreditation'] ?? '')); ?></td>
-            <td class="small"><?php echo htmlspecialchars($j['reference_style'] ?: '—'); ?></td>
+            <td class="small"><?php echo htmlspecialchars($j['reference_style'] ?: '-'); ?></td>
             <td class="text-end">
               <?php if ($sf_user->isAdministrator()): ?>
               <a href="<?php echo url_for(['module' => 'research', 'action' => 'targetJournalBuilder', 'id' => $j['id']]); ?>" class="btn btn-sm btn-outline-secondary"><?php echo __('Edit'); ?></a>

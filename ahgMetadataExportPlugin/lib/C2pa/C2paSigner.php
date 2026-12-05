@@ -6,7 +6,7 @@ namespace AhgMetadataExport\C2pa;
 
 /**
  * Ed25519 signer for C2PA claims (ext-sodium). Signature is a detached
- * Ed25519 over SHA-256(JCS(claim)) — JCS so cross-language verifiers agree
+ * Ed25519 over SHA-256(JCS(claim)) - JCS so cross-language verifiers agree
  * on bytes, SHA-256 first so the signed input is fixed-length. Ported from
  * Heratio ahg-c2pa (inlined sodium signer instead of the receipts package).
  *

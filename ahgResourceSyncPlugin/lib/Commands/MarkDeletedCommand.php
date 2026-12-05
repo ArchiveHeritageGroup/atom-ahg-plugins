@@ -133,7 +133,7 @@ class MarkDeletedCommand extends BaseCommand
 
     /**
      * Tombstone every IO that has an oai_local_identifier set but is not
-     * currently published. Idempotent — re-runs only add new tombstones.
+     * currently published. Idempotent - re-runs only add new tombstones.
      */
     private function markAllUnpublished(): int
     {

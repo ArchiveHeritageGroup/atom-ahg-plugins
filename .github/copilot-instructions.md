@@ -1,4 +1,4 @@
-# GitHub Copilot Instructions — atom-ahg-plugins
+# GitHub Copilot Instructions - atom-ahg-plugins
 
 ## Project Identity
 All AHG plugins for AtoM 2.10. Each plugin uses Symfony 1.4 architecture with Laravel Query Builder for database access.
@@ -8,18 +8,18 @@ All AHG plugins for AtoM 2.10. Each plugin uses Symfony 1.4 architecture with La
 - Laravel Query Builder via `Illuminate\Database\Capsule\Manager as DB`
 - PHP 8.3, MySQL 8, Bootstrap 5, Bootstrap Icons
 
-## Template Patterns — Critical
+## Template Patterns - Critical
 ```php
 // CORRECT
 url_for(['module' => 'x', 'slug' => $resource->slug])
 $resource->title ?? $resource->slug
 
-// WRONG — never use
+// WRONG - never use
 [$resource, 'module' => 'x']
 render_title($resource)
 ```
 
-## Stable Plugins — Do NOT Modify Routing/Core
+## Stable Plugins - Do NOT Modify Routing/Core
 ahgLibraryPlugin, ahgBackupPlugin, ahgAuditTrailPlugin,
 ahgResearchPlugin, ahgThemeB5Plugin, ahgSecurityClearancePlugin
 

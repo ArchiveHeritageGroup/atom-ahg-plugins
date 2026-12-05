@@ -1,4 +1,4 @@
-# Portable Export & Import — User & Admin Guide
+# Portable Export & Import - User & Admin Guide
 
 **Plugin:** ahgPortableExportPlugin v3.0.0
 
@@ -10,8 +10,8 @@
 2. [Viewer Export](#viewer-export)
 3. [Archive Export](#archive-export)
 4. [Archive Import](#archive-import)
-5. [Admin UI — Export Wizard](#admin-ui--export-wizard)
-6. [Admin UI — Import Wizard](#admin-ui--import-wizard)
+5. [Admin UI - Export Wizard](#admin-ui--export-wizard)
+6. [Admin UI - Import Wizard](#admin-ui--import-wizard)
 7. [CLI Commands](#cli-commands)
 8. [Sharing & Download Tokens](#sharing--download-tokens)
 9. [Export Verification](#export-verification)
@@ -24,14 +24,14 @@
 
 The Portable Export & Import plugin provides a complete exit/portability solution for AtoM instances. It enables:
 
-- **Viewer Export** — Self-contained HTML/JS viewer for offline browsing (CD, USB, web download)
-- **Archive Export** — Structured JSON data covering 15 entity types with SHA-256 checksummed manifests
-- **Archive Import** — Re-import archive packages into fresh or existing instances with ID remapping
-- **Flexible destinations** — Download a ZIP, write the unzipped catalogue straight onto **your own PC/laptop/USB**, or dump it to a **server folder/drive** for very large collections
-- **Confidentiality gate** — Records that must not leave the building (unpublished, ICIP/TK culturally-restricted, ODRL-prohibited) are automatically withheld and counted
-- **Role/security scoping** — A user can only export records **they have view rights to**; anything above their security clearance, donor-closed, or embargoed is withheld
+- **Viewer Export** - Self-contained HTML/JS viewer for offline browsing (CD, USB, web download)
+- **Archive Export** - Structured JSON data covering 15 entity types with SHA-256 checksummed manifests
+- **Archive Import** - Re-import archive packages into fresh or existing instances with ID remapping
+- **Flexible destinations** - Download a ZIP, write the unzipped catalogue straight onto **your own PC/laptop/USB**, or dump it to a **server folder/drive** for very large collections
+- **Confidentiality gate** - Records that must not leave the building (unpublished, ICIP/TK culturally-restricted, ODRL-prohibited) are automatically withheld and counted
+- **Role/security scoping** - A user can only export records **they have view rights to**; anything above their security clearance, donor-closed, or embargoed is withheld
 
-This plugin satisfies the V2.3 Exit Export + Portability requirement, ensuring institutions can migrate their data between AtoM instances or preserve it in a standards-based, verifiable format — while never letting an offline package disclose more than it should.
+This plugin satisfies the V2.3 Exit Export + Portability requirement, ensuring institutions can migrate their data between AtoM instances or preserve it in a standards-based, verifiable format - while never letting an offline package disclose more than it should.
 
 ---
 
@@ -41,17 +41,17 @@ This plugin satisfies the V2.3 Exit Export + Portability requirement, ensuring i
 
 A ZIP archive (or unzipped folder) containing a fully functional web application that runs in any modern browser without a server:
 
-- `README.txt` — Plain-language guide for the recipient: what the package is, how to open it, what's inside, and an access/confidentiality note
-- `index.html` — Main viewer entry point
-- `data/catalogue.json` — Description records with access points, dates, creators
-- `data/search-index.json` — Pre-built search index (FlexSearch)
-- `data/disclosure-summary.json` — What was withheld and why
-- `objects/` — Digital object files (thumbnails, references, optionally masters)
+- `README.txt` - Plain-language guide for the recipient: what the package is, how to open it, what's inside, and an access/confidentiality note
+- `index.html` - Main viewer entry point
+- `data/catalogue.json` - Description records with access points, dates, creators
+- `data/search-index.json` - Pre-built search index (FlexSearch)
+- `data/disclosure-summary.json` - What was withheld and why
+- `objects/` - Digital object files (thumbnails, references, optionally masters)
 
 ### Modes
 
-- **Read Only** — Standard browsing experience
-- **Editable** — Researchers can add notes and import files
+- **Read Only** - Standard browsing experience
+- **Editable** - Researchers can add notes and import files
 
 ### Export Scopes
 
@@ -94,8 +94,8 @@ A self-documenting ZIP archive containing structured JSON files for 15 entity ty
 
 Every archive export includes:
 
-- **README.md** — Human-readable overview with entity counts, source information, and re-import instructions
-- **Schema documentation** — The manifest.json includes a `schema` key documenting every entity type's fields, primary keys, and foreign key relationships
+- **README.md** - Human-readable overview with entity counts, source information, and re-import instructions
+- **Schema documentation** - The manifest.json includes a `schema` key documenting every entity type's fields, primary keys, and foreign key relationships
 
 ### Entity Type Selection
 
@@ -129,7 +129,7 @@ Archive packages can be imported into any AtoM instance. The import process:
 |------|----------|
 | **Merge** (default) | Skip existing records (matched by slug/identifier), import only new ones |
 | **Dry Run** | Validate and report what would be created, without writing to the database |
-| **Replace** | Clear target tables before import (**dangerous** — use with extreme caution) |
+| **Replace** | Clear target tables before import (**dangerous** - use with extreme caution) |
 
 ### Import Order
 
@@ -160,37 +160,37 @@ Every entity reference is remapped during import:
 
 ### User Import Notes
 
-- Passwords are **never** exported or imported — imported users receive random temporary passwords
+- Passwords are **never** exported or imported - imported users receive random temporary passwords
 - Imported users must reset their passwords on first login
 - ACL group memberships and permissions are preserved
 
 ---
 
-## Admin UI — Export Wizard
+## Admin UI - Export Wizard
 
 Navigate to **Admin > Portable Export** (or `/portable-export`).
 
 ### Step 1: Scope
 
 Select what to export:
-- **Entire Catalogue** — Exports everything
-- **Fonds/Collection** — Type to search and select a specific fonds
-- **Repository** — Select from dropdown
+- **Entire Catalogue** - Exports everything
+- **Fonds/Collection** - Type to search and select a specific fonds
+- **Repository** - Select from dropdown
 
 ### Step 2: Content
 
 Choose the export type:
-- **Viewer Export** — HTML viewer with digital objects (thumbnails, references, masters)
-- **Editable Export** — Viewer with note-taking capability
-- **Archive Export** — Structured JSON with 15 entity types
+- **Viewer Export** - HTML viewer with digital objects (thumbnails, references, masters)
+- **Editable Export** - Viewer with note-taking capability
+- **Archive Export** - Structured JSON with 15 entity types
 
 For archive mode, select which entity types to include and optionally run a dry-run estimate.
 
 ### Step 3: Configure
 
-- **Title** — Name for the export package
-- **Language** — Primary culture for i18n text
-- **Branding** — Optional title, subtitle, footer (viewer mode)
+- **Title** - Name for the export package
+- **Language** - Primary culture for i18n text
+- **Branding** - Optional title, subtitle, footer (viewer mode)
 
 ### Step 4: Destination
 
@@ -198,7 +198,7 @@ Choose where the finished package is delivered:
 
 | Destination | What happens | Best for |
 |-------------|--------------|----------|
-| **ZIP file** | A downloadable `.zip` is produced; click **Download ZIP** when the export completes | The default — sharing, archiving, any browser |
+| **ZIP file** | A downloadable `.zip` is produced; click **Download ZIP** when the export completes | The default - sharing, archiving, any browser |
 | **This computer** | After the export builds, you are asked to pick a folder or drive **on your own PC/laptop/USB**; the catalogue is written there **uncompressed** so it runs straight off the drive (double-click `index.html`) | Burning to USB/external drives; no unzip step |
 | **Server folder / drive** | The catalogue is written uncompressed straight to a directory / mounted drive **on the server** (no ZIP, no size cap) | Very large collections that exceed the ZIP size limit |
 
@@ -217,22 +217,22 @@ computer" destination) and/or a **Download ZIP** button.
 
 ---
 
-## Admin UI — Import Wizard
+## Admin UI - Import Wizard
 
 Navigate to `/portable-export/import` (or click "Import Archive" on the export page).
 
 ### Step 1: Upload
 
-- **Upload File** — Select a ZIP file from your computer
-- **Server Path** — Enter a path to a ZIP or extracted directory on the server
+- **Upload File** - Select a ZIP file from your computer
+- **Server Path** - Enter a path to a ZIP or extracted directory on the server
 
 Click **Validate Archive** to check structure, checksums, and entity counts.
 
 ### Step 2: Configure
 
-- **Import Title** — Label for this import job
-- **Import Mode** — Merge (default), Dry Run, or Replace
-- **Entity Types** — Select which types to import (all available types shown with counts)
+- **Import Title** - Label for this import job
+- **Import Mode** - Merge (default), Dry Run, or Replace
+- **Entity Types** - Select which types to import (all available types shown with counts)
 
 ### Step 3: Import
 
@@ -345,7 +345,7 @@ The command:
 
 ## Confidentiality & Access Control
 
-An offline package leaves the building ungated — once written it cannot be recalled —
+An offline package leaves the building ungated - once written it cannot be recalled -
 so the plugin filters what may enter a package **before anything is written**, and
 fails closed if in doubt. Two independent layers apply to **both** viewer and archive
 exports.
@@ -356,14 +356,14 @@ Regardless of who is exporting, these records are automatically withheld:
 
 | Withheld | Rule |
 |----------|------|
-| **Unpublished descriptions** | Anything not in publication status *Published* — unless the **Include unpublished** setting is explicitly turned on |
+| **Unpublished descriptions** | Anything not in publication status *Published* - unless the **Include unpublished** setting is explicitly turned on |
 | **ICIP / TK restricted** | Records flagged with an Indigenous Cultural & Intellectual Property / Traditional Knowledge access restriction, including whole sub-trees where the restriction applies to descendants |
 | **ODRL prohibited** | Records carrying an ODRL *use* prohibition policy |
 | **Redacted objects** | Individual digital objects withheld for PII redaction |
 
 ### 2. Role / security scoping (per-user)
 
-The export is scoped to **what the person who started it is allowed to see** — exactly
+The export is scoped to **what the person who started it is allowed to see** - exactly
 the same records they see in search and browse. On top of the confidentiality gate, a
 record is withheld from *that user's* package when it is:
 
@@ -383,7 +383,7 @@ Every package records what it left out:
 - a **shield "N withheld" badge** on the export in the admin list, whose tooltip breaks
   the number down (beyond exporter's view rights / unpublished / ICIP / ODRL / redacted).
 
-A withheld count is normal and expected — it is the system honouring access rules, not
+A withheld count is normal and expected - it is the system honouring access rules, not
 an error.
 
 ---
@@ -419,10 +419,10 @@ Configure defaults at **Admin > AHG Settings > Portable Export**:
 | Import fails: checksum mismatch | Archive was corrupted during transfer; re-download or re-export |
 | Import skips all records | Expected in merge mode if records already exist; use replace for full re-import |
 | Imported users can't login | Imported users have random passwords; they must reset via admin or CLI |
-| "This computer" shows no **Save to folder** button | The browser lacks the File System Access API — use Chrome, Edge or Opera, or use the **Download ZIP** fallback |
-| "Save to folder" does nothing | You cancelled the folder picker, or the browser blocked it because there was no user click — click the **Save to folder** button directly |
-| Fewer records than expected in the package | The confidentiality gate and/or your view rights withheld some — check the **N withheld** badge / `data/disclosure-summary.json`. To include drafts, enable **Include unpublished** |
-| Unpublished records missing | Expected — enable **Include unpublished** in settings to allow them |
+| "This computer" shows no **Save to folder** button | The browser lacks the File System Access API - use Chrome, Edge or Opera, or use the **Download ZIP** fallback |
+| "Save to folder" does nothing | You cancelled the folder picker, or the browser blocked it because there was no user click - click the **Save to folder** button directly |
+| Fewer records than expected in the package | The confidentiality gate and/or your view rights withheld some - check the **N withheld** badge / `data/disclosure-summary.json`. To include drafts, enable **Include unpublished** |
+| Unpublished records missing | Expected - enable **Include unpublished** in settings to allow them |
 | "Server folder / drive" rejected | The path must already exist and be writable by the web server; create it and set permissions, or use a different destination |
 
 ---

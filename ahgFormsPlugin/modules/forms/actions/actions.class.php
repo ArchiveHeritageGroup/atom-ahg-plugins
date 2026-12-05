@@ -83,7 +83,7 @@ class formsActions extends AhgController
             $this->redirect(['module' => 'forms', 'action' => 'templates']);
         }
 
-        // #187: there is no templateEditSuccess.php view — the drag-drop builder is
+        // #187: there is no templateEditSuccess.php view - the drag-drop builder is
         // the template editor. On GET, send the user there instead of 500ing.
         $this->redirect(['module' => 'forms', 'action' => 'builder', 'id' => $this->template->id]);
     }
@@ -185,7 +185,7 @@ class formsActions extends AhgController
             }
         }
 
-        // #187: this action has no view (templateImportSuccess.php) — the import
+        // #187: this action has no view (templateImportSuccess.php) - the import
         // is driven from the templates page. On GET, or any failed/no-file POST,
         // return there instead of rendering a non-existent template (was a 500).
         $this->redirect('@ahg_forms_templates');
@@ -263,7 +263,7 @@ class formsActions extends AhgController
         ]);
 
         // Persist the AtoM field link as a real mapping row (there is no
-        // atom_field column on ahg_form_field — mappings live in
+        // atom_field column on ahg_form_field - mappings live in
         // ahg_form_field_mapping).
         if ($map) {
             \Illuminate\Database\Capsule\Manager::table('ahg_form_field_mapping')->insert([

@@ -229,7 +229,7 @@ class linkedDataActions extends AhgController
         $xml->startElement('rss');
         $xml->writeAttribute('version', '2.0');
         $xml->startElement('channel');
-        $xml->writeElement('title', $this->config('app_siteTitle', 'Archival catalogue') . ' — recent descriptions');
+        $xml->writeElement('title', $this->config('app_siteTitle', 'Archival catalogue') . ' - recent descriptions');
         $xml->writeElement('link', $baseUrl);
         $xml->writeElement('description', 'Recently updated published archival descriptions');
         foreach ($records as $r) {

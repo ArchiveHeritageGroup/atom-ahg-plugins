@@ -5,14 +5,14 @@ namespace AhgNARSSA\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * TransferPackageService — generates a NARSSA-compliant transfer package.
+ * TransferPackageService - generates a NARSSA-compliant transfer package.
  *
  * Package contents (per item):
- *   - manifest.csv         — top-level inventory (one row per IO)
- *   - transfer.xml         — METS wrapper with EAD2002 cdesc per item
+ *   - manifest.csv         - top-level inventory (one row per IO)
+ *   - transfer.xml         - METS wrapper with EAD2002 cdesc per item
  *   - items/<archival_ref>/
- *       - description.xml  — EAD2002 archdesc element
- *       - digital_objects/ — original file copies
+ *       - description.xml  - EAD2002 archdesc element
+ *       - digital_objects/ - original file copies
  *       - checksums.sha256
  *
  * Then tarred + gzipped to: uploads/narssa/<transfer_reference>.tar.gz
@@ -320,7 +320,7 @@ class TransferPackageService
         }
         if (!empty($detail['schedule_code'])) {
             $w->startElement('processinfo');
-            $w->writeElement('p', sprintf('Retention schedule: %s — %s', $detail['schedule_code'], $detail['schedule_title'] ?? ''));
+            $w->writeElement('p', sprintf('Retention schedule: %s - %s', $detail['schedule_code'], $detail['schedule_title'] ?? ''));
             $w->endElement();
         }
         $w->endElement(); // archdesc

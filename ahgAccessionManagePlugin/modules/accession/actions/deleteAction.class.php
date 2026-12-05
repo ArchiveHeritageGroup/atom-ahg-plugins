@@ -52,7 +52,7 @@ class AccessionDeleteAction extends AhgController
             $this->form->bind($request->getPostParameters());
 
             if ($this->form->isValid()) {
-                // Dual-mode delete (WP18) — CrudService handles cascade cleanup
+                // Dual-mode delete (WP18) - CrudService handles cascade cleanup
                 if (class_exists('\\AtomFramework\\Services\\Delete\\EntityDeleteService')) {
                     \AtomFramework\Services\Delete\EntityDeleteService::delete($this->resource->id);
                 } else {

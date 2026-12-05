@@ -33,7 +33,7 @@
                     <span class="badge bg-<?php echo $cls; ?>"><?php echo htmlspecialchars($sub->status); ?></span>
                 </td>
                 <td><?php echo htmlspecialchars($sub->expires_at); ?></td>
-                <td><?php echo htmlspecialchars($sub->last_renewed_at ?? '—'); ?></td>
+                <td><?php echo htmlspecialchars($sub->last_renewed_at ?? '-'); ?></td>
                 <td class="small text-muted"><?php echo htmlspecialchars($sub->subscription_id); ?></td>
             </tr>
         <?php endforeach; ?>

@@ -369,7 +369,7 @@
         })
         .run();
     } else {
-      // No thumbnail — insert as a linked text reference
+      // No thumbnail - insert as a linked text reference
       editor.chain().focus()
         .insertContent({
           type: 'paragraph',

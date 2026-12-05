@@ -5,7 +5,7 @@ use AtomFramework\Http\Controllers\AhgController;
 /**
  * ResourceSync ResourceList endpoint.
  *
- * GET /resourcesync/resourcelist.xml — full inventory of published archival
+ * GET /resourcesync/resourcelist.xml - full inventory of published archival
  * records, paginated via ?page=N (1-indexed). Each page advertises the next
  * via a sitemap-style <rs:ln rel="next"> link.
  *

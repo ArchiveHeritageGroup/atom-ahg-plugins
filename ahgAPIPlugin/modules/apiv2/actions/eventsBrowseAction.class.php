@@ -4,7 +4,7 @@ use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * GET /api/v2/events — Browse workflow events with filters
+ * GET /api/v2/events - Browse workflow events with filters
  */
 class apiv2EventsBrowseAction extends AhgApiController
 {

@@ -214,7 +214,7 @@ class ConditionAnnotationService
                 throw new \Exception('Failed to move uploaded file');
             }
 
-            // SECURITY: post-move magic-byte MIME check — reject disguised payloads.
+            // SECURITY: post-move magic-byte MIME check - reject disguised payloads.
             $mimeCheck = \AtomExtensions\Services\FileValidationService::validateMime($filepath);
             if (!$mimeCheck['valid']) {
                 @unlink($filepath);
@@ -293,7 +293,7 @@ class ConditionAnnotationService
             $thumbFilename = 'thumb_' . basename($filepath);
 
             // Fast path: Imagick decodes large JPEGs at reduced resolution via the
-            // jpeg:size hint (libjpeg shrink-on-load) — far faster and much lower
+            // jpeg:size hint (libjpeg shrink-on-load) - far faster and much lower
             // memory than GD, which loads the full-size image into RAM just to
             // shrink it. Falls back to the GD path below on any failure.
             if (class_exists('\\Imagick')) {

@@ -39,7 +39,7 @@
                         <div class="mb-3">
                             <label class="form-label" for="parent_id"><?php echo __('Parent Collection') ?></label>
                             <select class="form-select" id="parent_id" name="parent_id">
-                                <option value=""><?php echo __('— None (Top Level) —') ?></option>
+                                <option value=""><?php echo __('- None (Top Level) -') ?></option>
                                 <?php foreach ($allCollections as $col): ?>
                                 <option value="<?php echo $col->id ?>" <?php echo ($parentId == $col->id) ? 'selected' : '' ?>>
                                     <?php echo esc_entities($col->display_name) ?>

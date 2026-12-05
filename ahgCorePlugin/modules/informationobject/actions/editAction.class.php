@@ -773,7 +773,7 @@ class InformationObjectEditAction extends DefaultEditAction
         if ($this->mask) {
             // Sector-aware NumberingService: resolve the record's actual sector
             // (was hardcoded to 'archive', so per-sector schemes never applied) and
-            // honour that sector's enable toggle (was ignored — disabling numbering
+            // honour that sector's enable toggle (was ignored - disabling numbering
             // for a sector had no effect).
             try {
                 require_once sfConfig::get('sf_root_dir') . '/atom-framework/bootstrap.php';

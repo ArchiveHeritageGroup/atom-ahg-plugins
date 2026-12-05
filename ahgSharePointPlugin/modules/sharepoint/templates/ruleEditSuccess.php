@@ -31,7 +31,7 @@ foreach ($templatesByDrive as $driveId => $list) {
             <div class="mb-3">
                 <label class="form-label"><?php echo __('Drive') ?></label>
                 <select name="drive_id" class="form-select" required>
-                    <option value="">— <?php echo __('Select drive') ?> —</option>
+                    <option value="">- <?php echo __('Select drive') ?> -</option>
                     <?php foreach ($drives as $d): ?>
                         <option value="<?php echo (int) $d->id ?>" <?php echo ($rule && (int)$rule->drive_id === (int)$d->id) ? 'selected' : '' ?>>
                             <?php echo esc_entities($d->site_title ?: '?') ?> / <?php echo esc_entities($d->drive_name ?: '?') ?>
@@ -56,7 +56,7 @@ foreach ($templatesByDrive as $driveId => $list) {
                     <input class="form-check-input" type="radio" name="retention_mode" id="retention_mode_off" value="off" <?php echo $hasLabel ? '' : 'checked' ?>>
                     <label class="form-check-label" for="retention_mode_off">
                         <?php echo __('Ingest all matching files') ?>
-                        <small class="text-muted ms-1">(<?php echo __('no Purview filter — use this for demos or tenants without Purview') ?>)</small>
+                        <small class="text-muted ms-1">(<?php echo __('no Purview filter - use this for demos or tenants without Purview') ?>)</small>
                     </label>
                 </div>
                 <div class="form-check">
@@ -76,7 +76,7 @@ foreach ($templatesByDrive as $driveId => $list) {
             <div class="mb-3">
                 <label class="form-label" for="template_id"><?php echo __('Mapping template') ?></label>
                 <select name="template_id" id="template_id" class="form-select">
-                    <option value="">— <?php echo __('Use drive default') ?> —</option>
+                    <option value="">- <?php echo __('Use drive default') ?> -</option>
                 </select>
                 <small class="text-muted"><?php echo __('Templates are managed at') ?>
                     <a href="<?php echo url_for(['module' => 'sharepoint', 'action' => 'mappings']) ?>"><?php echo __('SharePoint → Mappings') ?></a>.
@@ -108,7 +108,7 @@ foreach ($templatesByDrive as $driveId => $list) {
                 <div class="col-md-4 mb-3">
                     <label class="form-label" for="repository_id"><?php echo __('Repository (optional)') ?></label>
                     <select name="repository_id" id="repository_id" class="form-select tom-select-repo">
-                        <option value="">— <?php echo __('No repository') ?> —</option>
+                        <option value="">- <?php echo __('No repository') ?> -</option>
                         <?php foreach ($repositories as $repo): ?>
                             <option value="<?php echo (int) $repo->id ?>"
                                     data-identifier="<?php echo esc_entities($repo->identifier ?? '') ?>"
@@ -117,7 +117,7 @@ foreach ($templatesByDrive as $driveId => $list) {
                                 $bits = [];
                                 if (!empty($repo->identifier)) { $bits[] = $repo->identifier; }
                                 $bits[] = $repo->name ?: ('Repository #' . $repo->id);
-                                echo esc_entities(implode(' — ', $bits));
+                                echo esc_entities(implode(' - ', $bits));
                                 ?>
                             </option>
                         <?php endforeach ?>
@@ -143,7 +143,7 @@ foreach ($templatesByDrive as $driveId => $list) {
                                 $bits = [];
                                 if (!empty($parentLabel->identifier)) { $bits[] = $parentLabel->identifier; }
                                 $bits[] = $parentLabel->title ?: ('Record #' . $parentLabel->id);
-                                echo esc_entities(implode(' — ', $bits));
+                                echo esc_entities(implode(' - ', $bits));
                                 ?>
                             </option>
                         <?php endif ?>
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
             render: {
                 option: function (data, escape) {
                     var ident = data.identifier ? '<code class="me-2">' + escape(data.identifier) + '</code>' : '';
-                    return '<div>' + ident + escape(data.text.replace(/^.*? — /, '')) + '</div>';
+                    return '<div>' + ident + escape(data.text.replace(/^.*? - /, '')) + '</div>';
                 },
             },
         });

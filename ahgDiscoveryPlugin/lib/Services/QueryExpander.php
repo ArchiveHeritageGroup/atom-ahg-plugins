@@ -109,7 +109,7 @@ class QueryExpander
         }
 
         // Explicit range: "1960-1969" or "1960 to 1969"
-        if (preg_match('/\b(\d{4})\s*[-–—]\s*(\d{4})\b/', $text, $m) ||
+        if (preg_match('/\b(\d{4})\s*[---]\s*(\d{4})\b/', $text, $m) ||
             preg_match('/\b(\d{4})\s+to\s+(\d{4})\b/', $text, $m)) {
             return ['start' => (int)$m[1], 'end' => (int)$m[2], 'label' => $m[0]];
         }
@@ -302,7 +302,7 @@ class QueryExpander
 
             return $synonyms;
         } catch (\Exception $e) {
-            // Thesaurus tables may not exist — degrade gracefully
+            // Thesaurus tables may not exist - degrade gracefully
             return [];
         }
     }

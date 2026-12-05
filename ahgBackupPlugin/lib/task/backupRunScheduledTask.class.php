@@ -63,7 +63,7 @@ EOF;
             $isDue = $force || $this->isDue($schedule, $now);
 
             if (!$isDue) {
-                $this->logSection('backup', sprintf('  [skip] "%s" (%s) — not due', $schedule->name, $schedule->frequency));
+                $this->logSection('backup', sprintf('  [skip] "%s" (%s) - not due', $schedule->name, $schedule->frequency));
                 continue;
             }
 
@@ -158,7 +158,7 @@ EOF;
                     break;
             }
         } else {
-            // Never ran — check day constraints
+            // Never ran - check day constraints
             if ($schedule->frequency === 'weekly' && $schedule->day_of_week !== null) {
                 if ((int) $now->format('w') !== (int) $schedule->day_of_week) return false;
             }

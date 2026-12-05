@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS `integrity_run` (
 CREATE TABLE IF NOT EXISTS `integrity_ledger` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `run_id` bigint unsigned DEFAULT NULL,
-  `digital_object_id` int NOT NULL COMMENT 'No FK — survives object deletion',
+  `digital_object_id` int NOT NULL COMMENT 'No FK - survives object deletion',
   `information_object_id` int DEFAULT NULL COMMENT 'Denormalized for scoped queries',
   `repository_id` int DEFAULT NULL COMMENT 'Denormalized for scoped queries',
   `file_path` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,

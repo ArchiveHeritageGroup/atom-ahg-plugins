@@ -3,7 +3,7 @@
 **Date:** 2026-05-31
 **Issue:** ArchiveHeritageGroup/atom-ahg-plugins#113 (PSIS-parity twin of heratio#1106, CLOSED)
 **Plugins:** ahgMetadataExtractionPlugin (core), ahgAPIPlugin, ahgIiifPlugin
-**Status:** Built, lint-clean, DEPLOYED to PSIS — table created, 302/304 image masters backfilled, web reloaded. Pending: docs `.docx` + in-app `/help`; release.
+**Status:** Built, lint-clean, DEPLOYED to PSIS - table created, 302/304 image masters backfilled, web reloaded. Pending: docs `.docx` + in-app `/help`; release.
 
 ## Critical correction (filesystem-only plugin)
 ahgMetadataExtractionPlugin is **filesystem-only** (not enabled in atom_plugin): its classes
@@ -28,25 +28,25 @@ it grouped + searchable (GPS-gated for public) and flow it through API + IIIF.
 
 - **Storage:** plugin-owned table `ahg_embedded_metadata` (one row per master DO,
   `raw_metadata` LONGTEXT, `has_gps`, `tag_count`). Chosen over the core `property` table
-  (capacity-uncertain + core-schema off-limits) — no core DDL, ample capacity.
+  (capacity-uncertain + core-schema off-limits) - no core DDL, ample capacity.
 - **Service:** `EmbeddedMetadataService` (extractFull / store / captureAndStore / getRaw /
   group / gpsGate / hasGps). Best-effort: failures never block upload; missing table no-ops.
 
 ## Changes
 - `EmbeddedMetadataService.php` (new) + `database/install.sql` (new table) + extension.json.
-- `MetadataExtractionHandler::extractAndApply()` — calls `captureAndStore()` after the
+- `MetadataExtractionHandler::extractAndApply()` - calls `captureAndStore()` after the
   curated apply (additive, best-effort).
-- `metadata:backfill-embedded` CLI (new) — re-extract masters; `--force/--limit/--id/--dry-run`.
-- `metadataExtraction/view` action+template — full grouped panel, live JS filter (CSP-nonce),
+- `metadata:backfill-embedded` CLI (new) - re-extract masters; `--force/--limit/--id/--dry-run`.
+- `metadataExtraction/view` action+template - full grouped panel, live JS filter (CSP-nonce),
   GPS gated for non-admins, "contains GPS" notice.
-- **API** `digitalObjectsReadAction` — `embedded_metadata.full` = stored set, grouped, GPS-gated.
-- **IIIF** `IiifManifestV3Service` — appends stored full set as per-group manifest metadata
+- **API** `digitalObjectsReadAction` - `embedded_metadata.full` = stored set, grouped, GPS-gated.
+- **IIIF** `IiifManifestV3Service` - appends stored full set as per-group manifest metadata
   entries, GPS-gated, independent of the live curated extraction.
 
 ## Preservation note
 ahgPreservationPlugin has no embedded-metadata block to extend on the AtoM side (unlike
 Heratio's OCFL extension). The full set lives in `ahg_embedded_metadata`, captured by
-ahgBackupPlugin DB backups — so it is retained preservation-side without a separate PREMIS block.
+ahgBackupPlugin DB backups - so it is retained preservation-side without a separate PREMIS block.
 
 ## Verification
 - `php -l` clean on all 7 files; install.sql no-ENUM + IF NOT EXISTS; exiftool `-G1` key shape
@@ -56,7 +56,7 @@ ahgBackupPlugin DB backups — so it is retained preservation-side without a sep
   of the view panel.
 
 ## Docs + /help (done)
-- `atom-extensions-catalog/docs/full-embedded-metadata-user-guide.md` + `.docx` — end-user guide.
+- `atom-extensions-catalog/docs/full-embedded-metadata-user-guide.md` + `.docx` - end-user guide.
 - `atom-extensions-catalog/docs/AtoM_Heratio_FullEmbeddedMetadata_Feature_Overview.md` + `.docx`.
 - In-app /help: imported via `php symfony help:import --file=full-embedded-metadata-user-guide.md`
   (help_article, category "User Guide", 421 words, 5 sections).

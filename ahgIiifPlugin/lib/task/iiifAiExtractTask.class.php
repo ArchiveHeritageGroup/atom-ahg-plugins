@@ -44,7 +44,7 @@ EOD;
         require_once sfConfig::get('sf_plugins_dir') . '/ahgIiifPlugin/lib/Services/IiifAiExtractService.php';
         $service = new \AhgIiif\Services\IiifAiExtractService();
 
-        // Approve / reject a stored extraction (admin/automation path) — no --object-id needed.
+        // Approve / reject a stored extraction (admin/automation path) - no --object-id needed.
         if (!empty($options['approve-id'])) {
             $res = $service->approve((int) $options['approve-id'], (string) $options['apply-field']);
             $this->logSection('iiif', 'approve #' . $options['approve-id'] . ': ' . json_encode($res));

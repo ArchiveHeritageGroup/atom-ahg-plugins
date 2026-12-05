@@ -35,28 +35,28 @@ class ahgResourceSyncPluginConfiguration extends sfPluginConfiguration
 
         $router = new \AtomFramework\Routing\RouteLoader('resourcesync');
 
-        // SourceDescription — well-known discovery file (ResourceSync spec §11).
+        // SourceDescription - well-known discovery file (ResourceSync spec §11).
         $router->get(
             'resourcesync_source_description',
             '/.well-known/resourcesync',
             'sourceDescription'
         );
 
-        // CapabilityList — advertises ResourceList + ChangeList.
+        // CapabilityList - advertises ResourceList + ChangeList.
         $router->get(
             'resourcesync_capability_list',
             '/resourcesync/capabilitylist.xml',
             'capabilityList'
         );
 
-        // ResourceList — full inventory, paged via ?page=N.
+        // ResourceList - full inventory, paged via ?page=N.
         $router->get(
             'resourcesync_resource_list',
             '/resourcesync/resourcelist.xml',
             'resourceList'
         );
 
-        // ChangeList — recent updates + tombstones, paged via ?page=N.
+        // ChangeList - recent updates + tombstones, paged via ?page=N.
         $router->get(
             'resourcesync_change_list',
             '/resourcesync/changelist.xml',

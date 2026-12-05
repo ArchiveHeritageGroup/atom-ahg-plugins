@@ -363,7 +363,7 @@ class spectrumActions extends AhgController
             }
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // spectrum_workflow_step_state not migrated yet — steps render unticked.
+            // spectrum_workflow_step_state not migrated yet - steps render unticked.
         }
     }
 
@@ -1307,7 +1307,7 @@ class spectrumActions extends AhgController
     public function executeConditionPhotos($request)
     {
         // #185: creates a spectrum_condition_check on GET and uploads a
-        // spectrum_condition_photo on POST — it had NO auth. Require staff.
+        // spectrum_condition_photo on POST - it had NO auth. Require staff.
         if (!$this->getUser()->isAuthenticated()
             || !$this->getUser()->hasCredential(['editor', 'administrator'], false)) {
             $this->forward('admin', 'secure');
@@ -2135,7 +2135,7 @@ class spectrumActions extends AhgController
         $html = '<!DOCTYPE html><html><head>';
         $html .= '<meta charset="UTF-8">';
         $html .= '<title>Heritage Assets Report - ' . htmlspecialchars($data['title']) . '</title>';
-        $html .= '<style>';
+        $html .= '<style'.(function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '').'>';
         $html .= 'body { font-family: Arial, sans-serif; margin: 40px; }';
         $html .= 'h1 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }';
         $html .= 'table { width: 100%; border-collapse: collapse; margin-top: 20px; }';
@@ -2162,7 +2162,7 @@ class spectrumActions extends AhgController
         $html .= '<p>This report complies with international heritage asset accounting standards (IPSAS 17/31, GRAP 103).</p>';
         $html .= '<p>Use your browser\'s Print function (Ctrl+P) to save as PDF.</p>';
         $html .= '</div>';
-        $html .= '<script>window.print();</script>';
+        $html .= '<script'.(function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '').'>window.print();</script>';
         $html .= '</body></html>';
 
         echo $html;
@@ -2175,7 +2175,7 @@ class spectrumActions extends AhgController
         try {
             // spectrum_loan_out has loan_status (NOT status); show current loans
             // out, most recent first. (The loanDashboardSuccess template was also
-            // missing — both caused the /spectrum/loans 500.)
+            // missing - both caused the /spectrum/loans 500.)
             $this->loans = DB::table('spectrum_loan_out')
                 ->orderBy('created_at', 'desc')
                 ->limit(100)
@@ -3155,7 +3155,7 @@ class spectrumActions extends AhgController
     protected function buildExportHtml(array $data, string $type): string
     {
         $title = ucwords(str_replace('_', ' ', $type)).' export';
-        $html = '<html><head><meta charset="utf-8"><style>'
+        $html = '<html><head><meta charset="utf-8"><style'.(function_exists('ahg_csp_nonce_attr') ? ahg_csp_nonce_attr() : '').'>'
               . 'body{font-family:"DejaVu Sans",sans-serif;font-size:8pt;}'
               . 'h1{font-size:13pt;margin:0 0 4pt;}'
               . 'p.meta{color:#555;font-size:8pt;margin:0 0 8pt;}'
@@ -3165,7 +3165,7 @@ class spectrumActions extends AhgController
               . '</style></head><body>'
               . '<h1>'.htmlspecialchars($title, ENT_QUOTES).'</h1>'
               . '<p class="meta">'.htmlspecialchars(date('Y-m-d H:i'), ENT_QUOTES)
-              . ' &mdash; '.count($data).' row(s)</p>';
+              . ' - '.count($data).' row(s)</p>';
 
         if (empty($data)) {
             return $html.'<p>No records.</p></body></html>';

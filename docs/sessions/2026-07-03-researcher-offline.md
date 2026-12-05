@@ -1,4 +1,4 @@
-# Researcher Offline — collect + notes offline, sync back (Symfony)
+# Researcher Offline - collect + notes offline, sync back (Symfony)
 
 **Date:** 2026-07-03
 **Repo:** atom-ahg-plugins · **Plugins:** ahgResearchPlugin (user-unlocked) + ahgFavoritesPlugin
@@ -9,7 +9,7 @@ A researcher takes **their own collected content + notes** offline, browses/anno
 with no connection, then syncs their own work back. Distinct from Portable Export (do
 not reuse ahgPortableExportPlugin).
 
-## Approach — extend the existing offline PWA (not a new plugin)
+## Approach - extend the existing offline PWA (not a new plugin)
 ahgResearchPlugin already had a PWA: `/research/mobile` + service worker `/sw.js`
 (network-first + cache-fallback) + localStorage queue `heratio_offline_queue_v1` →
 `/research/sync/offline` → `OfflineSyncService::applyQueue()` (synced journal+annotation
@@ -30,14 +30,14 @@ only). We extended that engine.
   sync** bar. Per record: **Note / Source / Suggestion / File** tabs → queued.
 - `OfflineSyncService::applyQueue()` gained 4 kinds (beyond journal_entry/annotation):
   - `source` → `research_annotation` (annotation_type=source)
-  - `metadata_suggestion` → NEW `research_metadata_suggestion` (curator review queue — never a live edit)
+  - `metadata_suggestion` → NEW `research_metadata_suggestion` (curator review queue - never a live edit)
   - `file` → NEW `research_offline_attachment` (5 MB cap, written to `uploads/research-offline/<rid>/`)
   - `collection_item_note` → UPDATE `research_collection_item.notes` (ownership-checked)
 - Sync-back always uses the **server-resolved** `researcher_id`, never the payload.
 
 ### Entry points
 - "Take offline" button on collection view, project view, and favourites folder view;
-  "Work Offline" link in the research sidebar — all → `/research/mobile`.
+  "Work Offline" link in the research sidebar - all → `/research/mobile`.
 
 ### DB (additive, guarded, no FK/ENUM/atom_plugin insert)
 `migration_researcher_offline.sql`: `research_metadata_suggestion` + `research_offline_attachment`.
@@ -51,7 +51,7 @@ Applied to archive + archeology. `sw.js` bumped v1→v2 + precache `/research/of
 - Scope pipeline: 24 collected → 23 after ACL + published; 23 records resolvable.
 - Endpoints `/research/mobile` + `/research/offline-data` on archive AND archaeology → 301/302
   auth (no 500). 10 files md5 MATCH on both; cc + php-fpm restart.
-- Not headless-testable: the browser PWA flow (offcanvas, SW caching, offline queue) — user to test.
+- Not headless-testable: the browser PWA flow (offcanvas, SW caching, offline queue) - user to test.
 
 ## Files
 - ahgResearchPlugin: config (route), modules/research/actions/actions.class.php
@@ -67,6 +67,6 @@ route + `metadataSuggestionsSuccess.php` + sidebar link under Administration). L
 `research_metadata_suggestion` rows with Open/Accepted/Rejected tabs + counts; each row
 shows record (linked), field, suggestion, researcher, date; Accept/Reject on open ones
 records `status` + `reviewed_by` + `reviewed_at`. Accept/reject records the DECISION
-ONLY — it never edits the live catalogue automatically (curator applies accepted changes
+ONLY - it never edits the live catalogue automatically (curator applies accepted changes
 manually). Verified: route 301/302 auth; list-query join renders; accept flips status +
 reviewer; cleanup 0 rows. Synced to archaeology (md5 MATCH), cc + restart.

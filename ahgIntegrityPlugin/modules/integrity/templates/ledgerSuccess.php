@@ -34,12 +34,12 @@ $filterOutcome = $sf_data->getRaw('filterOutcome');
               <?php foreach ($entries as $e): ?>
                 <tr class="<?php echo $e->outcome !== 'pass' ? 'table-danger' : ''; ?>">
                   <td><?php echo $e->id; ?></td>
-                  <td><?php echo $e->run_id ?? '—'; ?></td>
+                  <td><?php echo $e->run_id ?? '-'; ?></td>
                   <td><?php echo $e->digital_object_id; ?></td>
                   <td><span class="badge <?php echo $e->outcome === 'pass' ? 'bg-success' : 'bg-danger'; ?>"><?php echo $e->outcome; ?></span></td>
-                  <td><?php echo htmlspecialchars(basename($e->file_path ?? '—')); ?></td>
+                  <td><?php echo htmlspecialchars(basename($e->file_path ?? '-')); ?></td>
                   <td>
-                    <?php if ($e->hash_match === null): ?>—
+                    <?php if ($e->hash_match === null): ?>-
                     <?php elseif ($e->hash_match): ?><i class="fas fa-check text-success"></i>
                     <?php else: ?><i class="fas fa-times text-danger"></i>
                     <?php endif; ?>

@@ -4,14 +4,14 @@ Version history with diff and restore for `information_object` and `actor` entit
 
 ## Status
 
-Phase A — schema only. Service and UI phases land in subsequent build phases.
+Phase A - schema only. Service and UI phases land in subsequent build phases.
 
 ## Architecture
 
-- `database/install.sql` — schema: two version tables, one per entity type, with `snapshot JSON + version_number + change_summary + is_restore + restored_from_version`.
-- `lib/Services/` (later phases) — SnapshotBuilder, VersionWriter, DiffComputer, RestoreService.
-- `lib/Listeners/` (later phases) — sfEventDispatcher listeners on `information_object.save` and `actor.save`.
-- `modules/versionControl/` (later phases) — list, show, diff and restore actions + templates.
+- `database/install.sql` - schema: two version tables, one per entity type, with `snapshot JSON + version_number + change_summary + is_restore + restored_from_version`.
+- `lib/Services/` (later phases) - SnapshotBuilder, VersionWriter, DiffComputer, RestoreService.
+- `lib/Listeners/` (later phases) - sfEventDispatcher listeners on `information_object.save` and `actor.save`.
+- `modules/versionControl/` (later phases) - list, show, diff and restore actions + templates.
 
 ## Base AtoM impact
 

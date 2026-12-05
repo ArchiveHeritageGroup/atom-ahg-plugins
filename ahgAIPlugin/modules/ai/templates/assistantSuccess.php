@@ -22,7 +22,7 @@ $available = !empty($aiAvailable);
         <input type="text" id="chat-input" class="form-control" placeholder="<?php echo __('Ask about the collection…'); ?>" autocomplete="off" maxlength="500" required>
         <button class="btn btn-primary" type="submit" id="chat-send"><i class="fas fa-paper-plane me-1"></i><?php echo __('Send'); ?></button>
     </form>
-    <div class="form-text"><?php echo __('Only published descriptions are searched. The assistant can be wrong — always verify against the record.'); ?></div>
+    <div class="form-text"><?php echo __('Only published descriptions are searched. The assistant can be wrong - always verify against the record.'); ?></div>
 </div>
 
 <script src="/plugins/ahgAIPlugin/web/js/collection-chatbot.js"></script>

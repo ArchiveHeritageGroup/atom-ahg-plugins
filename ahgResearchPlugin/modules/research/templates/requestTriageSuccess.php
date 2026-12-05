@@ -28,16 +28,16 @@
                         <dt class="col-sm-4"><?php echo __('Reference') ?></dt>
                         <dd class="col-sm-8"><code><?php echo htmlspecialchars($requestData->reference_number ?? 'N/A') ?></code></dd>
                         <dt class="col-sm-4"><?php echo __('Purpose') ?></dt>
-                        <dd class="col-sm-8"><?php echo htmlspecialchars($requestData->purpose ?? '—') ?></dd>
+                        <dd class="col-sm-8"><?php echo htmlspecialchars($requestData->purpose ?? '-') ?></dd>
                         <dt class="col-sm-4"><?php echo __('Intended Use') ?></dt>
-                        <dd class="col-sm-8"><?php echo ucfirst($requestData->intended_use ?? '—') ?></dd>
+                        <dd class="col-sm-8"><?php echo ucfirst($requestData->intended_use ?? '-') ?></dd>
                     <?php else: ?>
                         <dt class="col-sm-4"><?php echo __('Item') ?></dt>
                         <dd class="col-sm-8"><?php echo htmlspecialchars($requestData->item_title ?? 'Untitled') ?></dd>
                         <dt class="col-sm-4"><?php echo __('Location') ?></dt>
-                        <dd class="col-sm-8"><?php echo htmlspecialchars($requestData->shelf_location ?? $requestData->location_code ?? '—') ?></dd>
+                        <dd class="col-sm-8"><?php echo htmlspecialchars($requestData->shelf_location ?? $requestData->location_code ?? '-') ?></dd>
                         <dt class="col-sm-4"><?php echo __('Booking Date') ?></dt>
-                        <dd class="col-sm-8"><?php echo $requestData->booking_date ?? '—' ?></dd>
+                        <dd class="col-sm-8"><?php echo $requestData->booking_date ?? '-' ?></dd>
                     <?php endif ?>
                     <dt class="col-sm-4"><?php echo __('Researcher') ?></dt>
                     <dd class="col-sm-8"><?php echo htmlspecialchars(trim(($requestData->first_name ?? '') . ' ' . ($requestData->last_name ?? ''))) ?> (<?php echo htmlspecialchars($requestData->researcher_email ?? '') ?>)</dd>
@@ -56,7 +56,7 @@
                     <?php if (!empty($requestData->sla)): ?>
                     <dt class="col-sm-4"><?php echo __('SLA Due') ?></dt>
                     <dd class="col-sm-8">
-                        <?php echo $requestData->sla_due_date ?? ($requestData->sla['due_at'] ?? '—') ?>
+                        <?php echo $requestData->sla_due_date ?? ($requestData->sla['due_at'] ?? '-') ?>
                         <?php if (isset($requestData->sla['status'])): ?>
                             <span class="badge ms-1" data-ahg-style="background-color: <?php echo \WorkflowSlaService::STATUS_COLORS[$requestData->sla['status']] ?? '#6c757d' ?>" role="status">
                                 <?php echo ucfirst(str_replace('_', ' ', $requestData->sla['status'])) ?>

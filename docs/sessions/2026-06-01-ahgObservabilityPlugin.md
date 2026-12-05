@@ -1,4 +1,4 @@
-# ahgObservabilityPlugin — Prometheus /metrics exporter (PSIS port of Heratio ahg-observability)
+# ahgObservabilityPlugin - Prometheus /metrics exporter (PSIS port of Heratio ahg-observability)
 
 Date: 2026-06-01
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:renew-subscriptions — cron task (hourly).
+ * sharepoint:renew-subscriptions - cron task (hourly).
  *
  * Finds subs expiring within 12h and PATCHes them to extend.
  *

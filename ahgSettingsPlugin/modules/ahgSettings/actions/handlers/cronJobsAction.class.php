@@ -955,7 +955,7 @@ class SettingsCronJobsAction extends AhgController
             [
                 'name' => 'Workflow SLA Breach Detection',
                 'command' => 'php symfony workflow:sla-check',
-                'description' => 'V2.0: Scans all open tasks for SLA breaches and emits audit events. Processes escalation actions (notify_lead, notify_admin, auto_reassign) based on SLA policies. Idempotent — safe to run frequently.',
+                'description' => 'V2.0: Scans all open tasks for SLA breaches and emits audit events. Processes escalation actions (notify_lead, notify_admin, auto_reassign) based on SLA policies. Idempotent - safe to run frequently.',
                 'options' => [
                     '--dry-run' => 'Report breaches without taking action',
                     '--queue=SLUG' => 'Check only tasks in specific queue',
@@ -1175,7 +1175,7 @@ class SettingsCronJobsAction extends AhgController
             // QDRANT VECTOR SEARCH (Discovery Plugin)
             // ============================================
             [
-                'name' => 'Qdrant Vector Index — Full Rebuild',
+                'name' => 'Qdrant Vector Index - Full Rebuild',
                 'command' => 'python3 {root}/atom-ahg-plugins/ahgDiscoveryPlugin/scripts/qdrant_index.py',
                 'description' => 'Rebuilds the Qdrant vector collection from scratch. Embeds all archival record titles, scope_and_content, and OCR transcript text using sentence-transformers (all-MiniLM-L6-v2, 384 dimensions) and indexes into Qdrant for semantic/vector search in the Discovery plugin.',
                 'options' => [
@@ -1187,13 +1187,13 @@ class SettingsCronJobsAction extends AhgController
                     '--offset=N' => 'Start from record offset N (for resuming)',
                     '--limit=N' => 'Maximum records to index (0=all)',
                 ],
-                'schedule' => 'Weekly or after large imports — run at low priority (nice 19)',
+                'schedule' => 'Weekly or after large imports - run at low priority (nice 19)',
                 'example' => '0 1 * * 0 cd {root} && nice -n 19 python3 atom-ahg-plugins/ahgDiscoveryPlugin/scripts/qdrant_index.py --db-name=archive --db-user=root --collection=archive_records >> /var/log/atom/qdrant-index.log 2>&1',
                 'duration' => 'Long (1-6 hours depending on record count)',
                 'category' => 'ahg',
             ],
             [
-                'name' => 'AI Summarize — OCR Transcript to Scope',
+                'name' => 'AI Summarize - OCR Transcript to Scope',
                 'command' => 'php symfony ai:summarize --all-empty --field=scope_and_content',
                 'description' => 'Generates AI summaries from OCR transcript text (stored in the property table via digital objects) and writes them to the scope_and_content field of information objects. Processes records that have transcript text but no scope_and_content.',
                 'options' => [
@@ -1204,7 +1204,7 @@ class SettingsCronJobsAction extends AhgController
                     '--limit=N' => 'Maximum records to process',
                     '--dry-run' => 'Preview without writing changes',
                 ],
-                'schedule' => 'Weekly or after large imports — run at low priority (nice 19)',
+                'schedule' => 'Weekly or after large imports - run at low priority (nice 19)',
                 'example' => '0 2 * * 0 cd {root} && nice -n 19 php symfony ai:summarize --all-empty --field=scope_and_content >> /var/log/atom/ai-summarize.log 2>&1',
                 'duration' => 'Long (depends on record count and AI API speed)',
                 'category' => 'ahg',
@@ -1593,10 +1593,10 @@ class SettingsCronJobsAction extends AhgController
             ],
 
             // ============================================
-            // AI — HTR, SPELLCHECK, NER SYNC, ENTITY CACHE
+            // AI - HTR, SPELLCHECK, NER SYNC, ENTITY CACHE
             // ============================================
             [
-                'name' => 'AI HTR — Handwritten Text Recognition',
+                'name' => 'AI HTR - Handwritten Text Recognition',
                 'command' => 'php symfony ai:htr',
                 'description' => 'Extracts handwritten text from digital object images using TrOCR models (4 modes: general, date, digits, letters). Zone detection splits images into text lines for higher accuracy. Transcripts are stored in the property table alongside OCR text.',
                 'options' => [
@@ -1668,7 +1668,7 @@ class SettingsCronJobsAction extends AhgController
             // QDRANT IMAGE SIMILARITY (Discovery Plugin)
             // ============================================
             [
-                'name' => 'Qdrant Image Index — CLIP Embeddings',
+                'name' => 'Qdrant Image Index - CLIP Embeddings',
                 'command' => 'python3 {root}/atom-ahg-plugins/ahgDiscoveryPlugin/scripts/qdrant_image_index.py',
                 'description' => 'Indexes digital object images into Qdrant using CLIP (ViT-B/32, 512 dimensions) for visual similarity search. Prefers reference derivatives (480px) for faster processing. Creates a separate {db}_images collection alongside the text collection.',
                 'options' => [
@@ -1715,7 +1715,7 @@ class SettingsCronJobsAction extends AhgController
             // DATA INGEST
             // ============================================
             [
-                'name' => 'Ingest Commit — Background Job',
+                'name' => 'Ingest Commit - Background Job',
                 'command' => 'php symfony ingest:commit',
                 'description' => 'Processes a data ingest commit job (step 6 of the ingest wizard). Normally launched automatically from the web UI via nohup; use CLI for manual processing or retries. Creates records, digital objects, and OAIS packages (SIP/AIP/DIP).',
                 'options' => [
@@ -1728,7 +1728,7 @@ class SettingsCronJobsAction extends AhgController
                 'category' => 'ahg',
             ],
             [
-                'name' => 'Ingest Watch — Hot-folder auto-ingest',
+                'name' => 'Ingest Watch - Hot-folder auto-ingest',
                 'command' => 'php symfony ingest:watch',
                 'description' => 'Scans the watched (hot) folders registered in ingest_watch_folder and auto-ingests any new files using each folder\'s template config, then moves them to a .processed/ subfolder. Set a watched folder from the ingest Upload step ("Set as watched folder"). Run as www-data.',
                 'options' => [
@@ -1742,7 +1742,7 @@ class SettingsCronJobsAction extends AhgController
             ],
 
             // ============================================
-            // COMPLIANCE — PRIVACY, CDPA, NAZ, NMMZ
+            // COMPLIANCE - PRIVACY, CDPA, NAZ, NMMZ
             // ============================================
             [
                 'name' => 'Privacy PII Scan',
@@ -2012,7 +2012,7 @@ class SettingsCronJobsAction extends AhgController
             [
                 'name' => 'Library ILL Overdue',
                 'command' => 'php symfony library:ill-overdue',
-                'description' => 'Reports overdue interlibrary loan items — both borrowed items we need to return and lent items partner libraries need to return.',
+                'description' => 'Reports overdue interlibrary loan items - both borrowed items we need to return and lent items partner libraries need to return.',
                 'options' => [
                     '--days=N' => 'Minimum days overdue (default: 1)',
                 ],
@@ -2022,7 +2022,7 @@ class SettingsCronJobsAction extends AhgController
                 'category' => 'ahg',
             ],
             [
-                'name' => 'Museum AAT Sync — Getty Vocabulary Cache',
+                'name' => 'Museum AAT Sync - Getty Vocabulary Cache',
                 'command' => 'php symfony museum:aat-sync',
                 'description' => 'Downloads Getty AAT (Art & Architecture Thesaurus) terms to a local cache table (getty_aat_cache) for instant autocomplete on the CCO cataloguing form. Without this sync, every keystroke queries the remote Getty SPARQL endpoint which is slow. After sync, autocomplete searches MySQL locally.',
                 'options' => [
@@ -2032,7 +2032,7 @@ class SettingsCronJobsAction extends AhgController
                     '--stats' => 'Show current cache statistics only',
                     '--dry-run' => 'Preview what would be synced without writing',
                 ],
-                'schedule' => 'Monthly or after initial install — one-time sync is sufficient',
+                'schedule' => 'Monthly or after initial install - one-time sync is sufficient',
                 'example' => '0 2 1 * * cd {root} && php symfony museum:aat-sync --depth=3 >> /var/log/atom/museum-aat-sync.log 2>&1',
                 'duration' => 'Medium (3-10 minutes depending on depth)',
                 'category' => 'ahg',
@@ -2040,7 +2040,7 @@ class SettingsCronJobsAction extends AhgController
             [
                 'name' => 'Museum Exhibition Management',
                 'command' => 'php symfony museum:exhibition',
-                'description' => 'Manages museum exhibitions — checks for upcoming openings/closings, moves objects between exhibition and storage status, and sends notifications.',
+                'description' => 'Manages museum exhibitions - checks for upcoming openings/closings, moves objects between exhibition and storage status, and sends notifications.',
                 'options' => [
                     '--check' => 'Check upcoming exhibition changes',
                     '--process' => 'Process scheduled object movements',
@@ -2053,7 +2053,7 @@ class SettingsCronJobsAction extends AhgController
             [
                 'name' => 'Portable Export',
                 'command' => 'php symfony portable:export',
-                'description' => 'Generates a portable catalogue package. Two modes: (1) Viewer — standalone HTML/JS viewer for offline browsing on CD/USB/ZIP; (2) Archive — re-importable JSON with SHA-256 checksums for full system portability. Covers 15 entity types in archive mode.',
+                'description' => 'Generates a portable catalogue package. Two modes: (1) Viewer - standalone HTML/JS viewer for offline browsing on CD/USB/ZIP; (2) Archive - re-importable JSON with SHA-256 checksums for full system portability. Covers 15 entity types in archive mode.',
                 'options' => [
                     '--scope=SCOPE' => 'Export scope: all, fonds, repository, custom',
                     '--slug=SLUG' => 'Fonds/description slug (for scope=fonds)',
@@ -2252,7 +2252,7 @@ class SettingsCronJobsAction extends AhgController
             [
                 'name' => 'Integrity: Process Dispositions',
                 'command' => 'php symfony integrity:retention',
-                'description' => 'Process approved disposition queue entries by marking them as disposed. IMPORTANT: This only marks the status — it does NOT delete any records or files. Actual deletion is a separate manual process outside the plugin.',
+                'description' => 'Process approved disposition queue entries by marking them as disposed. IMPORTANT: This only marks the status - it does NOT delete any records or files. Actual deletion is a separate manual process outside the plugin.',
                 'options' => [
                     '--process-queue' => 'Process all approved dispositions',
                 ],
@@ -2509,7 +2509,7 @@ class SettingsCronJobsAction extends AhgController
                 'category' => 'queue',
             ],
             [
-                'name' => 'Queue Failed — List / Flush',
+                'name' => 'Queue Failed - List / Flush',
                 'command' => 'php atom-framework/bin/atom queue:failed',
                 'description' => 'Lists failed jobs from the archive table, or flushes (deletes) all failed records.',
                 'options' => [

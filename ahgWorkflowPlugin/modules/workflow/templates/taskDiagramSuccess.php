@@ -1,4 +1,4 @@
-<?php /* heratio#143 Phase 2 — task progress overlay (PSIS Symfony port) */ ?>
+<?php /* heratio#143 Phase 2 - task progress overlay (PSIS Symfony port) */ ?>
 <?php $n = sfConfig::get('csp_nonce', ''); $nonceAttr = $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>
 <style <?php echo $nonceAttr; ?>>
   .workflow-diagram-stage { overflow-x: auto; background: #fafbfc; }

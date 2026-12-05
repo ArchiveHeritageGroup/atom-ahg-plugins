@@ -166,13 +166,13 @@ class ahgIiifPluginConfiguration extends sfPluginConfiguration
         $iiif->get('iiif_activity_page', '/iiif/activity/page/:n', 'activityPage', ['n' => '\d+']);
         $iiif->get('iiif_ocr_export', '/iiif/ocr/object/:id', 'ocrExport', ['id' => '\d+']);
 
-        // IIIF AI Extract (#220) — region-scoped VLM extraction (MCP-tool surface).
+        // IIIF AI Extract (#220) - region-scoped VLM extraction (MCP-tool surface).
         $iiif->get('iiif_ai_canvases', '/iiif/ai/canvases/object/:id', 'aiCanvases', ['id' => '\d+']);
         $iiif->post('iiif_ai_extract', '/iiif/ai/extract', 'aiExtract');
         $iiif->get('iiif_ai_extract_list', '/iiif/ai/extract/object/:id', 'aiExtractList', ['id' => '\d+']);
-        // Phase 3 — MCP tool manifest (tiny-iiif parity) for the JSON endpoints.
+        // Phase 3 - MCP tool manifest (tiny-iiif parity) for the JSON endpoints.
         $iiif->get('iiif_ai_mcp', '/iiif/ai/mcp', 'aiMcp');
-        // Phase 2 — admin review + approve/reject → write-back to IO field.
+        // Phase 2 - admin review + approve/reject → write-back to IO field.
         $iiif->get('iiif_ai_extract_review', '/iiif/ai/extract/review/object/:id', 'aiExtractReview', ['id' => '\d+']);
         $iiif->post('iiif_ai_extract_approve', '/iiif/ai/extract/approve', 'aiExtractApprove');
         $iiif->post('iiif_ai_extract_reject', '/iiif/ai/extract/reject', 'aiExtractReject');

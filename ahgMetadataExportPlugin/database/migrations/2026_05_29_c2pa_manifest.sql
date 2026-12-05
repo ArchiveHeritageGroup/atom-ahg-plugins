@@ -1,5 +1,5 @@
 -- ============================================================================
--- C2PA content credentials manifest store (Heratio #749/#753 parity) — 2026-05-29
+-- C2PA content credentials manifest store (Heratio #749/#753 parity) - 2026-05-29
 -- ============================================================================
 -- One signed C2PA manifest per issuance for a digital/information object.
 -- manifest_json holds the canonical (JCS) signed manifest; signature is

@@ -51,7 +51,7 @@
                                             <br>
                                             <small class="text-muted">
                                                 Period: <?php echo $restriction->start_date ? date('j M Y', strtotime($restriction->start_date)) : 'Start' ?>
-                                                &ndash;
+                                                -
                                                 <?php echo $restriction->end_date ? date('j M Y', strtotime($restriction->end_date)) : 'Indefinite' ?>
                                             </small>
                                         <?php endif ?>

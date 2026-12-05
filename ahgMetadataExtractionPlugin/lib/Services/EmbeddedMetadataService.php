@@ -7,13 +7,13 @@ namespace AtomExtensions\Extensions\MetadataExtraction\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * EmbeddedMetadataService — full embedded-metadata capture (#113).
+ * EmbeddedMetadataService - full embedded-metadata capture (#113).
  *
  * AtoM-side twin of Heratio's full-metadata work (heratio#1106). Base AtoM's
  * arEmbeddedMetadataParser only surfaces a curated subset; this service runs
  * ExifTool with ALL groups/tags and stores the complete grouped result verbatim
  * so it can be displayed (grouped + searchable), GPS-gated for the public, and
- * flowed through API / IIIF / preservation — alongside the existing curated fields.
+ * flowed through API / IIIF / preservation - alongside the existing curated fields.
  *
  * Storage: a plugin-owned table `ahg_embedded_metadata` (one row per master DO,
  * raw_metadata LONGTEXT). This avoids touching the core `property` table schema
@@ -35,14 +35,14 @@ class EmbeddedMetadataService
             // Symfony web/handler context.
             $this->exifToolPath = (string) \sfConfig::get('app_metadata_exiftool_path', '/usr/bin/exiftool');
         } else {
-            // bin/atom CLI context (no Symfony) — sensible default.
+            // bin/atom CLI context (no Symfony) - sensible default.
             $this->exifToolPath = '/usr/bin/exiftool';
         }
     }
 
     /**
      * Run ExifTool over every group/tag and return the flat "Group:Tag" => value
-     * map (SourceFile dropped). Returns null on any failure — full capture is
+     * map (SourceFile dropped). Returns null on any failure - full capture is
      * best-effort and must never block an upload.
      */
     public function extractFull(string $absPath): ?array
@@ -112,7 +112,7 @@ class EmbeddedMetadataService
             }
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table not yet installed — capture is best-effort, never fatal.
+            // Table not yet installed - capture is best-effort, never fatal.
         }
     }
 

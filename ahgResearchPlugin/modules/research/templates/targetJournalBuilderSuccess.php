@@ -67,7 +67,7 @@ $formUrl = $journal
     <div class="row">
       <div class="col-md-4 mb-3"><label class="form-label"><?php echo __('Reference style'); ?></label>
         <select name="reference_style" class="form-select">
-          <option value=""><?php echo __('— none —'); ?></option>
+          <option value=""><?php echo __('- none -'); ?></option>
           <?php foreach ($styles as $s): ?>
             <option value="<?php echo htmlspecialchars($s); ?>" <?php echo (($journal['reference_style'] ?? '') === $s) ? 'selected' : ''; ?>><?php echo htmlspecialchars($s); ?></option>
           <?php endforeach; ?>

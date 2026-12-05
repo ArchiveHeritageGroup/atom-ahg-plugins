@@ -1,7 +1,7 @@
 <?php /* AtoM escaping_strategy=true wraps action vars in sfOutputEscaper; unescape before json_encode/use. */ foreach (["space","days","data","visitors","heatmap","sensor","rooms","timeline","building","placements","roomDims","guidedTour","walls","doors","windows","shape","capacityUnits","furniture","tourObjects","plan","navBtns","stairs","corridorObjects","bootData","wtConfig"] as $__ev) { if (isset($$__ev)) { $$__ev = sfOutputEscaper::unescape($$__ev); } } ?>
 <?php
 /*
- * Exhibition Space — Building PLAN editor (Konva.js 2D blueprint).
+ * Exhibition Space - Building PLAN editor (Konva.js 2D blueprint).
  * Faithful port of Heratio packages/ahg-exhibition resources/views/exhibition-space/plan.blade.php
  * (heratio#1143 / #1169 / #1171 / #1172). Blade -> Symfony PHP template; route() -> url_for();
  * fetch URLs map to the shared CONTRACT actions on module "exhibitionSpace".
@@ -16,7 +16,7 @@
  *   - The page action calls requireAuth(), so it is always rendered for a logged-in user; the
  *     Blade @auth blocks are still guarded with $isAuth to stay a 1:1 structural replica.
  *   - Corridor object search uses the existing JSON endpoint /api/autocomplete/glam (ahgAPIPlugin),
- *     which returns [{id,label,value,...}] — TomSelect mapped to labelField 'label', query param 'q'.
+ *     which returns [{id,label,value,...}] - TomSelect mapped to labelField 'label', query param 'q'.
  *   - konva + tom-select vendored locally (served from 'self') with the CSP nonce.
  */
 $n = sfConfig::get('csp_nonce', '');
@@ -28,7 +28,7 @@ $JSON = JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT;
 
 $plan = isset($plan) && is_array($plan) ? $plan : ['rooms' => [], 'plan_image' => null, 'plan_rect' => null, 'corridor' => [], 'stairs' => []];
 
-// URL map — every CONTRACT action via url_for(). Doors/Windows/Shape already exist on PSIS.
+// URL map - every CONTRACT action via url_for(). Doors/Windows/Shape already exist on PSIS.
 $u = function ($action) use ($space) {
     return url_for(['module' => 'exhibitionSpace', 'action' => $action, 'slug' => $space->slug]);
 };

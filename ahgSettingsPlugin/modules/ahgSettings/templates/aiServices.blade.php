@@ -611,7 +611,7 @@
               <i class="fas fa-check-circle me-1"></i>
               <strong>Qdrant is running</strong>
               @if ($qdrantStatus['version'])
-                — v{{ $qdrantStatus['version'] }}
+                - v{{ $qdrantStatus['version'] }}
               @endif
             </div>
             @if (!empty($qdrantStatus['collections']))

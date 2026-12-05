@@ -78,7 +78,7 @@ $cf = is_array($snapshot['custom_fields'] ?? null) ? $snapshot['custom_fields'] 
                         <i class="fas fa-info-circle me-1"></i>
                         <strong><?php echo __('Scope of restore (v1):') ?></strong>
                         <?php echo __('Base record fields + descriptive metadata (titles, scope, notes, all cultures) + custom fields.') ?>
-                        <?php echo __('Access points, events, relationships and physical-object links are NOT restored — they stay as they are currently. Full restore of these is a planned enhancement.') ?>
+                        <?php echo __('Access points, events, relationships and physical-object links are NOT restored - they stay as they are currently. Full restore of these is a planned enhancement.') ?>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -108,10 +108,10 @@ $cf = is_array($snapshot['custom_fields'] ?? null) ? $snapshot['custom_fields'] 
             <dd class="col-sm-9"><?php echo esc_entities($version->created_at) ?></dd>
 
             <dt class="col-sm-3"><?php echo __('Created by') ?></dt>
-            <dd class="col-sm-9"><?php echo esc_entities($version->created_by_username ?? '—') ?></dd>
+            <dd class="col-sm-9"><?php echo esc_entities($version->created_by_username ?? '-') ?></dd>
 
             <dt class="col-sm-3"><?php echo __('Summary') ?></dt>
-            <dd class="col-sm-9"><?php echo esc_entities($version->change_summary ?: '—') ?></dd>
+            <dd class="col-sm-9"><?php echo esc_entities($version->change_summary ?: '-') ?></dd>
 
             <dt class="col-sm-3"><?php echo __('Changed fields') ?></dt>
             <dd class="col-sm-9">

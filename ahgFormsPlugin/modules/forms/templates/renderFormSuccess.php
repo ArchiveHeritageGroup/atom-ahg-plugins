@@ -21,7 +21,7 @@ if ($isEdit && $record) {
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'forms', 'action' => 'index']); ?>">Forms</a></li>
                     <li class="breadcrumb-item active" aria-current="page">
-                        <?php echo $isEdit ? 'Edit' : 'New'; ?> &mdash; <?php echo htmlspecialchars($template->name); ?>
+                        <?php echo $isEdit ? 'Edit' : 'New'; ?> - <?php echo htmlspecialchars($template->name); ?>
                     </li>
                 </ol>
             </nav>
@@ -30,7 +30,7 @@ if ($isEdit && $record) {
                 <?php if ($isEdit): ?>
                     Edit: <?php echo htmlspecialchars((string) $recordTitle); ?>
                 <?php else: ?>
-                    New Record &mdash; <?php echo htmlspecialchars($template->name); ?>
+                    New Record - <?php echo htmlspecialchars($template->name); ?>
                 <?php endif; ?>
             </h1>
             <?php if (!empty($template->description)): ?>

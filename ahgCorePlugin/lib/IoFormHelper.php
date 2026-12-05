@@ -12,7 +12,7 @@
  *
  * Referenced by bare class name everywhere, so the move needed no caller changes.
  *
- * Loads dropdowns, IO data, and handles POST extraction — called by each
+ * Loads dropdowns, IO data, and handles POST extraction - called by each
  * standard-specific action (ioManage for ISAD, dcManage for DC, etc.).
  */
 class IoFormHelper
@@ -39,7 +39,7 @@ class IoFormHelper
         'library' => 'library',
         'gallery' => 'gallery',
         'dam'     => 'dam',
-        // 'isad' stays in ioManage — no forwarding
+        // 'isad' stays in ioManage - no forwarding
     ];
 
     /**
@@ -612,7 +612,7 @@ class IoFormHelper
             }
         }
 
-        // Creators — only include when template declares it handles creators
+        // Creators - only include when template declares it handles creators
         if ($request->getParameter('_creatorsIncluded', false)) {
             $creatorsRaw = $request->getParameter('creators', []);
             $data['creators'] = [];
@@ -688,7 +688,7 @@ class IoFormHelper
             }
         }
 
-        // DC standalone dates — merge into events as Creation events
+        // DC standalone dates - merge into events as Creation events
         $dcDatesRaw = $request->getParameter('dcDates', []);
         if (is_array($dcDatesRaw)) {
             foreach ($dcDatesRaw as $dd) {
@@ -828,7 +828,7 @@ class IoFormHelper
             }
         }
 
-        // Term access points — rebuild as objects with term_id/term_name
+        // Term access points - rebuild as objects with term_id/term_name
         foreach ([
             'subjectAccessPointIds' => 'subjectAccessPoints',
             'placeAccessPointIds' => 'placeAccessPoints',

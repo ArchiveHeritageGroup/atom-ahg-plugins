@@ -25,7 +25,7 @@ class favoritesSendToProjectAction extends AhgController
         $userId = $this->getUser()->getAttribute('user_id');
         $service = new ResearchBridgeService();
 
-        // List mode — return projects for picker
+        // List mode - return projects for picker
         if ($request->getParameter('list')) {
             $this->getResponse()->setContentType('application/json');
             $projects = $service->getResearcherProjects($userId);

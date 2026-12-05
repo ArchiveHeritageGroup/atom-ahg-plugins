@@ -12,7 +12,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * research_lecture table, #116 twin, degrading gracefully if absent, or carry
  * its own Markdown); learners enrol, work through modules (progress tracked),
  * take an assessment, and on passing are issued a certificate. Nothing about any
- * customer is hard-coded — cohort, languages, pass mark and roles are all data.
+ * customer is hard-coded - cohort, languages, pass mark and roles are all data.
  *
  * @package ahgResearchPlugin
  * @version 1.0.0
@@ -313,8 +313,8 @@ class ResearchTrainingService
     }
 
     /**
-     * Score an assessment attempt, record the best score, and — when all modules
-     * are complete AND the score meets the pass mark — mark the enrolment
+     * Score an assessment attempt, record the best score, and - when all modules
+     * are complete AND the score meets the pass mark - mark the enrolment
      * completed and issue a certificate.
      *
      * Returns [score, passed, all_modules_done, pass_mark, certificate_no?].

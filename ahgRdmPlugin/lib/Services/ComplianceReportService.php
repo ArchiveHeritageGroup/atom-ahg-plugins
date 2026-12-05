@@ -11,7 +11,7 @@ namespace AhgRdm\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * RDM compliance scoreboard — reverse port of Heratio ahg-rdm
+ * RDM compliance scoreboard - reverse port of Heratio ahg-rdm
  * ComplianceReportService (heratio#1342). The RDM librarian's defensibility
  * view: which datasets are deposited, their POPIA verdict, finding counts,
  * access disposition, DOI, and project/faculty linkage. A status row only, not

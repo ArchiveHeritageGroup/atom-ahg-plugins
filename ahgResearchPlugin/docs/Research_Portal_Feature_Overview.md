@@ -218,5 +218,5 @@ For detailed setup instructions, see the full Training Manual (included).
 
 ---
 
-*The Archive and Heritage Group (Pty) Ltd — Preserving Heritage Through Technology*
+*The Archive and Heritage Group (Pty) Ltd - Preserving Heritage Through Technology*
 *https://theahg.co.za*

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Add the "Researcher Copilot" navigation link (#149) — idempotent.
+ * Add the "Researcher Copilot" navigation link (#149) - idempotent.
  *
  * Inserts a menu node (path ai/research) as the last child of the "Manage"
  * menu, using nested-set (MPTT) surgery with an integrity check. Safe to run
@@ -36,7 +36,7 @@ class aiInstallResearchMenuTask extends sfBaseTask
         $conn = \Illuminate\Database\Capsule\Manager::connection();
 
         if ($conn->table('menu')->where('name', 'researchCopilot')->exists()) {
-            $this->logSection('ai', 'Researcher Copilot nav link already present — nothing to do.');
+            $this->logSection('ai', 'Researcher Copilot nav link already present - nothing to do.');
 
             return;
         }
@@ -44,7 +44,7 @@ class aiInstallResearchMenuTask extends sfBaseTask
         $parentName = $options['parent'] ?: 'manage';
         $parent = $conn->table('menu')->where('name', $parentName)->first();
         if (!$parent) {
-            $this->logSection('ai', 'WARNING: no "'.$parentName.'" menu found — skipping nav link.', null, 'ERROR');
+            $this->logSection('ai', 'WARNING: no "'.$parentName.'" menu found - skipping nav link.', null, 'ERROR');
 
             return;
         }

@@ -27,7 +27,7 @@ class marketplaceSellerListingCreateAction extends AhgController
         $sellerService = new SellerService();
         $this->seller = $sellerService->getSellerByUserId($userId);
 
-        // Auto-provision for admins — redirect to dashboard which handles it
+        // Auto-provision for admins - redirect to dashboard which handles it
         if (!$this->seller && $this->context->user->isAdministrator()) {
             $this->redirect(['module' => 'marketplace', 'action' => 'dashboard']);
         }

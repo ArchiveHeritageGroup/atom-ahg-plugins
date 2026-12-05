@@ -5,7 +5,7 @@ namespace AhgVersionControl\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SnapshotBuilder — pure-function service that produces a canonical JSON
+ * SnapshotBuilder - pure-function service that produces a canonical JSON
  * snapshot of an entity's full state for the version history.
  *
  * Deterministic ordering of all collections so two snapshots of the same
@@ -84,7 +84,7 @@ class SnapshotBuilder
     /**
      * Access points = subject/place/name/genre term relations on object_term_relation.
      * AtoM stores all four types here keyed by term.taxonomy_id; we just emit
-     * the term_id refs deterministically — the diff computer (Phase E) resolves
+     * the term_id refs deterministically - the diff computer (Phase E) resolves
      * taxonomy labels for display.
      *
      * @return array<int,array<string,mixed>>
@@ -118,7 +118,7 @@ class SnapshotBuilder
                 ->get(['culture', 'name', 'description', 'date'])
                 ->all();
             $event = $this->normaliseRow((array) $r);
-            // Drop the surrogate id from the snapshot — event ids are re-issued on
+            // Drop the surrogate id from the snapshot - event ids are re-issued on
             // restore. Keep relative ordering via the array index.
             unset($event['id']);
             $event['i18n'] = array_map(fn ($x) => $this->normaliseRow((array) $x), $i18n);
@@ -216,7 +216,7 @@ class SnapshotBuilder
                 ->get(['field_definition_id', 'value_text', 'value_number', 'value_date', 'value_boolean', 'value_dropdown', 'sequence']);
             return array_map(fn ($row) => $this->normaliseRow((array) $row), $rows->all());
         } catch (\Throwable $e) {
-            // ahgCustomFieldsPlugin not installed — return empty set.
+            // ahgCustomFieldsPlugin not installed - return empty set.
             return [];
         }
     }

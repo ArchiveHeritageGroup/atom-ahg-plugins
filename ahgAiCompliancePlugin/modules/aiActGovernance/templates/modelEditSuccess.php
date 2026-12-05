@@ -24,7 +24,7 @@ $postUrl = url_for(['module' => 'aiActGovernance', 'action' => 'modelEdit']);
       <div class="col-md-6 mb-3"><label class="form-label"><?php echo __('Provider'); ?></label>
         <input class="form-control" name="provider" value="<?php echo $val('provider'); ?>"></div>
       <div class="col-md-6 mb-3"><label class="form-label"><?php echo __('AI system'); ?></label>
-        <select class="form-select" name="system_id"><option value=""><?php echo __('— none —'); ?></option>
+        <select class="form-select" name="system_id"><option value=""><?php echo __('- none -'); ?></option>
           <?php foreach ($systemOptions as $id => $name): ?><option value="<?php echo (int) $id; ?>"<?php echo $sel('system_id', $id); ?>><?php echo htmlspecialchars((string) $name); ?></option><?php endforeach; ?>
         </select></div>
     </div>

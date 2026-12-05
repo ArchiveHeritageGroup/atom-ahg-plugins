@@ -410,7 +410,7 @@ class PublishGateService
     }
 
     /**
-     * IIIF readiness check — delegates to IiifValidationService when available.
+     * IIIF readiness check - delegates to IiifValidationService when available.
      * Added in Phase 4 (#184), initially returns skipped until that service exists.
      */
     public function evaluateIiifReady(int $objectId, string $culture = 'en'): array
@@ -421,7 +421,7 @@ class PublishGateService
             ->exists();
 
         if (!$hasDigital) {
-            return ['status' => 'skipped', 'details' => 'No digital objects — IIIF check not applicable'];
+            return ['status' => 'skipped', 'details' => 'No digital objects - IIIF check not applicable'];
         }
 
         // Try to use IiifValidationService if available

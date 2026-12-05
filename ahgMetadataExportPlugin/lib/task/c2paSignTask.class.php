@@ -47,7 +47,7 @@ EOF;
 
         if (!empty($options['generate-key'])) {
             $k = \AhgMetadataExport\C2pa\C2paManifestService::generateKey();
-            $this->logSection('c2pa', 'New Ed25519 key — store the SECRET in ahg_settings (key=c2pa_secret_key) or app_c2pa_secret_key_b64:');
+            $this->logSection('c2pa', 'New Ed25519 key - store the SECRET in ahg_settings (key=c2pa_secret_key) or app_c2pa_secret_key_b64:');
             $this->log('  kid:        ' . $k['kid']);
             $this->log('  secret_b64: ' . $k['secret_b64']);
             $this->log('  public_b64: ' . $k['public_b64']);

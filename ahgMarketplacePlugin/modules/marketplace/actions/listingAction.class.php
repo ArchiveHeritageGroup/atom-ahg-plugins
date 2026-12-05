@@ -37,7 +37,7 @@ class marketplaceListingAction extends AhgController
         }
 
         // #185: only 'active' listings are public. Draft/pending/withdrawn/
-        // suspended/expired are visible only to the owning seller or an admin —
+        // suspended/expired are visible only to the owning seller or an admin -
         // otherwise an anon could view them by guessing the (deterministic) slug.
         if (($listing->status ?? '') !== 'active') {
             $ownsListing = false;

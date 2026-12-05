@@ -388,7 +388,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="97">
-        <source>Contains GPS/location data — hidden from public display.</source>
+        <source>Contains GPS/location data - hidden from public display.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="98">
@@ -1104,7 +1104,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="276">
-        <source>Location (GPS) tags hidden — administrators only.</source>
+        <source>Location (GPS) tags hidden - administrators only.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="277">

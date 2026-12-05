@@ -17,7 +17,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h1 class="h3 mb-1"><?php echo __('Manage Members'); ?></h1>
-    <p class="text-muted mb-0"><?php echo htmlspecialchars($group->name ?? '', ENT_QUOTES, 'UTF-8'); ?> &mdash; <?php echo count($members ?? []); ?> <?php echo __('members'); ?></p>
+    <p class="text-muted mb-0"><?php echo htmlspecialchars($group->name ?? '', ENT_QUOTES, 'UTF-8'); ?> - <?php echo count($members ?? []); ?> <?php echo __('members'); ?></p>
   </div>
   <a href="<?php echo url_for(['module' => 'registry', 'action' => 'myGroups']); ?>" class="btn btn-outline-secondary btn-sm">
     <i class="fas fa-arrow-left me-1"></i> <?php echo __('Back'); ?>

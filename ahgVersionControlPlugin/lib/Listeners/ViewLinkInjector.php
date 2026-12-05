@@ -5,7 +5,7 @@ namespace AhgVersionControl\Listeners;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * ViewLinkInjector — adds a "Version history (N)" banner to the legacy
+ * ViewLinkInjector - adds a "Version history (N)" banner to the legacy
  * IO/actor view page on `/{slug}`. Hooks `response.filter_content` (the same
  * hook SaveListener uses) and rewrites the body to insert the banner just
  * after the opening of the main page-content container.

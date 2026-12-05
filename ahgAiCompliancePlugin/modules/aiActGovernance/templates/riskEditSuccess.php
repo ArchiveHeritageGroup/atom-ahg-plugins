@@ -25,7 +25,7 @@ $scaleS = [1 => 'Negligible', 2 => 'Minor', 3 => 'Moderate', 4 => 'Major', 5 => 
       <textarea class="form-control" name="description" rows="2"><?php echo $val('description'); ?></textarea></div>
     <div class="row">
       <div class="col-md-6 mb-3"><label class="form-label"><?php echo __('AI system'); ?></label>
-        <select class="form-select" name="system_id"><option value=""><?php echo __('— none —'); ?></option>
+        <select class="form-select" name="system_id"><option value=""><?php echo __('- none -'); ?></option>
           <?php foreach ($systemOptions as $id => $name): ?><option value="<?php echo (int) $id; ?>"<?php echo $sel('system_id', $id); ?>><?php echo htmlspecialchars((string) $name); ?></option><?php endforeach; ?>
         </select></div>
       <div class="col-md-6 mb-3"><label class="form-label"><?php echo __('Status'); ?></label>
@@ -37,11 +37,11 @@ $scaleS = [1 => 'Negligible', 2 => 'Minor', 3 => 'Moderate', 4 => 'Major', 5 => 
     <div class="row">
       <div class="col-md-6 mb-3"><label class="form-label"><?php echo __('Likelihood'); ?></label>
         <select class="form-select" name="likelihood">
-          <?php foreach ($scaleL as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo $score('likelihood', $n, 3); ?>><?php echo $n; ?> — <?php echo __($lab); ?></option><?php endforeach; ?>
+          <?php foreach ($scaleL as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo $score('likelihood', $n, 3); ?>><?php echo $n; ?> - <?php echo __($lab); ?></option><?php endforeach; ?>
         </select></div>
       <div class="col-md-6 mb-3"><label class="form-label"><?php echo __('Severity'); ?></label>
         <select class="form-select" name="severity">
-          <?php foreach ($scaleS as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo $score('severity', $n, 3); ?>><?php echo $n; ?> — <?php echo __($lab); ?></option><?php endforeach; ?>
+          <?php foreach ($scaleS as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo $score('severity', $n, 3); ?>><?php echo $n; ?> - <?php echo __($lab); ?></option><?php endforeach; ?>
         </select></div>
     </div>
     <div class="mb-3"><label class="form-label"><?php echo __('Mitigation measures (Art. 9)'); ?></label>
@@ -49,12 +49,12 @@ $scaleS = [1 => 'Negligible', 2 => 'Minor', 3 => 'Moderate', 4 => 'Major', 5 => 
     <h6 class="text-muted"><?php echo __('Residual risk (after mitigation, optional)'); ?></h6>
     <div class="row">
       <div class="col-md-4 mb-3"><label class="form-label"><?php echo __('Residual likelihood'); ?></label>
-        <select class="form-select" name="residual_likelihood"><option value=""><?php echo __('— n/a —'); ?></option>
-          <?php foreach ($scaleL as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo ((string) ($r->residual_likelihood ?? '') === (string) $n) ? ' selected' : ''; ?>><?php echo $n; ?> — <?php echo __($lab); ?></option><?php endforeach; ?>
+        <select class="form-select" name="residual_likelihood"><option value=""><?php echo __('- n/a -'); ?></option>
+          <?php foreach ($scaleL as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo ((string) ($r->residual_likelihood ?? '') === (string) $n) ? ' selected' : ''; ?>><?php echo $n; ?> - <?php echo __($lab); ?></option><?php endforeach; ?>
         </select></div>
       <div class="col-md-4 mb-3"><label class="form-label"><?php echo __('Residual severity'); ?></label>
-        <select class="form-select" name="residual_severity"><option value=""><?php echo __('— n/a —'); ?></option>
-          <?php foreach ($scaleS as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo ((string) ($r->residual_severity ?? '') === (string) $n) ? ' selected' : ''; ?>><?php echo $n; ?> — <?php echo __($lab); ?></option><?php endforeach; ?>
+        <select class="form-select" name="residual_severity"><option value=""><?php echo __('- n/a -'); ?></option>
+          <?php foreach ($scaleS as $n => $lab): ?><option value="<?php echo $n; ?>"<?php echo ((string) ($r->residual_severity ?? '') === (string) $n) ? ' selected' : ''; ?>><?php echo $n; ?> - <?php echo __($lab); ?></option><?php endforeach; ?>
         </select></div>
       <div class="col-md-4 mb-3"><label class="form-label"><?php echo __('Owner'); ?></label>
         <input class="form-control" name="owner" value="<?php echo $val('owner'); ?>"></div>

@@ -648,7 +648,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="162">
-        <source>None — full coverage.</source>
+        <source>None - full coverage.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="163">
@@ -1088,7 +1088,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="272">
-        <source>— None (Top Level) —</source>
+        <source>- None (Top Level) -</source>
         <target></target>
       </trans-unit>
     </body>

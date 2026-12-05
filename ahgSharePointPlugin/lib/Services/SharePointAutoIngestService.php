@@ -8,7 +8,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once __DIR__.'/SharePointWorkDir.php';
 
 /**
- * SharePointAutoIngestService — cron-driven SP→AtoM ingest.
+ * SharePointAutoIngestService - cron-driven SP→AtoM ingest.
  *
  * Per run:
  *   1. Pick enabled rules whose schedule_cron is due (or all enabled when --force).
@@ -164,7 +164,7 @@ class SharePointAutoIngestService
 
     /**
      * Minimal cron-due check. We don't need full cron semantics; the cron
-     * daemon fires the task itself — this is a "has enough time elapsed since
+     * daemon fires the task itself - this is a "has enough time elapsed since
      * last_run_at" check to throttle rules whose cron is broader than the
      * driver's fire frequency.
      */

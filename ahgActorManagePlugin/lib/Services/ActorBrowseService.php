@@ -121,7 +121,7 @@ class ActorBrowseService
         // Related authority filter (nested on actorRelations)
         if (!empty($params['relatedAuthority'])) {
             $nestedMust = [];
-            // The related authority is a slug — resolve to ID
+            // The related authority is a slug - resolve to ID
             $relActorId = $this->resolveActorIdBySlug($params['relatedAuthority']);
             if ($relActorId) {
                 $nestedMust[] = [

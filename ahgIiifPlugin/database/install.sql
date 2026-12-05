@@ -617,7 +617,7 @@ CREATE TABLE IF NOT EXISTS `media_audio_description` (
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- ahgIiifPlugin — IIIF AI Extract (#220)
+-- ahgIiifPlugin - IIIF AI Extract (#220)
 -- Region-scoped, VLM-driven extractions over IIIF canvases.
 -- Run once on PSIS (archive) + archaeology. No ENUM (VARCHAR + COMMENT per house rule).
 
@@ -657,7 +657,7 @@ CREATE TABLE IF NOT EXISTS iiif_ai_extract (
 -- Issue: #70 Content State API
 -- Description: Persists short tokens for IIIF Content State sharing.
 -- Short tokens (32-char alphanumeric) are stored in DB with TTL.
--- Long-form tokens are direct base64url(JSON) — no DB needed.
+-- Long-form tokens are direct base64url(JSON) - no DB needed.
 
 CREATE TABLE IF NOT EXISTS `iiif_saved_view` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

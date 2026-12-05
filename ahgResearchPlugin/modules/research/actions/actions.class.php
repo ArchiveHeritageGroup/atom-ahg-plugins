@@ -307,7 +307,7 @@ class researchActions extends AhgController
         // Admin-only: this action views another researcher's record and, on POST,
         // approves/suspends it. Was previously gated only by isAuthenticated(),
         // letting any logged-in user (incl. a self-registered researcher) approve
-        // or suspend accounts — privilege escalation (security audit 2026-06-15).
+        // or suspend accounts - privilege escalation (security audit 2026-06-15).
         if (!$this->getUser()->isAuthenticated() || !$this->getUser()->isAdministrator()) {
             $this->getUser()->setFlash('error', 'Administrator access required');
             $this->redirect('@homepage');
@@ -1392,7 +1392,7 @@ class researchActions extends AhgController
                 $this->getUser()->setFlash('error', 'Passwords do not match');
                 return sfView::SUCCESS;
             }
-            // Argon2id over plaintext, empty salt (migration P4, 2026-06-15) — was
+            // Argon2id over plaintext, empty salt (migration P4, 2026-06-15) - was
             // argon(plaintext) with a random salt, which the scheme-aware verify
             // would have mis-treated as legacy and rejected.
             $ph = $this->atomCompatiblePassword($password);
@@ -1598,7 +1598,7 @@ class researchActions extends AhgController
             $this->forward404('Researcher not found');
         }
         $newPassword = substr(str_shuffle('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'), 0, 12);
-        // Argon2id over plaintext, empty salt (migration P4, 2026-06-15) — was a
+        // Argon2id over plaintext, empty salt (migration P4, 2026-06-15) - was a
         // raw sha1() that AuthService could not verify.
         $ph = $this->atomCompatiblePassword($newPassword);
         DB::table('user')->where('id', $researcher->user_id)->update([
@@ -2173,7 +2173,7 @@ class researchActions extends AhgController
     }
 
     /**
-     * ORCID hub — link status, per-researcher credentials state, and the
+     * ORCID hub - link status, per-researcher credentials state, and the
      * Connect & Sync / Pull-profile / Disconnect actions in one place.
      */
     public function executeOrcid($request)
@@ -2244,7 +2244,7 @@ class researchActions extends AhgController
             $this->redirect('research/orcid');
         }
 
-        // GET — show the form (client_id only; the secret is never echoed back).
+        // GET - show the form (client_id only; the secret is never echoed back).
         $this->cred = \Illuminate\Database\Capsule\Manager::table('researcher_orcid_credential')
             ->where('researcher_id', $this->researcher->id)->first();
     }
@@ -2325,7 +2325,7 @@ class researchActions extends AhgController
             fn ($t) => $t > $now - 60
         ));
         if (count($hits) >= 20) {
-            echo json_encode(['ok' => false, 'error' => 'Rate limit exceeded — please wait a moment.']);
+            echo json_encode(['ok' => false, 'error' => 'Rate limit exceeded - please wait a moment.']);
 
             return sfView::NONE;
         }
@@ -2368,7 +2368,7 @@ class researchActions extends AhgController
             $typeId = (int) $request->getParameter('type_id');
             $inUse = DB::table('research_researcher')->where('researcher_type_id', $typeId)->exists();
             if ($inUse) {
-                $this->getUser()->setFlash('error', 'Cannot delete — type is assigned to researchers');
+                $this->getUser()->setFlash('error', 'Cannot delete - type is assigned to researchers');
             } else {
                 DB::table('research_researcher_type_i18n')->where('id', $typeId)->delete();
                 DB::table('research_researcher_type')->where('id', $typeId)->delete();
@@ -3151,7 +3151,7 @@ class researchActions extends AhgController
         $reproductionService = new ReproductionService();
 
         if ($request->isMethod('post')) {
-            // ODRL enforcement — check all items in the reproduction request
+            // ODRL enforcement - check all items in the reproduction request
             $itemIds = $request->getParameter('item_ids');
             if ($itemIds && is_array($itemIds)) {
                 foreach ($itemIds as $objectId) {
@@ -3598,7 +3598,7 @@ class researchActions extends AhgController
         $bibliographyId = (int) $request->getParameter('id');
 
         // SECURITY: verify the bibliography belongs to this researcher before
-        // exporting — previously any researcher could export another's by id.
+        // exporting - previously any researcher could export another's by id.
         if (!$bibliographyService->getBibliography($bibliographyId, $researcher->id)) {
             $this->forward404();
         }
@@ -3958,7 +3958,7 @@ class researchActions extends AhgController
                     'updated_at' => date('Y-m-d H:i:s'),
                 ]);
 
-                $this->getUser()->setFlash('success', 'API key generated. Key: <strong>' . $rawKey . '</strong> — Save this now, it will not be shown again.');
+                $this->getUser()->setFlash('success', 'API key generated. Key: <strong>' . $rawKey . '</strong> - Save this now, it will not be shown again.');
                 $this->redirect('research/apiKeys');
             }
 
@@ -5080,7 +5080,7 @@ class researchActions extends AhgController
 
         $id = (int) $request->getParameter('id');
 
-        // SECURITY: verify report ownership before export — previously any
+        // SECURITY: verify report ownership before export - previously any
         // researcher could export another researcher's full report by id.
         require_once $this->config('sf_plugins_dir') . '/ahgResearchPlugin/lib/Services/ReportService.php';
         $reportOwnerCheck = (new ReportService())->getReport($id);
@@ -5434,7 +5434,7 @@ class researchActions extends AhgController
         $this->project = $projectService->getProject($projectId);
         if (!$this->project) { $this->forward404('Project not found'); }
 
-        // ODRL enforcement — sharing requires 'distribute' permission
+        // ODRL enforcement - sharing requires 'distribute' permission
         $odrl = $this->enforceOdrl('project', $projectId, $this->researcher->id, 'distribute');
         if ($odrl && !$odrl['permitted']) { $this->redirect('research/dashboard'); }
 
@@ -6535,7 +6535,7 @@ class researchActions extends AhgController
         $hypothesisService = $this->loadHypothesisService();
         $id = (int) $request->getParameter('id');
 
-        // SECURITY: verify the current researcher owns this hypothesis —
+        // SECURITY: verify the current researcher owns this hypothesis -
         // previously any researcher could update/delete/add-evidence by id.
         $hypo = $hypothesisService->getHypothesis($id);
         $hypoResearcher = $this->service->getResearcherByUserId($this->getUser()->getAttribute('user_id'));
@@ -6825,7 +6825,7 @@ class researchActions extends AhgController
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // object_3d_model table doesn't exist — ahg3DModelPlugin not installed
+            // object_3d_model table doesn't exist - ahg3DModelPlugin not installed
         }
 
         // Fallback: detect 3D digital objects (glb/gltf/obj) when object_3d_model has no entry
@@ -7759,7 +7759,7 @@ class researchActions extends AhgController
             ->where('object_id', $this->objectId)
             ->value('slug');
 
-        // Thumbnail — look for the _thumbnail derivative digital object
+        // Thumbnail - look for the _thumbnail derivative digital object
         $do = DB::table('digital_object')->where('object_id', $this->objectId)->first();
         $this->thumbnail = null;
         $this->iiifAvailable = (bool) $do;
@@ -7783,7 +7783,7 @@ class researchActions extends AhgController
             }
         }
 
-        // Provenance — activity log for this object
+        // Provenance - activity log for this object
         $this->provenance = DB::table('research_activity_log as al')
             ->leftJoin('research_researcher as r', 'al.researcher_id', '=', 'r.id')
             ->leftJoin('actor_i18n as ai', function($join) {
@@ -7984,7 +7984,7 @@ class researchActions extends AhgController
             }
         }
 
-        // HTML mode — render roCrateSuccess.php template
+        // HTML mode - render roCrateSuccess.php template
         try {
             $this->roCrate = $roCrateService->generateManifest($projectId);
         } catch (\Exception $e) {
@@ -8174,7 +8174,7 @@ class researchActions extends AhgController
 
         $odrlService = $this->loadOdrlService();
 
-        // SECURITY: only the policy's creator (or an admin) may delete it —
+        // SECURITY: only the policy's creator (or an admin) may delete it -
         // otherwise any authenticated researcher could remove another dataset's
         // ODRL policy and re-open restricted (POPIA/embargoed) downloads.
         $policy = $odrlService->getPolicy($id);
@@ -8528,7 +8528,7 @@ class researchActions extends AhgController
     }
 
     // =========================================================================
-    // ISSUE 159 ENHANCEMENT 5: DISCOVERY — SEARCH DIFF + SNAPSHOT
+    // ISSUE 159 ENHANCEMENT 5: DISCOVERY - SEARCH DIFF + SNAPSHOT
     // =========================================================================
 
     public function executeDiffSearchResults($request)
@@ -8575,7 +8575,7 @@ class researchActions extends AhgController
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Silent — just use empty
+            // Silent - just use empty
         }
 
         $diff = $this->service->diffSearchResults($searchId, $currentIds);
@@ -9133,7 +9133,7 @@ class researchActions extends AhgController
             $this->redirect('research/retrieval-queue');
         }
 
-        // GET — show checkout form
+        // GET - show checkout form
         $this->materialRequest = DB::table('research_material_request as mr')
             ->join('research_booking as b', 'mr.booking_id', '=', 'b.id')
             ->join('research_researcher as r', 'b.researcher_id', '=', 'r.id')
@@ -9317,7 +9317,7 @@ class researchActions extends AhgController
             $this->redirect('research/retrieval-queue');
         }
 
-        // GET — show batch checkout form
+        // GET - show batch checkout form
         $selectedIds = $request->getParameter('ids', '');
         $ids = array_filter(array_map('intval', explode(',', $selectedIds)));
 
@@ -9375,7 +9375,7 @@ class researchActions extends AhgController
             $this->redirect('research/retrieval-queue?queue=return');
         }
 
-        // GET — show batch return form
+        // GET - show batch return form
         $selectedIds = $request->getParameter('ids', '');
         $ids = array_filter(array_map('intval', explode(',', $selectedIds)));
 
@@ -10281,7 +10281,7 @@ class researchActions extends AhgController
     /**
      * Curator review queue for metadata suggestions captured offline. Lists
      * research_metadata_suggestion rows and lets a curator accept/reject them.
-     * Accept/reject records the decision only — it never edits the live catalogue
+     * Accept/reject records the decision only - it never edits the live catalogue
      * automatically; the curator applies accepted changes to the record manually.
      */
     public function executeMetadataSuggestions($request)
@@ -10418,7 +10418,7 @@ class researchActions extends AhgController
     }
 
     // =====================================================================
-    // Data Management Plans (DMP) — Science Europe / Horizon Europe core
+    // Data Management Plans (DMP) - Science Europe / Horizon Europe core
     // =====================================================================
 
     protected function dmpService(): DmpService
@@ -10581,7 +10581,7 @@ class researchActions extends AhgController
     }
 
     /**
-     * POST /research/experience-level — save the current researcher's research
+     * POST /research/experience-level - save the current researcher's research
      * mode (beginning/intermediate/advanced). Cloned from Heratio: the mode
      * curates the research sidebar (Beginning = essentials, Intermediate adds the
      * working tools, Advanced reveals everything). Returns JSON; the client

@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
- * EU AI Act governance admin UI — AI system inventory, model registry,
+ * EU AI Act governance admin UI - AI system inventory, model registry,
  * Article 9 risk register, and conformity / oversight attestations.
  *
  * Complements the Article 12 inference receipt chain (aiCompliance module).

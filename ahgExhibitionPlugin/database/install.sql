@@ -422,7 +422,7 @@ CREATE TABLE IF NOT EXISTS `exhibition_media` (
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 -- ============================================================================
--- heratio#146 — front-of-house space allocation (PSIS port).
+-- heratio#146 - front-of-house space allocation (PSIS port).
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS `ahg_exhibition_space` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,

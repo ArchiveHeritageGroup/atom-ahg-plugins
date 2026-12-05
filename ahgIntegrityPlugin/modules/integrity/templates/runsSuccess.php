@@ -33,7 +33,7 @@ $filterStatus = $sf_data->getRaw('filterStatus');
               <?php foreach ($runs as $run): ?>
                 <tr>
                   <td><a href="<?php echo url_for(['module' => 'integrity', 'action' => 'runDetail', 'id' => $run->id]); ?>"><?php echo $run->id; ?></a></td>
-                  <td><?php echo htmlspecialchars($run->schedule_name ?? '—'); ?></td>
+                  <td><?php echo htmlspecialchars($run->schedule_name ?? '-'); ?></td>
                   <td><span class="badge <?php echo $run->status === 'completed' ? 'bg-success' : ($run->status === 'running' ? 'bg-info' : 'bg-warning'); ?>"><?php echo $run->status; ?></span></td>
                   <td><?php echo number_format($run->objects_scanned); ?></td>
                   <td><?php echo number_format($run->objects_passed); ?></td>
@@ -42,7 +42,7 @@ $filterStatus = $sf_data->getRaw('filterStatus');
                   <td><?php echo number_format($run->objects_error); ?></td>
                   <td><?php echo $run->triggered_by; ?></td>
                   <td><?php echo $run->started_at; ?></td>
-                  <td><?php echo $run->completed_at ?? '—'; ?></td>
+                  <td><?php echo $run->completed_at ?? '-'; ?></td>
                 </tr>
               <?php endforeach; ?>
             <?php endif; ?>

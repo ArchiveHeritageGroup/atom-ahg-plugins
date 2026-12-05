@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
- * Archivist reviewer dashboard — queue of researcher submissions awaiting action.
+ * Archivist reviewer dashboard - queue of researcher submissions awaiting action.
  *
  * @package ahgResearchPlugin
  */

@@ -59,7 +59,7 @@
             foreach ($rows as $label => $value): ?>
               <tr>
                 <th class="w-25"><?php echo $label; ?></th>
-                <td><?php echo ('' === (string) $value || null === $value) ? '&mdash;' : esc_entities((string) $value); ?></td>
+                <td><?php echo ('' === (string) $value || null === $value) ? '-' : esc_entities((string) $value); ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>

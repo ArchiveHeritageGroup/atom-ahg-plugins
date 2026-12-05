@@ -5,7 +5,7 @@
 /** @var int    $v2 */
 /** @var string $entityTitle */
 
-// Symfony 1.x output escaper wraps arrays — pull the raw version so we can use
+// Symfony 1.x output escaper wraps arrays - pull the raw version so we can use
 // empty()/count() correctly AND echo the inline-diff HTML without double-escaping.
 $diff = $sf_data->getRaw('diff');
 if (!is_array($diff)) { $diff = []; }
@@ -93,7 +93,7 @@ $renderAccessPoint = function (array $r) use ($termLabels): string {
     };
     $extra = '';
     if (!empty($r['start_date']) || !empty($r['end_date'])) {
-        $extra = ' (' . esc_entities(($r['start_date'] ?? '') . ' – ' . ($r['end_date'] ?? '')) . ')';
+        $extra = ' (' . esc_entities(($r['start_date'] ?? '') . ' - ' . ($r['end_date'] ?? '')) . ')';
     }
     return '<span class="badge bg-light text-dark me-1">' . esc_entities($taxonomyLabel) . '</span>'
         . esc_entities($label) . $extra;
@@ -114,7 +114,7 @@ $renderEvent = function (array $r) use ($actorLabels): string {
     if ($actorId) { $bits[] = 'actor: ' . ($actorLabels[$actorId] ?? "#{$actorId}"); }
     if ($objId) { $bits[] = 'object: #' . $objId; }
     if (!empty($r['start_date']) || !empty($r['end_date'])) {
-        $bits[] = ($r['start_date'] ?? '') . ' – ' . ($r['end_date'] ?? '');
+        $bits[] = ($r['start_date'] ?? '') . ' - ' . ($r['end_date'] ?? '');
     }
     return esc_entities(implode(' · ', $bits));
 };

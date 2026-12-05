@@ -35,7 +35,7 @@ class ArchiveImporter
     protected array $errorLog = [];
 
     /**
-     * Entity import order — respects FK dependencies.
+     * Entity import order - respects FK dependencies.
      * Later entities may reference earlier ones via remapped IDs.
      */
     protected const IMPORT_ORDER = [
@@ -638,7 +638,7 @@ class ArchiveImporter
                 continue;
             }
 
-            // User extends Actor — create object → actor → user
+            // User extends Actor - create object → actor → user
             $objectId = DB::table('object')->insertGetId([
                 'class_name' => 'QubitUser',
                 'created_at' => date('Y-m-d H:i:s'),
@@ -658,7 +658,7 @@ class ArchiveImporter
             ]);
 
             // Insert user with a random temporary password (must be reset).
-            // Argon2id over plaintext, empty salt — was a raw sha1() that
+            // Argon2id over plaintext, empty salt - was a raw sha1() that
             // AuthService could not verify (migration P3, 2026-06-15).
             $tempPassword = bin2hex(random_bytes(16));
             $ph = \AtomFramework\Core\Security\PasswordService::hash($tempPassword);
@@ -1214,7 +1214,7 @@ class ArchiveImporter
 
     protected function importMenus(array $data, string $mode): void
     {
-        // Menus are complex (MPTT hierarchy) — only import in replace mode
+        // Menus are complex (MPTT hierarchy) - only import in replace mode
         // In merge mode, skip entirely to avoid breaking the navigation tree
         if ($mode === 'merge') {
             $this->stats['skipped'] += count($data['menus'] ?? []);

@@ -94,7 +94,7 @@ EOF;
         $dryRun = $options['dry-run'] ?? false;
 
         if ($dryRun) {
-            $this->logSection('aat-sync', '*** DRY RUN — no data will be written ***');
+            $this->logSection('aat-sync', '*** DRY RUN - no data will be written ***');
         }
 
         // Clear if requested

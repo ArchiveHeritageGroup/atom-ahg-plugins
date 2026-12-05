@@ -5,7 +5,7 @@ use AtomFramework\Services\Pagination\PaginationService;
 use AtomFramework\Services\Write\WriteServiceFactory;
 
 /*
- * Physical Object module actions — ahgStorageManagePlugin
+ * Physical Object module actions - ahgStorageManagePlugin
  *
  * Overrides base and theme physicalobject module to consolidate
  * all CRUD + auxiliary actions under plugin ownership.
@@ -227,7 +227,7 @@ class physicalobjectActions extends AhgController
             $this->pager->setMaxPerPage($request->limit);
             $this->pager->setPage(1);
         } else {
-            // === Standalone mode — PaginationService ===
+            // === Standalone mode - PaginationService ===
             $this->pager = PaginationService::paginatePhysicalObjects($this->culture(), $request->query, 'name_asc', 1, $request->limit);
         }
 

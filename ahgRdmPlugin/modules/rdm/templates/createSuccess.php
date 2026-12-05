@@ -25,7 +25,7 @@
     <label class="form-label" for="project_id">Research project ID</label>
     <input type="number" class="form-control" id="project_id" name="project_id" min="1"
            value="<?php echo esc_specialchars($sf_request->getParameter('project_id', '')); ?>">
-    <div class="form-text">Optional — link to an existing <code>research_project</code>.</div>
+    <div class="form-text">Optional - link to an existing <code>research_project</code>.</div>
   </div>
 
   <button type="submit" class="btn btn-primary">Create dataset</button>

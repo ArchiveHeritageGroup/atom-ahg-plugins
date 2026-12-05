@@ -102,7 +102,7 @@ class functionManageActions extends AhgController
         $this->form = new sfForm();
         $this->form->getValidatorSchema()->setOption('allow_extra_fields', true);
 
-        // ACL — require editor/admin
+        // ACL - require editor/admin
         $user = $this->getUser();
         if (!$user->isAuthenticated()
             || !($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID))

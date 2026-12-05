@@ -1,4 +1,4 @@
-# #182 — provenance read-leak fix (completes #182)
+# #182 - provenance read-leak fix (completes #182)
 
 **Date:** 2026-06-27 · ahgProvenancePlugin 1.2.2
 

@@ -29,10 +29,10 @@ class aiHtrExtractTask extends sfBaseTask
 The [ai:htr|INFO] task extracts handwritten text from images using TrOCR models.
 
 Four recognition modes:
-  all     — General handwriting (default)
-  date    — Specialized for dates
-  digits  — Specialized for numbers
-  letters — Specialized for letters/alphabetic text
+  all     - General handwriting (default)
+  date    - Specialized for dates
+  digits  - Specialized for numbers
+  letters - Specialized for letters/alphabetic text
 
 Examples:
   [php symfony ai:htr --all --limit=50|INFO]
@@ -141,7 +141,7 @@ EOD;
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table may not exist — use defaults
+            // Table may not exist - use defaults
         }
         return $settings;
     }

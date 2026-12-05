@@ -85,7 +85,7 @@ class BackfillJournalCommand extends BaseCommand
         }
 
         if ($dryRun) {
-            $this->warning('DRY RUN — no rows will be written.');
+            $this->warning('DRY RUN - no rows will be written.');
         }
 
         $totalCreated = 0;
@@ -207,11 +207,11 @@ class BackfillJournalCommand extends BaseCommand
                 ->where('collection_id', $col->id)->count();
             $name = $this->clean($col->name);
             $desc = $this->clean($col->description ?? '');
-            $descPart = $desc !== '' ? ' — ' . $desc : '';
+            $descPart = $desc !== '' ? ' - ' . $desc : '';
             $candidates[] = [
                 'entry_date' => $this->toDate($col->created_at),
                 'title' => "Collection survey: {$name}",
-                'content' => "<p>Working collection <strong>{$name}</strong> — {$itemCount} item(s) gathered{$descPart}. Initial survey of scope and arrangement.</p>",
+                'content' => "<p>Working collection <strong>{$name}</strong> - {$itemCount} item(s) gathered{$descPart}. Initial survey of scope and arrangement.</p>",
                 'tags' => $this->slugTags($name, 'collection'),
                 'related_entity_type' => 'collection',
                 'related_entity_id' => (int) $col->id,
@@ -229,13 +229,13 @@ class BackfillJournalCommand extends BaseCommand
             $date = $this->toDate($bk->booking_date);
             $start = substr((string) ($bk->start_time ?? ''), 0, 5);
             $end = substr((string) ($bk->end_time ?? ''), 0, 5);
-            $when = ($start && $end) ? " ({$start}–{$end})" : '';
+            $when = ($start && $end) ? " ({$start}-{$end})" : '';
             $purpose = $this->clean($bk->purpose ?? '');
             $purposePart = ($purpose !== '' && stripos($purpose, 'purpose of visit') === false)
-                ? ' — ' . $purpose : '';
+                ? ' - ' . $purpose : '';
             $candidates[] = [
                 'entry_date' => $date,
-                'title' => "Reading-room visit — {$date}",
+                'title' => "Reading-room visit - {$date}",
                 'content' => "<p>Reading-room visit{$when}{$purposePart}. Onsite consultation of originals; observations to be folded back into the working collections.</p>",
                 'tags' => 'reading-room,visit',
                 'related_entity_type' => 'booking',
@@ -266,7 +266,7 @@ class BackfillJournalCommand extends BaseCommand
 
         // Background / objectives overview (one per researcher, earliest date).
         // Only when the researcher actually has collections to summarise.
-        // NB: $collections is an Illuminate Collection — empty() is always false
+        // NB: $collections is an Illuminate Collection - empty() is always false
         // on an object, so test isNotEmpty() not !empty().
         if (!$skipBackground && $collections->isNotEmpty()) {
             $names = array_map(fn ($c) => $this->clean($c->name), $collections->all());

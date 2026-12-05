@@ -11,7 +11,7 @@ namespace AhgRdm\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * POPIA sensitivity scan — reverse port of Heratio ahg-rdm PopiaScanService
+ * POPIA sensitivity scan - reverse port of Heratio ahg-rdm PopiaScanService
  * (heratio#1339). The value AND the liability of ahgRdmPlugin, so:
  * deterministic-first, AI-augmented, human-final.
  *
@@ -19,7 +19,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  *   date), email, SA phone, passport. High precision + explainable.
  * - Special-category lexicon: health/religion/biometric terms -> flag for review.
  * - NER augmentation (lower trust): ahgNerService persons/places/orgs, always
- *   'AI-suggested', routed through the AI gateway (never a node). Best-effort —
+ *   'AI-suggested', routed through the AI gateway (never a node). Best-effort -
  *   if disabled/over-quota/down, the deterministic detectors stand alone.
  *
  * The scan NEVER auto-decides. It records findings (review_status='pending') and
@@ -296,7 +296,7 @@ class PopiaScanService
     }
 
     /**
-     * NER augmentation — AI-suggested, best-effort, gateway-routed via
+     * NER augmentation - AI-suggested, best-effort, gateway-routed via
      * ahgNerService. AtoM's NER returns spaCy labels (PERSON/ORG/GPE); map them
      * to our finding types. Any failure (disabled/over-quota/down) is swallowed
      * so the deterministic detectors stand alone.

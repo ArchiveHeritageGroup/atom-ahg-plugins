@@ -32,11 +32,11 @@ CREATE TABLE IF NOT EXISTS `metadata_extraction_log` (
 
 
 -- ============================================================================
--- ahgMetadataExtractionPlugin — full embedded-metadata capture (#113)
+-- ahgMetadataExtractionPlugin - full embedded-metadata capture (#113)
 -- ============================================================================
 -- One row per master digital object holding the COMPLETE ExifTool tag set
 -- (exiftool -json -a -G1 -struct -u) as grouped JSON, alongside the existing
--- curated fields. Plugin-owned table — does NOT touch the core `property`
+-- curated fields. Plugin-owned table - does NOT touch the core `property`
 -- schema. LONGTEXT gives ample headroom for large MakerNotes/XMP tag sets.
 
 CREATE TABLE IF NOT EXISTS ahg_embedded_metadata (

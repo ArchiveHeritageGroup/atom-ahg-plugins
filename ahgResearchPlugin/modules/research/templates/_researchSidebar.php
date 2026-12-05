@@ -9,7 +9,7 @@ $active = $active ?? '';
 $unreadNotifications = $unreadNotifications ?? 0;
 $isAdmin = $sf_user->isAdministrator();
 
-// Research mode (cloned from Heratio): the mode curates this sidebar —
+// Research mode (cloned from Heratio): the mode curates this sidebar -
 // Beginning shows the core essentials, Intermediate adds the working tools,
 // Advanced reveals everything. Self-looked-up so it is correct on every page.
 $expLevel = null;

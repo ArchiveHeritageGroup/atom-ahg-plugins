@@ -1,13 +1,13 @@
 <?php
 
 /**
- * shareLink module — recipient landing + issuance controllers.
+ * shareLink module - recipient landing + issuance controllers.
  *
  * Routes (registered in plugin Configuration):
  *   GET  /share/:token         → shareLink/recipient  (public, no auth)
  *   POST /shareLink/issue      → shareLink/issue      (authenticated, JSON)
  *
- * The recipient action is intentionally PUBLIC — no auth required. The token
+ * The recipient action is intentionally PUBLIC - no auth required. The token
  * is the credential. AccessService runs all validation guards.
  *
  * The issue action requires an authenticated user and runs every guard in
@@ -213,18 +213,18 @@ class shareLinkActions extends sfActions
         $libDir = realpath(__DIR__ . '/../../../lib/Services');
         require_once $libDir . '/IssueService.php';
 
-        // Settings — read with the same defaults the IssueService uses.
+        // Settings - read with the same defaults the IssueService uses.
         $defaultExpiry = $this->readShareLinkSetting('share_link.default_expiry_days', \AhgShareLink\Services\IssueService::DEFAULT_EXPIRY_DAYS);
         $maxExpiry     = $this->readShareLinkSetting('share_link.max_expiry_days',     \AhgShareLink\Services\IssueService::DEFAULT_MAX_EXPIRY_DAYS);
 
-        // Classification snapshot (display-only — real gating in IssueService).
+        // Classification snapshot (display-only - real gating in IssueService).
         $classificationLevel = null;
         try {
             require_once $libDir . '/ClearanceCheck.php';
             $classificationLevel = (new \AhgShareLink\Services\ClearanceCheck())->resolveEntityClassificationLevel($ioId);
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Clearance plugin not installed — ignore.
+            // Clearance plugin not installed - ignore.
         }
 
         [$recordTitle, $recordSlug] = $this->resolveRecordTitle($ioId);
@@ -298,7 +298,7 @@ class shareLinkActions extends sfActions
     }
 
     /**
-     * GET /admin/share-links — admin index of all share links.
+     * GET /admin/share-links - admin index of all share links.
      *
      * Query params:
      *   status   active|expired|revoked|all  (default active)
@@ -339,7 +339,7 @@ class shareLinkActions extends sfActions
     }
 
     /**
-     * GET /admin/share-links/:id — admin detail view of one share link.
+     * GET /admin/share-links/:id - admin detail view of one share link.
      * Lists the access log for that token.
      *
      * Permission: same as executeAdmin.
@@ -386,7 +386,7 @@ class shareLinkActions extends sfActions
     }
 
     /**
-     * POST /admin/share-links/:id/revoke — revoke a share-link token.
+     * POST /admin/share-links/:id/revoke - revoke a share-link token.
      *
      * Permission: must pass admin-access gate (share_link.list_all). The
      * RevokeService enforces own-vs-others gating internally.
@@ -530,7 +530,7 @@ class shareLinkActions extends sfActions
 
         $base = $this->applyFilters($base, $filters);
 
-        // total — use a subquery clone to keep group-by behavior consistent.
+        // total - use a subquery clone to keep group-by behavior consistent.
         $totalQ = clone $base;
         $totalRow = $totalQ->selectRaw('count(distinct t.id) as c')->first();
         $total = (int) ($totalRow->c ?? 0);

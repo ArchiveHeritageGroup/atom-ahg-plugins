@@ -1,5 +1,5 @@
 -- ============================================================================
--- Editor Bridge — Form template + field enhancements for publish gate integration
+-- Editor Bridge - Form template + field enhancements for publish gate integration
 -- ahgFormsPlugin migration 002
 -- ============================================================================
 

@@ -53,7 +53,7 @@
         <div class="col-md-4">
           <label class="form-label"><?php echo __('Institution'); ?></label>
           <select name="institution_id" class="form-select">
-            <option value=""><?php echo __('— None —'); ?></option>
+            <option value=""><?php echo __('- None -'); ?></option>
             <?php foreach ($rawInstitutions as $inst): ?>
               <option value="<?php echo (int) $inst->id; ?>"<?php echo ((int) ($e->institution_id ?? 0)) === (int) $inst->id ? ' selected' : ''; ?>><?php echo htmlspecialchars($inst->name, ENT_QUOTES, 'UTF-8'); ?></option>
             <?php endforeach; ?>

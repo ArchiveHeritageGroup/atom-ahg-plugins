@@ -1,5 +1,5 @@
 /*
- * Exhibition Space — first-person 3D walkthrough (three.js).
+ * Exhibition Space - first-person 3D walkthrough (three.js).
  * PSIS Symfony port of Heratio ahg-exhibition walkthrough.blade.php.
  *
  * Faithful replica of the Heratio three.js scene: room box from $roomDims,
@@ -2170,13 +2170,13 @@
           if (followBtn) followBtn.style.display = 'block';
           followTarget = (following && tour.x != null) ? { x: tour.x, z: tour.z } : null;
           if (following && tour.focus_object_id && tour.focus_object_id !== lastFocusSeen) { lastFocusSeen = tour.focus_object_id; var st = stopByIo(tour.focus_object_id); if (st) flyTo(st); }
-          if (banner) { banner.textContent = (following ? '' + T('Following') + ' ' : '' + T('Guided tour live:') + ' ') + (tour.docent_name || 'Docent') + (tour.msg ? (' — ' + tour.msg) : ''); banner.style.display = 'block'; }
+          if (banner) { banner.textContent = (following ? '' + T('Following') + ' ' : '' + T('Guided tour live:') + ' ') + (tour.docent_name || 'Docent') + (tour.msg ? (' - ' + tour.msg) : ''); banner.style.display = 'block'; }
         } else {
           if (followBtn) followBtn.style.display = 'none';
           following = false; followTarget = null;
           if (banner) banner.style.display = 'none';
         }
-        if (CAN_DOCENT && myTourActive && banner) { banner.textContent = '' + T('You are leading a tour') + '' + (myDocentMsg ? (' — ' + myDocentMsg) : ''); banner.style.display = 'block'; }
+        if (CAN_DOCENT && myTourActive && banner) { banner.textContent = '' + T('You are leading a tour') + '' + (myDocentMsg ? (' - ' + myDocentMsg) : ''); banner.style.display = 'block'; }
       }
       function wtBeat() {
         if (!PRESENCE_BEAT) return;   // TODO(parity-phase-2): multi-user presence not ported

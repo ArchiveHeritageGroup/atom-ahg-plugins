@@ -2,7 +2,7 @@
 
 /**
  * One-command demo of the full ahgRdmPlugin Feature-2 pipeline
- * (atom-ahg-plugins#173) — reverse port of Heratio `ahg:rdm-demo` (heratio#1343).
+ * (atom-ahg-plugins#173) - reverse port of Heratio `ahg:rdm-demo` (heratio#1343).
  *
  * deposit -> POPIA scan -> human gate -> restrict -> DOI -> landing -> scoreboard,
  * on the 100%-SYNTHETIC demo dataset (never real PII).
@@ -69,7 +69,7 @@ EOF;
         $this->logSection('rdm:demo', "Created dataset #{$datasetId}" . ($projectId ? " (project #{$projectId})" : ' (no project)'));
 
         // Feature 1 (#174): attach a Data Management Plan when the DMP-link slice
-        // is installed. Guarded — skips cleanly until Phase 7 lands DmpLinkService.
+        // is installed. Guarded - skips cleanly until Phase 7 lands DmpLinkService.
         $dmpFile = $pluginDir . '/lib/Services/DmpLinkService.php';
         if ($projectId && is_file($dmpFile)) {
             try {
@@ -133,7 +133,7 @@ EOF;
         $this->logSection('rdm:demo', '=== DEMO COMPLETE ===');
         $this->log("  Verdict       : {$ds->verdict}");
         $this->log("  Disposition   : {$ds->disposition}  (status {$ds->status})");
-        $this->log('  DMP linked    : ' . (!empty($ds->dmp_id) ? "#{$ds->dmp_id} (maDMP)" : '(none — Phase 7)'));
+        $this->log('  DMP linked    : ' . (!empty($ds->dmp_id) ? "#{$ds->dmp_id} (maDMP)" : '(none - Phase 7)'));
         $this->log('  DOI           : ' . ($ds->doi ?: '(none)'));
         $this->log("  Landing page  : {$base}/research/datasets/{$datasetId}/landing");
         $this->log("  Dataset (admin): {$base}/research/datasets/{$datasetId}");

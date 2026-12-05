@@ -210,12 +210,12 @@
             <div class="col-md-6">
               <label for="reg-holdings-analog" class="form-label"><?php echo __('Analog Holdings'); ?></label>
               <textarea class="form-control" id="reg-holdings-analog" name="holdings_analog" rows="4" placeholder="<?php echo __('e.g., 500 linear metres of records, 12,000 photographs, 8,000 books, 200 maps'); ?>"><?php echo htmlspecialchars($f->holdings_analog ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-              <div class="form-text"><?php echo __('Physical holdings — free-form. Use any units.'); ?></div>
+              <div class="form-text"><?php echo __('Physical holdings - free-form. Use any units.'); ?></div>
             </div>
             <div class="col-md-6">
               <label for="reg-holdings-digital" class="form-label"><?php echo __('Digital Holdings'); ?></label>
               <textarea class="form-control" id="reg-holdings-digital" name="holdings_digital" rows="4" placeholder="<?php echo __('e.g., 2 TB images, 500 GB audio/video, 80,000 digital files'); ?>"><?php echo htmlspecialchars($f->holdings_digital ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-              <div class="form-text"><?php echo __('Born-digital and digitised holdings — free-form.'); ?></div>
+              <div class="form-text"><?php echo __('Born-digital and digitised holdings - free-form.'); ?></div>
             </div>
             <div class="col-md-3">
               <label for="reg-digitization" class="form-label"><?php echo __('Digitization %'); ?></label>
@@ -291,7 +291,7 @@
                         <input class="form-check-input" type="checkbox" id="<?php echo $cbId; ?>" name="descriptive_standards[]" value="<?php echo htmlspecialchars($matchVal, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $isChecked ? ' checked' : ''; ?>>
                         <label class="form-check-label" for="<?php echo $cbId; ?>">
                           <?php if ($std->acronym): ?>
-                            <strong><?php echo htmlspecialchars($std->acronym, ENT_QUOTES, 'UTF-8'); ?></strong> —
+                            <strong><?php echo htmlspecialchars($std->acronym, ENT_QUOTES, 'UTF-8'); ?></strong> -
                           <?php endif; ?>
                           <a href="<?php echo url_for(['module' => 'registry', 'action' => 'standardView', 'slug' => $std->slug]); ?>" target="_blank" class="text-decoration-none"><?php echo htmlspecialchars($std->name, ENT_QUOTES, 'UTF-8'); ?></a>
                         </label>

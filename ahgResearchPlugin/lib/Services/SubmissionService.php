@@ -3,7 +3,7 @@
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * SubmissionService — Researcher Self-Description Submission workflow.
+ * SubmissionService - Researcher Self-Description Submission workflow.
  *
  * Wires the (previously schema-only) researcher_submission* tables into a working
  * pipeline: Draft → Submitted → Under Review → Returned/Approved → Published.

@@ -474,7 +474,7 @@ window.reportBuilder = {
 <!-- Section editor styles -->
 <link rel="stylesheet" href="/plugins/ahgReportBuilderPlugin/web/css/report-sections.css">
 
-<!-- TipTap Bundle (v2.27.2 — core + starter-kit + extensions, bundled with esbuild) -->
+<!-- TipTap Bundle (v2.27.2 - core + starter-kit + extensions, bundled with esbuild) -->
 <link rel="stylesheet" href="/plugins/ahgReportBuilderPlugin/web/css/tiptap-report.css">
 <script src="/plugins/ahgReportBuilderPlugin/web/js/tiptap.bundle.min.js"></script>
 

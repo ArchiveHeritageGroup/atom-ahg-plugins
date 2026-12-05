@@ -212,7 +212,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="53">
-        <source>Your term has been updated. Its related descriptions are being updated asynchronously – check the &lt;a class="alert-link" href="%1"&gt;job scheduler page&lt;/a&gt; for status and details.</source>
+        <source>Your term has been updated. Its related descriptions are being updated asynchronously - check the &lt;a class="alert-link" href="%1"&gt;job scheduler page&lt;/a&gt; for status and details.</source>
         <target></target>
       </trans-unit>
     </body>

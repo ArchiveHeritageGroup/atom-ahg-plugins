@@ -274,7 +274,7 @@ $isImageObject = isset($resource) && $resource->mimeType
 
   <?php
     // ========================================================================
-    // Embedded Metadata Section (EXIF/IPTC/XMP) — #91 parity fix
+    // Embedded Metadata Section (EXIF/IPTC/XMP) - #91 parity fix
     // Only shown for authenticated users viewing image/* digital objects
     // ========================================================================
     if ($isImageObject && $sf_user->isAuthenticated()) {

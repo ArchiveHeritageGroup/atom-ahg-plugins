@@ -3,7 +3,7 @@
 <?php slot('title'); ?>
   <h1>
     <?php echo __('Appraisal'); ?>
-    <small class="text-muted">&mdash; <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></small>
+    <small class="text-muted">- <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></small>
   </h1>
 <?php end_slot(); ?>
 
@@ -219,7 +219,7 @@
             <?php if ($weightedScore !== null): ?>
             <?php echo number_format($weightedScore, 2); ?>
             <?php else: ?>
-            <span class="text-muted">&mdash;</span>
+            <span class="text-muted">-</span>
             <?php endif; ?>
           </div>
           <p class="text-muted mb-0"><?php echo __('out of 5.00'); ?></p>
@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td>
                   <span class="badge bg-info"><?php echo $typeLabels[$a->appraisal_type] ?? ucfirst($a->appraisal_type); ?></span>
                 </td>
-                <td><?php echo $significanceLabels[$a->significance ?? ''] ?? ($a->significance ? ucfirst(str_replace('_', ' ', $a->significance)) : '&mdash;'); ?></td>
+                <td><?php echo $significanceLabels[$a->significance ?? ''] ?? ($a->significance ? ucfirst(str_replace('_', ' ', $a->significance)) : '-'); ?></td>
                 <td>
                   <span class="badge bg-<?php echo $recommendationColors[$a->recommendation] ?? 'secondary'; ?>">
                     <?php echo $recommendationLabels[$a->recommendation] ?? ucfirst($a->recommendation); ?>
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', function() {
                   <?php if ($a->monetary_value): ?>
                   <?php echo htmlspecialchars($a->currency ?? 'ZAR'); ?> <?php echo number_format($a->monetary_value, 2); ?>
                   <?php else: ?>
-                  <span class="text-muted">&mdash;</span>
+                  <span class="text-muted">-</span>
                   <?php endif; ?>
                 </td>
                 <td>

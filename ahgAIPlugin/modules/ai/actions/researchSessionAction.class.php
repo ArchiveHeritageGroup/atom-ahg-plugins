@@ -6,10 +6,10 @@ require_once dirname(__FILE__).'/../../../lib/Services/ResearchCopilotService.ph
 
 /**
  * /ai/research/session/:id
- *   GET                 — load the session's messages (JSON).
- *   GET  ?op=export     — download the session as a Markdown transcript.
- *   POST ?op=delete     — delete the session.
- *   POST ?op=rename     — rename the session (title=...).
+ *   GET                 - load the session's messages (JSON).
+ *   GET  ?op=export     - download the session as a Markdown transcript.
+ *   POST ?op=delete     - delete the session.
+ *   POST ?op=rename     - rename the session (title=...).
  */
 class aiResearchSessionAction extends AhgController
 {

@@ -100,7 +100,7 @@ $uid = 'rfav-' . uniqid();
         });
     }
 
-    // Heart button click — toggle without folder (root)
+    // Heart button click - toggle without folder (root)
     btn.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();

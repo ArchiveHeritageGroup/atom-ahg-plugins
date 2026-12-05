@@ -13,7 +13,7 @@
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a href="<?php echo url_for('@queue_browse'); ?>"><?php echo __('Queue'); ?></a></li>
       <li class="breadcrumb-item active">
-        #<?php echo (int) $rawJob->id; ?> — <?php echo esc_specialchars($rawJob->job_type); ?>
+        #<?php echo (int) $rawJob->id; ?> - <?php echo esc_specialchars($rawJob->job_type); ?>
       </li>
     </ol>
   </nav>

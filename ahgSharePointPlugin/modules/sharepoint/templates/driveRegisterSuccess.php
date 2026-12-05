@@ -17,7 +17,7 @@ $tenants = $sf_data->getRaw('tenants');
             <div class="mb-3">
                 <label class="form-label"><?php echo __('Tenant') ?></label>
                 <select name="tenant_id" class="form-select" id="tenant-pick" required>
-                    <option value="">— <?php echo __('Select tenant') ?> —</option>
+                    <option value="">- <?php echo __('Select tenant') ?> -</option>
                     <?php foreach ($tenants as $t): ?>
                         <option value="<?php echo (int) $t->id ?>"><?php echo esc_entities($t->name) ?></option>
                     <?php endforeach ?>
@@ -27,7 +27,7 @@ $tenants = $sf_data->getRaw('tenants');
             <div class="mb-3">
                 <label class="form-label"><?php echo __('Site') ?></label>
                 <select id="site-pick" class="form-select" disabled>
-                    <option value="">— <?php echo __('Select tenant first') ?> —</option>
+                    <option value="">- <?php echo __('Select tenant first') ?> -</option>
                 </select>
                 <input type="hidden" name="site_id" id="site_id">
                 <input type="hidden" name="site_url" id="site_url">
@@ -37,7 +37,7 @@ $tenants = $sf_data->getRaw('tenants');
             <div class="mb-3">
                 <label class="form-label"><?php echo __('Drive (document library)') ?></label>
                 <select id="drive-pick" class="form-select" disabled>
-                    <option value="">— <?php echo __('Select site first') ?> —</option>
+                    <option value="">- <?php echo __('Select site first') ?> -</option>
                 </select>
                 <input type="hidden" name="drive_id" id="drive_id">
                 <input type="hidden" name="drive_name" id="drive_name">
@@ -105,15 +105,15 @@ $tenants = $sf_data->getRaw('tenants');
         sitePick.disabled = true; drivePick.disabled = true; saveBtn.disabled = true;
         siteId.value = ''; siteUrl.value = ''; siteTitle.value = ''; driveId.value = ''; driveName.value = '';
         if (!tenantPick.value) return;
-        sitePick.innerHTML = '<option value="">— loading… —</option>';
+        sitePick.innerHTML = '<option value="">- loading… -</option>';
         api({ op: 'sites', tenant_id: tenantPick.value }).then(function (json) {
-            sitePick.innerHTML = '<option value="">— select site —</option>';
+            sitePick.innerHTML = '<option value="">- select site -</option>';
             (json.sites || []).forEach(function (s) {
                 var o = document.createElement('option');
                 o.value = s.id;
                 o.dataset.url = s.webUrl;
                 o.dataset.title = s.displayName;
-                o.textContent = s.displayName + '  —  ' + s.webUrl;
+                o.textContent = s.displayName + '  -  ' + s.webUrl;
                 sitePick.appendChild(o);
             });
             sitePick.disabled = false;
@@ -130,9 +130,9 @@ $tenants = $sf_data->getRaw('tenants');
         siteId.value = sitePick.value;
         siteUrl.value = opt.dataset.url;
         siteTitle.value = opt.dataset.title;
-        drivePick.innerHTML = '<option value="">— loading… —</option>';
+        drivePick.innerHTML = '<option value="">- loading… -</option>';
         api({ op: 'drives', tenant_id: tenantPick.value, site_id: sitePick.value }).then(function (json) {
-            drivePick.innerHTML = '<option value="">— select drive —</option>';
+            drivePick.innerHTML = '<option value="">- select drive -</option>';
             (json.drives || []).forEach(function (d) {
                 var o = document.createElement('option');
                 o.value = d.id;

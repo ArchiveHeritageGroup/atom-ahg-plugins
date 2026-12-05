@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ExhibitionSpaceService - PSIS Symfony port of heratio#146 — front-of-house space allocation.
+ * ExhibitionSpaceService - PSIS Symfony port of heratio#146 - front-of-house space allocation.
  *
  * Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
  * Licensed under the GNU Affero General Public License v3.0 or later.
@@ -1306,7 +1306,7 @@ class ExhibitionSpaceService
     // ════════════════════════════════════════════════════════════════════════
     //  Building-plan editor (#1143: floor-plan layout). Ported from Heratio
     //  ExhibitionSpaceService. NB: PSIS stores the blueprint background in
-    //  `floorplan_image_path` (per-building, on every room) — it has no
+    //  `floorplan_image_path` (per-building, on every room) - it has no
     //  dedicated building_plan_x/y/w/h world-rect columns, so the world rect is
     //  always derived from the building extent (defaultPlanRect()).
     // ════════════════════════════════════════════════════════════════════════
@@ -1431,7 +1431,7 @@ class ExhibitionSpaceService
 
     /**
      * Persist an adjusted blueprint world rect. PSIS has no building_plan_x/y/w/h
-     * columns — the rect is always derived from the building extent — so this is a
+     * columns - the rect is always derived from the building extent - so this is a
      * no-op kept for editor-contract parity.
      */
     public function savePlanImageRect(object $space, float $x, float $y, float $w, float $h): void

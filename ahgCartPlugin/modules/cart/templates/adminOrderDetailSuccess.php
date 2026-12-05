@@ -78,10 +78,10 @@
             <?php foreach ($payments as $p): ?>
               <tr>
                 <td><?php echo ucfirst($p->payment_gateway); ?></td>
-                <td><code><?php echo esc_specialchars($p->transaction_id ?: '—'); ?></code></td>
+                <td><code><?php echo esc_specialchars($p->transaction_id ?: '-'); ?></code></td>
                 <td><span class="badge bg-<?php echo $p->status === 'completed' ? 'success' : ($p->status === 'pending' ? 'warning' : 'secondary'); ?>"><?php echo ucfirst($p->status); ?></span></td>
                 <td class="text-end"><?php echo $p->currency; ?> <?php echo number_format($p->amount, 2); ?></td>
-                <td><?php echo $p->paid_at ? date('Y-m-d H:i', strtotime($p->paid_at)) : '—'; ?></td>
+                <td><?php echo $p->paid_at ? date('Y-m-d H:i', strtotime($p->paid_at)) : '-'; ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>
@@ -105,9 +105,9 @@
     <div class="card mb-4">
       <div class="card-header bg-primary text-white"><i class="fas fa-user me-2"></i>Customer</div>
       <div class="card-body">
-        <?php echo render_show(__('Name'), esc_specialchars($order->customer_name ?: '—')); ?>
-        <?php echo render_show(__('Email'), esc_specialchars($order->customer_email ?: '—')); ?>
-        <?php echo render_show(__('Phone'), esc_specialchars($order->customer_phone ?: '—')); ?>
+        <?php echo render_show(__('Name'), esc_specialchars($order->customer_name ?: '-')); ?>
+        <?php echo render_show(__('Email'), esc_specialchars($order->customer_email ?: '-')); ?>
+        <?php echo render_show(__('Phone'), esc_specialchars($order->customer_phone ?: '-')); ?>
         <?php if ($order->billing_address): ?>
           <?php echo render_show(__('Billing Address'), nl2br(esc_specialchars($order->billing_address))); ?>
         <?php endif; ?>

@@ -1,4 +1,4 @@
-# Exhibition Space routes — URL scheme mirrors Heratio (/exhibition-space/...).
+# Exhibition Space routes - URL scheme mirrors Heratio (/exhibition-space/...).
 # NB: literal-segment routes (browse, add, placement) MUST precede the bare
 # /:slug route, or Symfony's first-match would treat "browse" as a slug.
 
@@ -14,7 +14,7 @@ exhibition_space_generate:
   url: /exhibition-space/generate
   param: { module: exhibitionSpace, action: generate }
 
-# AI Exhibition Designer AJAX (heratio#1186). Literal 'generate' segment — MUST
+# AI Exhibition Designer AJAX (heratio#1186). Literal 'generate' segment - MUST
 # precede the bare /exhibition-space/:slug show route (kept LAST in this file).
 exhibition_space_generate_suggest:
   url: /exhibition-space/generate/suggest

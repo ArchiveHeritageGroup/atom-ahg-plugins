@@ -497,7 +497,7 @@ class federationActions extends AhgController
     }
 
     /**
-     * Union catalogue (#151) — unified holdings across the federation with
+     * Union catalogue (#151) - unified holdings across the federation with
      * source attribution (Local / peer), member list + counts.
      */
     public function executeUnion($request)

@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgApiController;
 
 /**
- * GET /api/v2/openapi.json — the OpenAPI 3.1 description of the apiv2 API (#129).
+ * GET /api/v2/openapi.json - the OpenAPI 3.1 description of the apiv2 API (#129).
  * Public (the spec is the API contract); generated from the live route table.
  */
 class apiv2OpenApiAction extends AhgApiController

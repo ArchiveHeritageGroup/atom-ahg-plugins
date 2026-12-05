@@ -5,13 +5,13 @@ namespace AtomExtensions\SharePoint\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * GraphTokenCache — in-memory + ahg_settings-backed cache for access tokens.
+ * GraphTokenCache - in-memory + ahg_settings-backed cache for access tokens.
  *
  * Tokens are short-lived (~60 min); cache miss triggers re-acquisition via
  * client-credentials flow. Refresh tokens are not part of client-credentials.
  *
  * Storage: ahg_settings group=sharepoint_runtime, key=access_token_{tenant_id}.
- * Cleartext at rest is acceptable — tokens expire fast, the long-lived
+ * Cleartext at rest is acceptable - tokens expire fast, the long-lived
  * client_secret that mints them IS encrypted.
  *
  * @phase 1

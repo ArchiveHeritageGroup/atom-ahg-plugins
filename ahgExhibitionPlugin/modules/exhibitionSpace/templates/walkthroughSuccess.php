@@ -1,7 +1,7 @@
 <?php /* AtoM escaping_strategy=true wraps action vars in sfOutputEscaper; unescape before json_encode/use. */ foreach (["space","days","data","visitors","heatmap","sensor","rooms","timeline","building","placements","roomDims","guidedTour","walls","doors","windows","shape","capacityUnits","furniture","tourObjects","plan","navBtns","stairs","corridorObjects","bootData","wtConfig"] as $__ev) { if (isset($$__ev)) { $$__ev = sfOutputEscaper::unescape($$__ev); } } ?>
 <?php
 /*
- * Exhibition Space — first-person 3D walkthrough (three.js).
+ * Exhibition Space - first-person 3D walkthrough (three.js).
  * PSIS Symfony port of Heratio ahg-exhibition walkthrough.blade.php (#136 / heratio#1138).
  *
  * The whole three.js scene lives in web/js/exhibition-walkthrough-3d.js; this template
@@ -167,7 +167,7 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
             <div id="wtLiveBody"></div>
           </div>
           <div id="wtMinimap" class="bg-dark text-white p-2 rounded" data-ahg-style="position:absolute;top:46px;right:8px;z-index:7;width:260px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.5);">
-            <div class="d-flex justify-content-between align-items-center mb-1"><span class="small fw-bold"><i class="fas fa-map me-1"></i><?php echo __('Building — tap a room to enter') ?></span><button type="button" id="wtMiniClose" class="btn-close btn-close-white btn-sm" aria-label="<?php echo __('Close') ?>"></button></div>
+            <div class="d-flex justify-content-between align-items-center mb-1"><span class="small fw-bold"><i class="fas fa-map me-1"></i><?php echo __('Building - tap a room to enter') ?></span><button type="button" id="wtMiniClose" class="btn-close btn-close-white btn-sm" aria-label="<?php echo __('Close') ?>"></button></div>
             <div id="wtMiniSvg"></div>
           </div>
           <div id="roomHelp" class="bg-dark text-white p-3 rounded small" data-ahg-style="position:absolute;top:46px;right:8px;z-index:6;max-width:260px;display:none;">

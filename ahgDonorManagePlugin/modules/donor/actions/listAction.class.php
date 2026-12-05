@@ -49,7 +49,7 @@ class DonorListAction extends AhgController
             $this->pager->setMaxPerPage($request->limit);
             $this->pager->setPage($request->page);
         } else {
-            // === Standalone mode — PaginationService ===
+            // === Standalone mode - PaginationService ===
             $this->pager = PaginationService::paginateActors('donor', $this->culture(), $request->subquery ?? null, 'updated_at_desc', (int)($request->page ?? 1), (int)$request->limit);
         }
 

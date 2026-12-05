@@ -733,7 +733,7 @@ class ahgSpectrumWorkflowService
         // Check if this state appears in any "from" array (excluding restart)
         foreach ($transitions as $transKey => $transition) {
             if ($transKey === 'restart') {
-                continue; // Restart doesn't count — state is still logically final
+                continue; // Restart doesn't count - state is still logically final
             }
             $fromStates = $transition['from'] ?? [];
             if (in_array($state, $fromStates)) {
@@ -771,7 +771,7 @@ class ahgSpectrumWorkflowService
         $statesWithOutgoing = [];
         foreach ($transitions as $transKey => $transition) {
             if ($transKey === 'restart') {
-                continue; // Restart doesn't count — state is still logically final
+                continue; // Restart doesn't count - state is still logically final
             }
             $fromStates = $transition['from'] ?? [];
             $statesWithOutgoing = array_merge($statesWithOutgoing, $fromStates);

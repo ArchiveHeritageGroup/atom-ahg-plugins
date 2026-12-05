@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint module — admin UI + AJAX endpoints + (Phase 2) webhook receiver.
+ * sharepoint module - admin UI + AJAX endpoints + (Phase 2) webhook receiver.
  *
  * Phase 1 actions: index, tenants, tenantEdit, tenantTest, drives, driveBrowse, mapping.
  * Phase 2 actions: subscriptions, events, eventDetail, webhook (returns 503 in Phase 1).
@@ -368,9 +368,9 @@ class sharepointActions extends sfActions
      * PUBLIC, NO CSRF, NO AUTH. Graph webhook receiver.
      *
      * Two flows handled (Phase 2.A):
-     *   1. Subscription validation handshake — Graph GETs ?validationToken=...
+     *   1. Subscription validation handshake - Graph GETs ?validationToken=...
      *      We MUST echo it as text/plain 200 within 10s.
-     *   2. Notification delivery — Graph POSTs JSON {value:[{...},{...}]}
+     *   2. Notification delivery - Graph POSTs JSON {value:[{...},{...}]}
      *      We validate clientState, INSERT sharepoint_event rows, enqueue
      *      sharepoint:ingest-event jobs, return 202.
      */
@@ -378,7 +378,7 @@ class sharepointActions extends sfActions
     {
         $this->getResponse()->setContentType('text/plain');
 
-        // Validation handshake — Graph echoes a token to confirm the URL works.
+        // Validation handshake - Graph echoes a token to confirm the URL works.
         $validationToken = $request->getParameter('validationToken');
         if ($validationToken !== null && $validationToken !== '') {
             $this->getResponse()->setStatusCode(200);
@@ -421,7 +421,7 @@ class sharepointActions extends sfActions
         return sfView::NONE;
     }
 
-    // ---- Phase 2.B — User mapping admin ----
+    // ---- Phase 2.B - User mapping admin ----
 
     public function executeUserMappings(sfWebRequest $request)
     {
@@ -447,7 +447,7 @@ class sharepointActions extends sfActions
         return sfView::SUCCESS;
     }
 
-    // ---- Phase 2.B — Push endpoints (PUBLIC, AAD-bearer-authed, NO CSRF) ----
+    // ---- Phase 2.B - Push endpoints (PUBLIC, AAD-bearer-authed, NO CSRF) ----
 
     /**
      * POST /api/v2/sharepoint/push/projection
@@ -513,7 +513,7 @@ class sharepointActions extends sfActions
     }
 
     /**
-     * GET /api/v2/sharepoint/push/jobs/{id} — poll ingest_job status for the SPFx dialog.
+     * GET /api/v2/sharepoint/push/jobs/{id} - poll ingest_job status for the SPFx dialog.
      */
     public function executePushJob(sfWebRequest $request)
     {
@@ -634,7 +634,7 @@ class sharepointActions extends sfActions
         }
     }
 
-    // ─── Phase 2 (v2 ingest plan) — rules + mapping templates admin ─────
+    // ─── Phase 2 (v2 ingest plan) - rules + mapping templates admin ─────
 
     public function executeRules(sfWebRequest $request)
     {

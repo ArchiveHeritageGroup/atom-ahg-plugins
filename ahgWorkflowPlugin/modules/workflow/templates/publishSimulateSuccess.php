@@ -10,7 +10,7 @@
   </nav>
 
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0"><i class="fas fa-eye me-2"></i>Publish Preview — What the Public Will See</h1>
+    <h1 class="h3 mb-0"><i class="fas fa-eye me-2"></i>Publish Preview - What the Public Will See</h1>
     <a href="<?php echo url_for('@workflow_publish_readiness?object_id=' . $objectId); ?>" class="btn btn-outline-secondary">
       <i class="fas fa-arrow-left me-1"></i>Back to Readiness
     </a>
@@ -104,7 +104,7 @@
                   <?php echo htmlspecialchars($d->date ?? ''); ?>
                   <?php if (!empty($d->start_date)): ?>
                     (<?php echo htmlspecialchars($d->start_date); ?>
-                    <?php if (!empty($d->end_date)): ?> — <?php echo htmlspecialchars($d->end_date); ?><?php endif; ?>)
+                    <?php if (!empty($d->end_date)): ?> - <?php echo htmlspecialchars($d->end_date); ?><?php endif; ?>)
                   <?php endif; ?>
                 </li>
               <?php endforeach; ?>

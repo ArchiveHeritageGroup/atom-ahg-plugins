@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:ingest-event — queue handler entry point.
+ * sharepoint:ingest-event - queue handler entry point.
  *
  * Invoked by QueueService (registered in ahgSharePointPluginConfiguration::initialize)
  * for each row inserted into sharepoint_event by the webhook receiver.

@@ -1,6 +1,6 @@
-# 2026-07-01 — Archaeology worker + rights/embargo/export fixes
+# 2026-07-01 - Archaeology worker + rights/embargo/export fixes
 
-Instances: archive/PSIS + archaeology (synced). Releases v3.79.34–v3.79.36.
+Instances: archive/PSIS + archaeology (synced). Releases v3.79.34-v3.79.36.
 
 ## Infrastructure
 - **Archaeology had NO AtoM job worker** → every Gearman job failed ("No Gearman
@@ -15,7 +15,7 @@ Instances: archive/PSIS + archaeology (synced). Releases v3.79.34–v3.79.36.
 - **Embargo/extended-rights block on ISAD(G) view**: `extendedRightsArea` partial
   was commented out for ISAD (DC/ISDF already had it). Enabled it. Rewrote
   `_embargoStatus.{php,blade.php}` to read the canonical **rights_embargo** table
-  (+ rights_embargo_i18n) instead of the dead legacy `embargo` table — that
+  (+ rights_embargo_i18n) instead of the dead legacy `embargo` table - that
   mismatch meant an active embargo never displayed.
 - **External DO link never persisted**: `addDigitalObjectAction` URL path called
   `importFromURI()`, which synchronously downloads the remote bitstream for a
@@ -25,7 +25,7 @@ Instances: archive/PSIS + archaeology (synced). Releases v3.79.34–v3.79.36.
   instantly without the blocking download.
 
 ## Robustness (v3.79.35)
-- `_extendedRightsArea.php` gated on `checkPluginEnabled()` — a template-scoped
+- `_extendedRightsArea.php` gated on `checkPluginEnabled()` - a template-scoped
   function only defined inside `_mainMenu.php`, so the whole block could silently
   blank depending on render order. Switched to
   `in_array('ahgExtendedRightsPlugin', sfProjectConfiguration::getActive()->getPlugins())`.
@@ -35,6 +35,6 @@ Instances: archive/PSIS + archaeology (synced). Releases v3.79.34–v3.79.36.
   (`/extendedRights/export/id/:id`) for single-object exports.
 
 ## Non-issue clarified
-- `/test-2/informationobject/rename` 404 was NOT an ES problem — the slug had been
+- `/test-2/informationobject/rename` 404 was NOT an ES problem - the slug had been
   renamed (test-2 → test-223 → test12323); DB and ES were in sync (ES holds the
   slug on the doc, updated in place on rename). Old slugs 404 by design.

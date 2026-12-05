@@ -152,7 +152,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="38">
-        <source>Location (GPS) tags are hidden — visible to administrators only.</source>
+        <source>Location (GPS) tags are hidden - visible to administrators only.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="39">
@@ -252,7 +252,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="63">
-        <source>This image carries GPS/location data — hidden from public display.</source>
+        <source>This image carries GPS/location data - hidden from public display.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="64">

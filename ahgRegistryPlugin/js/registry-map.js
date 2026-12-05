@@ -186,7 +186,7 @@
         },
 
         /**
-         * Reset all filters — show all markers.
+         * Reset all filters - show all markers.
          */
         resetFilters: function () {
             markerLayer.clearLayers();

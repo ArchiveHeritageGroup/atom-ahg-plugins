@@ -28,7 +28,7 @@ class SoftwareService
 
         if (!empty($params['category'])) {
             // category is stored as JSON array (multi-select) but also back-compat with
-            // legacy single-value strings — match either shape.
+            // legacy single-value strings - match either shape.
             $catParam = $params['category'];
             $query->where(function ($q) use ($catParam) {
                 $q->whereRaw("JSON_CONTAINS(category, ?)", ['"' . $catParam . '"'])

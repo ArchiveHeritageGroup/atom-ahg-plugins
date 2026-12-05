@@ -8,7 +8,7 @@ use AtomAhgPlugins\ahgCartPlugin\Repositories\EcommerceRepository;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Admin Order Detail — view + status update.
+ * Admin Order Detail - view + status update.
  */
 class cartAdminOrderDetailAction extends AhgController
 {

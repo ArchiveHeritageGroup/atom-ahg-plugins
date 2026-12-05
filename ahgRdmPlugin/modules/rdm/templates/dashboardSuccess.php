@@ -119,7 +119,7 @@
               <td class="small"><?php echo esc_specialchars($row->institution); ?></td>
               <td class="text-end"><?php echo (int) $row->total; ?></td>
               <td class="text-end"><?php echo ((int) $row->flagged > 0) ? '<span class="badge bg-danger">' . (int) $row->flagged . '</span>' : '<span class="text-muted">0</span>'; ?></td>
-              <td class="text-end"><?php echo $d['has_dmp'] ? '<span class="text-info">' . (int) $row->dmp . '</span>' : '<span class="text-muted">—</span>'; ?></td>
+              <td class="text-end"><?php echo $d['has_dmp'] ? '<span class="text-info">' . (int) $row->dmp . '</span>' : '<span class="text-muted">-</span>'; ?></td>
             </tr>
           <?php endforeach; endif; ?>
         </tbody>
@@ -137,7 +137,7 @@
           <?php else: foreach ($d['backlog_list'] as $row): ?>
             <tr>
               <td class="small"><a href="<?php echo url_for('@rdm_datasets_show?id=' . $row->id); ?>"><?php echo esc_specialchars(mb_strimwidth((string) $row->title, 0, 32, '…')); ?></a></td>
-              <td><?php echo $row->verdict ? '<span class="badge bg-' . ($row->verdict === 'SPECIAL_CATEGORY' ? 'danger' : 'warning') . ' text-dark">' . esc_specialchars($row->verdict) . '</span>' : '—'; ?></td>
+              <td><?php echo $row->verdict ? '<span class="badge bg-' . ($row->verdict === 'SPECIAL_CATEGORY' ? 'danger' : 'warning') . ' text-dark">' . esc_specialchars($row->verdict) . '</span>' : '-'; ?></td>
               <td class="text-end"><span class="badge bg-warning text-dark"><?php echo (int) $row->pending; ?></span></td>
             </tr>
           <?php endforeach; endif; ?>
@@ -161,8 +161,8 @@
             <td class="small"><a href="<?php echo url_for('@rdm_datasets_show?id=' . $row->id); ?>"><?php echo esc_specialchars(mb_strimwidth((string) $row->title, 0, 40, '…')); ?></a></td>
             <td class="small text-muted"><?php echo esc_specialchars((string) $row->status); ?></td>
             <td><?php echo $row->verdict ? '<span class="badge" data-ahg-style="background:' . ($verdictColors[$row->verdict] ?? '#6c757d') . '">' . esc_specialchars($row->verdict) . '</span>' : '<span class="text-muted small">not scanned</span>'; ?></td>
-            <td class="small"><?php echo esc_specialchars($row->disposition ?? '—'); ?></td>
-            <td class="small"><?php echo $row->doi ? '<code>' . esc_specialchars($row->doi) . '</code>' : '<span class="text-muted">—</span>'; ?></td>
+            <td class="small"><?php echo esc_specialchars($row->disposition ?? '-'); ?></td>
+            <td class="small"><?php echo $row->doi ? '<code>' . esc_specialchars($row->doi) . '</code>' : '<span class="text-muted">-</span>'; ?></td>
             <td class="small text-muted"><?php echo esc_specialchars(substr((string) $row->created_at, 0, 10)); ?></td>
           </tr>
         <?php endforeach; endif; ?>

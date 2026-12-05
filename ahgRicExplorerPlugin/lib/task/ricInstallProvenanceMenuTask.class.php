@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Add the "Provenance graph" navigation link (#149 strand 3) — idempotent.
+ * Add the "Provenance graph" navigation link (#149 strand 3) - idempotent.
  *
  * Inserts a menu node (path ricExplorer/provenance) as the last child of the
  * "Manage" menu, using nested-set (MPTT) surgery with an integrity check.
@@ -35,7 +35,7 @@ class ricInstallProvenanceMenuTask extends sfBaseTask
         $conn = \Illuminate\Database\Capsule\Manager::connection();
 
         if ($conn->table('menu')->where('name', 'provenanceGraph')->exists()) {
-            $this->logSection('ric', 'Provenance graph nav link already present — nothing to do.');
+            $this->logSection('ric', 'Provenance graph nav link already present - nothing to do.');
 
             return;
         }
@@ -43,7 +43,7 @@ class ricInstallProvenanceMenuTask extends sfBaseTask
         $parentName = $options['parent'] ?: 'manage';
         $parent = $conn->table('menu')->where('name', $parentName)->first();
         if (!$parent) {
-            $this->logSection('ric', 'WARNING: no "'.$parentName.'" menu found — skipping nav link.', null, 'ERROR');
+            $this->logSection('ric', 'WARNING: no "'.$parentName.'" menu found - skipping nav link.', null, 'ERROR');
 
             return;
         }

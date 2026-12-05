@@ -101,7 +101,7 @@
             </div>
             <div class="col-12">
               <label for="if-desc" class="form-label"><?php echo __('Description'); ?></label>
-              <textarea class="form-control" id="if-desc" name="description" rows="3" placeholder="<?php echo __('Brief description of this instance — purpose, audience, notable collections'); ?>"><?php echo htmlspecialchars($f->description ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
+              <textarea class="form-control" id="if-desc" name="description" rows="3" placeholder="<?php echo __('Brief description of this instance - purpose, audience, notable collections'); ?>"><?php echo htmlspecialchars($f->description ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
             </div>
             <div class="col-md-4">
               <label for="if-deploy" class="form-label"><?php echo __('Deployment Architecture'); ?></label>
@@ -222,7 +222,7 @@
               ?>
                 <div class="form-check">
                   <input class="form-check-input" type="checkbox" name="descriptive_standard[]" value="<?php echo htmlspecialchars($sVal, ENT_QUOTES, 'UTF-8'); ?>" id="if-std-<?php echo (int) $_s->id; ?>"<?php echo $isChk ? ' checked' : ''; ?>>
-                  <label class="form-check-label small" for="if-std-<?php echo (int) $_s->id; ?>"><?php echo htmlspecialchars(($_s->acronym ? $_s->acronym . ' — ' : '') . $_s->name, ENT_QUOTES, 'UTF-8'); ?></label>
+                  <label class="form-check-label small" for="if-std-<?php echo (int) $_s->id; ?>"><?php echo htmlspecialchars(($_s->acronym ? $_s->acronym . ' - ' : '') . $_s->name, ENT_QUOTES, 'UTF-8'); ?></label>
                 </div>
               <?php endforeach; ?>
             </div>
@@ -236,7 +236,7 @@
         <div class="card-body">
           <p class="text-muted small mb-3"><?php echo __('Indicate which core AtoM features are in use on this instance. Non-standard extensions (IIIF viewer, AI, preservation, etc.) should be registered separately as Software.'); ?></p>
           <?php
-            // Core AtoM features only — extensions belong under "Software"
+            // Core AtoM features only - extensions belong under "Software"
             $features = [
               'accession_records' => __('Accession records'),
               'archival_descriptions' => __('Archival descriptions (ISAD/RAD/DACS/MODS/DC)'),

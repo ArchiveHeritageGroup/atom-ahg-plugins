@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgApiController;
 
 /**
- * GET /api/v2/docs — Swagger-UI rendering of /api/v2/openapi.json (#129).
+ * GET /api/v2/docs - Swagger-UI rendering of /api/v2/openapi.json (#129).
  * Public, HTML. Loads Swagger-UI from jsDelivr (whitelisted in app.yml CSP);
  * the inline init carries the CSP nonce.
  */

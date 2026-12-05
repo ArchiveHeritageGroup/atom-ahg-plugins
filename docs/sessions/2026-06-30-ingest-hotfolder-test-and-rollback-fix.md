@@ -1,8 +1,8 @@
-# 2026-06-30 — Hot-folder e2e test + fix silent rollback gap (v3.79.23)
+# 2026-06-30 - Hot-folder e2e test + fix silent rollback gap (v3.79.23)
 
 Scope: archaeology (test target) + archive canonical.
 
-## Hot-folder end-to-end test (archaeology) — PASSED
+## Hot-folder end-to-end test (archaeology) - PASSED
 Registered a temp watched folder with 2 files, ran `ingest:watch`:
 - dry-run detected 2 files; real run created session + job, IO count 10→12 (one IO per
   file, title from filename, + digital objects), files moved to `.processed/<ts>/`;
@@ -10,10 +10,10 @@ Registered a temp watched folder with 2 files, ran `ingest:watch`:
 - teardown returned IO count to 10.
 
 ## Bug found + fixed: rollback silently deleted 0 records
-Root cause (NOT a tracking gap — `parseRowsFromDirectory` does populate `ingest_row` and
+Root cause (NOT a tracking gap - `parseRowsFromDirectory` does populate `ingest_row` and
 `processRow` sets `created_atom_id`): `IngestCommitService::rollback()` calls
 `$io->delete()`, which re-indexes on delete. When the search backend isn't fully
-initialised (CLI / unattended `ingest:watch` context — the OpenSearch model's
+initialised (CLI / unattended `ingest:watch` context - the OpenSearch model's
 `allowedLanguages` is null) that re-index throws. The exception was swallowed by the
 loop's outer try/catch, so rollback deleted 0, left the records orphaned, yet still marked
 the job 'cancelled'. (Worked in web context where search is initialised; failed for the

@@ -493,7 +493,7 @@ class SearchService
      *
      * The library_* fields are upserted onto IO docs by
      * LibraryService::updateSearchIndex (see ahgLibraryPlugin). When a doc
-     * lacks them they're ignored — query_string is forgiving of missing
+     * lacks them they're ignored - query_string is forgiving of missing
      * fields per-doc, so this is safe across non-library tenants.
      */
     protected function getIoSearchFields(): array

@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS display_standard_sector (
 -- ============================================================
 -- Idempotency-Key (parity) (registered for fresh installs)
 -- ============================================================
--- ahgAPIPlugin — Idempotency-Key request dedup
+-- ahgAPIPlugin - Idempotency-Key request dedup
 -- AtoM/Symfony-1.x port of Heratio ahg-api idempotency (issue #652).
 --
 -- Stores Idempotency-Key replay records for mutating API requests
@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS ahg_api_idempotency_key (
 -- on a fresh database the result is identical.
 -- ---------------------------------------------------------------------------
 
--- ahgAPIPlugin — Idempotency-Key request dedup
+-- ahgAPIPlugin - Idempotency-Key request dedup
 -- AtoM/Symfony-1.x port of Heratio ahg-api idempotency (issue #652).
 --
 -- Stores Idempotency-Key replay records for mutating API requests

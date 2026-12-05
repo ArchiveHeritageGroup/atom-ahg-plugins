@@ -4,7 +4,7 @@
         <span class="h2"><i class="fas fa-link me-2"></i><?php echo __('Audit trail integrity'); ?></span>
         <a href="<?php echo url_for('@auditTrail_browse'); ?>" class="btn btn-outline-secondary btn-sm"><?php echo __('Back to audit log'); ?></a>
     </div>
-    <p class="text-muted"><?php echo __('Each audit entry from the seal point on is SHA-256 hash-linked to the one before it. This check recomputes the chain — any altered, deleted or inserted entry breaks it and is reported below.'); ?></p>
+    <p class="text-muted"><?php echo __('Each audit entry from the seal point on is SHA-256 hash-linked to the one before it. This check recomputes the chain - any altered, deleted or inserted entry breaks it and is reported below.'); ?></p>
 
     <?php if (!$sealed): ?>
     <div class="alert alert-secondary"><?php echo __('The chain is not sealed yet. Run'); ?> <code>php symfony audit:chain --seal</code>.</div>

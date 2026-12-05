@@ -11,7 +11,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * translation, store() records it. Saves re-translating identical strings and
  * keeps terminology consistent across records.
  *
- * Self-contained and best-effort: a missing table never breaks translation —
+ * Self-contained and best-effort: a missing table never breaks translation -
  * lookup() returns null and store() silently no-ops.
  */
 class TranslationMemoryService

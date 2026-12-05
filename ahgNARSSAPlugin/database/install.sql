@@ -1,4 +1,4 @@
--- ahgNARSSAPlugin — South African National Archives transfer tracking
+-- ahgNARSSAPlugin - South African National Archives transfer tracking
 -- Idempotent: CREATE TABLE IF NOT EXISTS on every table.
 
 CREATE TABLE IF NOT EXISTS narssa_transfer (

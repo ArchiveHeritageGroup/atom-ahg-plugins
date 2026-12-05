@@ -1,6 +1,6 @@
 <?php decorate_with(sfConfig::get('sf_plugins_dir').'/ahgRegistryPlugin/modules/registry/templates/layout_registry'); ?>
 
-<?php slot('title'); ?><?php echo __('Manage Subscribers'); ?> — Admin<?php end_slot(); ?>
+<?php slot('title'); ?><?php echo __('Manage Subscribers'); ?> - Admin<?php end_slot(); ?>
 
 <?php slot('content'); ?>
 
@@ -89,7 +89,7 @@
     <tbody>
       <?php foreach ($subscribers['items'] as $sub): ?>
       <tr>
-        <td><?php echo htmlspecialchars($sub->name ?? '—', ENT_QUOTES, 'UTF-8'); ?></td>
+        <td><?php echo htmlspecialchars($sub->name ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
         <td>
           <a href="mailto:<?php echo htmlspecialchars($sub->email, ENT_QUOTES, 'UTF-8'); ?>">
             <?php echo htmlspecialchars($sub->email, ENT_QUOTES, 'UTF-8'); ?>
@@ -111,12 +111,12 @@
         </td>
         <td>
           <small class="text-muted">
-            <?php echo !empty($sub->subscribed_at) ? date('M j, Y', strtotime($sub->subscribed_at)) : '—'; ?>
+            <?php echo !empty($sub->subscribed_at) ? date('M j, Y', strtotime($sub->subscribed_at)) : '-'; ?>
           </small>
         </td>
         <td>
           <small class="text-muted">
-            <?php echo !empty($sub->unsubscribed_at) ? date('M j, Y', strtotime($sub->unsubscribed_at)) : '—'; ?>
+            <?php echo !empty($sub->unsubscribed_at) ? date('M j, Y', strtotime($sub->unsubscribed_at)) : '-'; ?>
           </small>
         </td>
       </tr>

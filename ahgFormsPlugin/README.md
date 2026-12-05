@@ -1,6 +1,6 @@
 # Forms Builder
 
-Configurable metadata entry forms per repository — drag-drop form builder, template library, field assignments, draft saving, and import/export
+Configurable metadata entry forms per repository - drag-drop form builder, template library, field assignments, draft saving, and import/export
 
 | | |
 |---|---|

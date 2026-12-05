@@ -5,8 +5,8 @@ use AtomFramework\Http\Controllers\AhgController;
 require_once dirname(__FILE__).'/../../../lib/Services/ResearchCopilotService.php';
 
 /**
- * GET  /ai/research/sessions — list the user's sessions (JSON).
- * POST /ai/research/sessions — create a new empty session, returns its id.
+ * GET  /ai/research/sessions - list the user's sessions (JSON).
+ * POST /ai/research/sessions - create a new empty session, returns its id.
  */
 class aiResearchSessionsAction extends AhgController
 {

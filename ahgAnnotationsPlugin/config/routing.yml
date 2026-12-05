@@ -1,4 +1,4 @@
-# ahgAnnotationsPlugin routes (#146) — W3C Web Annotation Protocol.
+# ahgAnnotationsPlugin routes (#146) - W3C Web Annotation Protocol.
 # Container handles GET (list/query) + POST (create); single handles GET/PUT/DELETE.
 
 ahg_annotation_container:

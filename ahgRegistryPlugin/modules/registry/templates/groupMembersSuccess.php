@@ -18,7 +18,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h1 class="h3 mb-1"><?php echo __('Members'); ?></h1>
-    <p class="text-muted mb-0"><?php echo htmlspecialchars($groupDetail->name, ENT_QUOTES, 'UTF-8'); ?> &mdash; <?php echo __('%1% members', ['%1%' => count($members)]); ?></p>
+    <p class="text-muted mb-0"><?php echo htmlspecialchars($groupDetail->name, ENT_QUOTES, 'UTF-8'); ?> - <?php echo __('%1% members', ['%1%' => count($members)]); ?></p>
   </div>
   <div class="btn-group btn-group-sm">
     <?php if ($sf_user->isAuthenticated() && $sf_user->hasCredential('administrator')): ?>

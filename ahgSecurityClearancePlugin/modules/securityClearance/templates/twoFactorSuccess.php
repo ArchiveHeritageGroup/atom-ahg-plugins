@@ -40,7 +40,7 @@ $nonceAttr = $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
           <div id="wa-verify-status" class="small text-center"></div>
         </div>
         <?php if (!empty($isEnrolled)): ?>
-        <div class="text-center text-muted small mb-2">— <?php echo __('or') ?> —</div>
+        <div class="text-center text-muted small mb-2">- <?php echo __('or') ?> -</div>
         <?php endif ?>
         <?php endif ?>
 

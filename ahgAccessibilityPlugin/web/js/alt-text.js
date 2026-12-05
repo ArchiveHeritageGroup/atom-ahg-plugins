@@ -1,5 +1,5 @@
 /*
- * ahgAccessibilityPlugin — front-end alt-text enhancer (WCAG 1.1.1).
+ * ahgAccessibilityPlugin - front-end alt-text enhancer (WCAG 1.1.1).
  *
  * Loaded on every page; no-ops unless the current page is an information-object
  * record that has authored image alt text. It asks the consumer API for the
@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  // Path segments AtoM uses for non-record pages — never treat these as a slug.
+  // Path segments AtoM uses for non-record pages - never treat these as a slug.
   var RESERVED = {
     admin: 1, index: 1, user: 1, settings: 1, search: 1, browse: 1,
     accessibility: 1, taxonomy: 1, actor: 1, repository: 1, informationobject: 1,

@@ -5,7 +5,7 @@
 -- ingest_session / ingest_row / ingest_job tables (dependency).
 --
 -- Idempotent: CREATE TABLE IF NOT EXISTS + guarded ALTERs (no
--- ADD COLUMN IF NOT EXISTS — MySQL 8 does not support it).
+-- ADD COLUMN IF NOT EXISTS - MySQL 8 does not support it).
 -- No ENUM columns. No FOREIGN KEY to core AtoM tables.
 -- Never INSERT INTO atom_plugin.
 -- =====================================================
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS scan_event (
 
 -- ---------------------------------------------------------------------------
 -- 3. Streaming-mode columns on ingest_session (added by ahgIngestPlugin's
---    base schema only in newer builds — add here if missing so a watched
+--    base schema only in newer builds - add here if missing so a watched
 --    folder's backing session is distinguishable from a wizard session).
 -- ---------------------------------------------------------------------------
 

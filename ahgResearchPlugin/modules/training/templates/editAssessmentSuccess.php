@@ -8,7 +8,7 @@ $assessment = isset($assessment) && is_array($assessment) ? $assessment : null;
 $questions = isset($questions) && is_array($questions) ? $questions : [];
 $cid = (int) ($course['id'] ?? 0);
 // Always render a few blank rows so the builder can add questions.
-// NB: capture the starting count before the loop — appending to $rows inside
+// NB: capture the starting count before the loop - appending to $rows inside
 // the loop would otherwise make count($rows) grow each iteration and never
 // terminate (integer-overflow / OOM).
 $rows = $questions;

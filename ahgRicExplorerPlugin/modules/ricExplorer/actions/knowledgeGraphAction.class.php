@@ -6,7 +6,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once dirname(__FILE__) . '/../../../lib/Services/KnowledgeGraphService.php';
 
 /**
- * /ricExplorer/knowledge-graph[/:id] — unified cross-domain entity graph (#150).
+ * /ricExplorer/knowledge-graph[/:id] - unified cross-domain entity graph (#150).
  * With :id → that record's cross-entity graph; without → a record picker.
  */
 class ricExplorerKnowledgeGraphAction extends AhgController

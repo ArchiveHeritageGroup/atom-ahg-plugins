@@ -1,5 +1,5 @@
 /**
- * Portable Catalogue Viewer — Tree Navigation
+ * Portable Catalogue Viewer - Tree Navigation
  *
  * Renders a hierarchical tree from the catalogue data.
  * Supports expand/collapse, highlighting, and lazy rendering for large trees.

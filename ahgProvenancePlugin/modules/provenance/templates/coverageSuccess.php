@@ -6,7 +6,7 @@ $nazi = $r['nazi_era'] ?? [];
 $pct = (int) ($r['coverage_pct'] ?? 0);
 function prov_chips($map)
 {
-    if (empty($map)) { echo '<span class="text-muted">—</span>'; return; }
+    if (empty($map)) { echo '<span class="text-muted">-</span>'; return; }
     foreach ($map as $k => $v) {
         echo '<span class="badge bg-light text-dark border me-1 mb-1">' . htmlspecialchars(ucwords(str_replace('_', ' ', (string) $k))) . ': <strong>' . (int) $v . '</strong></span>';
     }

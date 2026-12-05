@@ -290,7 +290,7 @@ class RepositoryBrowseService
     }
 
     /**
-     * Populate aggregations with display names — batch resolve.
+     * Populate aggregations with display names - batch resolve.
      */
     protected function populateAggregations(array $rawAggs): array
     {

@@ -11,13 +11,13 @@
         <div class="alert alert-success">
           <strong><?php echo __('DONUT gateway: online'); ?></strong>
           <?php if (is_array($health) && isset($health['model'])): ?>
-            &mdash; <?php echo esc_specialchars($health['model']); ?>
+            - <?php echo esc_specialchars($health['model']); ?>
           <?php endif; ?>
         </div>
       <?php else: ?>
         <div class="alert alert-warning">
           <strong><?php echo __('DONUT gateway: offline'); ?></strong>
-          &mdash; <?php echo __('Document parsing is temporarily unavailable. Records can still be entered manually.'); ?>
+          - <?php echo __('Document parsing is temporarily unavailable. Records can still be entered manually.'); ?>
         </div>
       <?php endif; ?>
 

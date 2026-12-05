@@ -6,7 +6,7 @@ use AtomExtensions\SharePoint\Repositories\SharePointEventRepository;
 use AtomExtensions\SharePoint\Repositories\SharePointSubscriptionRepository;
 
 /**
- * SharePointWebhookHandler — pure logic for the public webhook receiver.
+ * SharePointWebhookHandler - pure logic for the public webhook receiver.
  *
  * Handles two flows:
  *   1. Subscription validation: query.validationToken present -> echo it.
@@ -92,7 +92,7 @@ class SharePointWebhookHandler
 
     /**
      * Enqueue the per-event ingest job.
-     * Best-effort — if QueueService isn't available we mark queued anyway and
+     * Best-effort - if QueueService isn't available we mark queued anyway and
      * let cron `sharepoint:sync` fallback pick it up via delta poll.
      */
     private function dispatchIngestJob(int $eventId): void

@@ -1,4 +1,4 @@
-<?php /* heratio#143 Phase 3 — drag-drop workflow designer (PSIS Symfony port) */ ?>
+<?php /* heratio#143 Phase 3 - drag-drop workflow designer (PSIS Symfony port) */ ?>
 <?php
   $n = sfConfig::get('csp_nonce', '');
   $nonceAttr = $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
@@ -63,7 +63,7 @@
     <div class="alert alert-warning mt-3">
       <?php echo __('This workflow has no steps yet.') ?>
       <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'editWorkflow', 'id' => $workflow->id]) ?>"><?php echo __('Add steps first') ?></a>
-      <?php echo __('— then come back here to connect them.') ?>
+      <?php echo __('- then come back here to connect them.') ?>
     </div>
   <?php endif ?>
 </div>

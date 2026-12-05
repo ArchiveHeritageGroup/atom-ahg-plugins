@@ -34,12 +34,12 @@ $hasAny = count($collections) + count($projects) + count($folders) > 0;
             <div class="card-header bg-primary text-white"><i class="fas fa-download me-1"></i><?php echo __('1. Take records offline'); ?></div>
             <div class="card-body">
                 <p class="text-muted small">
-                    <?php echo __('Choose what to take with you, then download a self-contained package. It opens in any web browser with no internet or login — add notes, sources, suggestions and files, then bring them back below. Only records you are permitted to see are included.'); ?>
+                    <?php echo __('Choose what to take with you, then download a self-contained package. It opens in any web browser with no internet or login - add notes, sources, suggestions and files, then bring them back below. Only records you are permitted to see are included.'); ?>
                 </p>
 
                 <?php if (!$hasAny): ?>
                     <div class="alert alert-info small">
-                        <?php echo __('You have no collections, projects or favourites folders yet — use the search below to add individual records.'); ?>
+                        <?php echo __('You have no collections, projects or favourites folders yet - use the search below to add individual records.'); ?>
                     </div>
                 <?php endif; ?>
                     <form method="post" action="<?php echo $buildUrl; ?>">
@@ -166,7 +166,7 @@ $hasAny = count($collections) + count($projects) + count($folders) > 0;
                     pick.addEventListener('click', function () { inp.click(); });
                     inp.addEventListener('change', function () {
                         if (inp.files && inp.files.length) {
-                            chosen.textContent = inp.files[0].name + ' — syncing…';
+                            chosen.textContent = inp.files[0].name + ' - syncing…';
                             pick.disabled = true;
                             form.submit();
                         }
@@ -181,7 +181,7 @@ $hasAny = count($collections) + count($projects) + count($folders) > 0;
             <div class="card-body small text-muted">
                 <ol class="mb-0 ps-3">
                     <li><?php echo __('Pick collections / projects / favourites and download the package.'); ?></li>
-                    <li><?php echo __('Open index.html in any browser — no internet needed.'); ?></li>
+                    <li><?php echo __('Open index.html in any browser - no internet needed.'); ?></li>
                     <li><?php echo __('Add notes, sources, suggestions, files to records.'); ?></li>
                     <li><?php echo __('Click "Save for sync" → get researcher-sync.json.'); ?></li>
                     <li><?php echo __('Upload it here to bring everything back.'); ?></li>

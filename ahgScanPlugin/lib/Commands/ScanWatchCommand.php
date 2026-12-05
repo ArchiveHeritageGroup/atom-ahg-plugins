@@ -6,7 +6,7 @@ use AtomFramework\Console\BaseCommand;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * scan:watch — ahgScanPlugin.
+ * scan:watch - ahgScanPlugin.
  *
  * Polls enabled scan_folder rows, detects new files, dedupes by SHA-256,
  * stages them as ingest_row records on each folder's backing ingest_session,

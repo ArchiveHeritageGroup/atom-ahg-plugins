@@ -92,19 +92,19 @@
         <target></target>
       </trans-unit>
       <trans-unit id="23">
-        <source>Denied — expired</source>
+        <source>Denied - expired</source>
         <target></target>
       </trans-unit>
       <trans-unit id="24">
-        <source>Denied — quota exhausted</source>
+        <source>Denied - quota exhausted</source>
         <target></target>
       </trans-unit>
       <trans-unit id="25">
-        <source>Denied — revoked</source>
+        <source>Denied - revoked</source>
         <target></target>
       </trans-unit>
       <trans-unit id="26">
-        <source>Denied — unknown</source>
+        <source>Denied - unknown</source>
         <target></target>
       </trans-unit>
       <trans-unit id="27">

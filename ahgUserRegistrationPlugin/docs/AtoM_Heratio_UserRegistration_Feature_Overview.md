@@ -8,20 +8,20 @@ The User Registration Plugin enables public self-registration for AtoM instances
 
 ### Key Features
 
-- **Public Registration Form** — Collects name, email, username, password, institution, research interest, and reason for access
-- **Email Verification** — Sends verification link (48-hour expiry) to confirm email ownership
-- **Administrator Approval Queue** — Admin dashboard at `/admin/registrations` to review, approve, or reject requests
-- **Role Assignment** — Administrator selects the user group/role (contributor, editor, translator, etc.) on approval
-- **Email Notifications** — Automated emails for verification, admin notification, approval, and rejection
-- **Rate Limiting** — Configurable limit on registrations per IP address per hour
-- **Security** — Passwords hashed with AtoM's dual-layer approach (SHA1 + Argon2); no plaintext stored
+- **Public Registration Form** - Collects name, email, username, password, institution, research interest, and reason for access
+- **Email Verification** - Sends verification link (48-hour expiry) to confirm email ownership
+- **Administrator Approval Queue** - Admin dashboard at `/admin/registrations` to review, approve, or reject requests
+- **Role Assignment** - Administrator selects the user group/role (contributor, editor, translator, etc.) on approval
+- **Email Notifications** - Automated emails for verification, admin notification, approval, and rejection
+- **Rate Limiting** - Configurable limit on registrations per IP address per hour
+- **Security** - Passwords hashed with AtoM's dual-layer approach (SHA1 + Argon2); no plaintext stored
 
 ### Compliance
 
 The plugin supports GLAM institution access control policies:
-- **POPIA/GDPR** — Collects only necessary personal data; no account created until approved
-- **NARSSA** — Supports researcher access request patterns for archives
-- **Audit Trail** — All approvals/rejections recorded with admin ID, timestamp, and notes
+- **POPIA/GDPR** - Collects only necessary personal data; no account created until approved
+- **NARSSA** - Supports researcher access request patterns for archives
+- **Audit Trail** - All approvals/rejections recorded with admin ID, timestamp, and notes
 
 ### Workflow
 
@@ -38,8 +38,8 @@ User → Register → Verify Email → Admin Notified → Admin Reviews → Appr
 
 ### Administration
 
-- **CLI Cleanup** — `php symfony registration:cleanup` — removes expired unverified requests
-- **Settings** — Configurable via `ahg_settings` table (enable/disable, rate limit, default group)
+- **CLI Cleanup** - `php symfony registration:cleanup` - removes expired unverified requests
+- **Settings** - Configurable via `ahg_settings` table (enable/disable, rate limit, default group)
 - **No base AtoM modifications required**
 
 ---

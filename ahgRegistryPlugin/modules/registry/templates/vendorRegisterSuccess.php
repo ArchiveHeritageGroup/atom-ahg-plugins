@@ -172,7 +172,7 @@
       <div class="card mb-4">
         <div class="card-header fw-semibold"><i class="fas fa-globe me-2 text-info"></i><?php echo __('Online Presence'); ?></div>
         <div class="card-body">
-          <p class="text-muted small mb-3"><?php echo __('Add all URLs relevant to this vendor — website, GitHub / GitLab, LinkedIn, blog, social profiles. Use the type selector to classify each link.'); ?></p>
+          <p class="text-muted small mb-3"><?php echo __('Add all URLs relevant to this vendor - website, GitHub / GitLab, LinkedIn, blog, social profiles. Use the type selector to classify each link.'); ?></p>
           <?php
             $urlTypes = $entityUrlTypes ?? [];
             $existing = isset($entityUrls) && is_array($entityUrls) ? $entityUrls : [];

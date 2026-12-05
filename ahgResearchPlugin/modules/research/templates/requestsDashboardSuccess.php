@@ -129,7 +129,7 @@
                                 <span class="badge bg-secondary" role="status"><i class="fas fa-clock me-1" aria-hidden="true"></i><?php echo __('Pending') ?></span>
                             <?php endif ?>
                         </td>
-                        <td><?php echo htmlspecialchars($req->assigned_to_name ?? '—') ?></td>
+                        <td><?php echo htmlspecialchars($req->assigned_to_name ?? '-') ?></td>
                         <td>
                             <div class="btn-group btn-group-sm" role="group" aria-label="<?php echo __('Actions for request %1%', ['%1%' => $req->id]) ?>">
                                 <a href="<?php echo url_for('@research_request_triage?id=' . $req->id . '&type=' . 'material') ?>" class="btn btn-outline-primary" title="<?php echo __('Triage') ?>">
@@ -207,7 +207,7 @@
                                 <span class="badge bg-secondary" role="status"><i class="fas fa-clock me-1" aria-hidden="true"></i><?php echo __('Pending') ?></span>
                             <?php endif ?>
                         </td>
-                        <td><?php echo $req->estimated_cost ? 'R' . number_format($req->estimated_cost, 2) : '—' ?></td>
+                        <td><?php echo $req->estimated_cost ? 'R' . number_format($req->estimated_cost, 2) : '-' ?></td>
                         <td>
                             <div class="btn-group btn-group-sm" role="group" aria-label="<?php echo __('Actions for request %1%', ['%1%' => $req->reference_number ?? $req->id]) ?>">
                                 <a href="<?php echo url_for('@research_request_triage?id=' . $req->id . '&type=' . 'reproduction') ?>" class="btn btn-outline-primary" title="<?php echo __('Triage') ?>">

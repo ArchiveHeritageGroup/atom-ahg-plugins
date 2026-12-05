@@ -69,7 +69,7 @@ class ahgDonorManagePluginConfiguration extends sfPluginConfiguration
 
         // Autocomplete endpoint lives in the 'donor' module (not donorManage).
         // Registered AFTER the /donor/:slug catch-all so it is prepended last and
-        // therefore checked FIRST — otherwise /donor/autocomplete matches
+        // therefore checked FIRST - otherwise /donor/autocomplete matches
         // /donor/:slug (slug="autocomplete") and 404s, breaking the donor dropdown
         // on the accession form.
         $donor = new \AtomFramework\Routing\RouteLoader('donor');

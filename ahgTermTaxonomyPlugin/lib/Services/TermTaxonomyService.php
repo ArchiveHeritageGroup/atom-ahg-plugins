@@ -88,7 +88,7 @@ class TermTaxonomyService
             }
         }
 
-        // Draft filter — exclude drafts for non-authenticated users
+        // Draft filter - exclude drafts for non-authenticated users
         $mustNot[] = ['term' => ['publicationStatusId' => \QubitTerm::PUBLICATION_STATUS_DRAFT_ID]];
 
         // Build bool query
@@ -285,7 +285,7 @@ class TermTaxonomyService
             default => [['updatedAt' => ['order' => $sortDir]]],
         };
 
-        // Source fields — include everything the template needs
+        // Source fields - include everything the template needs
         $source = [
             'slug',
             'i18n',
@@ -682,7 +682,7 @@ class TermTaxonomyService
     }
 
     /**
-     * Populate aggregations with display names — batch resolve.
+     * Populate aggregations with display names - batch resolve.
      */
     protected function populateAggregations(array $rawAggs): array
     {

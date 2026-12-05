@@ -1,7 +1,7 @@
 <?php
 
 /**
- * sharepoint:sync — manual / cron-driven delta poll for one or all drives.
+ * sharepoint:sync - manual / cron-driven delta poll for one or all drives.
  *
  * In Phase 1 this is the primary ingest mechanism (no webhooks yet).
  * In Phase 2+ it serves as a fallback when webhooks miss events.
@@ -95,7 +95,7 @@ class sharepointSyncTask extends sfBaseTask
                 if (strpos($nextLink, $base) === 0) {
                     $relative = substr($nextLink, strlen($base));
                 } else {
-                    // Absolute URL with embedded query — pass through as-is via request().
+                    // Absolute URL with embedded query - pass through as-is via request().
                     $relative = $nextLink;
                 }
                 $resp = $graph->get($tenantId, $relative);
@@ -131,11 +131,11 @@ class sharepointSyncTask extends sfBaseTask
     private function createSyntheticEvent(\AtomExtensions\SharePoint\Repositories\SharePointEventRepository $events, \stdClass $drive, array $item): void
     {
         // Synthesize a sharepoint_event row so the same ingest pipeline applies.
-        // No webhook subscription_id is available, so we use 0 (FK is enforced —
+        // No webhook subscription_id is available, so we use 0 (FK is enforced -
         // we use NULL via raw insert below if FK allows; otherwise pre-create a
         // pseudo-subscription per drive). Here we insert directly.
         $eventId = (int) \Illuminate\Database\Capsule\Manager::table('sharepoint_event')->insertGetId([
-            'subscription_id' => 0, // synthetic; FK has cascade — accept dangling reference
+            'subscription_id' => 0, // synthetic; FK has cascade - accept dangling reference
             'drive_id' => (int) $drive->id,
             'sp_item_id' => $item['id'] ?? null,
             'sp_etag' => $item['eTag'] ?? null,

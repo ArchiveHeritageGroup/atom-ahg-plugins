@@ -316,7 +316,7 @@ class ReportExportService
                 $html .= '<p>' . nl2br(htmlspecialchars($note->content ?? '')) . '</p>';
             }
             $visibility = $note->visibility ?? 'private';
-            $html .= '<p class="date">' . date('M j, Y H:i', strtotime($note->created_at)) . ' — ' . ucfirst($visibility) . '</p>';
+            $html .= '<p class="date">' . date('M j, Y H:i', strtotime($note->created_at)) . ' - ' . ucfirst($visibility) . '</p>';
             $html .= '</div><hr>';
         }
 
@@ -330,7 +330,7 @@ class ReportExportService
         $html = $this->getDocumentCss();
         $html .= '<div class="document">';
         $html .= '<h1>Research Journal</h1>';
-        $html .= '<p class="subtitle">' . htmlspecialchars($name) . ' — ' . date('F j, Y') . '</p>';
+        $html .= '<p class="subtitle">' . htmlspecialchars($name) . ' - ' . date('F j, Y') . '</p>';
         $html .= '<hr>';
 
         foreach ($entries as $entry) {
@@ -338,12 +338,12 @@ class ReportExportService
             $html .= '<h3>' . htmlspecialchars($entry->title ?: date('F j, Y', strtotime($entry->entry_date))) . '</h3>';
             $html .= '<p class="meta">' . date('l, F j, Y', strtotime($entry->entry_date));
             if (!empty($entry->project_title)) {
-                $html .= ' — Project: ' . htmlspecialchars($entry->project_title);
+                $html .= ' - Project: ' . htmlspecialchars($entry->project_title);
             }
             if (!empty($entry->time_spent_minutes)) {
                 $hours = floor($entry->time_spent_minutes / 60);
                 $mins = $entry->time_spent_minutes % 60;
-                $html .= ' — Time: ' . ($hours ? $hours . 'h ' : '') . $mins . 'm';
+                $html .= ' - Time: ' . ($hours ? $hours . 'h ' : '') . $mins . 'm';
             }
             $html .= '</p>';
             if (($entry->content_format ?? 'text') === 'html') {
@@ -365,7 +365,7 @@ class ReportExportService
         $html .= '<div class="document">';
         $html .= '<h1>Finding Aid</h1>';
         $html .= '<h2>' . htmlspecialchars($collection->name) . '</h2>';
-        $html .= '<p class="subtitle">Compiled by ' . htmlspecialchars($name) . ' — ' . date('F j, Y') . '</p>';
+        $html .= '<p class="subtitle">Compiled by ' . htmlspecialchars($name) . ' - ' . date('F j, Y') . '</p>';
         if (!empty($collection->description)) {
             $html .= '<h3>Description</h3><p>' . nl2br(htmlspecialchars($collection->description)) . '</p>';
         }
@@ -721,7 +721,7 @@ class ReportExportService
         // Content section with headers/footers
         $section = $phpWord->addSection();
         $header = $section->addHeader();
-        $header->addText('Research Notes — ' . $authorName, ['size' => 9, 'color' => '999999', 'italic' => true],
+        $header->addText('Research Notes - ' . $authorName, ['size' => 9, 'color' => '999999', 'italic' => true],
             ['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::RIGHT]);
         $footer = $section->addFooter();
         $footRun = $footer->addTextRun(['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]);
@@ -784,7 +784,7 @@ class ReportExportService
         // Content section
         $section = $phpWord->addSection();
         $header = $section->addHeader();
-        $header->addText('Research Journal — ' . $authorName, ['size' => 9, 'color' => '999999', 'italic' => true],
+        $header->addText('Research Journal - ' . $authorName, ['size' => 9, 'color' => '999999', 'italic' => true],
             ['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::RIGHT]);
         $footer = $section->addFooter();
         $footRun = $footer->addTextRun(['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]);
@@ -801,12 +801,12 @@ class ReportExportService
             );
             $meta = date('l, F j, Y', strtotime($entry->entry_date));
             if (!empty($entry->project_title)) {
-                $meta .= ' — Project: ' . $entry->project_title;
+                $meta .= ' - Project: ' . $entry->project_title;
             }
             if (!empty($entry->time_spent_minutes)) {
                 $hours = floor($entry->time_spent_minutes / 60);
                 $mins = $entry->time_spent_minutes % 60;
-                $meta .= ' — Time: ' . ($hours ? $hours . 'h ' : '') . $mins . 'm';
+                $meta .= ' - Time: ' . ($hours ? $hours . 'h ' : '') . $mins . 'm';
             }
             $section->addText($meta, ['size' => 10, 'italic' => true, 'color' => '666666']);
             if (!empty($entry->tags)) {
@@ -857,7 +857,7 @@ class ReportExportService
         // Content section with headers/footers
         $section = $phpWord->addSection();
         $header = $section->addHeader();
-        $header->addText('Finding Aid — ' . $collection->name, ['size' => 9, 'color' => '999999', 'italic' => true],
+        $header->addText('Finding Aid - ' . $collection->name, ['size' => 9, 'color' => '999999', 'italic' => true],
             ['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::RIGHT]);
         $footer = $section->addFooter();
         $footRun = $footer->addTextRun(['alignment' => \PhpOffice\PhpWord\SimpleType\Jc::CENTER]);

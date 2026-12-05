@@ -1,4 +1,4 @@
-# Accession edit — redirect to the view page after save
+# Accession edit - redirect to the view page after save
 
 **Date:** 2026-07-03
 **Repo:** atom-ahg-plugins · **Release:** v3.79.55 (patch)
@@ -7,7 +7,7 @@
 
 ## Symptom
 Saving `/accession/:slug/edit` saved the record but did NOT route back to the
-accession view page `/accession/:slug` — the user was left on / bounced around the
+accession view page `/accession/:slug` - the user was left on / bounced around the
 edit URL. Reported on archaeology (`/accession/2026-07-01-1/edit`).
 
 ## Cause
@@ -22,7 +22,7 @@ The plugin's `config/routing.yml` registers THREE `QubitResourceRoute`s for
 `module=accession`: `index` (`/accession/:slug` = the view), `edit`
 (`/accession/:slug/edit`) and `delete`. With no `action` specified, the object form
 is ambiguous across those three routes, and from *inside* the edit action it could
-regenerate the `/edit` URL instead of the view — so the user never landed on the
+regenerate the `/edit` URL instead of the view - so the user never landed on the
 view page. This is exactly the `[$resource, 'module'=>'x']` pattern CLAUDE.md flags
 as wrong.
 

@@ -1,4 +1,4 @@
--- ahgEmailDeliveryPlugin (#145) — email bounce capture + suppression list.
+-- ahgEmailDeliveryPlugin (#145) - email bounce capture + suppression list.
 -- Idempotent: safe to re-run.
 
 CREATE TABLE IF NOT EXISTS `ahg_email_suppression` (

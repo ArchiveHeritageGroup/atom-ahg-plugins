@@ -10,7 +10,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once __DIR__.'/SharePointWorkDir.php';
 
 /**
- * SharePointIngestAdapter — bridges a sharepoint_event row to the existing
+ * SharePointIngestAdapter - bridges a sharepoint_event row to the existing
  * IngestCommitService pipeline.
  *
  * Flow per plan §6.3 (auto/declare path) plus the §6.0 label-allowlist filter:
@@ -20,7 +20,7 @@ require_once __DIR__.'/SharePointWorkDir.php';
  *   3. Resolve drive + tenant.
  *   4. GET driveItem from Graph.
  *   5. GET listItem.fields from Graph (for _ComplianceTag).
- *   6. Apply allowlist filter — drive.auto_ingest_labels must contain the tag.
+ *   6. Apply allowlist filter - drive.auto_ingest_labels must contain the tag.
  *   7. Project SP item via SharePointMappingService.
  *   8. Resolve disposition via SharePointRetentionMapper.
  *   9. Download driveItem content to the ingest work folder, sharepoint/{event_id}/.
@@ -96,7 +96,7 @@ class SharePointIngestAdapter
                 $event->sp_item_id,
             );
 
-            // Label allowlist filter — auto/declare mode only ingests items
+            // Label allowlist filter - auto/declare mode only ingests items
             // whose _ComplianceTag is in the drive's configured allowlist.
             // NULL/empty allowlist = auto ingest disabled (manual push only).
             if (!$this->isAllowlisted($drive, $listItemFields)) {
@@ -269,7 +269,7 @@ class SharePointIngestAdapter
     private function resolveInformationObjectId(int $ingestJobId): ?int
     {
         // ahgIngestPlugin records the created IO on the job row (or in ingest_row).
-        // Keep this best-effort — completing Phase 2.A integration confirms the path.
+        // Keep this best-effort - completing Phase 2.A integration confirms the path.
         $row = DB::table('ingest_job')
             ->where('id', $ingestJobId)
             ->first();

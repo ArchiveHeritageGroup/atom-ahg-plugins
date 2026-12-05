@@ -17,7 +17,7 @@ require_once __DIR__ . '/StandardMetadataLoader.php';
 require_once __DIR__ . '/ManifestBuilder.php';
 
 /**
- * C2paManifestService — generate, sign, store and verify C2PA content
+ * C2paManifestService - generate, sign, store and verify C2PA content
  * credentials for archival digital objects. Builds the three Standard
  * Metadata Assertions (GPS-gated by #751) plus a training-mining declaration,
  * signs with Ed25519, and persists the signed manifest JSON to
@@ -116,7 +116,7 @@ class C2paManifestService
         }
 
         // Provenance: AI training/mining stance + an optional action.
-        $builder->addAssertion(Assertion::trainingMining((bool) ($opts['trainingPermitted'] ?? false), $opts['trainingReason'] ?? 'Archival rights — AI training not permitted without licence'));
+        $builder->addAssertion(Assertion::trainingMining((bool) ($opts['trainingPermitted'] ?? false), $opts['trainingReason'] ?? 'Archival rights - AI training not permitted without licence'));
         if (!empty($opts['action'])) {
             $builder->addAssertion(Assertion::action((string) $opts['action'], ['heratioVersion' => '2.8.2']));
         }

@@ -243,7 +243,7 @@ class ActorCrudService
      */
     public static function getRelatedActors(int $id, string $culture = 'en'): array
     {
-        // Relations where this actor is subject — get the object actor
+        // Relations where this actor is subject - get the object actor
         $asSubject = DB::table('relation')
             ->join('actor', 'relation.object_id', '=', 'actor.id')
             ->join('object', 'actor.id', '=', 'object.id')
@@ -269,7 +269,7 @@ class ActorCrudService
             ->get()
             ->all();
 
-        // Relations where this actor is object — get the subject actor
+        // Relations where this actor is object - get the subject actor
         $asObject = DB::table('relation')
             ->join('actor', 'relation.subject_id', '=', 'actor.id')
             ->join('object', 'actor.id', '=', 'object.id')

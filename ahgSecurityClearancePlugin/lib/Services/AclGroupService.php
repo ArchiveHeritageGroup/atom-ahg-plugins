@@ -273,7 +273,7 @@ class AclGroupService
     }
 
     // ------------------------------------------------------------------
-    // Enforcement (DEFERRED — NOT wired into any live access decision yet)
+    // Enforcement (DEFERRED - NOT wired into any live access decision yet)
     // ------------------------------------------------------------------
 
     /**

@@ -822,7 +822,7 @@ $canManage = $isAdmin || $isEditor;
                     <?php if ($hasPreservation): ?>
                     <div class="small text-center mt-2">
                         <i class="fas fa-shield-alt me-1 text-success"></i><?php echo __('Ingested objects are auto-preserved'); ?>
-                        &mdash; <a href="<?php echo url_for(['module' => 'preservation', 'action' => 'events']); ?>"><?php echo number_format($stats['premisEvents'] ?? 0); ?> <?php echo __('PREMIS events'); ?></a>,
+                        - <a href="<?php echo url_for(['module' => 'preservation', 'action' => 'events']); ?>"><?php echo number_format($stats['premisEvents'] ?? 0); ?> <?php echo __('PREMIS events'); ?></a>,
                         <a href="<?php echo url_for(['module' => 'preservation', 'action' => 'fixityLog']); ?>"><?php echo number_format($stats['preservedObjects'] ?? 0); ?> <?php echo __('with checksums'); ?></a>
                     </div>
                     <?php endif; ?>

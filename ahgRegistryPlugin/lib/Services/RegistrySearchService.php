@@ -369,7 +369,7 @@ class RegistrySearchService
      * Instances are hosted AtoM sites (e.g., "Rock Art Research Institute")
      * that belong to an institution. Search matches name, URL host, description,
      * and the software-in-use field so "RARI" and "rari.wits.ac.za" both hit.
-     * registry_instance has no FULLTEXT index — LIKE-only is fine at this scale.
+     * registry_instance has no FULLTEXT index - LIKE-only is fine at this scale.
      */
     private function searchInstances(string $query): array
     {

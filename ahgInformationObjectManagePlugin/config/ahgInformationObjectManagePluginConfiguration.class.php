@@ -48,7 +48,7 @@ class ahgInformationObjectManagePluginConfiguration extends sfPluginConfiguratio
         $router->any('io_sort_children', '/informationobject/:slug/sortChildren', 'sortChildren');
 
         // Digital object routes (checked after treeview, before slug catch-alls)
-        // NB: URL must NOT be '/digitalobject/upload' — that is base AtoM's own
+        // NB: URL must NOT be '/digitalobject/upload' - that is base AtoM's own
         // multi-file uploader endpoint (digitalobject/uploadAction). Shadowing it
         // broke the informationobject/multiFileUpload page (every file 404'd via
         // ioManage/doUpload). The doUpload page references this by route name

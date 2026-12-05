@@ -91,13 +91,13 @@
                     <?php echo esc_entities($agreement->agreement_number) ?>
                   </a>
                 </td>
-                <td><?php echo esc_entities($agreement->title ?? '—') ?></td>
+                <td><?php echo esc_entities($agreement->title ?? '-') ?></td>
                 <td>
                   <?php if ($agreement->donor_name): ?>
                     <a href="<?php echo url_for(['module' => 'donor', 'action' => 'index', 'slug' => $agreement->donor_slug]) ?>"><?php echo esc_entities($agreement->donor_name) ?></a>
-                  <?php else: ?>—<?php endif ?>
+                  <?php else: ?>-<?php endif ?>
                 </td>
-                <td><small><?php echo esc_entities($agreement->type_name ?? '—') ?></small></td>
+                <td><small><?php echo esc_entities($agreement->type_name ?? '-') ?></small></td>
                 <td>
                   <?php
                   $statusColors = ['draft' => 'secondary', 'active' => 'success', 'expired' => 'danger', 'terminated' => 'dark', 'pending_approval' => 'warning'];
@@ -105,7 +105,7 @@
                   ?>
                   <span class="badge bg-<?php echo $color ?>"><?php echo ucfirst(str_replace('_', ' ', $agreement->status)) ?></span>
                 </td>
-                <td><?php echo $agreement->agreement_date ? format_date($agreement->agreement_date, 'd') : '—' ?></td>
+                <td><?php echo $agreement->agreement_date ? format_date($agreement->agreement_date, 'd') : '-' ?></td>
                 <td>
                   <?php if ($agreement->expiry_date): ?>
                     <?php
@@ -113,7 +113,7 @@
                     $textClass = $daysLeft < 30 ? 'text-danger fw-bold' : ($daysLeft < 90 ? 'text-warning' : '');
                     ?>
                     <span class="<?php echo $textClass ?>"><?php echo format_date($agreement->expiry_date, 'd') ?></span>
-                  <?php else: ?>—<?php endif ?>
+                  <?php else: ?>-<?php endif ?>
                 </td>
                 <td class="text-end">
                   <div class="btn-group btn-group-sm">

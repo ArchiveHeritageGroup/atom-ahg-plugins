@@ -76,7 +76,7 @@ $permSelect = function ($class, $action) use ($rootPerms) {
       <form method="post" class="row g-2">
         <div class="col-md-6">
           <select name="user_id" class="form-select form-select-sm">
-            <option value="">— Select user —</option>
+            <option value="">- Select user -</option>
             <?php foreach ($users as $u): ?>
               <option value="<?php echo (int) $u->id; ?>"><?php echo htmlspecialchars((string) ($u->display_name ?: $u->username)); ?> (<?php echo htmlspecialchars((string) $u->username); ?>)</option>
             <?php endforeach; ?>
@@ -90,7 +90,7 @@ $permSelect = function ($class, $action) use ($rootPerms) {
   <!-- Permission matrix (root/class-level) per describable class -->
   <?php foreach ($classActions as $class => $actions): ?>
     <div class="card mb-3">
-      <div class="card-header"><h6 class="mb-0"><?php echo htmlspecialchars($classLabels[$class] ?? $class); ?> — class-level permissions</h6></div>
+      <div class="card-header"><h6 class="mb-0"><?php echo htmlspecialchars($classLabels[$class] ?? $class); ?> - class-level permissions</h6></div>
       <div class="card-body">
         <form method="post" class="row g-2 align-items-end">
           <input type="hidden" name="entity_class" value="<?php echo htmlspecialchars($class); ?>">

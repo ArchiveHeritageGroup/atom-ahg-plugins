@@ -5,7 +5,7 @@ namespace AhgShareLink\Listeners;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * ViewLinkInjector — injects a "Share record" button + modal on the legacy
+ * ViewLinkInjector - injects a "Share record" button + modal on the legacy
  * information_object view page. Hooks `response.filter_content`.
  *
  * The injection only fires when:
@@ -298,7 +298,7 @@ HTML;
         if (!is_string($n) || $n === '') {
             return '';
         }
-        // sfConfig stores it as `nonce=<hex>` — we need `nonce="<hex>"`.
+        // sfConfig stores it as `nonce=<hex>` - we need `nonce="<hex>"`.
         if (str_starts_with($n, 'nonce=')) {
             return 'nonce="' . htmlspecialchars(substr($n, 6), ENT_QUOTES | ENT_HTML5, 'UTF-8') . '"';
         }

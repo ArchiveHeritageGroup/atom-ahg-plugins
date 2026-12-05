@@ -77,7 +77,7 @@
                 <?php if ($avgTime !== null): ?>
                   <?php echo number_format($avgTime, 1); ?>h
                 <?php else: ?>
-                  &mdash;
+                  -
                 <?php endif; ?>
               </div>
             </div>
@@ -103,7 +103,7 @@
                   ?>
                   <?php echo htmlspecialchars($primaryCurrency); ?> <?php echo number_format($totalValue, 0); ?>
                 <?php else: ?>
-                  &mdash;
+                  -
                 <?php endif; ?>
               </div>
               <?php if ($valuedCount > 0): ?>

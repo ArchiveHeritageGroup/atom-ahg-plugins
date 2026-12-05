@@ -3,7 +3,7 @@
 require_once sfConfig::get('sf_plugins_dir').'/ahgDisplayPlugin/lib/TreeviewVisibility.php';
 
 /**
- * Treeview component — sidebar vs full-width mode, ancestor loading.
+ * Treeview component - sidebar vs full-width mode, ancestor loading.
  * Replaces base AtoM InformationObjectTreeViewComponent.
  */
 class treeviewViewComponent extends AhgComponents
@@ -44,7 +44,7 @@ class treeviewViewComponent extends AhgComponents
         }
         // Show siblings if no children, but not for root descriptions
         elseif (QubitInformationObject::ROOT_ID != $this->resource->parentId) {
-            // Previous siblings — get extra to detect the "+" button
+            // Previous siblings - get extra to detect the "+" button
             $this->prevSiblings = $this->resource->getTreeViewSiblings(
                 ['limit' => $numberOfPreviousOrNextSiblings + 1, 'position' => 'previous'],
                 $this->siblingCountPrev

@@ -149,7 +149,7 @@ class PublishService
                 $parentId = $itemToObjectId[$item->parent_item_id] ?? null;
 
                 if ($parentId === null) {
-                    // Parent not yet created — defer to next pass
+                    // Parent not yet created - defer to next pass
                     $stillRemaining[] = $item;
                     continue;
                 }
@@ -499,7 +499,7 @@ class PublishService
             $this->linkTerms($objectId, $item->genres, \QubitTaxonomy::GENRE_ID);
         }
 
-        // Creators — link as name access point events
+        // Creators - link as name access point events
         if (!empty($item->creators)) {
             $this->linkCreators($objectId, $item->creators);
         }

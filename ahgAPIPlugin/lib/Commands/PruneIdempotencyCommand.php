@@ -42,7 +42,7 @@ class PruneIdempotencyCommand extends BaseCommand
         }
 
         if (!file_exists($servicePath)) {
-            $this->warning('IdempotencyService not found — nothing to prune.');
+            $this->warning('IdempotencyService not found - nothing to prune.');
 
             return 0;
         }

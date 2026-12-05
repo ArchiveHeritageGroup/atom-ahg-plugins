@@ -77,7 +77,7 @@ $val = function ($k) use ($a) { return htmlspecialchars((string) ($a[$k] ?? ''))
             <div class="mb-3">
               <label class="form-label"><?php echo __('Issue'); ?></label>
               <select name="issue_id" class="form-select">
-                <option value=""><?php echo __('— Unassigned —'); ?></option>
+                <option value=""><?php echo __('- Unassigned -'); ?></option>
                 <?php foreach ($issues as $iss): ?>
                   <option value="<?php echo (int) $iss['id']; ?>" <?php echo (isset($a['issue_id']) && (int) $a['issue_id'] === (int) $iss['id']) ? 'selected' : ''; ?>>
                     <?php echo htmlspecialchars(trim($iss['title'] ?: ('Vol ' . ($iss['volume'] ?? '') . ' No ' . ($iss['number'] ?? '')))); ?>
@@ -90,7 +90,7 @@ $val = function ($k) use ($a) { return htmlspecialchars((string) ($a[$k] ?? ''))
           <div class="mb-3">
             <label class="form-label"><?php echo __('Reference style'); ?></label>
             <select name="reference_style" class="form-select">
-              <option value=""><?php echo __('— None —'); ?></option>
+              <option value=""><?php echo __('- None -'); ?></option>
               <?php foreach ($styles as $style): ?>
                 <option value="<?php echo htmlspecialchars($style); ?>" <?php echo (($a['reference_style'] ?? '') === $style) ? 'selected' : ''; ?>><?php echo htmlspecialchars($style); ?></option>
               <?php endforeach; ?>
@@ -102,7 +102,7 @@ $val = function ($k) use ($a) { return htmlspecialchars((string) ($a[$k] ?? ''))
               <label class="form-label"><?php echo __('Target journal'); ?></label>
               <?php if (!empty($targetJournals)): ?>
                 <select name="target_journal_id" class="form-select">
-                  <option value=""><?php echo __('— None —'); ?></option>
+                  <option value=""><?php echo __('- None -'); ?></option>
                   <?php foreach ($targetJournals as $tj): ?>
                     <option value="<?php echo (int) $tj['id']; ?>" <?php echo (isset($a['target_journal_id']) && (int) $a['target_journal_id'] === (int) $tj['id']) ? 'selected' : ''; ?>>
                       <?php echo htmlspecialchars((string) $tj['title']); ?>

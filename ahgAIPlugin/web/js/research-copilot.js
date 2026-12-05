@@ -1,4 +1,4 @@
-/* Researcher Copilot (#149) — persistent research sessions over the RAG
+/* Researcher Copilot (#149) - persistent research sessions over the RAG
  * assistant. Vanilla JS; reuses the #121 chatbot rendering. */
 (function (w) {
   'use strict';
@@ -110,7 +110,7 @@
             if (m.role === 'user') { bubble('user', esc(m.content)); }
             else { bubble('assistant', mdToHtml(m.content) + sourcesHtml(m.sources)); }
           });
-          if (!(d.messages || []).length) { resetLog('No messages yet — ask a question.'); }
+          if (!(d.messages || []).length) { resetLog('No messages yet - ask a question.'); }
         })
         .catch(function () { resetLog('Could not load this session.'); });
     }

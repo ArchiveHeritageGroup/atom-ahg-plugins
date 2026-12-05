@@ -3,7 +3,7 @@
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
- * Researcher Self-Description Portal — "My submissions" list.
+ * Researcher Self-Description Portal - "My submissions" list.
  *
  * @package ahgResearchPlugin
  */

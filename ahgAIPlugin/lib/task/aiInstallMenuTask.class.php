@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Add the "Collection assistant" navigation link (#121) — idempotent.
+ * Add the "Collection assistant" navigation link (#121) - idempotent.
  *
  * Inserts a menu node (path ai/assistant) as the last child of the "Manage"
  * menu, using nested-set (MPTT) surgery with an integrity check. Safe to run
@@ -36,7 +36,7 @@ class aiInstallMenuTask extends sfBaseTask
         $conn = \Illuminate\Database\Capsule\Manager::connection();
 
         if ($conn->table('menu')->where('name', 'collectionAssistant')->exists()) {
-            $this->logSection('ai', 'Collection assistant nav link already present — nothing to do.');
+            $this->logSection('ai', 'Collection assistant nav link already present - nothing to do.');
 
             return;
         }
@@ -44,7 +44,7 @@ class aiInstallMenuTask extends sfBaseTask
         $parentName = $options['parent'] ?: 'manage';
         $parent = $conn->table('menu')->where('name', $parentName)->first();
         if (!$parent) {
-            $this->logSection('ai', 'WARNING: no "' . $parentName . '" menu found — skipping nav link.', null, 'ERROR');
+            $this->logSection('ai', 'WARNING: no "' . $parentName . '" menu found - skipping nav link.', null, 'ERROR');
 
             return;
         }

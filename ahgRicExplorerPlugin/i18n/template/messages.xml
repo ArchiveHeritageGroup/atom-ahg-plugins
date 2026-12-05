@@ -80,11 +80,11 @@
         <target></target>
       </trans-unit>
       <trans-unit id="20">
-        <source>checked — clear</source>
+        <source>checked - clear</source>
         <target></target>
       </trans-unit>
       <trans-unit id="21">
-        <source>checked — flagged</source>
+        <source>checked - flagged</source>
         <target></target>
       </trans-unit>
       <trans-unit id="22">
@@ -372,7 +372,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="93">
-        <source>Pick a record to see its cross-domain graph — creators, repository, subjects and related records.</source>
+        <source>Pick a record to see its cross-domain graph - creators, repository, subjects and related records.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="94">

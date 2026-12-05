@@ -4,7 +4,7 @@ $required = array_map('intval', $sf_data->getRaw('requiredRoles'));
 $descriptions = [
     99 => 'All authenticated users (everyone who can log in)',
     100 => 'Full administrators',
-    101 => 'Editors — create/edit descriptions',
+    101 => 'Editors - create/edit descriptions',
     102 => 'Contributors',
     103 => 'Translators',
 ];

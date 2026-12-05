@@ -1,6 +1,6 @@
 # Researcher Collection Upload
 
-Researcher collection upload and approval workflow — online submissions and offline exchange import with two-step archivist review
+Researcher collection upload and approval workflow - online submissions and offline exchange import with two-step archivist review
 
 | | |
 |---|---|

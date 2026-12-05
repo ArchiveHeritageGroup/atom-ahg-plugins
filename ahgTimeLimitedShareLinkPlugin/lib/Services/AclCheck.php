@@ -5,16 +5,16 @@ namespace AhgShareLink\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * AclCheck — share-link permission helper.
+ * AclCheck - share-link permission helper.
  *
  * Five action constants:
- *   share_link.create                       — issue a basic share link
- *   share_link.create_classified            — issue a link for a classified record
- *   share_link.create_unlimited_expiry      — bypass the max-expiry cap
- *   share_link.list_all                     — admin view of all users' links
- *   share_link.revoke_others                — revoke links issued by other users
+ *   share_link.create                       - issue a basic share link
+ *   share_link.create_classified            - issue a link for a classified record
+ *   share_link.create_unlimited_expiry      - bypass the max-expiry cap
+ *   share_link.list_all                     - admin view of all users' links
+ *   share_link.revoke_others                - revoke links issued by other users
  *
- * Resolution rules — administrator bypass → user-scoped grant → group-scoped
+ * Resolution rules - administrator bypass → user-scoped grant → group-scoped
  * grant → group allow-all → deny. Mirror of F2's AclCheck pattern.
  *
  * @phase C

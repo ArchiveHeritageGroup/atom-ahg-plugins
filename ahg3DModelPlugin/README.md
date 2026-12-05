@@ -275,7 +275,7 @@ gltf-pipeline -i model.gltf -o model.glb
 The 3D hotspots integrate with the ahgConditionPlugin for damage documentation. When a damage-type hotspot is created without an explicit `link_url`, the system automatically generates a link to the object's condition assessment page (`/{slug}/condition`).
 
 ```php
-// Add damage hotspot — auto-links to condition page
+// Add damage hotspot - auto-links to condition page
 $service->addHotspot($modelId, [
     'hotspot_type' => 'damage',
     'title' => 'Surface crack',

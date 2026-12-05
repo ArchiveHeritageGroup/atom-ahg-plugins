@@ -7,7 +7,7 @@ require_once dirname(__FILE__).'/../../../lib/Services/ProvenanceGraphService.ph
 require_once dirname(__FILE__).'/../../../lib/Services/KnowledgeGraphService.php';
 
 /**
- * /ricExplorer/provenance[/:id] — provenance (chain-of-custody) graph (#149).
+ * /ricExplorer/provenance[/:id] - provenance (chain-of-custody) graph (#149).
  * With :id → the record's graph; without → a picker of records that have provenance.
  */
 class ricExplorerProvenanceGraphAction extends AhgController

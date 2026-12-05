@@ -6,7 +6,7 @@ use AtomFramework\Console\BaseCommand;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * scan:install — ahgScanPlugin.
+ * scan:install - ahgScanPlugin.
  *
  * Convenience installer + folder registration helper.
  *
@@ -111,7 +111,7 @@ class ScanInstallCommand extends BaseCommand
             return 0;
         }
 
-        $this->error('Schema install incomplete — check warnings above.');
+        $this->error('Schema install incomplete - check warnings above.');
 
         return 1;
     }

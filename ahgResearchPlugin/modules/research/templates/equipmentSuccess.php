@@ -341,7 +341,7 @@ function logMaintenance(equipmentId) {
 }
 
 function viewHistory(equipmentId, equipmentName) {
-    document.getElementById('historyModalLabel').textContent = 'Maintenance History — ' + equipmentName;
+    document.getElementById('historyModalLabel').textContent = 'Maintenance History - ' + equipmentName;
     var tbody = document.getElementById('historyTableBody');
     tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-1"></i>Loading...</td></tr>';
     new bootstrap.Modal(document.getElementById('historyModal')).show();

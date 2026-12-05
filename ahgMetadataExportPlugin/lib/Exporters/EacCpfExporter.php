@@ -3,7 +3,7 @@
 namespace AhgMetadataExport\Exporters;
 
 /**
- * EAC-CPF Exporter — Encoded Archival Context (Corporate bodies, Persons, Families).
+ * EAC-CPF Exporter - Encoded Archival Context (Corporate bodies, Persons, Families).
  *
  * Maps an AtoM authority record (QubitActor) to an EAC-CPF instance.
  */

@@ -1,6 +1,6 @@
 # Zimbabwe NAZ Compliance
 
-Zimbabwe National Archives Act [Chapter 25:06] compliance — 25-year closure rule, researcher permits, records schedules, transfers, and protected records management
+Zimbabwe National Archives Act [Chapter 25:06] compliance - 25-year closure rule, researcher permits, records schedules, transfers, and protected records management
 
 | | |
 |---|---|

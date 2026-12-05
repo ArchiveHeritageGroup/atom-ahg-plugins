@@ -1,4 +1,4 @@
-<?php /* heratio#146 PSIS port — Exhibition space delete confirmation */ ?>
+<?php /* heratio#146 PSIS port - Exhibition space delete confirmation */ ?>
 <div class="container-fluid px-4 py-3 delete exhibition-space">
   <h1><?php echo __('Delete exhibition space') ?></h1>
 

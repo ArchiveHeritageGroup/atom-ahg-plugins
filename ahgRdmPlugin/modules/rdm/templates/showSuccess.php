@@ -61,17 +61,17 @@
 </form>
 
 <?php if (!empty($dataset->verdict)): ?>
-  <h2 class="h4">POPIA review<?php echo !empty($findings) ? ' — findings (' . count($findings) . ')' : ''; ?></h2>
+  <h2 class="h4">POPIA review<?php echo !empty($findings) ? ' - findings (' . count($findings) . ')' : ''; ?></h2>
 
   <?php // Gate status banner ?>
   <?php if ($gate['can_release']): ?>
     <div class="alert alert-success">
-      <i class="fas fa-unlock"></i> Gate clear — no pending or confirmed PERSONAL/SPECIAL findings.
+      <i class="fas fa-unlock"></i> Gate clear - no pending or confirmed PERSONAL/SPECIAL findings.
       Open release is permitted (<?php echo (int) $gate['dismissed']; ?> dismissed as false positives).
     </div>
   <?php else: ?>
     <div class="alert alert-warning">
-      <i class="fas fa-lock"></i> Open release blocked —
+      <i class="fas fa-lock"></i> Open release blocked -
       <strong><?php echo (int) $gate['pending']; ?></strong> finding(s) pending review and
       <strong><?php echo (int) $gate['confirmed_pii']; ?></strong> confirmed PERSONAL/SPECIAL.
       Resolve every finding (none confirmed as PII) to release open, or choose restrict / embargo / de-identify below.
@@ -79,7 +79,7 @@
   <?php endif; ?>
 
   <?php if (!empty($findings)): ?>
-  <p class="text-muted">Samples are masked. The scan only suggests — confirm real PII or dismiss false positives.</p>
+  <p class="text-muted">Samples are masked. The scan only suggests - confirm real PII or dismiss false positives.</p>
   <table class="table table-sm table-striped align-middle">
     <thead>
       <tr><th>Type</th><th>Category</th><th>Sample</th><th>Conf.</th><th>Method</th><th>File</th><th>Review</th></tr>
@@ -120,7 +120,7 @@
   </table>
   <?php endif; ?>
 
-  <?php // Disposition — release gated on the human review being clear ?>
+  <?php // Disposition - release gated on the human review being clear ?>
   <h2 class="h4 mt-4">Disposition</h2>
   <p class="text-muted">
     <?php if (!empty($dataset->disposition)): ?>
@@ -146,7 +146,7 @@
         <option value="embargo">Embargo (time-limited)</option>
         <option value="de-identify">De-identify then release</option>
         <option value="release" <?php echo $gate['can_release'] ? '' : 'disabled'; ?>>
-          Release (open access)<?php echo $gate['can_release'] ? '' : ' — blocked'; ?>
+          Release (open access)<?php echo $gate['can_release'] ? '' : ' - blocked'; ?>
         </option>
       </select>
     </div>
@@ -228,7 +228,7 @@
         <tr>
           <td><?php echo esc_specialchars($f->original_name); ?></td>
           <td>#<?php echo (int) $f->io_id; ?></td>
-          <td><?php echo $f->do_id ? '#' . (int) $f->do_id : '—'; ?></td>
+          <td><?php echo $f->do_id ? '#' . (int) $f->do_id : '-'; ?></td>
           <td>
             <a class="btn btn-sm btn-outline-secondary py-0" href="<?php echo url_for('@rdm_datasets_file?id=' . $dataset->id . '&fid=' . $f->id); ?>">
               <i class="fas fa-download"></i> Download

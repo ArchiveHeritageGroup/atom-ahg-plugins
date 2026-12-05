@@ -1,5 +1,5 @@
--- ahgReportBuilderPlugin — applicable records-management frameworks compliance dashboard templates
--- Closes gap 4.1.1.14.e–h: audit reports, access logs, metadata integrity, retention/lifecycle compliance.
+-- ahgReportBuilderPlugin - applicable records-management frameworks compliance dashboard templates
+-- Closes gap 4.1.1.14.e-h: audit reports, access logs, metadata integrity, retention/lifecycle compliance.
 -- 2026-05-17
 
 INSERT IGNORE INTO report_template (name, description, category, scope, structure, is_active) VALUES
@@ -193,7 +193,7 @@ INSERT IGNORE INTO report_template (name, description, category, scope, structur
  1),
 
 ('Records Management Compliance: Consolidated Quarterly Dashboard',
- 'Single-page executive snapshot covering 4.1.1.14.e–h plus POPIA/MISS posture indicators. Run quarterly for the records management committee.',
+ 'Single-page executive snapshot covering 4.1.1.14.e-h plus POPIA/MISS posture indicators. Run quarterly for the records management committee.',
  'records_management_compliance',
  'system',
  JSON_OBJECT(

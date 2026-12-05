@@ -624,7 +624,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="156">
-        <source>Every entry in the security access log is hash-linked to the one before it. This check recomputes the whole chain — any altered, deleted or inserted entry breaks it and is reported below.</source>
+        <source>Every entry in the security access log is hash-linked to the one before it. This check recomputes the whole chain - any altered, deleted or inserted entry breaks it and is reported below.</source>
         <target></target>
       </trans-unit>
       <trans-unit id="157">

@@ -5,7 +5,7 @@ namespace AhgScanPlugin\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * WatchedFolderService — ahgScanPlugin.
+ * WatchedFolderService - ahgScanPlugin.
  *
  * CRUD + helpers for scan_folder rows. Each folder binds one-to-one with an
  * ahgIngestPlugin ingest_session (session_kind='watched_folder') that holds

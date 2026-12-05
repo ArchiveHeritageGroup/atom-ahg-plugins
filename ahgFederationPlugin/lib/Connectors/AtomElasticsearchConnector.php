@@ -1,7 +1,7 @@
 <?php
 
 /**
- * AtomElasticsearchConnector — exposes the local PSIS OpenSearch index as a
+ * AtomElasticsearchConnector - exposes the local PSIS OpenSearch index as a
  * federation peer for the AtoM-side ahgFederationPlugin.
  *
  * Port of the Heratio Laravel implementation (May 2026). Replaces:
@@ -195,7 +195,7 @@ final class AtomElasticsearchConnector implements PeerConnector
         return $prefix . '_qubitinformationobject';
     }
 
-    /** OpenSearch scores are unbounded above ~1 — log-scale clamp into 0..1. */
+    /** OpenSearch scores are unbounded above ~1 - log-scale clamp into 0..1. */
     private function normaliseScore(float $score): float
     {
         if ($score <= 0) { return 0.0; }

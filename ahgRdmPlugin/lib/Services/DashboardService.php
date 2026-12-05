@@ -11,7 +11,7 @@ namespace AhgRdm\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * RDM dashboard — reverse port of Heratio ahg-rdm DashboardService (heratio#1337
+ * RDM dashboard - reverse port of Heratio ahg-rdm DashboardService (heratio#1337
  * Feature 3 + #1345 filters). The RDM unit's at-a-glance operational + strategic
  * view: headline KPIs, POPIA/disposition/method breakdowns, finding composition,
  * deposit trend, per-faculty posture, and the human-gate backlog.
@@ -20,7 +20,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * The compliance scoreboard stays as the per-dataset drill-down; this is the
  * roll-up above it. Everything is guarded so it renders without the DMP slice.
  *
- * Filters: from / to (deposit date) + institution — resolved to a single set of
+ * Filters: from / to (deposit date) + institution - resolved to a single set of
  * matching dataset ids that scopes every aggregate, so filter logic lives in one
  * place. No filter => null id-set => unscoped (full view).
  */
@@ -70,7 +70,7 @@ class DashboardService
         ];
         $disposition['undecided'] = max(0, $datasets - array_sum($disposition));
 
-        // Finding composition — by PII type and by detection method (AI-vs-rule split).
+        // Finding composition - by PII type and by detection method (AI-vs-rule split).
         $byType = $find(DB::table('rdm_scan_finding'))->select('type', DB::raw('COUNT(*) c'))
             ->groupBy('type')->orderByDesc('c')->pluck('c', 'type')->all();
         $byMethod = $find(DB::table('rdm_scan_finding'))->select('method', DB::raw('COUNT(*) c'))
@@ -131,7 +131,7 @@ class DashboardService
 
     /**
      * Deposits per month for the last 12 months, zero-filled. Honours the
-     * institution filter only — the rolling year is shown regardless of any
+     * institution filter only - the rolling year is shown regardless of any
      * date-range filter (trend context, not a filtered count).
      */
     private function depositsByMonth(?string $institution): array
@@ -172,7 +172,7 @@ class DashboardService
             ->get()->all();
     }
 
-    /** Datasets with unresolved findings — the human-gate backlog (top 10). */
+    /** Datasets with unresolved findings - the human-gate backlog (top 10). */
     private function backlogList(callable $scope): array
     {
         return $scope(DB::table('rdm_dataset as d'))

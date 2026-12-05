@@ -70,7 +70,7 @@ $badge = function ($status) {
         <?php foreach ($manuscripts as $j): ?>
           <tr>
             <td><a href="<?php echo url_for(['module' => 'researchjournal', 'action' => 'show', 'id' => $j['id']]); ?>"><?php echo htmlspecialchars((string) $j['title']); ?></a></td>
-            <td><?php echo $j['target_journal_id'] ? '#' . (int) $j['target_journal_id'] : '<span class="text-muted">&mdash;</span>'; ?></td>
+            <td><?php echo $j['target_journal_id'] ? '#' . (int) $j['target_journal_id'] : '<span class="text-muted">-</span>'; ?></td>
             <td><?php echo $badge($j['status'] ?? 'draft'); ?></td>
           </tr>
         <?php endforeach; ?>

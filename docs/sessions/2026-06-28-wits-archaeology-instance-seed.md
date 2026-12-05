@@ -1,12 +1,12 @@
-# Wits Archaeological Collection — new instance seeded (session start)
+# Wits Archaeological Collection - new instance seeded (session start)
 
 Date: 2026-06-28
-Instance: archeology (NEW) — `/usr/share/nginx/archeology`
+Instance: archeology (NEW) - `/usr/share/nginx/archeology`
 URL (pending DNS/cert): https://archaeology.theahg.co.za
 Stack: PSIS-style Symfony AtoM 2.10.0 + atom-framework + atom-ahg-plugins (NOT standalone Laravel Heratio)
 
 ## Purpose
-Start of the **Wits Archaeological Collection** workstream — a standards-based
+Start of the **Wits Archaeological Collection** workstream - a standards-based
 archaeological research archive on the Heratio/AtoM platform, following the proven
 **RARI / ARADA** Wits model. AtoM provides the ISAD(G) archival + discovery layer;
 the Heratio framework provides the researcher self-description portal, archival
@@ -14,14 +14,14 @@ review workflow, richer discovery, and look-and-feel.
 
 Design principle: **provenance-first hierarchy** (researcher → project →
 excavation/survey → series → file/item). Lithics, ceramics, faunal remains, maps,
-field photographs are **subjects / object classes / formats / facets — never
+field photographs are **subjects / object classes / formats / facets - never
 top-level archival hierarchy**. This is an archaeological research archive with
 controlled archival description, not an artefact inventory in AtoM.
 
 Researcher workflow target: Draft → Submitted → Under Archival Review →
 Returned for Revision / Approved → Published in AtoM.
 
-## Done this session (seed milestone — LIVE)
+## Done this session (seed milestone - LIVE)
 - Cloned the PSIS `archive` **code tree** (code only, uploads excluded) into
   `/usr/share/nginx/archeology`; rewrote absolute symlinks; fixed anchored rsync
   excludes (an unanchored `log/`/`cache/` exclude had dropped 137 deep vendor files).
@@ -43,7 +43,7 @@ Returned for Revision / Approved → Published in AtoM.
 ~172 VARCHAR-ex-ENUM columns with an inline `COMMENT '...'` placed BEFORE
 `CHARACTER SET / COLLATE / NOT NULL / DEFAULT`, which MySQL 8 rejects (error 1064).
 The documentation-only column COMMENTs were stripped to let the install proceed.
-**The same bug is present in the PSIS `archive` copy of install.sql — it needs an
+**The same bug is present in the PSIS `archive` copy of install.sql - it needs an
 upstream fix in the canonical atom-framework repo** before the next clean deploy.
 Also: the base installer `arInstall::configureSearch` hardcodes the legacy
 `arElasticSearchPlugin/config/search.yml` path while the stack now ships

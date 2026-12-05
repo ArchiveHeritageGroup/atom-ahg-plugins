@@ -319,7 +319,7 @@ class BackupService
     }
 
     /**
-     * Create an incremental backup — only files changed since the last full backup.
+     * Create an incremental backup - only files changed since the last full backup.
      * Database is always full (mysqldump). File components use tar --newer.
      */
     public function createIncrementalBackup(array $options = []): array
@@ -332,8 +332,8 @@ class BackupService
             ->first();
 
         if (!$lastFull) {
-            // No full backup exists — create a full one instead
-            $this->log('No full backup found — falling back to full backup');
+            // No full backup exists - create a full one instead
+            $this->log('No full backup found - falling back to full backup');
             return $this->createBackup(array_merge($options, ['preset' => 'full']));
         }
 
@@ -375,17 +375,17 @@ class BackupService
                 $result['components']['database'] = $this->backupDatabase($backupDir);
             }
 
-            // Uploads — only changed files
+            // Uploads - only changed files
             if ($options['uploads'] ?? true) {
                 $result['components']['uploads'] = $this->backupUploadsIncremental($backupDir, $sinceDate);
             }
 
-            // Plugins — only changed files
+            // Plugins - only changed files
             if ($options['plugins'] ?? true) {
                 $result['components']['plugins'] = $this->backupPluginsIncremental($backupDir, $sinceDate);
             }
 
-            // Framework — only changed files
+            // Framework - only changed files
             if ($options['framework'] ?? true) {
                 $result['components']['framework'] = $this->backupFrameworkIncremental($backupDir, $sinceDate);
             }
@@ -438,7 +438,7 @@ class BackupService
     }
 
     /**
-     * Incremental uploads backup — only files modified since $sinceDate.
+     * Incremental uploads backup - only files modified since $sinceDate.
      */
     private function backupUploadsIncremental(string $backupDir, string $sinceDate): array
     {
@@ -471,7 +471,7 @@ class BackupService
     }
 
     /**
-     * Incremental plugins backup — only files modified since $sinceDate.
+     * Incremental plugins backup - only files modified since $sinceDate.
      */
     private function backupPluginsIncremental(string $backupDir, string $sinceDate): array
     {
@@ -504,7 +504,7 @@ class BackupService
     }
 
     /**
-     * Incremental framework backup — only files modified since $sinceDate.
+     * Incremental framework backup - only files modified since $sinceDate.
      */
     private function backupFrameworkIncremental(string $backupDir, string $sinceDate): array
     {

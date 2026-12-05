@@ -1,7 +1,7 @@
 <?php
 
 /**
- * authResWriteProvenanceTask — Symfony 1.4 task for AtoM Heratio
+ * authResWriteProvenanceTask - Symfony 1.4 task for AtoM Heratio
  *
  * Demo task for Task 8 (Decision provenance to Fuseki). Writes RDF-Star
  * provenance for an existing ahg_mention_decision, or creates a simulated
@@ -50,7 +50,7 @@ class authResWriteProvenanceTask extends arBaseTask
 Demonstrates the Task 8 RDF-Star provenance write path. Either operates on
 an existing ahg_mention_decision row (pass its id), or creates a simulated
 "link" decision against a mention (--simulate-link=mention_id) and writes
-that — used before Task 5 (review UI) ships to produce real decisions.
+that - used before Task 5 (review UI) ships to produce real decisions.
 
   php symfony auth-res:write-provenance 12
   php symfony auth-res:write-provenance --simulate-link=998 --show

@@ -129,7 +129,7 @@
       <div class="card mb-4">
         <div class="card-header fw-semibold"><i class="fas fa-globe me-2 text-info"></i><?php echo __('Online Presence'); ?></div>
         <div class="card-body">
-          <p class="text-muted small mb-3"><?php echo __('Add every URL relevant to this institution — main website, AtoM instance, digital repository, online catalogue, social profiles, etc. Contact details (email, phone) belong in the Contacts section.'); ?></p>
+          <p class="text-muted small mb-3"><?php echo __('Add every URL relevant to this institution - main website, AtoM instance, digital repository, online catalogue, social profiles, etc. Contact details (email, phone) belong in the Contacts section.'); ?></p>
           <?php
             $urlTypes = $entityUrlTypes ?? [];
             $existing = isset($entityUrls) && is_array($entityUrls) ? $entityUrls : [];
@@ -208,7 +208,7 @@
               <label for="edit-size" class="form-label"><?php echo __('Size'); ?></label>
               <select class="form-select" id="edit-size" name="size">
                 <option value=""><?php echo __('-- Select --'); ?></option>
-                <?php $sizes = ['small' => __('Small (1–5 staff)'), 'medium' => __('Medium (6–20 staff)'), 'large' => __('Large (21+ staff)')]; $selSize = $f->size ?? '';
+                <?php $sizes = ['small' => __('Small (1-5 staff)'), 'medium' => __('Medium (6-20 staff)'), 'large' => __('Large (21+ staff)')]; $selSize = $f->size ?? '';
                   foreach ($sizes as $val => $label): ?>
                     <option value="<?php echo $val; ?>"<?php echo $selSize === $val ? ' selected' : ''; ?>><?php echo $label; ?></option>
                 <?php endforeach; ?>
@@ -247,7 +247,7 @@
           <div class="row g-3">
             <div class="col-12">
               <label for="edit-coll-summary" class="form-label"><?php echo __('Collections Mandate'); ?></label>
-              <textarea class="form-control" id="edit-coll-summary" name="collection_summary" rows="3" placeholder="<?php echo __('What this institution collects, why, and for whom — scope, geographic focus, time periods, donor relationships.'); ?>"><?php echo htmlspecialchars($f->collection_summary ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
+              <textarea class="form-control" id="edit-coll-summary" name="collection_summary" rows="3" placeholder="<?php echo __('What this institution collects, why, and for whom - scope, geographic focus, time periods, donor relationships.'); ?>"><?php echo htmlspecialchars($f->collection_summary ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
               <div class="form-text"><?php echo __('A short statement of collection scope and purpose. Shown on your public profile.'); ?></div>
             </div>
             <div class="col-12">
@@ -266,12 +266,12 @@
             <div class="col-md-6">
               <label for="edit-holdings-analog" class="form-label"><?php echo __('Analog Holdings'); ?></label>
               <textarea class="form-control" id="edit-holdings-analog" name="holdings_analog" rows="4" placeholder="<?php echo __('e.g., 500 linear metres of records, 12,000 photographs, 8,000 books, 200 maps'); ?>"><?php echo htmlspecialchars($f->holdings_analog ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-              <div class="form-text"><?php echo __('Physical holdings — free-form. Use any units (linear metres, cubic feet, items, boxes, volumes).'); ?></div>
+              <div class="form-text"><?php echo __('Physical holdings - free-form. Use any units (linear metres, cubic feet, items, boxes, volumes).'); ?></div>
             </div>
             <div class="col-md-6">
               <label for="edit-holdings-digital" class="form-label"><?php echo __('Digital Holdings'); ?></label>
               <textarea class="form-control" id="edit-holdings-digital" name="holdings_digital" rows="4" placeholder="<?php echo __('e.g., 2 TB images, 500 GB audio/video, 80,000 digital files, 1.2 million records'); ?>"><?php echo htmlspecialchars($f->holdings_digital ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-              <div class="form-text"><?php echo __('Born-digital and digitised holdings — free-form. Use any units (TB, GB, files, records).'); ?></div>
+              <div class="form-text"><?php echo __('Born-digital and digitised holdings - free-form. Use any units (TB, GB, files, records).'); ?></div>
             </div>
             <div class="col-md-3">
               <label for="edit-digitization" class="form-label"><?php echo __('Digitization %'); ?></label>
@@ -353,7 +353,7 @@
                         <input class="form-check-input" type="checkbox" id="<?php echo $cbId; ?>" name="descriptive_standards[]" value="<?php echo htmlspecialchars($matchVal, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $isChecked ? ' checked' : ''; ?>>
                         <label class="form-check-label" for="<?php echo $cbId; ?>">
                           <?php if ($std->acronym): ?>
-                            <strong><?php echo htmlspecialchars($std->acronym, ENT_QUOTES, 'UTF-8'); ?></strong> —
+                            <strong><?php echo htmlspecialchars($std->acronym, ENT_QUOTES, 'UTF-8'); ?></strong> -
                           <?php endif; ?>
                           <a href="<?php echo url_for(['module' => 'registry', 'action' => 'standardView', 'slug' => $std->slug]); ?>" target="_blank" class="text-decoration-none"><?php echo htmlspecialchars($std->name, ENT_QUOTES, 'UTF-8'); ?></a>
                         </label>
@@ -381,7 +381,7 @@
             }
           ?>
           <input type="text" class="form-control" id="ie-tags" name="tags" value="<?php echo htmlspecialchars(implode(', ', $currentTags), ENT_QUOTES, 'UTF-8'); ?>" placeholder="<?php echo __('e.g., archive, heritage, photographs, manuscripts'); ?>">
-          <small class="form-text text-muted"><?php echo __('Free-form keywords that help users find your institution in the registry directory. Tags appear as clickable filters on the browse page — use broad terms (region, era, theme, collection type) that users might search for.'); ?></small>
+          <small class="form-text text-muted"><?php echo __('Free-form keywords that help users find your institution in the registry directory. Tags appear as clickable filters on the browse page - use broad terms (region, era, theme, collection type) that users might search for.'); ?></small>
         </div>
       </div>
 
@@ -403,7 +403,7 @@
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-              <p class="text-muted small"><?php echo __('Add a standard or compliance instrument not yet listed — e.g., regional legislation, niche sector standards. Once saved, it will appear in the list above and be available to all institutions.'); ?></p>
+              <p class="text-muted small"><?php echo __('Add a standard or compliance instrument not yet listed - e.g., regional legislation, niche sector standards. Once saved, it will appear in the list above and be available to all institutions.'); ?></p>
               <div class="mb-3">
                 <label class="form-label"><?php echo __('Name'); ?> <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" name="name" required placeholder="<?php echo __('e.g., BC Freedom of Information and Protection of Privacy Act'); ?>">

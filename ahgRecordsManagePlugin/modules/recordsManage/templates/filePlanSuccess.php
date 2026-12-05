@@ -22,7 +22,7 @@ $actions = ['', 'destroy', 'transfer', 'retain_permanent', 'review'];
                 <thead class="table-light"><tr><th><?php echo __('Code / Title'); ?></th><th><?php echo __('Type'); ?></th><th><?php echo __('Retention'); ?></th><th><?php echo __('Records'); ?></th><th></th></tr></thead>
                 <tbody>
                 <?php if (empty($rows)): ?>
-                <tr><td colspan="5" class="text-center text-muted py-4"><?php echo __('No classification nodes yet — add one →'); ?></td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-4"><?php echo __('No classification nodes yet - add one →'); ?></td></tr>
                 <?php else: foreach ($rows as $n): ?>
                 <tr>
                     <td><span data-ahg-style="padding-left: <?php echo (int) $n->depth * 18; ?>px"><code><?php echo htmlspecialchars($n->code); ?></code> <?php echo htmlspecialchars($n->title); ?></span></td>
@@ -49,9 +49,9 @@ $actions = ['', 'destroy', 'transfer', 'retain_permanent', 'review'];
                     <?php if ($edit): ?><input type="hidden" name="id" value="<?php echo $edit->id; ?>"><?php endif; ?>
                     <div class="mb-2"><label class="form-label small"><?php echo __('Parent'); ?></label>
                         <select name="parent_id" class="form-select form-select-sm">
-                            <option value="">&mdash; <?php echo __('top level'); ?> &mdash;</option>
+                            <option value="">- <?php echo __('top level'); ?> -</option>
                             <?php foreach ((array) $dropdown as $d): if ($edit && $d->id == $edit->id) { continue; } ?>
-                            <option value="<?php echo $d->id; ?>" <?php echo ($edit && $edit->parent_id == $d->id) ? 'selected' : ''; ?>><?php echo str_repeat('— ', (int) $d->depth).htmlspecialchars($d->code.' '.$d->title); ?></option>
+                            <option value="<?php echo $d->id; ?>" <?php echo ($edit && $edit->parent_id == $d->id) ? 'selected' : ''; ?>><?php echo str_repeat('- ', (int) $d->depth).htmlspecialchars($d->code.' '.$d->title); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -69,7 +69,7 @@ $actions = ['', 'destroy', 'transfer', 'retain_permanent', 'review'];
                         <div class="col-6"><label class="form-label small"><?php echo __('Retention period'); ?></label><input name="retention_period" class="form-control form-control-sm" value="<?php echo $edit ? htmlspecialchars((string) $edit->retention_period) : ''; ?>"></div>
                         <div class="col-6"><label class="form-label small"><?php echo __('Disposal action'); ?></label>
                             <select name="disposal_action" class="form-select form-select-sm">
-                                <?php foreach ($actions as $a): ?><option value="<?php echo $a; ?>" <?php echo ($edit && $edit->disposal_action === $a) ? 'selected' : ''; ?>><?php echo $a ?: '—'; ?></option><?php endforeach; ?>
+                                <?php foreach ($actions as $a): ?><option value="<?php echo $a; ?>" <?php echo ($edit && $edit->disposal_action === $a) ? 'selected' : ''; ?>><?php echo $a ?: '-'; ?></option><?php endforeach; ?>
                             </select>
                         </div>
                     </div>

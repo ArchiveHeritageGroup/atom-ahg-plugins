@@ -7,7 +7,7 @@ namespace AhgDiscovery;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * PageIndex Migration — creates ahg_pageindex_tree and ahg_pageindex_query_log tables.
+ * PageIndex Migration - creates ahg_pageindex_tree and ahg_pageindex_query_log tables.
  *
  * Safe to run multiple times: checks table/column existence before every DDL statement.
  * Does NOT use ADD COLUMN IF NOT EXISTS (unsupported on this MySQL instance).

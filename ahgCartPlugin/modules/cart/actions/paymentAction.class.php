@@ -25,7 +25,7 @@ class cartPaymentAction extends AhgController
             return;
         }
         
-        // Verify ownership — deny by default (#180).
+        // Verify ownership - deny by default (#180).
         $userId = $this->getUser()->isAuthenticated() ? (int) $this->getUser()->getAttribute('user_id') : null;
         $sessionId = session_id();
         if (empty($sessionId)) {

@@ -78,7 +78,7 @@ $discoveryMode = $sf_data->getRaw('discoveryMode') ?: false;
 $discoveryExpanded = $sf_data->getRaw('discoveryExpanded') ?: null;
 $discoveryMeta = $sf_data->getRaw('discoveryMeta') ?: [];
 
-// Separate broken records (no slug) — admin-only diagnostics
+// Separate broken records (no slug) - admin-only diagnostics
 $isAdmin = $sf_user->isAuthenticated() && $sf_user->isAdministrator();
 $brokenItems = [];
 $validObjects = [];
@@ -429,7 +429,7 @@ function getItemUrl($obj) {
   </div>
   <?php endif ?>
 
-  <!-- Library + Museum Facets — auto-hide when empty (irrelevant sectors) -->
+  <!-- Library + Museum Facets - auto-hide when empty (irrelevant sectors) -->
   <?php
   $libraryFacets = [
       ['var' => $materialTypes,       'label' => __('Material type'),      'param' => 'materialType',      'selected' => $materialTypeFilter,      'id' => 'facetMaterial'],
@@ -647,7 +647,7 @@ function getItemUrl($obj) {
       <i class="fas fa-brain me-2 mt-1"></i>
       <div>
         <strong><?php echo __('AI-powered search'); ?></strong>
-        &mdash; <?php echo $total; ?> <?php echo __('results ranked by relevance'); ?>
+        - <?php echo $total; ?> <?php echo __('results ranked by relevance'); ?>
         <?php if ($discoveryExpanded): ?>
           <div class="mt-1 small text-muted">
             <?php if (!empty($discoveryExpanded['synonyms'])): ?>
@@ -952,7 +952,7 @@ function getItemUrl($obj) {
                     }
                 }
 
-                // Semantic (vector) match — show similarity context terms
+                // Semantic (vector) match - show similarity context terms
                 if (in_array('SEMANTIC', $reasons)) {
                     $simTerms = [];
                     if ($discoveryExpanded) {
@@ -965,7 +965,7 @@ function getItemUrl($obj) {
                         $termBadges = array_map(fn($t) => '<span class="badge bg-primary bg-opacity-25 text-primary fw-normal">' . esc_entities($t) . '</span>', array_slice($simTerms, 0, 8));
                         $explanations[] = '<i class="fas fa-brain text-primary me-1"></i>Semantic similarity: ' . implode(' ', $termBadges);
                     } else {
-                        $explanations[] = '<i class="fas fa-brain text-primary me-1"></i>Matched by meaning — content is semantically similar to your query';
+                        $explanations[] = '<i class="fas fa-brain text-primary me-1"></i>Matched by meaning - content is semantically similar to your query';
                     }
                 }
 
@@ -974,9 +974,9 @@ function getItemUrl($obj) {
                     $relType = $relationship['relationship_type'] ?? '';
                     $viaId = $relationship['via_object_id'] ?? 0;
                     if ($relType === 'sibling') {
-                        $explanations[] = '<i class="fas fa-sitemap text-secondary me-1"></i>Related — sibling of a matching record';
+                        $explanations[] = '<i class="fas fa-sitemap text-secondary me-1"></i>Related - sibling of a matching record';
                     } elseif ($relType === 'child') {
-                        $explanations[] = '<i class="fas fa-level-down-alt text-secondary me-1"></i>Related — child of a matching record';
+                        $explanations[] = '<i class="fas fa-level-down-alt text-secondary me-1"></i>Related - child of a matching record';
                     }
                 }
               ?>

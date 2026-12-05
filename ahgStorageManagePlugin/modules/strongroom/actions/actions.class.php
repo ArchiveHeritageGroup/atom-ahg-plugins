@@ -1,14 +1,14 @@
 <?php
 
 /*
- * Strongroom space-allocation module — heratio#145 (AtoM Heratio port of #144).
+ * Strongroom space-allocation module - heratio#145 (AtoM Heratio port of #144).
  *
  * Copyright (C) 2026 The Archive and Heritage Group (Pty) Ltd.
  * Licensed under the GNU Affero General Public License v3.0 or later.
  *
  * Mirrors packages/ahg-storage-manage/src/Controllers/StrongroomController.php
  * on the Heratio Laravel side. Same routes, same UX, same validation rules.
- * Forms use plain $request->getParameter() — no sfForm — matching the
+ * Forms use plain $request->getParameter() - no sfForm - matching the
  * established storageManage / physicalobject pattern in this plugin.
  */
 
@@ -50,7 +50,7 @@ class strongroomActions extends AhgController
     }
 
     /**
-     * /strongroom/add — GET renders the form, POST saves. Same action handles both.
+     * /strongroom/add - GET renders the form, POST saves. Same action handles both.
      */
     public function executeCreate($request)
     {
@@ -74,7 +74,7 @@ class strongroomActions extends AhgController
     }
 
     /**
-     * /strongroom/:slug/edit — GET renders the form, POST saves. Same action handles both.
+     * /strongroom/:slug/edit - GET renders the form, POST saves. Same action handles both.
      */
     public function executeEdit($request)
     {
@@ -100,7 +100,7 @@ class strongroomActions extends AhgController
     }
 
     /**
-     * /strongroom/:slug/delete — GET shows the confirmation, POST performs the delete.
+     * /strongroom/:slug/delete - GET shows the confirmation, POST performs the delete.
      */
     public function executeDelete($request)
     {
@@ -124,7 +124,7 @@ class strongroomActions extends AhgController
     }
 
     /**
-     * /strongroom/:slug/assign — POST: assign a physical object to this
+     * /strongroom/:slug/assign - POST: assign a physical object to this
      * strongroom (or re-assign if already there). The admin enters the
      * physical-object slug (copied from its show page) and a size. Capacity
      * overflow does NOT block the save but flashes a warning, matching the
@@ -159,7 +159,7 @@ class strongroomActions extends AhgController
         }
 
         // Confirm the object is actually a physical_object (the slug table
-        // covers every object type — IO, actor, term, etc.).
+        // covers every object type - IO, actor, term, etc.).
         $isPhysical = \Illuminate\Database\Capsule\Manager::table('physical_object')
             ->where('id', $poId)
             ->exists();
@@ -184,7 +184,7 @@ class strongroomActions extends AhgController
     }
 
     /**
-     * /strongroom/unassign — POST: remove a physical object's strongroom
+     * /strongroom/unassign - POST: remove a physical object's strongroom
      * assignment. Posted from the occupant list on the strongroom show page.
      */
     public function executeUnassign($request)

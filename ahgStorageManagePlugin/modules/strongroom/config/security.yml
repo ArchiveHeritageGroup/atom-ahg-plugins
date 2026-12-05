@@ -1,4 +1,4 @@
-# heratio#145 — Strongroom space allocation. Read-only actions (browse / show)
+# heratio#145 - Strongroom space allocation. Read-only actions (browse / show)
 # are public; CRUD requires administrator. Mirrors the Heratio-Laravel ACL.
 all:
   is_secure: true

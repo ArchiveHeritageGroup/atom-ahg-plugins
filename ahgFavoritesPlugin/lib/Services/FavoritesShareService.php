@@ -22,7 +22,7 @@ class FavoritesShareService
     }
 
     /**
-     * Share a folder — generates token and returns share URL
+     * Share a folder - generates token and returns share URL
      *
      * @param int   $userId   Owner user ID
      * @param int   $folderId Folder to share
@@ -206,7 +206,7 @@ class FavoritesShareService
                 }
             } catch (\Exception $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // recipients column may not exist yet — ignore
+                // recipients column may not exist yet - ignore
             }
         }
 
@@ -214,7 +214,7 @@ class FavoritesShareService
     }
 
     /**
-     * Get shared folder data by token — validates expiry, tracks access
+     * Get shared folder data by token - validates expiry, tracks access
      *
      * @return array|null Folder + items or null if invalid/expired
      */

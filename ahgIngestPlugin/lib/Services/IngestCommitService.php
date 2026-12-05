@@ -353,7 +353,7 @@ class IngestCommitService
      * virus scan (when available) + a PREMIS "ingestion" event. Idempotent and
      * non-fatal per object. Format-id / virus-scan are skipped here when the
      * session already requested them as explicit processing steps (to avoid
-     * double work) — the checksum baseline and the PREMIS event always run.
+     * double work) - the checksum baseline and the PREMIS event always run.
      *
      * No-op when the Digital Preservation plugin is not installed.
      */
@@ -361,7 +361,7 @@ class IngestCommitService
     {
         $serviceFile = \sfConfig::get('sf_plugins_dir') . '/ahgPreservationPlugin/lib/PreservationService.php';
         if (!file_exists($serviceFile)) {
-            return; // preservation plugin not installed — nothing to wire into
+            return; // preservation plugin not installed - nothing to wire into
         }
         require_once $serviceFile;
         if (!class_exists('\PreservationService')) {
@@ -841,7 +841,7 @@ class IngestCommitService
             if (!$io->id) {
                 throw new \RuntimeException("Failed to save IO: " . $e->getMessage());
             }
-            // Record exists — OpenSearch can be re-indexed later
+            // Record exists - OpenSearch can be re-indexed later
         }
 
         if (!$io->id) {
@@ -931,7 +931,7 @@ class IngestCommitService
                     $relation->save();
                 } catch (\Throwable $e) {
                     \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                    // Duplicate or constraint error — skip
+                    // Duplicate or constraint error - skip
                 }
             }
         }
@@ -1406,7 +1406,7 @@ class IngestCommitService
                 // never recorded a SIP whenever the preservation plugin was on.
             } catch (\Throwable $e) {
                 \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // PreservationService not available or error — fall through to manifest
+                // PreservationService not available or error - fall through to manifest
             }
         }
 
@@ -1724,7 +1724,7 @@ class IngestCommitService
                     'created_do_id' => null,
                 ]);
             } catch (\Throwable $e) {
-                // Surface the failure instead of silently swallowing it — a
+                // Surface the failure instead of silently swallowing it - a
                 // swallowed delete leaves orphaned records while still marking
                 // the job rolled back.
                 $errors[] = ['row' => $row->row_number ?? null, 'error' => $e->getMessage()];
@@ -1806,7 +1806,7 @@ class IngestCommitService
      * Delete a Qubit object reliably in any execution context.
      *
      * QubitObject::delete() updates the search index on delete; when the search
-     * backend is not fully initialised (CLI / unattended ingest:rollback — the
+     * backend is not fully initialised (CLI / unattended ingest:rollback - the
      * OpenSearch model's allowedLanguages is null) that re-index throws, which
      * previously aborted the whole delete and left orphaned records. We remove
      * the document from the index while search is enabled, then disable indexing
@@ -1933,7 +1933,7 @@ class IngestCommitService
                         'row_number' => $row->row_number,
                         'severity' => 'error',
                         'field_name' => 'digitalObjectPath',
-                        'message' => 'VIRUS DETECTED: ' . ($result['threat_name'] ?? 'unknown') . ' — file quarantined',
+                        'message' => 'VIRUS DETECTED: ' . ($result['threat_name'] ?? 'unknown') . ' - file quarantined',
                         'created_at' => date('Y-m-d H:i:s'),
                     ]);
                 }

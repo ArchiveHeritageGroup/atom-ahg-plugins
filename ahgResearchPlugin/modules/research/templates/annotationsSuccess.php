@@ -493,7 +493,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Single note
         window.location.href = '<?php echo url_for(["module" => "research", "action" => "exportNotes", "format" => "__FMT__", "id" => "__ID__"]); ?>'.replace('__FMT__', format).replace('__ID__', checked[0].value);
       } else {
-        // Multiple selected — export via comma-separated IDs
+        // Multiple selected - export via comma-separated IDs
         var ids = [];
         checked.forEach(function(cb) { ids.push(cb.value); });
         window.location.href = '<?php echo url_for(["module" => "research", "action" => "exportNotes", "format" => "__FMT__"]); ?>'.replace('__FMT__', format) + '&ids=' + ids.join(',');

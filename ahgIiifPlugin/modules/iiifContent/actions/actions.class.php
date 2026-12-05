@@ -3,7 +3,7 @@
 /**
  * iiifContent actions
  *
- * IIIF Content State API endpoints — encode/decode saved-view tokens.
+ * IIIF Content State API endpoints - encode/decode saved-view tokens.
  * Mounted at /iiif/content-state/*
  *
  * @author Johan Pieterse - The Archive and Heritage Group
@@ -107,7 +107,7 @@ class iiifContentActions extends sfActions
      * Decode a token (short or long-form) back to its Content State JSON.
      *
      * Query params / Body:
-     *   token — the encoded token
+     *   token - the encoded token
      *
      * Response 200:
      *   { "contentState": {...}, "format": "short"|"long", "decodedAt": "ISO datetime" }
@@ -138,7 +138,7 @@ class iiifContentActions extends sfActions
     /**
      * GET /iiif/content-state/state?state={token}
      *
-     * Convenience endpoint — mirrors Mirador's ?state= URL param convention.
+     * Convenience endpoint - mirrors Mirador's ?state= URL param convention.
      * Returns redirect to /iiif/viewer/:id with state applied (AJAX: returns JSON).
      *
      * Non-AJAX: returns a redirect or an HTML page that applies the state.

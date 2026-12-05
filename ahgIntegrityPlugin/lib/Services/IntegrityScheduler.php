@@ -96,7 +96,7 @@ class IntegrityScheduler
         // Simple cron parser for common patterns: "M H D Mo DoW"
         $parts = preg_split('/\s+/', trim($cron));
         if (count($parts) !== 5) {
-            // Invalid cron — fall back to +1 day
+            // Invalid cron - fall back to +1 day
             $from->modify('+1 day');
 
             return $from->format('Y-m-d H:i:s');

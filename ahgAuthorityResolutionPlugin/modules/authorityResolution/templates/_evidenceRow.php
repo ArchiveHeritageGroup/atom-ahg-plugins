@@ -28,7 +28,7 @@ $cfg = $signalConfig[$signal] ?? $signalConfig['absent'];
 /**
  * Humanize a bare snake_case evidence token into sentence-case text.
  * Only touches values that are pure lowercase snake_case (no spaces,
- * braces or quotes) — JSON blobs and already-readable text pass through
+ * braces or quotes) - JSON blobs and already-readable text pass through
  * untouched. Display-only: stored evidence data is never modified.
  */
 $detailDisplay = (string) ($detail ?? '');

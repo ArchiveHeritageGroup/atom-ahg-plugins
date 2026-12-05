@@ -1,7 +1,7 @@
 <?php decorate_with('layout_1col'); ?>
 
 <?php slot('title'); ?>
-  <h1><?php echo __('Rights'); ?> &mdash; <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></h1>
+  <h1><?php echo __('Rights'); ?> - <?php echo htmlspecialchars($accession['identifier'] ?? ''); ?></h1>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>
@@ -189,7 +189,7 @@
             <div class="col-md-3">
               <small class="text-muted"><?php echo __('Period'); ?>:</small><br>
               <?php if (!empty($right->start_date) || !empty($right->end_date)): ?>
-                <?php echo $right->start_date ?? '...'; ?> &mdash; <?php echo $right->end_date ?? '...'; ?>
+                <?php echo $right->start_date ?? '...'; ?> - <?php echo $right->end_date ?? '...'; ?>
               <?php else: ?>
                 <span class="text-muted"><?php echo __('No dates specified'); ?></span>
               <?php endif; ?>
@@ -199,7 +199,7 @@
               <?php if (!empty($right->grant_act)): ?>
                 <?php echo htmlspecialchars(ucfirst($right->grant_act)); ?>
                 <?php if (!empty($right->grant_restriction)): ?>
-                  &mdash; <?php echo htmlspecialchars(ucfirst($right->grant_restriction)); ?>
+                  - <?php echo htmlspecialchars(ucfirst($right->grant_restriction)); ?>
                 <?php endif; ?>
               <?php else: ?>
                 <span class="text-muted">-</span>

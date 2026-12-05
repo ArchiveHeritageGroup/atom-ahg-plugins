@@ -8,7 +8,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  * Extracts catalogue data from the AtoM database for portable export.
  *
  * Queries the information_object hierarchy (MPPT-ordered), access points,
- * events, creators, and repositories — producing catalogue.json and
+ * events, creators, and repositories - producing catalogue.json and
  * taxonomies.json for the client-side viewer.
  */
 class CatalogueExtractor
@@ -161,7 +161,7 @@ class CatalogueExtractor
 
         $rows = $query->get();
 
-        // #1389 disclosure gate — remove records that must not enter an ungated
+        // #1389 disclosure gate - remove records that must not enter an ungated
         // offline package (unpublished / ICIP-TK / ODRL) BEFORE anything is built;
         // over-inclusion into an offline bundle is unrecoverable. Excluded counts
         // are read back by the build task into the export's disclosure_summary.

@@ -116,7 +116,7 @@
               </button>
             </td>
             <td class="text-center validation-result" id="result-<?php echo $obj->object_id; ?>">
-              <span class="text-muted">—</span>
+              <span class="text-muted">-</span>
             </td>
           </tr>
           <?php endforeach; ?>

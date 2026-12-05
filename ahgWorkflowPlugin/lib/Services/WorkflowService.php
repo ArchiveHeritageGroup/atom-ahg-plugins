@@ -1148,8 +1148,8 @@ class WorkflowService
                 ]);
 
                 $comment = $isRevert
-                    ? "Task overdue — reverted to originator after {$task->due_date}"
-                    : "Task overdue — escalated after {$task->due_date}";
+                    ? "Task overdue - reverted to originator after {$task->due_date}"
+                    : "Task overdue - escalated after {$task->due_date}";
 
                 $this->addHistory(
                     $task->id,
@@ -1170,7 +1170,7 @@ class WorkflowService
                     $this->queueNotification(
                         $escalateToUserId,
                         'task_escalated',
-                        "Escalated: {$task->step_name} — {$objectTitle}",
+                        "Escalated: {$task->step_name} - {$objectTitle}",
                         $isRevert
                             ? "The task '{$task->step_name}' for '{$objectTitle}' in workflow '{$task->workflow_name}' was overdue and has been returned to you as the originator."
                             : "The task '{$task->step_name}' for '{$objectTitle}' in workflow '{$task->workflow_name}' was overdue and has been escalated to you for action.",

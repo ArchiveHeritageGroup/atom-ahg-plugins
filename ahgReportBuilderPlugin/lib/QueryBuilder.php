@@ -151,7 +151,7 @@ class QueryBuilder
 
         // SECURITY: restrict visual queries to tables exposed via
         // DataSourceRegistry. Without this, a non-admin (checkAdminAccess admits
-        // contributor) could read ANY table — e.g. `user` password_hash/salt —
+        // contributor) could read ANY table - e.g. `user` password_hash/salt -
         // by supplying an arbitrary table name.
         if (!class_exists('DataSourceRegistry')) {
             $regFile = \sfConfig::get('sf_plugins_dir') . '/ahgReportBuilderPlugin/lib/DataSourceRegistry.php';

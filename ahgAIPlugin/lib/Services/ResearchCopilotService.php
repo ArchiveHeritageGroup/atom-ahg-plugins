@@ -5,7 +5,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 require_once dirname(__FILE__).'/CollectionChatbotService.php';
 
 /**
- * ResearchCopilotService (#149 strand) — persistent research sessions on top of
+ * ResearchCopilotService (#149 strand) - persistent research sessions on top of
  * the collection RAG assistant (#121).
  *
  * Turns the ephemeral, client-side-only chatbot into a researcher's saved,
@@ -150,7 +150,7 @@ class ResearchCopilotService
         if (!$session) {
             return null;
         }
-        $lines = ['# '.$session->title, '', '_Research session — '.$session->updated_at.'_', ''];
+        $lines = ['# '.$session->title, '', '_Research session - '.$session->updated_at.'_', ''];
         foreach ($this->getMessages($sessionId, $userId) as $m) {
             if ($m['role'] === 'user') {
                 $lines[] = '## Q: '.$m['content'];

@@ -8,7 +8,7 @@
     <span class="small" id="heading-label">
       <?php echo __('Dublin Core'); ?>
       <?php if (!$isNew) { ?>
-        — <?php echo esc_specialchars($io['title'] ?: __('Untitled')); ?>
+        - <?php echo esc_specialchars($io['title'] ?: __('Untitled')); ?>
       <?php } ?>
     </span>
   </div>
@@ -117,7 +117,7 @@
               <button type="button" class="btn btn-sm btn-outline-secondary" id="add-event-row"><?php echo __('Add name'); ?></button>
             </div>
 
-            <!-- Date(s) — separate from Names in DC -->
+            <!-- Date(s) - separate from Names in DC -->
             <div class="mb-3">
               <label class="form-label"><?php echo __('Date(s)'); ?></label>
               <table class="table table-sm" id="dates-table">
@@ -607,7 +607,7 @@
     }
   });
 
-  // ── Actor autocomplete (events — inline) ────────────────────────────
+  // ── Actor autocomplete (events - inline) ────────────────────────────
   
 
   document.querySelectorAll('.actor-autocomplete').forEach(initActorAutocomplete);

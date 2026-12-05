@@ -57,7 +57,7 @@ EOD;
         $this->logSection('ai', "Published descriptions for culture '{$culture}': {$total}");
 
         if ($dryRun && !$options['prune-only']) {
-            $this->logSection('ai', 'Dry run — no embedding/upsert performed.');
+            $this->logSection('ai', 'Dry run - no embedding/upsert performed.');
 
             return 0;
         }

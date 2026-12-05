@@ -1,5 +1,5 @@
 /**
- * ZoomPanViewer – Pure JS, plugin-free
+ * ZoomPanViewer - Pure JS, plugin-free
  * Supports:
  *  - Image pan + zoom
  *  - Rotate

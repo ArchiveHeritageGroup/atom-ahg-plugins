@@ -47,7 +47,7 @@
               <p class="text-muted mb-1"><?php echo __('Listing Price: %1% %2%', ['%1%' => esc_entities($listing->currency), '%2%' => number_format((float) $listing->price, 2)]); ?></p>
             <?php endif; ?>
             <p class="h5 text-primary mb-1"><?php echo __('Offer Amount: %1% %2%', ['%1%' => esc_entities($offer->currency), '%2%' => number_format((float) $offer->offer_amount, 2)]); ?></p>
-            <p class="small text-muted mb-0"><?php echo __('From: %1%', ['%1%' => esc_entities($buyerName ?? '-')]); ?> &mdash; <?php echo date('d M Y H:i', strtotime($offer->created_at)); ?></p>
+            <p class="small text-muted mb-0"><?php echo __('From: %1%', ['%1%' => esc_entities($buyerName ?? '-')]); ?> - <?php echo date('d M Y H:i', strtotime($offer->created_at)); ?></p>
           </div>
         </div>
         <?php if ($offer->message): ?>

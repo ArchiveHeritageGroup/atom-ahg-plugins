@@ -55,7 +55,7 @@ class IdempotencyService
      * @param string $requestBody Raw request body
      *
      * @return array One of:
-     *   ['action' => 'pass']                                  no key / non-mutating — proceed normally
+     *   ['action' => 'pass']                                  no key / non-mutating - proceed normally
      *   ['action' => 'error',  'status' => 400, 'message' => ...] key too long
      *   ['action' => 'conflict','status' => 409, 'message' => ...] key reused with different body/route
      *   ['action' => 'replay', 'status' => int, 'body' => string, 'headers' => array]
@@ -118,7 +118,7 @@ class IdempotencyService
             ];
         }
 
-        // No cached entry — remember the key so store() can persist the result.
+        // No cached entry - remember the key so store() can persist the result.
         $this->resolvedKey = $key;
 
         return ['action' => 'pass'];
@@ -165,7 +165,7 @@ class IdempotencyService
             ]);
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Duplicate-key races are fine — first writer wins; ignore.
+            // Duplicate-key races are fine - first writer wins; ignore.
         }
     }
 

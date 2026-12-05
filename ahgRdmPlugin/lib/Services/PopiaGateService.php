@@ -11,10 +11,10 @@ namespace AhgRdm\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Human gate for the POPIA scan — reverse port of Heratio ahg-rdm
+ * Human gate for the POPIA scan - reverse port of Heratio ahg-rdm
  * PopiaGateService (heratio#1340). The scan only suggests; a reviewer
  * confirms/overrides every finding and applies a disposition. A dataset with
- * unresolved (or confirmed) PERSONAL/SPECIAL findings CANNOT be released open —
+ * unresolved (or confirmed) PERSONAL/SPECIAL findings CANNOT be released open -
  * this service enforces that gate and logs every decision (durable on-row
  * provenance, plus a best-effort cross-cutting trail).
  */
@@ -79,7 +79,7 @@ class PopiaGateService
             'updated_at'     => date('Y-m-d H:i:s'),
         ]);
 
-        // Phase 4 (#171) side-effects — ODRL access/embargo on the dataset's IOs
+        // Phase 4 (#171) side-effects - ODRL access/embargo on the dataset's IOs
         // and a DataCite DOI on open release. Guarded: no-op until
         // DatasetReleaseService lands, so the gate works on its own now.
         $effects = $this->applyReleaseEffects($datasetId, $disposition, $userId, $embargoUntil);
@@ -134,7 +134,7 @@ class PopiaGateService
             }
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // non-fatal — disposition + gate already persisted
+            // non-fatal - disposition + gate already persisted
         }
 
         return [];

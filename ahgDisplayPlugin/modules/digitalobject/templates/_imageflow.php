@@ -114,7 +114,7 @@ function _getFileIcon($path, $extIconMap, $imageExts)
 {
     $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
     if (in_array($ext, $imageExts)) {
-        return null; // displayable image — use <img>
+        return null; // displayable image - use <img>
     }
 
     return isset($extIconMap[$ext]) ? $extIconMap[$ext] : 'fas fa-file';

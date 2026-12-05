@@ -30,7 +30,7 @@
                     <dt class="col-sm-4"><?php echo __('Researcher') ?></dt>
                     <dd class="col-sm-8"><?php echo htmlspecialchars(trim(($materialRequest->first_name ?? '') . ' ' . ($materialRequest->last_name ?? ''))) ?></dd>
                     <dt class="col-sm-4"><?php echo __('Current Location') ?></dt>
-                    <dd class="col-sm-8"><?php echo htmlspecialchars($materialRequest->location_current ?? '—') ?></dd>
+                    <dd class="col-sm-8"><?php echo htmlspecialchars($materialRequest->location_current ?? '-') ?></dd>
                     <dt class="col-sm-4"><?php echo __('Status') ?></dt>
                     <dd class="col-sm-8">
                         <span class="badge bg-<?php echo match($materialRequest->status) { 'returned' => 'success', 'in_use' => 'primary', default => 'info' } ?>" role="status">

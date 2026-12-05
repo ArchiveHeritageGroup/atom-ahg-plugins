@@ -2,7 +2,7 @@
 
 class ahgRegistryPluginConfiguration extends sfPluginConfiguration
 {
-    public static $summary = 'GLAM Community Hub & Registry — directory of institutions, vendors, software, user groups, discussions, blog, and sync API.';
+    public static $summary = 'GLAM Community Hub & Registry - directory of institutions, vendors, software, user groups, discussions, blog, and sync API.';
     public static $version = '1.0.0';
 
     public function initialize()
@@ -202,7 +202,7 @@ class ahgRegistryPluginConfiguration extends sfPluginConfiguration
         $loader->any('registry_map', '/registry/map', 'map');
 
         // ============================================================
-        // Public: Detail views (catch-all slug — must be FIRST = checked LAST)
+        // Public: Detail views (catch-all slug - must be FIRST = checked LAST)
         // ============================================================
         $loader->any('registry_institution_view', '/registry/institutions/:slug', 'institutionView', ['slug' => '[a-z0-9-]+']);
         $loader->any('registry_vendor_view', '/registry/vendors/:slug', 'vendorView', ['slug' => '[a-z0-9-]+']);

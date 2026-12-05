@@ -68,7 +68,7 @@ A full physical chain-of-custody system that records every handoff of archival m
 | Feature | Description |
 |---------|-------------|
 | Equipment inventory | Track equipment per reading room with type, brand, model, serial number, and condition |
-| Equipment types | Managed via Dropdown Manager — admin-configurable (Microfilm Reader, Scanner, Computer, etc.) |
+| Equipment types | Managed via Dropdown Manager - admin-configurable (Microfilm Reader, Scanner, Computer, etc.) |
 | Equipment booking | Researchers book equipment alongside reading room sessions |
 | Maintenance logging | Log maintenance actions with condition before/after, performer, and next maintenance date |
 | Maintenance history | Full audit trail of all maintenance per equipment item with AJAX-loaded history viewer |
@@ -93,7 +93,7 @@ End-to-end lifecycle management for material and reproduction requests:
 | Feature | Description |
 |---------|-------------|
 | Online submission | Researchers submit reproduction requests with purpose, format, quality, and delivery preferences |
-| Inline first item | Add the first archive item (with TomSelect autocomplete) directly on the creation form — type, format, specifications |
+| Inline first item | Add the first archive item (with TomSelect autocomplete) directly on the creation form - type, format, specifications |
 | ODRL enforcement | Reproduction requests are checked against ODRL policies before creation |
 | Item-level detail | Add specific items with page/section requirements and per-item notes |
 | Pricing engine | Costs calculated based on item count, format, quality, and urgency |
@@ -169,11 +169,11 @@ End-to-end lifecycle management for material and reproduction requests:
 |---------|-------------|
 | Policy management | Create, edit, and delete ODRL policies via a full-featured admin UI |
 | Target types | Policies can target archival descriptions, collections, projects, snapshots, annotations, and assertions |
-| Target autocomplete | TomSelect-powered search for all target types — shows names, not IDs |
+| Target autocomplete | TomSelect-powered search for all target types - shows names, not IDs |
 | Policy types | Permission, Prohibition, and Obligation with constraint support |
 | Constraints | Researcher whitelist (multi-select), date windows (from/to), and usage limits (max uses) |
 | Enforcement layer | Policies enforced at 6 access points: view project, view collection, view snapshot, share project, reproducibility pack, reproduction requests |
-| Default-allow | Resources with no policies are accessible by default — only explicit prohibitions block access |
+| Default-allow | Resources with no policies are accessible by default - only explicit prohibitions block access |
 | Audit logging | Every access evaluation is logged to `research_access_decision` with rationale |
 
 ### 14. API Keys and Research API
@@ -181,7 +181,7 @@ End-to-end lifecycle management for material and reproduction requests:
 | Feature | Description |
 |---------|-------------|
 | API key management | Generate, list, and revoke API keys from the researcher profile |
-| Scope-based permissions | Keys support Read, Write, and Search scopes — enforced by the API middleware |
+| Scope-based permissions | Keys support Read, Write, and Search scopes - enforced by the API middleware |
 | Unified key system | Research API keys are stored in the central `ahg_api_key` table with full scope enforcement |
 | REST endpoints | Profile, projects, collections, bookings, bibliographies, annotations, statistics, citations |
 | Rate limiting | Per-key rate limits with usage tracking |
@@ -200,14 +200,14 @@ End-to-end lifecycle management for material and reproduction requests:
 
 ---
 
-## What's New in 3.3.0 — Research Enhancements (May 2026)
+## What's New in 3.3.0 - Research Enhancements (May 2026)
 
 This release adds thirteen new researcher-facing features under a single bundled
 update. They were ported from the Laravel Heratio reference implementation
 (`docs/research-enhancements-roadmap.md`) into the Symfony 1.4 AtoM
 fork to give cross-instance researchers the same workflow on both platforms.
 
-### Studio — grounded AI artefact generator
+### Studio - grounded AI artefact generator
 
 Every research project now has a **Studio** tab. Researchers drop in items
 from their evidence sets, pick an output type, and the platform generates an
@@ -216,9 +216,9 @@ Eight output types are supported:
 
 | Type | Output |
 |---|---|
-| Briefing | 400–700 word markdown brief with overview, key facts, people, themes, open questions |
-| Study guide | 600–1 000 word guide for graduate students with reading guide and discussion questions |
-| FAQ | 6–10 Q&A pairs, each citing the supporting source |
+| Briefing | 400-700 word markdown brief with overview, key facts, people, themes, open questions |
+| Study guide | 600-1 000 word guide for graduate students with reading guide and discussion questions |
+| FAQ | 6-10 Q&A pairs, each citing the supporting source |
 | Timeline | Chronological event list with year-precision dates and source citations |
 | Diagram | Mermaid graph showing entity relationships, plus a citation legend |
 | Video script | Two-voice (Host/Expert) script for short documentary segments |
@@ -226,7 +226,7 @@ Eight output types are supported:
 | Audio | Two-voice podcast script; posted to a configurable TTS endpoint for `.mp3` rendering |
 
 All AI calls flow through the existing AHG AI gateway via the `ahgAIPlugin`
-`LlmService` — no new provider keys, no new infrastructure. Generation status,
+`LlmService` - no new provider keys, no new infrastructure. Generation status,
 token usage, model name, and elapsed time are tracked on each artefact.
 
 ### Citation hover popovers
@@ -250,7 +250,7 @@ Items can be pinned to the top, reordered, and removed. A one-click
 **Promote to project** action turns a notebook into a public research
 project: it creates the `research_project` row, the owner-collaborator
 record, a new collection seeded with the pinned sources, and marks the
-notebook as promoted (idempotent — re-promotion returns the original
+notebook as promoted (idempotent - re-promotion returns the original
 project id).
 
 ### Cross-fonds reasoning queries
@@ -261,7 +261,7 @@ merged and reranked by score; a single ranked list is returned. Optional
 thesaurus expansion via `SemanticSearchService::expandQuery()` widens
 queries when enabled.
 
-Per-fonds K is 10; final K is 30 — both configurable. Query history is
+Per-fonds K is 10; final K is 30 - both configurable. Query history is
 persisted to `research_cross_fonds_query` for analytics and audit.
 
 ### Research analytics dashboard
@@ -271,7 +271,7 @@ already-logged `research_activity_log` and `research_citation_log` tables
 into:
 
 - **Eight KPI tiles**: total events, researchers, objects, views, searches, citations, downloads, annotations
-- **Daily volume bar chart** (inline divs — no Chart.js dependency)
+- **Daily volume bar chart** (inline divs - no Chart.js dependency)
 - **Top researchers**, **popular descriptions**, **popular collections**
 - **Top search terms**, **citations by style/format**
 - **Day-of-week distribution**
@@ -284,14 +284,14 @@ New activity types added: `ai_studio`, `search_cross_fonds`,
 
 Project-scoped live collaboration without a WebSocket broker:
 
-- **Presence indicators** — each active collaborator gets a distinct colour
+- **Presence indicators** - each active collaborator gets a distinct colour
   and appears in the "Online now" list. Stale entries (90 s without a
   heartbeat) are dropped automatically.
 - **Threaded project comments** with **resolve** workflow. Reuses the
   existing `research_comment` polymorphic table (`entity_type='project'`).
 - **3 s polling cadence** with a comment-id cursor; both presence and new
   comments come back in a single round-trip.
-- **Shared IIIF annotations** — `research_annotation` already has `project_id`
+- **Shared IIIF annotations** - `research_annotation` already has `project_id`
   + `visibility` (`private` / `shared` / `public`), so collaborators on the
   same project see each other's shared annotations on the same canvas.
 
@@ -321,9 +321,9 @@ Each download is a real file with the correct MIME type
 
 The existing ORCID OAuth flow now supports two new operations:
 
-- **Pull works** — fetch the researcher's complete works list from ORCID
+- **Pull works** - fetch the researcher's complete works list from ORCID
   with put-codes, titles, years, journals, DOIs, types.
-- **Push work** — create a new ORCID Work record from a local citation,
+- **Push work** - create a new ORCID Work record from a local citation,
   returning the new put-code.
 
 Access tokens are persisted to `research_orcid_link` with AES-256-CBC
@@ -334,8 +334,8 @@ status page mirrors the Laravel side.
 
 A phone-first researcher home at `/research/mobile` with:
 
-- **Reading list** — most-recent 50 collection items
-- **4-button grid** — Search, Notebooks, Bibliographies, Journal
+- **Reading list** - most-recent 50 collection items
+- **4-button grid** - Search, Notebooks, Bibliographies, Journal
 - **Quick journal entry** form that works offline
 - **Online / offline badge** that reacts to `navigator.onLine`
 
@@ -387,7 +387,7 @@ annotations, so no new comment or annotation tables were added.
 - **TTS endpoint** is operator-configurable via `app_ahg_tts_endpoint`
   in `apps/qubit/config/app.yml`. When unset, audio artefacts fall
   back to script-only with the transcript persisted for manual TTS
-  hand-off — never a 500.
+  hand-off - never a 500.
 - **ORCID** is operator-configurable via `app_orcid_client_id` /
   `app_orcid_client_secret` / `app_orcid_redirect_uri`. When unset,
   the ORCID page shows a clean "not configured" alert listing the
@@ -471,5 +471,5 @@ For detailed setup instructions, see the full Training Manual (included).
 
 ---
 
-*The Archive and Heritage Group (Pty) Ltd — Preserving Heritage Through Technology*
+*The Archive and Heritage Group (Pty) Ltd - Preserving Heritage Through Technology*
 *https://theahg.co.za*

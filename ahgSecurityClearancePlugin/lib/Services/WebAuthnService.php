@@ -24,7 +24,7 @@ use Webauthn\PublicKeyCredentialSource;
 use Webauthn\PublicKeyCredentialUserEntity;
 
 /**
- * WebAuthnService — FIDO2 / WebAuthn / passkey MFA backend (#126 / #721).
+ * WebAuthnService - FIDO2 / WebAuthn / passkey MFA backend (#126 / #721).
  *
  * PSIS-parity port of the Heratio AhgSecurityClearance\Services\WebAuthnService.
  * Wraps web-auth/webauthn-lib ^5.3 (installed in atom-framework/vendor) against
@@ -102,7 +102,7 @@ class WebAuthnService
         );
 
         // web-auth/webauthn-lib 5.x: create() takes (authenticatorAttachment,
-        // userVerification, residentKey) — no $attachment / $requireResidentKey.
+        // userVerification, residentKey) - no $attachment / $requireResidentKey.
         $authenticatorSelection = AuthenticatorSelectionCriteria::create(
             userVerification: AuthenticatorSelectionCriteria::USER_VERIFICATION_REQUIREMENT_PREFERRED,
             residentKey: AuthenticatorSelectionCriteria::RESIDENT_KEY_REQUIREMENT_PREFERRED,

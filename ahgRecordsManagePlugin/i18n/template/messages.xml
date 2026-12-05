@@ -92,7 +92,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="23">
-        <source>No classification nodes yet — add one →</source>
+        <source>No classification nodes yet - add one →</source>
         <target></target>
       </trans-unit>
       <trans-unit id="24">
@@ -152,7 +152,7 @@
         <target></target>
       </trans-unit>
       <trans-unit id="38">
-        <source>— file-plan node —</source>
+        <source>- file-plan node -</source>
         <target></target>
       </trans-unit>
     </body>

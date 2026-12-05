@@ -354,7 +354,7 @@ class LlmService
      *
      * Transparently reads BOTH the new AEAD format and the legacy AES-256-CBC
      * format (keys re-encrypt to AEAD whenever they are next saved). AEAD
-     * authentication means a legacy blob can never be silently mis-decrypted —
+     * authentication means a legacy blob can never be silently mis-decrypted -
      * decrypt() throws and we fall back to the legacy reader.
      *
      * @param string $encrypted

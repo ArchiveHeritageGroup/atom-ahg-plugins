@@ -105,7 +105,7 @@ EOF;
             }
             $this->logSection('report', sprintf('Overdue (>7 days): %d', $stats['overdue']));
         } catch (\Exception $e) {
-            $this->logSection('report', 'V2 tables not installed — showing base data only', null, 'COMMENT');
+            $this->logSection('report', 'V2 tables not installed - showing base data only', null, 'COMMENT');
         }
 
         // Recent accessions

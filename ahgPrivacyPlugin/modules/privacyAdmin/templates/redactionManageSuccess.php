@@ -77,7 +77,7 @@ $visualRegions = $sf_data->getRaw('visualRegions');
                         <div class="col-md-4">
                             <label class="form-label small"><?php echo __('Partial pattern'); ?></label>
                             <select name="redaction_pattern" class="form-select form-select-sm">
-                                <option value=""><?php echo __('— none —'); ?></option>
+                                <option value=""><?php echo __('- none -'); ?></option>
                                 <option value="email_partial">email_partial</option>
                                 <option value="phone_partial">phone_partial</option>
                                 <option value="id_last4">id_last4</option>

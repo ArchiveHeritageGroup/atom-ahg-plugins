@@ -5,7 +5,7 @@ namespace AhgVersionControl\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * VersionWriter — concurrency-safe persistence of a version snapshot.
+ * VersionWriter - concurrency-safe persistence of a version snapshot.
  *
  * Allocates the next version_number per entity inside a row-locked transaction
  * (SELECT MAX(...) FOR UPDATE), inserts the new row, returns the version_number.
@@ -99,7 +99,7 @@ class VersionWriter
                         'restored_from_version' => $restoredFromVersion,
                     ]);
 
-                    // Phase I — audit dual-write. Audited inside the same
+                    // Phase I - audit dual-write. Audited inside the same
                     // transaction so audit + version commit atomically; if
                     // ahg_audit_log isn't present (plugin not installed), the
                     // try/catch keeps the version write succeeding.
@@ -126,11 +126,11 @@ class VersionWriter
     }
 
     /**
-     * Audit dual-write — write a row to ahg_audit_log mirroring the version event.
+     * Audit dual-write - write a row to ahg_audit_log mirroring the version event.
      *
      * Action vocabulary:
-     *   version_created  — a normal save produced a new version
-     *   version_restored — RestoreService produced this version (is_restore=1)
+     *   version_created  - a normal save produced a new version
+     *   version_restored - RestoreService produced this version (is_restore=1)
      *
      * entity_type uses the version table name ('information_object_version' or
      * 'actor_version') so the audit feed can filter on version events without
@@ -201,14 +201,14 @@ class VersionWriter
                 'created_at'     => date('Y-m-d H:i:s'),
             ]);
         } catch (\Throwable $e) {
-            // ahg_audit_log table not present or schema mismatch — never block
+            // ahg_audit_log table not present or schema mismatch - never block
             // the version write on the audit dual-write.
             error_log('ahgVersionControlPlugin: audit dual-write failed: ' . $e->getMessage());
         }
     }
 
     /**
-     * UUID v4 (random) — used for ahg_audit_log.uuid. The audit-trail plugin
+     * UUID v4 (random) - used for ahg_audit_log.uuid. The audit-trail plugin
      * already requires a per-row UUID; this matches its generation pattern.
      */
     private function generateUuid(): string

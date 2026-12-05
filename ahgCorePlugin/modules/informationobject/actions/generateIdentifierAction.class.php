@@ -22,21 +22,21 @@
  * edit/create form.
  *
  * Previously this returned QubitInformationObject::generateIdentifierFromMask()
- * unconditionally — the legacy global mask — so per-sector schemes never
+ * unconditionally - the legacy global mask - so per-sector schemes never
  * applied and disabling numbering for a sector had no effect.
  *
  * It now mirrors the identifierGenerator form component's engine order so the
  * button returns the SAME identifier that auto-fills the form and that gets
  * saved:
  *   1. SectorIdentifierService masks (settings: sector_<code>_identifier_mask*)
- *      — the engine the form preview and the create() flow actually use;
- *   2. NumberingService schemes (numbering_scheme table) — honouring the
+ *      - the engine the form preview and the create() flow actually use;
+ *   2. NumberingService schemes (numbering_scheme table) - honouring the
  *      per-sector auto-generate toggle (disabled → blank, no stale number);
- *   3. the legacy global mask — only when nothing else is configured.
+ *   3. the legacy global mask - only when nothing else is configured.
  *
  * NOTE on namespace: the service file declares namespace AtomExtensions\Services.
  * Both AtomFramework\ and AtomExtensions\ PSR-4 map to src/, but the *class*
- * only exists under AtomExtensions — referencing \AtomFramework\Services\* throws
+ * only exists under AtomExtensions - referencing \AtomFramework\Services\* throws
  * (class-not-found / re-include), so we MUST use \AtomExtensions\Services\*.
  *
  * The button's JS posts no context, so the sector is resolved server-side: an

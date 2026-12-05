@@ -3,7 +3,7 @@
 namespace AhgVersionControl\Services;
 
 /**
- * DiffComputer — produces a structured diff between two version snapshots
+ * DiffComputer - produces a structured diff between two version snapshots
  * for rendering in the version-history UI (Phase G).
  *
  * Output shape (all sections are present; empty arrays when no changes):
@@ -24,7 +24,7 @@ namespace AhgVersionControl\Services;
  *
  * For text fields longer than LONG_TEXT_THRESHOLD characters the entry gains a
  * `long_text_diff` key containing an inline HTML diff with <ins>/<del> spans.
- * Output is sanitised — only text content plus the two whitelisted tags.
+ * Output is sanitised - only text content plus the two whitelisted tags.
  *
  * Noise filter: dropping lft / rgt / oai_local_identifier from scalar_changes
  * because those drift on every tree operation and would otherwise dominate the
@@ -238,7 +238,7 @@ class DiffComputer
      * <del>removed words</del> on a backing of plain escaped text.
      *
      * Algorithm: standard LCS table over the tokenised word lists, then a
-     * reverse walk producing the inline output. O(n*m) memory and time —
+     * reverse walk producing the inline output. O(n*m) memory and time -
      * fine for typical AtoM field sizes; long fields (>5 KB) are chunked.
      */
     private function inlineWordDiff(string $old, string $new): string

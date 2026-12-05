@@ -1,5 +1,5 @@
 -- ============================================================
--- ahgResearcherPlugin — Database Schema
+-- ahgResearcherPlugin - Database Schema
 -- Researcher Collection Upload & Approval Workflow
 -- ============================================================
 

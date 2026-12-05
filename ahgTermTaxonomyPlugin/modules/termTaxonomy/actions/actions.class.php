@@ -239,7 +239,7 @@ class termTaxonomyActions extends AhgController
     }
 
     // -----------------------------------------------------------------------
-    // Taxonomy browse: /taxonomy/:id (NEW — replaces base AtoM indexAction)
+    // Taxonomy browse: /taxonomy/:id (NEW - replaces base AtoM indexAction)
     // -----------------------------------------------------------------------
 
     public function executeTaxonomyIndex($request)

@@ -51,7 +51,7 @@ class spectrumOverdueTask extends sfBaseTask
             foreach ($overdue as $row) {
                 $this->log(sprintf('  task=%d object=%d procedure=%s created=%s', $row->task_id, $row->object_id, $row->spectrum_procedure, $row->created_at));
             }
-            $this->log('DRY RUN — no notifications written.');
+            $this->log('DRY RUN - no notifications written.');
             return 0;
         }
 

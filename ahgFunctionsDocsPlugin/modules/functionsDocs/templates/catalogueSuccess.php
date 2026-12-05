@@ -1,5 +1,5 @@
 <?php
-/* #148 — Routes / CLI tasks / services catalogue. */
+/* #148 - Routes / CLI tasks / services catalogue. */
 $n = sfConfig::get('csp_nonce', '');
 $nonceAttr = $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
 ?>

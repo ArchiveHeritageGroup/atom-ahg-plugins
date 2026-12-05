@@ -246,7 +246,7 @@
     <?php if ($context_row && $context_row->character_offset_start !== null):
       // ambiguity isn't a direct column but the co-occurring-list can give a hint;
       // we surface the occurrence count by re-running a cheap stripos check below
-      // only when needed — for now expose the surrounding-text length as a proxy.
+      // only when needed - for now expose the surrounding-text length as a proxy.
     endif; ?>
   </div>
 
@@ -394,7 +394,7 @@
 <?php include_partial('authorityResolution/contextModal', ['mention' => $mention]); ?>
 
 <?php if ($sourceDoc): ?>
-<!-- Full source-document text modal — "view full document" from the context window -->
+<!-- Full source-document text modal - "view full document" from the context window -->
 <div class="modal fade" id="ar-full-text-modal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">

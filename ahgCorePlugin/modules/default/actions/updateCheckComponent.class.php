@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Update check stub — Heratio does not use AtoM's update check.
+ * Update check stub - Heratio does not use AtoM's update check.
  * Returns NONE to render nothing.
  */
 class DefaultUpdateCheckComponent extends sfComponent

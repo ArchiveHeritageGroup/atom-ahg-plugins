@@ -271,7 +271,7 @@ class exhibitionSpaceActions extends AhgController
     // ════════════════════════════════════════════════════════════════════════
     //  Digital-twin builder AJAX (heratio#1138+ contract). All POST a JSON body
     //  and return HTTP 200 JSON {"ok":true,...} or {"ok":false,"error":...}.
-    //  NB: never setStatusCode(4xx/5xx) — AtoM would replace the body with its
+    //  NB: never setStatusCode(4xx/5xx) - AtoM would replace the body with its
     //  themed error page. Errors are HTTP 200 with ok:false.
     // ════════════════════════════════════════════════════════════════════════
 
@@ -578,10 +578,10 @@ class exhibitionSpaceActions extends AhgController
     // ════════════════════════════════════════════════════════════════════════
     //  Building-plan editor (#1143). PAGE + AJAX actions. All AJAX POST a JSON
     //  body and return HTTP 200 JSON {ok:true,...}/{ok:false,error}. Never
-    //  setStatusCode(4xx/5xx) — AtoM would replace the body with its error page.
+    //  setStatusCode(4xx/5xx) - AtoM would replace the body with its error page.
     // ════════════════════════════════════════════════════════════════════════
 
-    /** PAGE: building-plan editor. Mirrors Heratio plan() — passes $space + $plan. */
+    /** PAGE: building-plan editor. Mirrors Heratio plan() - passes $space + $plan. */
     public function executePlan($request)
     {
         $this->requireAuth();
@@ -879,7 +879,7 @@ class exhibitionSpaceActions extends AhgController
     //  the sensor token + ingest write actions require auth.
     // ════════════════════════════════════════════════════════════════════════
 
-    /** PAGE (public): analytics dashboard — historical reading trends per room (heratio#1148). */
+    /** PAGE (public): analytics dashboard - historical reading trends per room (heratio#1148). */
     public function executeAnalytics($request)
     {
         $space = $this->getService()->getBySlug($request->getParameter('slug'));
@@ -898,7 +898,7 @@ class exhibitionSpaceActions extends AhgController
             : null;
     }
 
-    /** PAGE (public): conservation forecast — projected light dose, risk, visitors (heratio#1147). */
+    /** PAGE (public): conservation forecast - projected light dose, risk, visitors (heratio#1147). */
     public function executeForecast($request)
     {
         $space = $this->getService()->getBySlug($request->getParameter('slug'));
@@ -912,7 +912,7 @@ class exhibitionSpaceActions extends AhgController
     }
 
     /**
-     * POST (auth): live data link (heratio#1146) — ingest sensor/occupancy readings for a space.
+     * POST (auth): live data link (heratio#1146) - ingest sensor/occupancy readings for a space.
      * Accepts a single {metric,value,recorded_at?} or {readings:[...]} batch.
      */
     public function executeRecordReadings($request)

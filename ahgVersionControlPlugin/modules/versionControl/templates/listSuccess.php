@@ -89,9 +89,9 @@
                 <?php endif ?>
             </td>
             <td><?php echo esc_entities($v->created_at) ?></td>
-            <td><?php echo esc_entities($v->created_by_username ?? '—') ?></td>
+            <td><?php echo esc_entities($v->created_by_username ?? '-') ?></td>
             <td>
-                <?php echo esc_entities($v->change_summary ?: '—') ?>
+                <?php echo esc_entities($v->change_summary ?: '-') ?>
                 <?php if ((int) $v->is_restore === 1 && $v->restored_from_version): ?>
                     <div class="restored-from">↩ <?php echo sprintf(__('Restored from v%d'), (int) $v->restored_from_version) ?></div>
                 <?php endif ?>
@@ -103,7 +103,7 @@
                     <span class="badge badge-changes"><?php echo sprintf(__('%d field(s)'), $changedCount) ?></span>
                     <div><code class="fields"><?php echo esc_entities(implode(', ', array_slice((array) $changed, 0, 3))) ?><?php echo $changedCount > 3 ? '…' : '' ?></code></div>
                 <?php else: ?>
-                    <span class="text-muted">—</span>
+                    <span class="text-muted">-</span>
                 <?php endif ?>
             </td>
             <td><a class="btn btn-sm btn-outline-secondary" href="<?php echo $detailUrl ?>"><?php echo __('View') ?></a></td>

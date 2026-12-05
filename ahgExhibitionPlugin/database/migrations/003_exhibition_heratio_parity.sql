@@ -1,4 +1,4 @@
--- Exhibition Space — Heratio digital-twin parity columns (port 2026-06-10).
+-- Exhibition Space - Heratio digital-twin parity columns (port 2026-06-10).
 -- Idempotent: each ADD COLUMN guarded via INFORMATION_SCHEMA (MySQL has no
 -- ADD COLUMN IF NOT EXISTS). Safe to re-run. Mirrors 002 pattern.
 

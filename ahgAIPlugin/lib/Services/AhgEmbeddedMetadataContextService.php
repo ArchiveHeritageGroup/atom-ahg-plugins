@@ -6,14 +6,14 @@ declare(strict_types=1);
  * AhgEmbeddedMetadataContextService
  *
  * Surfaces embedded EXIF/IPTC metadata (already extracted into
- * dam_iptc_metadata / digital_object_metadata) as AI context hints — capture
- * date, place, creator, subjects — so NER/HTR/LLM services can be primed and
+ * dam_iptc_metadata / digital_object_metadata) as AI context hints - capture
+ * date, place, creator, subjects - so NER/HTR/LLM services can be primed and
  * stop hallucinating dates/places. Heratio #750 parity.
  *
  * Privacy gate: GPS coordinates are dropped from the place hint while a
  * gps_coordinate finding is pending in ahg_pii_finding_embedded (#751). When
  * the privacy gate is unavailable the service degrades to text-only place
- * hints (city/country), never raw coordinates — fail-safe for GPS.
+ * hints (city/country), never raw coordinates - fail-safe for GPS.
  *
  * @package    ahgAIPlugin
  * @subpackage Services
@@ -102,7 +102,7 @@ class AhgEmbeddedMetadataContextService
         }
 
         // Place hint: prefer textual city/country; append GPS coords ONLY when
-        // not gated. GPS is fail-safe — suppressed whenever the gate is unsure.
+        // not gated. GPS is fail-safe - suppressed whenever the gate is unsure.
         $place = $placeParts ? implode(', ', array_unique($placeParts)) : null;
         if (($gpsLat || $gpsLng) && !$this->gpsGated($ioId)) {
             $coord = trim((string) $gpsLat . ',' . (string) $gpsLng, ',');

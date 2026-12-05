@@ -1,6 +1,6 @@
 <?php
 /**
- * Auth 2.0 — Access Token iframe response
+ * Auth 2.0 - Access Token iframe response
  * Sends token data to parent window via postMessage.
  *
  * @var string $tokenData JSON-encoded token data

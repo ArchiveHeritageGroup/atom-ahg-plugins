@@ -50,7 +50,7 @@ class marketplaceSellerListingImagesAction extends AhgController
         $settingsRepo = new SettingsRepository();
         $this->maxImages = (int) $settingsRepo->get('max_listing_images', $settingsRepo->get('max_images_per_listing', 10));
 
-        // #185: the posted image_id must belong to THIS listing — otherwise a
+        // #185: the posted image_id must belong to THIS listing - otherwise a
         // seller could set-primary/delete another seller's image by id (IDOR).
         $ownImageIds = array_map(
             static fn ($img) => (int) $img->id,

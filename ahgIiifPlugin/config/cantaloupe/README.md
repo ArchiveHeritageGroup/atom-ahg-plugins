@@ -7,7 +7,7 @@ Cantaloupe installation directory and point `delegate_script.pathname` at it.
 
 The image server reads files straight off disk. It does not know about AtoM's ACL,
 so without this delegate every master under `uploads/r/` is downloadable through
-the IIIF endpoint by anyone who can form the path — and those paths appear in every
+the IIIF endpoint by anyone who can form the path - and those paths appear in every
 manifest. The `/uploads/r/` nginx rules do not help: this is a different route to
 the same bytes.
 

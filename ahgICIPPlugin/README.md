@@ -1,6 +1,6 @@
 # Indigenous Cultural IP
 
-Indigenous Cultural and Intellectual Property management — community registration, TK Labels, cultural notices, consent tracking, consultations, and access restrictions
+Indigenous Cultural and Intellectual Property management - community registration, TK Labels, cultural notices, consent tracking, consultations, and access restrictions
 
 | | |
 |---|---|

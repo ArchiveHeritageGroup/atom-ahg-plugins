@@ -1,4 +1,4 @@
-<h1 class="h3 mb-4"><i class="fas fa-box-open me-2"></i><?php echo __('Collections Procedures — Installation Status'); ?></h1>
+<h1 class="h3 mb-4"><i class="fas fa-box-open me-2"></i><?php echo __('Collections Procedures - Installation Status'); ?></h1>
 
 <?php if (!empty($installed)): ?>
   <div class="alert alert-success">

@@ -16,7 +16,7 @@ class ioManageActions extends AhgController
         $this->form = new sfForm();
         $this->form->getValidatorSchema()->setOption('allow_extra_fields', true);
 
-        // ACL — require editor/admin
+        // ACL - require editor/admin
         $user = $this->getUser();
         if (!$user->isAuthenticated()
             || !($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID))
@@ -32,7 +32,7 @@ class ioManageActions extends AhgController
         // and is reached by forward, never directly - dispatching again here
         // would forward to itself for ISAD and loop.
 
-        // ISAD(G) — load dropdowns and continue to editSuccess.php
+        // ISAD(G) - load dropdowns and continue to editSuccess.php
         \IoFormHelper::loadDropdowns($this, $culture);
 
         // Handle POST
@@ -90,7 +90,7 @@ class ioManageActions extends AhgController
     // ─── Treeview JSON API ────────────────────────────────────────────
 
     /**
-     * Treeview data — returns JSON for sidebar treeview.
+     * Treeview data - returns JSON for sidebar treeview.
      *
      * Params: id (node ID), show (item|prevSiblings|nextSiblings), limit
      */
@@ -146,7 +146,7 @@ class ioManageActions extends AhgController
     }
 
     /**
-     * Full-width treeview — returns paginated flat list of all descendants.
+     * Full-width treeview - returns paginated flat list of all descendants.
      */
     public function executeTreeviewFull($request)
     {
@@ -170,7 +170,7 @@ class ioManageActions extends AhgController
     }
 
     /**
-     * Treeview sort — drag-drop move node after another.
+     * Treeview sort - drag-drop move node after another.
      *
      * POST params: id (node to move), target (node to move after)
      */
@@ -250,7 +250,7 @@ class ioManageActions extends AhgController
     // ─── AJAX proxy endpoints ─────────────────────────────────────────
 
     /**
-     * Actor autocomplete — returns JSON [{id, name}].
+     * Actor autocomplete - returns JSON [{id, name}].
      */
     public function executeActorAutocomplete($request)
     {
@@ -285,7 +285,7 @@ class ioManageActions extends AhgController
     }
 
     /**
-     * Repository autocomplete — returns JSON [{id, name}].
+     * Repository autocomplete - returns JSON [{id, name}].
      */
     public function executeRepositoryAutocomplete($request)
     {
@@ -319,7 +319,7 @@ class ioManageActions extends AhgController
     }
 
     /**
-     * Term autocomplete — returns JSON [{id, name}].
+     * Term autocomplete - returns JSON [{id, name}].
      * Requires ?taxonomy=ID&query=text
      */
     public function executeTermAutocomplete($request)
@@ -517,12 +517,12 @@ class ioManageActions extends AhgController
         }
 
         if (!$repoCode) {
-            // Repository is optional — fall back to a placeholder code rather than
+            // Repository is optional - fall back to a placeholder code rather than
             // forcing the user to select a repository before generating.
             $repoCode = 'REPO';
         }
 
-        // 2. Resolve FONDS — walk up parent chain to find fonds-level ancestor
+        // 2. Resolve FONDS - walk up parent chain to find fonds-level ancestor
         $fondsCode = '';
         $effectiveParent = $parentId ?: $rootId;
 
@@ -550,7 +550,7 @@ class ioManageActions extends AhgController
             }
         }
 
-        // 3. Sequence — count existing children of target parent + 1
+        // 3. Sequence - count existing children of target parent + 1
         $childCount = $DB::table('information_object')
             ->where('parent_id', $effectiveParent)
             ->count();
@@ -560,7 +560,7 @@ class ioManageActions extends AhgController
         if ($fondsCode) {
             $identifier = $repoCode . '/' . $fondsCode . '/' . $seq;
         } else {
-            // Creating at fonds level (parent is root) — no fonds component
+            // Creating at fonds level (parent is root) - no fonds component
             $identifier = $repoCode . '/' . $seq;
         }
 
@@ -583,7 +583,7 @@ class ioManageActions extends AhgController
 
         $culture = $this->culture();
 
-        // ACL — require editor/admin
+        // ACL - require editor/admin
         $user = $this->getUser();
         if (!$user->isAuthenticated()
             || !($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID))

@@ -30,7 +30,7 @@ class workflowSeedSpectrumTask extends sfBaseTask
 
         $this->namespace = 'workflow';
         $this->name = 'seed-spectrum';
-        $this->briefDescription = 'Install the Spectrum 5.1 procedure starter pack — 21 workflows with paraphrased canonical steps.';
+        $this->briefDescription = 'Install the Spectrum 5.1 procedure starter pack - 21 workflows with paraphrased canonical steps.';
         $this->detailedDescription = $this->briefDescription;
     }
 
@@ -55,10 +55,10 @@ class workflowSeedSpectrumTask extends sfBaseTask
         $onlyCodes = array_filter((array) ($options['only'] ?? []));
 
         if ($dryRun) {
-            $this->log('DRY RUN — no DB writes will be made.');
+            $this->log('DRY RUN - no DB writes will be made.');
         }
         if ($overwrite) {
-            $this->log('OVERWRITE mode — existing Spectrum workflow steps will be REPLACED. Hand-customised steps for those procedures will be lost.');
+            $this->log('OVERWRITE mode - existing Spectrum workflow steps will be REPLACED. Hand-customised steps for those procedures will be lost.');
         }
         if (!empty($onlyCodes)) {
             $this->log('Limited to: '.implode(', ', $onlyCodes));
@@ -94,7 +94,7 @@ class workflowSeedSpectrumTask extends sfBaseTask
     }
 
     /**
-     * Bootstrap the Laravel Capsule connection — the atom-framework normally
+     * Bootstrap the Laravel Capsule connection - the atom-framework normally
      * wires this up but Symfony tasks need to nudge it explicitly.
      */
     private function bootDatabaseConnection(array $options): void
@@ -125,7 +125,7 @@ class workflowSeedSpectrumTask extends sfBaseTask
         }
 
         if (!$overwrite) {
-            return ['action' => 'skipped', 'icon' => '=', 'message' => "exists (id={$existing->id}), no --overwrite — skipping"];
+            return ['action' => 'skipped', 'icon' => '=', 'message' => "exists (id={$existing->id}), no --overwrite - skipping"];
         }
 
         if ($dryRun) {

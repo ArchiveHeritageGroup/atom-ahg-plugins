@@ -3,7 +3,7 @@
 /**
  * php symfony share-link:prune [--dry-run]
  *
- * Runs PruneService — applies retention rules to share-link tables.
+ * Runs PruneService - applies retention rules to share-link tables.
  *
  * Retention settings (read from ahg_settings):
  *   share_link.token_retain_days       (default 365)
@@ -13,7 +13,7 @@
  * token_retain_days; CASCADE removes their access_log children.
  *
  * The access-log sweep deletes ONLY access rows older than access_log_retain_days,
- * regardless of parent token state — lets you keep tokens around for audit while
+ * regardless of parent token state - lets you keep tokens around for audit while
  * trimming their access history.
  *
  * @phase H

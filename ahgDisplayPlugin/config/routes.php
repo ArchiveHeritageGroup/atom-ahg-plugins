@@ -1,6 +1,6 @@
 <?php
 
-// config/routes.php — Native Laravel routes for ahgDisplayPlugin
+// config/routes.php - Native Laravel routes for ahgDisplayPlugin
 // Loaded by RouteCollector with $router in scope.
 // 22 routes total.
 

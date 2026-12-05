@@ -5,8 +5,8 @@ namespace AhgShareLink\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * ClearanceCheck — record-level security clearance lookup for share-link
- * issuance. Self-contained — no dependency on ahgVersionControlPlugin or
+ * ClearanceCheck - record-level security clearance lookup for share-link
+ * issuance. Self-contained - no dependency on ahgVersionControlPlugin or
  * ahgSecurityClearancePlugin classes, only on the schema if present.
  *
  * Rule: user clearance level must be >= entity classification level.

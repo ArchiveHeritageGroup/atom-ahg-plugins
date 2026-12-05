@@ -11,13 +11,13 @@ namespace AhgRdm\Services;
 use Illuminate\Database\Capsule\Manager as DB;
 
 /**
- * Dataset orchestration — reverse port of Heratio ahg-rdm DatasetService
+ * Dataset orchestration - reverse port of Heratio ahg-rdm DatasetService
  * (heratio#1338). The only net-new logic in ahgRdmPlugin; everything else wires
  * into existing AHG plugins.
  *
  * A Dataset is backed by a container information_object (io_parent_id). Files
- * are deposited as child IOs under it, each with a master digital_object — the
- * same shape ahgIngestPlugin produces — so digital_object stays the single
+ * are deposited as child IOs under it, each with a master digital_object - the
+ * same shape ahgIngestPlugin produces - so digital_object stays the single
  * storage source of truth; no bespoke file handling here.
  */
 class DatasetService

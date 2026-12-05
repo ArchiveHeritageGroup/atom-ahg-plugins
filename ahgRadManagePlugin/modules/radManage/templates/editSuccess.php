@@ -8,7 +8,7 @@
     <span class="small" id="heading-label">
       <?php echo __('RAD'); ?>
       <?php if (!$isNew) { ?>
-        — <?php echo esc_specialchars($io['title'] ?: __('Untitled')); ?>
+        - <?php echo esc_specialchars($io['title'] ?: __('Untitled')); ?>
       <?php } ?>
     </span>
   </div>
