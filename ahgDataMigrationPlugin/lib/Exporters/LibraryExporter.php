@@ -49,12 +49,12 @@ class LibraryExporter extends BaseExporter
     }
 
     /**
-     * Load library-specific metadata from custom table.
+     * Load library-specific metadata from ahgLibraryPlugin's library_item table.
      */
     protected function loadLibraryMetadata(int $id): ?array
     {
         try {
-            $meta = DB::table('library_metadata')
+            $meta = DB::table('library_item')
                 ->where('information_object_id', $id)
                 ->first();
 
@@ -67,9 +67,9 @@ class LibraryExporter extends BaseExporter
                 'issn' => $meta->issn ?? null,
                 'callNumber' => $meta->call_number ?? null,
                 'publisher' => $meta->publisher ?? null,
-                'placeOfPublication' => $meta->place_of_publication ?? null,
+                'placeOfPublication' => $meta->publication_place ?? null,
                 'editionStatement' => $meta->edition ?? null,
-                'seriesTitle' => $meta->series ?? null,
+                'seriesTitle' => $meta->series_title ?? null,
                 'language' => $meta->language ?? null,
             ];
         } catch (\Exception $e) {

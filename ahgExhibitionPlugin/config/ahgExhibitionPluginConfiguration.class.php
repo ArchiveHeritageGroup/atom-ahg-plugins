@@ -95,9 +95,6 @@ class ahgExhibitionPluginConfiguration extends sfPluginConfiguration
         // Object list (for export/print)
         $router->any('exhibition_object_list', '/exhibition/:id/object-list', 'objectList', ['id' => '\d+']);
 
-        // Venues management
-        $router->any('exhibition_venues', '/exhibition/venues', 'venues');
-
         // Create/Add exhibition
         $router->any('exhibition_add', '/exhibition/add', 'add');
 

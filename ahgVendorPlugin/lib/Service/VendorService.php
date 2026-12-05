@@ -489,7 +489,7 @@ class VendorService
     protected function captureVendorValues(int $id): array
     {
         try {
-            $row = DB::table('vendor')->where('id', $id)->first();
+            $row = DB::table('ahg_vendors')->where('id', $id)->first();
             if (!$row) return [];
             return array_filter((array)$row, fn($v) => $v !== null && $v !== '');
         } catch (\Exception $e) {
@@ -500,7 +500,7 @@ class VendorService
     protected function captureContactValues(int $id): array
     {
         try {
-            $row = DB::table('vendor_contact')->where('id', $id)->first();
+            $row = DB::table('ahg_vendor_contacts')->where('id', $id)->first();
             if (!$row) return [];
             return array_filter((array)$row, fn($v) => $v !== null && $v !== '');
         } catch (\Exception $e) {
@@ -511,7 +511,7 @@ class VendorService
     protected function captureTransactionValues(int $id): array
     {
         try {
-            $row = DB::table('vendor_transaction')->where('id', $id)->first();
+            $row = DB::table('ahg_vendor_transactions')->where('id', $id)->first();
             if (!$row) return [];
             return array_filter((array)$row, fn($v) => $v !== null && $v !== '');
         } catch (\Exception $e) {

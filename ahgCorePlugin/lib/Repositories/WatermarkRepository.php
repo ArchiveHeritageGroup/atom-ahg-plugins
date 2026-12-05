@@ -114,10 +114,13 @@ class WatermarkRepository
     {
         // 1. Check security classification override
         if (self::getGlobalSetting('security_watermark_override', '1') === '1') {
-            $security = DB::table('security_clearance')
-                ->where('object_id', $objectId)
-                ->where('watermark_image', '!=', '')
-                ->whereNotNull('watermark_image')
+            $security = DB::table('object_security_classification as osc')
+                ->join('security_classification as sc', 'sc.id', '=', 'osc.classification_id')
+                ->where('osc.object_id', $objectId)
+                ->where('osc.active', 1)
+                ->where('sc.watermark_image', '!=', '')
+                ->whereNotNull('sc.watermark_image')
+                ->select('sc.watermark_image')
                 ->first();
 
             if ($security && $security->watermark_image) {

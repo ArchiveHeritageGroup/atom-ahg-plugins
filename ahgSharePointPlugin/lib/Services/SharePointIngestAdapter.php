@@ -134,7 +134,11 @@ class SharePointIngestAdapter
                 'information_object_id' => $informationObjectId,
             ]);
             $this->events->markStatus($eventId, self::STATUS_COMPLETED);
-            $this->auditIngest($eventId, $informationObjectId, $event, $drive);
+            // ponytail: no audit-trail entry for an auto-ingest. The former
+            // auditIngest() called a class that does not exist, so it never ran;
+            // the sharepoint event row above is the record. Upgrade path: an
+            // audit hook in atom-framework (plugins may not call
+            // ahgAuditTrailPlugin, and its log is a hash chain).
 
             return self::STATUS_COMPLETED;
         } catch (\Throwable $e) {
@@ -279,27 +283,4 @@ class SharePointIngestAdapter
         return isset($row->primary_object_id) ? (int) $row->primary_object_id : null;
     }
 
-    private function auditIngest(int $eventId, ?int $ioId, \stdClass $event, \stdClass $drive): void
-    {
-        if (!class_exists('\\AhgAuditTrailPlugin\\Services\\AuditService')) {
-            return; // best-effort
-        }
-        try {
-            \AhgAuditTrailPlugin\Services\AuditService::log(
-                'sharepoint.ingest',
-                'informationobject',
-                $ioId,
-                [
-                    'source' => 'sharepoint_auto',
-                    'sp_drive_id' => (int) $drive->id,
-                    'sp_item_id' => $event->sp_item_id,
-                    'sp_etag' => $event->sp_etag,
-                    'event_id' => $eventId,
-                ],
-            );
-        } catch (\Throwable $e) {
-            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Audit failure must not abort ingest.
-        }
-    }
 }

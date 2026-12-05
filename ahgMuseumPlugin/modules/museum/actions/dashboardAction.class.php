@@ -69,16 +69,15 @@ class museumDashboardAction extends AhgController
         // Get work type statistics (handle missing table gracefully)
         $this->workTypeStats = [];
         try {
-            if (DB::schema()->hasTable('museum_object')) {
-                $this->workTypeStats = DB::table('museum_object as mo')
-                    ->join('information_object as io', 'mo.information_object_id', '=', 'io.id')
-                    ->leftJoin('term_i18n as ti', function ($j) {
-                        $j->on('mo.work_type_id', '=', 'ti.id')->where('ti.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
-                    })
+            // museum_metadata (this plugin's table) keeps the work type as text.
+            if (DB::schema()->hasTable('museum_metadata')) {
+                $this->workTypeStats = DB::table('museum_metadata as mo')
+                    ->join('information_object as io', 'mo.object_id', '=', 'io.id')
                     ->where('io.display_standard_id', $museumTermId)
-                    ->whereNotNull('mo.work_type_id')
-                    ->groupBy('mo.work_type_id', 'ti.name')
-                    ->select('ti.name as work_type', DB::raw('COUNT(*) as count'))
+                    ->whereNotNull('mo.work_type')
+                    ->where('mo.work_type', '!=', '')
+                    ->groupBy('mo.work_type')
+                    ->select('mo.work_type as work_type', DB::raw('COUNT(*) as count'))
                     ->orderByDesc('count')
                     ->limit(5)
                     ->get()

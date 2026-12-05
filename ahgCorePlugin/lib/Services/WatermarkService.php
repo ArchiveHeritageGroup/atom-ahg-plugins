@@ -23,10 +23,15 @@ class WatermarkService
 
     public static function hasWatermark(int $objectId): bool
     {
-        $hasSecurity = DB::table('security_clearance')
-            ->where('object_id', $objectId)
-            ->whereNotNull('watermark_image')
-            ->where('watermark_image', '!=', '')
+        // The security watermark is the classification's image: the object's
+        // active classification (object_security_classification) points at a
+        // security_classification row that carries watermark_image.
+        $hasSecurity = DB::table('object_security_classification as osc')
+            ->join('security_classification as sc', 'sc.id', '=', 'osc.classification_id')
+            ->where('osc.object_id', $objectId)
+            ->where('osc.active', 1)
+            ->whereNotNull('sc.watermark_image')
+            ->where('sc.watermark_image', '!=', '')
             ->exists();
         if ($hasSecurity) {
             return true;

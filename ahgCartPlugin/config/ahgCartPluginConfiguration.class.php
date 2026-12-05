@@ -52,9 +52,6 @@ class ahgCartPluginConfiguration extends sfPluginConfiguration
         $router->any('ahg_cart_thank_you', '/cart/thank-you', 'thankYou');
         $router->any('ahg_cart_checkout', '/cart/checkout', 'checkout');
 
-        // Update Products (E-Commerce)
-        $router->any('ahg_cart_update_products', '/cart/update-products', 'updateProducts');
-
         // Update single cart item (AJAX)
         $router->any('ahg_cart_update_item', '/cart/update-item', 'updateItem');
 
@@ -64,9 +61,6 @@ class ahgCartPluginConfiguration extends sfPluginConfiguration
         // Payment Page (E-Commerce)
         $router->any('ahg_cart_payment_return', '/cart/payment-return/:order', 'paymentReturn');
         $router->any('ahg_cart_payment', '/cart/payment/:order', 'payment', ['order' => '[A-Z0-9\-]+']);
-
-        // Payment Success Callback
-        $router->any('ahg_cart_payment_success', '/cart/payment/success/:order', 'paymentSuccess', ['order' => '[A-Z0-9\-]+']);
 
         // Payment Cancel Callback
         $router->any('ahg_cart_payment_cancel', '/cart/payment/cancel/:order', 'paymentCancel', ['order' => '[A-Z0-9\-]+']);
@@ -91,9 +85,6 @@ class ahgCartPluginConfiguration extends sfPluginConfiguration
 
         // Admin: Order Detail
         $router->any('ahg_cart_admin_order_detail', '/admin/orders/:id', 'adminOrderDetail', ['id' => '\d+']);
-
-        // Admin: Product Pricing
-        $router->any('ahg_cart_admin_pricing', '/admin/pricing', 'adminPricing');
 
         $router->register($event->getSubject());
     }

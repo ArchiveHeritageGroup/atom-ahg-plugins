@@ -79,7 +79,6 @@ class ahgUserManagePluginConfiguration extends sfPluginConfiguration
         // NOTE: /user/passwordEdit is handled by userManage/password above
         // (self-aware); the base slug-less passthrough forwarded non-admins to
         // the secure page, so it is intentionally not registered here.
-        $userPassthrough->any('user_clipboard_passthrough', '/user/clipboard', 'clipboard');
         $userPassthrough->any('user_password_reset_passthrough', '/user/passwordReset', 'passwordReset');
         // The link in the reset email. Without it /user/:slug reads "passwordResetConfirm"
         // as a username and 404s, so no reset could ever be completed.

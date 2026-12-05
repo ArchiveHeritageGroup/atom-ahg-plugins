@@ -403,6 +403,19 @@ CREATE TABLE IF NOT EXISTS marketplace_follow (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
+-- 14b. MARKETPLACE FAVOURITE (listings a user has saved)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS marketplace_favourite (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    listing_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_listing (user_id, listing_id),
+    INDEX idx_listing (listing_id),
+    CONSTRAINT fk_favourite_listing FOREIGN KEY (listing_id) REFERENCES marketplace_listing(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
 -- 15. MARKETPLACE COLLECTION (curated collections / storefronts)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS marketplace_collection (

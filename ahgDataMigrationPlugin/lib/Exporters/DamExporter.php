@@ -89,13 +89,13 @@ class DamExporter extends BaseExporter
     }
 
     /**
-     * Load DAM-specific metadata from custom table.
+     * Load DAM-specific metadata from ahgDAMPlugin's dam_iptc_metadata table.
      */
     protected function loadDamMetadata(int $id): ?array
     {
         try {
-            $meta = DB::table('dam_metadata')
-                ->where('information_object_id', $id)
+            $meta = DB::table('dam_iptc_metadata')
+                ->where('object_id', $id)
                 ->first();
 
             if (!$meta) {
@@ -103,11 +103,11 @@ class DamExporter extends BaseExporter
             }
 
             return [
-                'dimensions' => $meta->dimensions ?? null,
-                'resolution' => $meta->resolution ?? null,
+                'dimensions' => ($meta->image_width && $meta->image_height) ? $meta->image_width.'x'.$meta->image_height : null,
+                'resolution' => $meta->resolution_x ? $meta->resolution_x.($meta->resolution_unit ? ' '.$meta->resolution_unit : '') : null,
                 'colorSpace' => $meta->color_space ?? null,
-                'rights' => $meta->rights ?? null,
-                'license' => $meta->license ?? null,
+                'rights' => $meta->rights_usage_terms ?? null,
+                'license' => $meta->license_type ?? null,
                 'gpsLatitude' => $meta->gps_latitude ?? null,
                 'gpsLongitude' => $meta->gps_longitude ?? null,
                 'cameraModel' => $meta->camera_model ?? null,

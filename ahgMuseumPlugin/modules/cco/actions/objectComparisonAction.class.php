@@ -287,8 +287,8 @@ class ccoObjectComparisonAction extends AhgController
      */
     protected function getMuseumData(int $objectId): ?object
     {
-        return DB::table('museum_object')
-            ->where('information_object_id', $objectId)
+        return DB::table('museum_metadata')
+            ->where('object_id', $objectId)
             ->first();
     }
 

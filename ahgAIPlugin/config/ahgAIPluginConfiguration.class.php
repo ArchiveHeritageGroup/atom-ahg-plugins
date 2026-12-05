@@ -27,16 +27,11 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
 
         // Translation routes
         $router->any('ahg_ai_translate', '/ai/translate/:id', 'translate');
-        $router->any('ahg_ai_translate_batch', '/ai/translate/batch', 'translateBatch');
-
-        // Spellcheck routes
-        $router->any('ahg_ai_spellcheck', '/ai/spellcheck/:id', 'spellcheck');
 
         // Handwriting Text Recognition (HTR) routes
         $router->any('ahg_ai_htr', '/ai/htr/:id', 'htr');
 
         // Settings & Health
-        $router->any('ahg_ai_settings', '/ai/settings', 'settings');
         $router->any('ahg_ai_health', '/ai/health', 'health');
 
         // LLM Description Suggestion routes

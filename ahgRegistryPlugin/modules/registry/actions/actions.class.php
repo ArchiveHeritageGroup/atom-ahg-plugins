@@ -5299,16 +5299,15 @@ class registryActions extends AhgController
             return;
         }
 
-        $regUser = $db::table('registry_user')
-            ->where('atom_user_id', (int) $user->getAttribute('user_id'))
-            ->first();
-
-        $userName = $regUser->display_name ?? ($regUser->username ?? 'Unknown');
+        // Notes are owned by the AtoM user, as everywhere else in the registry
+        // (getCurrentUserId). There is no registry_user table.
+        $atomUserId = (int) $user->getAttribute('user_id');
+        $userName = $db::table('user')->where('id', $atomUserId)->value('username') ?: 'Unknown';
 
         $db::table('registry_note')->insert([
             'entity_type' => $entityType,
             'entity_id' => $entityId,
-            'user_id' => $regUser->id ?? null,
+            'user_id' => $atomUserId ?: null,
             'user_name' => $userName,
             'content' => $content,
             'created_at' => date('Y-m-d H:i:s'),
@@ -5334,12 +5333,10 @@ class registryActions extends AhgController
         }
 
         // Only author or admin can delete
-        $regUser = $db::table('registry_user')
-            ->where('atom_user_id', (int) $user->getAttribute('user_id'))
-            ->first();
+        $atomUserId = (int) $user->getAttribute('user_id');
         $isAdmin = $this->isAdmin();
 
-        if ($isAdmin || ($regUser && (int) $regUser->id === (int) $note->user_id)) {
+        if ($isAdmin || ($atomUserId && $atomUserId === (int) $note->user_id)) {
             $db::table('registry_note')->where('id', $id)->delete();
         }
 

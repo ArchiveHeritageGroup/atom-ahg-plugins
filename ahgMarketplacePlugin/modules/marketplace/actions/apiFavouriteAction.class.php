@@ -48,61 +48,28 @@ class marketplaceApiFavouriteAction extends AhgController
             return sfView::NONE;
         }
 
-        // Check if ahgFavoritesPlugin is available
-        $favPluginEnabled = DB::table('atom_plugin')
-            ->where('name', 'ahgFavoritesPlugin')
-            ->where('is_enabled', 1)
-            ->exists();
+        // Favourites live in this plugin's own marketplace_favourite table. The
+        // former ahgFavoritesPlugin branch wrote to a "favourite" table that no
+        // install creates, and listingAction only ever read marketplace_favourite,
+        // so a favourite saved that way never showed as saved.
+        $existing = DB::table('marketplace_favourite')
+            ->where('user_id', $userId)
+            ->where('listing_id', $listingId)
+            ->first();
 
-        $favourited = false;
-
-        if ($favPluginEnabled) {
-            // Use the favourites system via its table
-            $existing = DB::table('favourite')
-                ->where('user_id', $userId)
-                ->where('object_id', $listingId)
-                ->where('object_type', 'marketplace_listing')
-                ->first();
-
-            if ($existing) {
-                // Remove favourite
-                DB::table('favourite')
-                    ->where('user_id', $userId)
-                    ->where('object_id', $listingId)
-                    ->where('object_type', 'marketplace_listing')
-                    ->delete();
-                $favourited = false;
-            } else {
-                // Add favourite
-                DB::table('favourite')->insert([
-                    'user_id' => $userId,
-                    'object_id' => $listingId,
-                    'object_type' => 'marketplace_listing',
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
-                $favourited = true;
-            }
-        } else {
-            // Simple tracking via marketplace_favourite table
-            $existing = DB::table('marketplace_favourite')
+        if ($existing) {
+            DB::table('marketplace_favourite')
                 ->where('user_id', $userId)
                 ->where('listing_id', $listingId)
-                ->first();
-
-            if ($existing) {
-                DB::table('marketplace_favourite')
-                    ->where('user_id', $userId)
-                    ->where('listing_id', $listingId)
-                    ->delete();
-                $favourited = false;
-            } else {
-                DB::table('marketplace_favourite')->insert([
-                    'user_id' => $userId,
-                    'listing_id' => $listingId,
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
-                $favourited = true;
-            }
+                ->delete();
+            $favourited = false;
+        } else {
+            DB::table('marketplace_favourite')->insert([
+                'user_id' => $userId,
+                'listing_id' => $listingId,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+            $favourited = true;
         }
 
         // Update listing favourite_count

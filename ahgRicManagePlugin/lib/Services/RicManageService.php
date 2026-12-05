@@ -230,22 +230,29 @@ class RicManageService
         }
 
         try {
-            $relationId = (int) \AhgCore\Services\RelationService::save([
-                'subject_id' => $subjectId,
-                'object_id' => $targetId,
-                'type_id' => self::RIC_RELATION_TYPE_ID,
-            ], $culture);
+            // One transaction: if the meta insert fails, the object + relation
+            // rows written by RelationService::save() roll back with it rather
+            // than leaving an untyped orphan relation.
+            $relationId = DB::connection()->transaction(function () use ($subjectId, $targetId, $type, $code, $certainty, $evidence, $culture) {
+                $relationId = (int) \AhgCore\Services\RelationService::save([
+                    'subject_id' => $subjectId,
+                    'object_id' => $targetId,
+                    'type_id' => self::RIC_RELATION_TYPE_ID,
+                ], $culture);
 
-            DB::table('ric_relation_meta')->insert([
-                'relation_id' => $relationId,
-                'rico_predicate' => $type['predicate'],
-                'inverse_predicate' => $type['inverse'] ?: null,
-                'domain_class' => $type['domain'],
-                'range_class' => $type['range'],
-                'dropdown_code' => $code,
-                'certainty' => $certainty ?: null,
-                'evidence' => $evidence ?: null,
-            ]);
+                DB::table('ric_relation_meta')->insert([
+                    'relation_id' => $relationId,
+                    'rico_predicate' => $type['predicate'],
+                    'inverse_predicate' => $type['inverse'] ?: null,
+                    'domain_class' => $type['domain'],
+                    'range_class' => $type['range'],
+                    'dropdown_code' => $code,
+                    'certainty' => $certainty ?: null,
+                    'evidence' => $evidence ?: null,
+                ]);
+
+                return $relationId;
+            });
         } catch (\Throwable $e) {
             return ['success' => false, 'error' => 'Save failed: ' . $e->getMessage()];
         }
@@ -259,8 +266,10 @@ class RicManageService
         if ($relationId <= 0) {
             return;
         }
-        DB::table('ric_relation_meta')->where('relation_id', $relationId)->delete();
-        \AhgCore\Services\RelationService::delete($relationId);
+        DB::connection()->transaction(function () use ($relationId) {
+            DB::table('ric_relation_meta')->where('relation_id', $relationId)->delete();
+            \AhgCore\Services\RelationService::delete($relationId);
+        });
     }
 
     /**

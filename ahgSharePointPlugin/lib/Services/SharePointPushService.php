@@ -209,24 +209,13 @@ class SharePointPushService
         $svc = new \AhgIngestPlugin\Services\IngestCommitService();
         $jobId = (int) $svc->startJob($sessionId);
 
-        // Audit one log entry per push (job-level rather than per item).
-        if (class_exists('\\AhgAuditTrailPlugin\\Services\\AuditService')) {
-            try {
-                \AhgAuditTrailPlugin\Services\AuditService::log(
-                    'sharepoint.push',
-                    'ingest_session',
-                    $sessionId,
-                    [
-                        'job_id' => $jobId,
-                        'aad_oid' => $userClaims['oid'] ?? null,
-                        'aad_upn' => $userClaims['upn'] ?? null,
-                    ],
-                );
-            } catch (\Throwable $e) {
-                \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // best-effort
-            }
-        }
+        // ponytail: no audit entry for this push. The former call named
+        // \AhgAuditTrailPlugin\Services\AuditService, a class that does not exist,
+        // behind a class_exists() guard, so it never ran. The real audit trail
+        // (ahgAuditTrailPlugin) appends to a hash chain through its own writer and
+        // plugins may not call each other's classes; a direct INSERT would break
+        // the chain. Upgrade path: an audit hook in atom-framework that both
+        // plugins can use.
 
         return $jobId;
     }

@@ -138,15 +138,12 @@ class ahgResearchPluginConfiguration extends sfPluginConfiguration
         $research->any('research_orcid_connect', '/research/orcid/connect', 'orcidConnect');
 
         // Workspaces
-        $research->any('research_workspace_invite', '/research/workspaces/:id/invite', 'inviteWorkspaceMember', ['id' => '\d+']);
-        $research->any('research_workspace_discussion', '/research/workspaces/:id/discussion/:discussion_id', 'workspaceDiscussion', ['id' => '\d+', 'discussion_id' => '\d+']);
         $research->any('research_view_workspace', '/research/workspaces/:id', 'viewWorkspace', ['id' => '\d+']);
         $research->any('research_workspaces', '/research/workspaces', 'workspaces');
 
         // Projects
         $research->any('research_project_invite', '/research/project/:id/invite', 'inviteCollaborator', ['id' => '\d+']);
         $research->any('research_project_collaborators', '/research/project/:id/collaborators', 'projectCollaborators', ['id' => '\d+']);
-        $research->any('research_project_activity', '/research/project/:id/activity', 'projectActivity', ['id' => '\d+']);
         $research->any('research_project_edit', '/research/project/:id/edit', 'editProject', ['id' => '\d+']);
         // External sources and uploaded documents on a project. Three segments,
         // so they cannot be shadowed by '/research/project/:id' below, which
@@ -161,7 +158,6 @@ class ahgResearchPluginConfiguration extends sfPluginConfiguration
 
         // Bibliographies
         $research->any('research_bibliography_export', '/research/bibliography/:id/export/:format', 'exportBibliography', ['id' => '\d+']);
-        $research->any('research_bibliography_add_entry', '/research/bibliography/:id/add', 'addBibliographyEntry', ['id' => '\d+']);
         $research->any('research_view_bibliography', '/research/bibliography/:id', 'viewBibliography', ['id' => '\d+']);
         $research->any('research_bibliographies', '/research/bibliographies', 'bibliographies');
 
@@ -173,8 +169,6 @@ class ahgResearchPluginConfiguration extends sfPluginConfiguration
 
         // Invitations
         $research->any('research_invitation_accept', '/research/invitation/:type/:id/accept', 'acceptInvitation', ['id' => '\d+']);
-        $research->any('research_invitation_decline', '/research/invitation/:type/:id/decline', 'declineInvitation', ['id' => '\d+']);
-        $research->any('research_invitations', '/research/invitations', 'invitations');
 
         // Public Routes (No Auth Required)
         $research->any('research_password_reset', '/research/password-reset', 'passwordReset');
@@ -268,7 +262,6 @@ class ahgResearchPluginConfiguration extends sfPluginConfiguration
         $research->any('research_ajax_create_collection', '/research/ajax/create-collection', 'createCollectionAjax');
         $research->any('research_ajax_search_items', '/research/ajax/search-items', 'searchItems');
         $research->any('research_ajax_search_entities', '/research/ajax/search-entities', 'searchEntities');
-        $research->any('research_ajax_add_to_bibliography', '/research/ajax/add-to-bibliography', 'addToBibliographyAjax');
         $research->any('research_ajax_upload_note_image', '/research/ajax/upload-note-image', 'uploadNoteImage');
         $research->any('research_note_image', '/research/note-image/:file', 'noteImage', ['file' => 'note_\d+_\d+_[0-9a-f]+\.(jpg|png|gif|webp)']);
         $research->any('research_ajax_resolve_thumbnail', '/research/ajax/resolve-thumbnail', 'resolveThumbnail');

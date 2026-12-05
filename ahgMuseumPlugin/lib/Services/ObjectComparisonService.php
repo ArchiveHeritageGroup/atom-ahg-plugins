@@ -342,8 +342,8 @@ class ObjectComparisonService
         $data = (array) $object;
 
         // Get museum metadata if available
-        $museumData = $this->db->table('museum_object')
-            ->where('information_object_id', $objectId)
+        $museumData = $this->db->table('museum_metadata')
+            ->where('object_id', $objectId)
             ->first();
 
         if ($museumData) {

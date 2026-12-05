@@ -1234,8 +1234,8 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 break;
 
             case 'library':
-                if ($this->tableExists('library_metadata')) {
-                    $DB::table('library_metadata')->updateOrInsert(
+                if ($this->tableExists('library_item')) {
+                    $DB::table('library_item')->updateOrInsert(
                         ['information_object_id' => $objectId],
                         [
                             'isbn' => $record['isbn'] ?? null,

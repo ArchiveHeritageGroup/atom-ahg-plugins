@@ -18,17 +18,8 @@ $_user = sfContext::getInstance()->getUser();
 $_isLoggedIn = $_user && $_user->isAuthenticated();
 $_isAdmin = $_isLoggedIn && $_user->hasCredential('administrator');
 
-// Get current registry user id for ownership check
-$_regUserId = null;
-if ($_isLoggedIn) {
-    try {
-        $_regUser = DB::table('registry_user')
-            ->where('atom_user_id', (int) $_user->getAttribute('user_id'))
-            ->first();
-        $_regUserId = $_regUser->id ?? null;
-    } catch (\Exception $e) {
-        \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);}
-}
+// Notes are owned by the AtoM user id (see registry/noteSave).
+$_regUserId = $_isLoggedIn ? ((int) $_user->getAttribute('user_id') ?: null) : null;
 
 // Fetch notes
 $_notes = [];

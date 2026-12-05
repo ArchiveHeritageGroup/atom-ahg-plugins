@@ -143,7 +143,7 @@ class libraryCsvImportTask extends sectorImportTask
     {
         // Save library-specific metadata
         try {
-            $exists = Illuminate\Database\Capsule\Manager::table('library_metadata')
+            $exists = Illuminate\Database\Capsule\Manager::table('library_item')
                 ->where('information_object_id', $objectId)
                 ->exists()
             ;
@@ -154,25 +154,26 @@ class libraryCsvImportTask extends sectorImportTask
                 'issn' => $row['issn'] ?? null,
                 'call_number' => $row['callNumber'] ?? null,
                 'publisher' => $row['publisher'] ?? null,
-                'place_of_publication' => $row['placeOfPublication'] ?? null,
+                'publication_place' => $row['placeOfPublication'] ?? null,
                 'edition' => $row['editionStatement'] ?? $row['edition'] ?? null,
-                'series' => $row['seriesTitle'] ?? null,
+                'series_title' => $row['seriesTitle'] ?? null,
                 'language' => $row['language'] ?? null,
+                'updated_at' => date('Y-m-d H:i:s'),
             ];
 
             if ($exists) {
-                Illuminate\Database\Capsule\Manager::table('library_metadata')
+                Illuminate\Database\Capsule\Manager::table('library_item')
                     ->where('information_object_id', $objectId)
                     ->update($metadata)
                 ;
             } else {
-                Illuminate\Database\Capsule\Manager::table('library_metadata')
-                    ->insert($metadata)
+                Illuminate\Database\Capsule\Manager::table('library_item')
+                    ->insert($metadata + ['created_at' => date('Y-m-d H:i:s')])
                 ;
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table doesn't exist, skip sector metadata
+            // ahgLibraryPlugin not installed (no library_item), skip sector metadata
         }
     }
 }

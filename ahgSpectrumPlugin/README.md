@@ -76,7 +76,6 @@ ahgSpectrumPlugin/
 │   ├── components/
 │   │   └── SpectrumMediaPlayer.php           # Media player component
 │   ├── job/
-│   │   ├── arMetadataExtractionJob.class.php
 │   │   ├── arSpectrumBulkOperationsJob.class.php
 │   │   ├── arSpectrumConditionReportJob.class.php
 │   │   └── arSpectrumPhotoProcessingJob.class.php

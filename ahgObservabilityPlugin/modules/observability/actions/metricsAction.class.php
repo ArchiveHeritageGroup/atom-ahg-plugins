@@ -29,7 +29,7 @@ class metricsAction extends sfAction
         // The plugin Configuration require_once's these, but guard in case the
         // action is hit before initialize() ran (e.g. cold module load).
         if (!class_exists('\AtomExtensions\Observability\MetricsRegistry')) {
-            $base = dirname(__DIR__, 2).'/lib/Services/';
+            $base = dirname(__DIR__, 3).'/lib/Services/';
             foreach ([
                 'MetricStorageInterface.php', 'InMemoryStorage.php', 'ApcuStorage.php',
                 'RedisStorage.php', 'PrometheusTextRenderer.php', 'MetricsRegistry.php',

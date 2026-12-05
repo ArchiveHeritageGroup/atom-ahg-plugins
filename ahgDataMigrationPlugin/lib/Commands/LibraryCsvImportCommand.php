@@ -419,7 +419,7 @@ class LibraryCsvImportCommand extends BaseCommand
     protected function saveSectorMetadata(int $objectId, array $row): void
     {
         try {
-            $exists = DB::table('library_metadata')
+            $exists = DB::table('library_item')
                 ->where('information_object_id', $objectId)
                 ->exists();
 
@@ -429,22 +429,23 @@ class LibraryCsvImportCommand extends BaseCommand
                 'issn' => $row['issn'] ?? null,
                 'call_number' => $row['callNumber'] ?? null,
                 'publisher' => $row['publisher'] ?? null,
-                'place_of_publication' => $row['placeOfPublication'] ?? null,
+                'publication_place' => $row['placeOfPublication'] ?? null,
                 'edition' => $row['editionStatement'] ?? $row['edition'] ?? null,
-                'series' => $row['seriesTitle'] ?? null,
+                'series_title' => $row['seriesTitle'] ?? null,
                 'language' => $row['language'] ?? null,
+                'updated_at' => date('Y-m-d H:i:s'),
             ];
 
             if ($exists) {
-                DB::table('library_metadata')
+                DB::table('library_item')
                     ->where('information_object_id', $objectId)
                     ->update($metadata);
             } else {
-                DB::table('library_metadata')->insert($metadata);
+                DB::table('library_item')->insert($metadata + ['created_at' => date('Y-m-d H:i:s')]);
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table doesn't exist, skip sector metadata
+            // ahgLibraryPlugin not installed (no library_item), skip sector metadata
         }
     }
 

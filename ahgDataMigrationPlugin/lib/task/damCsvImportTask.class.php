@@ -210,42 +210,41 @@ class damCsvImportTask extends sectorImportTask
     {
         // Save DAM-specific metadata
         try {
-            $exists = Illuminate\Database\Capsule\Manager::table('dam_metadata')
-                ->where('information_object_id', $objectId)
+            $exists = Illuminate\Database\Capsule\Manager::table('dam_iptc_metadata')
+                ->where('object_id', $objectId)
                 ->exists()
             ;
 
             $metadata = [
-                'information_object_id' => $objectId,
-                'filename' => $row['filename'] ?? null,
-                'format' => $row['format'] ?? null,
-                'mime_type' => $row['formatMimeType'] ?? null,
-                'file_size' => $row['fileSize'] ?? null,
-                'dimensions' => $row['dimensions'] ?? null,
-                'resolution' => $row['resolution'] ?? null,
+                'object_id' => $objectId,
                 'color_space' => $row['colorSpace'] ?? null,
-                'rights' => $row['rights'] ?? null,
-                'license' => $row['license'] ?? null,
+                // dam_iptc_metadata has no free-text licence column (license_type
+                // is a fixed list), so a licence statement rides with the rights.
+                'rights_usage_terms' => trim(implode("\n", array_filter([
+                    $row['rights'] ?? null,
+                    !empty($row['license']) ? 'Licence: '.$row['license'] : null,
+                ]))) ?: null,
                 'gps_latitude' => $row['gpsLatitude'] ?? null,
                 'gps_longitude' => $row['gpsLongitude'] ?? null,
                 'camera_model' => $row['cameraModel'] ?? null,
                 'camera_make' => $row['cameraMake'] ?? null,
                 'caption' => $row['caption'] ?? null,
+                'updated_at' => date('Y-m-d H:i:s'),
             ];
 
             if ($exists) {
-                Illuminate\Database\Capsule\Manager::table('dam_metadata')
-                    ->where('information_object_id', $objectId)
+                Illuminate\Database\Capsule\Manager::table('dam_iptc_metadata')
+                    ->where('object_id', $objectId)
                     ->update($metadata)
                 ;
             } else {
-                Illuminate\Database\Capsule\Manager::table('dam_metadata')
-                    ->insert($metadata)
+                Illuminate\Database\Capsule\Manager::table('dam_iptc_metadata')
+                    ->insert($metadata + ['created_at' => date('Y-m-d H:i:s')])
                 ;
             }
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table doesn't exist, skip sector metadata
+            // ahgDAMPlugin not installed (no dam_iptc_metadata), skip sector metadata
         }
     }
 }

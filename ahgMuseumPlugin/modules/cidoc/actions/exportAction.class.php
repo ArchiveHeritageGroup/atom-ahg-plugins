@@ -223,8 +223,8 @@ class cidocExportAction extends AhgController
             ->toArray();
 
         // Get museum data if exists
-        $obj->museumData = DB::table('museum_object')
-            ->where('information_object_id', $obj->id)
+        $obj->museumData = DB::table('museum_metadata')
+            ->where('object_id', $obj->id)
             ->first();
 
         // Get repository
