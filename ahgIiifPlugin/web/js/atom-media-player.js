@@ -403,8 +403,7 @@
                     var seg = segments[i];
                     html += '<p class="transcript-segment mb-2" data-start="' + (seg.start || 0) + '" data-end="' + (seg.end || 0) + '" ' +
                         'data-ahg-call="_ahgTSeek" data-ahg-types="x,x,this" data-ahg-a0="' + id + '" data-ahg-a1="' + (seg.start || 0) + '" ' +
-                        'data-ahg-style="cursor:pointer; padding:4px 8px; border-radius:4px; transition:background 0.2s;" ' +
-                        'onmouseover="this.style.background=\'#f0f0f0\'" onmouseout="this.style.background=\'transparent\'">' +
+                        'data-ahg-style="cursor:pointer; padding:4px 8px; border-radius:4px; transition:background 0.2s;">' +
                         '<small class="text-muted">[' + AhgMediaPlayer.formatTime(seg.start || 0) + ']</small> ' +
                         AhgMediaPlayer.escapeHtml((seg.text || '').trim()) +
                         '</p>';

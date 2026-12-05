@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     var html = '<option value="">All categories</option>';
                     if (data.data) {
                         data.data.forEach(function (c) {
-                            html += '<option value="' + c.id + '">' + c.name + '</option>';
+                            html += '<option value="' + String(c.id).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '">' + String(c.name).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</option>';
                         });
                     }
                     catSelect.innerHTML = html;
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         if (data.success) {
                             resultEl.innerHTML = '<div class="alert alert-success">Bid placed successfully!</div>';
                         } else {
-                            resultEl.innerHTML = '<div class="alert alert-danger">' + (data.error || 'Bid failed') + '</div>';
+                            resultEl.innerHTML = '<div class="alert alert-danger">' + String(data.error || 'Bid failed').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>';
                         }
                     }
                 })

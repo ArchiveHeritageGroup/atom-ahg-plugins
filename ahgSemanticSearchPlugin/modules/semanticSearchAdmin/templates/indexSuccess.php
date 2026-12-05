@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 resultDiv.style.display = 'block';
                 alertDiv.className = 'alert mb-0 alert-' + (data.success ? 'success' : 'danger');
-                alertDiv.innerHTML = data.message;
+                alertDiv.textContent = data.message;
                 btn.disabled = false;
                 btn.innerHTML = btn.innerHTML.replace('<i class="fas fa-spinner fa-spin me-1"></i>Processing...', btn.innerHTML);
                 location.reload();

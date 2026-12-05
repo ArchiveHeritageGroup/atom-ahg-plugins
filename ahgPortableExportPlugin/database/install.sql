@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS portable_import (
     archive_path VARCHAR(1024) DEFAULT NULL,
     mode VARCHAR(20) DEFAULT 'merge' COMMENT 'merge, replace, dry_run',
     entity_types JSON DEFAULT NULL,
-    status VARCHAR(20) DEFAULT 'pending' COMMENT 'pending, validating, validated, importing, completed, failed',
+    status VARCHAR(20) DEFAULT 'pending' COMMENT 'pending, validating, validated, importing, completed, partial, failed',
     progress INT DEFAULT 0,
     total_entities INT DEFAULT 0,
     imported_entities INT DEFAULT 0,

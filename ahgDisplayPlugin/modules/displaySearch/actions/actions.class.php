@@ -165,6 +165,10 @@ class displaySearchActions extends AhgController
      */
     public function executeReindex($request)
     {
+        // Administrators only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->isAdministrator()) {
+            $this->forward('admin', 'secure');
+        }
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('user/login');
         }
@@ -188,6 +192,10 @@ class displaySearchActions extends AhgController
      */
     public function executeUpdateMapping($request)
     {
+        // Administrators only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->isAdministrator()) {
+            $this->forward('admin', 'secure');
+        }
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('user/login');
         }

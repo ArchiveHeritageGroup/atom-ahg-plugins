@@ -9,7 +9,7 @@ class apiv2ConditionsCreateAction extends AhgApiController
             return $this->error(403, 'Forbidden', 'Write scope required');
         }
 
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
 
         // Validate required fields
         if (empty($data['object_id']) && empty($data['object_slug'])) {

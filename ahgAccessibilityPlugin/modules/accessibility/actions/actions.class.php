@@ -43,6 +43,10 @@ class accessibilityActions extends AhgController
     /** GET /accessibility/alt-text/edit/:id — author alt text for one digital object. */
     public function executeEdit($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         $this->requireAuth();
 
         $doId = (int) $request->getParameter('id');
@@ -70,6 +74,10 @@ class accessibilityActions extends AhgController
     /** POST /accessibility/alt-text/save — persist the edit form. */
     public function executeSave($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         $this->requireAuth();
 
         $doId = (int) $request->getParameter('digital_object_id');

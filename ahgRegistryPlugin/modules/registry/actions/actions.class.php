@@ -264,6 +264,19 @@ class registryActions extends AhgController
             ->first();
     }
 
+    /** Display name of the signed-in user (call log "logged by" / "resolved by"); was called but never defined. */
+    protected function getCurrentUserName(): ?string
+    {
+        $userId = $this->getCurrentUserId();
+        if (!$userId) {
+            return null;
+        }
+        $name = \Illuminate\Database\Capsule\Manager::table('actor_i18n')->where('id', $userId)
+            ->whereNotNull('authorized_form_of_name')->value('authorized_form_of_name');
+
+        return $name ?: (\Illuminate\Database\Capsule\Manager::table('user')->where('id', $userId)->value('username') ?: null);
+    }
+
     protected function getCurrentUserEmail(): ?string
     {
         $user = \sfContext::getInstance()->getUser();

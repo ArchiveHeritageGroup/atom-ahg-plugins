@@ -1170,6 +1170,10 @@ class displayActions extends AhgController
 
     public function executeChangeType($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         if (!$this->getUser()->isAuthenticated()) {
             $this->getResponse()->setStatusCode(403);
             return sfView::NONE;
@@ -1238,6 +1242,10 @@ class displayActions extends AhgController
 
     public function executeSetType($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
         $objectId = (int) $request->getParameter('object_id');
         $type = $request->getParameter('type');
@@ -1254,6 +1262,10 @@ class displayActions extends AhgController
 
     public function executeAssignProfile($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
         $objectId = (int) $request->getParameter('object_id');
         $profileId = (int) $request->getParameter('profile_id');
@@ -1287,6 +1299,10 @@ class displayActions extends AhgController
 
     public function executeBulkSetType($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
         if ($request->isMethod('post')) {
             $parentId = (int) $request->getParameter('parent_id');

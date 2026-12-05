@@ -18,6 +18,17 @@ class IngestService
      * AtoMs on one host do not share a store. Override with ingest_work_dir.
      * ahgSharePointPlugin's SharePointWorkDir applies the same rule.
      */
+    /**
+     * Values for a CSV download: text a spreadsheet would run as a formula
+     * (starting with = + - @ or a tab or CR) gets a leading apostrophe (audit, Dec 2026).
+     */
+    public static function csvSafe(array $values): array
+    {
+        return array_map(static function ($v) {
+            return (is_string($v) && '' !== $v && !is_numeric($v) && false !== strpos("=+-@\t\r", $v[0])) ? "'".$v : $v;
+        }, $values);
+    }
+
     public static function workDir(string $sub = ''): string
     {
         $base = class_exists(\AtomExtensions\Services\AhgSettingsService::class)
@@ -1153,16 +1164,26 @@ class IngestService
             return $result;
         }
 
-        $content = file_get_contents($filePath, false, null, 0, 8192);
-
-        // Detect encoding
-        $detected = mb_detect_encoding($content, ['UTF-8', 'ISO-8859-1', 'Windows-1252', 'ASCII'], true);
-        $result['encoding'] = $detected ?: 'UTF-8';
-
-        // Convert if needed
-        if ($result['encoding'] !== 'UTF-8') {
-            $content = mb_convert_encoding($content, 'UTF-8', $result['encoding']);
+        // Normalise the stored file once, before anything reads it: rows were parsed
+        // from the raw bytes, so a Latin-1 file failed to store (json_encode false)
+        // and a UTF-8 byte-order mark became part of the first heading, which hid
+        // legacyId and lost the hierarchy (audit, Dec 2026).
+        $raw = (string) file_get_contents($filePath);
+        $changed = false;
+        if (0 === strncmp($raw, "\xEF\xBB\xBF", 3)) {
+            $raw = substr($raw, 3);
+            $changed = true;
         }
+        if (!mb_check_encoding($raw, 'UTF-8')) {
+            $result['encoding'] = 'Windows-1252';
+            $raw = mb_convert_encoding($raw, 'UTF-8', 'Windows-1252');
+            $changed = true;
+        }
+        if ($changed) {
+            file_put_contents($filePath, $raw);
+        }
+        $content = substr($raw, 0, 8192);
+        unset($raw);
 
         // Detect delimiter
         $delimiters = [',' => 0, ';' => 0, "\t" => 0, '|' => 0];
@@ -2015,8 +2036,8 @@ class IngestService
             case 'titlecase':
                 return ucwords(strtolower($value));
             case 'date_iso':
-                $ts = strtotime($value);
-                return $ts ? date('Y-m-d', $ts) : $value;
+                // A value that cannot be read safely is kept as typed, not turned into today.
+                return \AtomExtensions\Helpers\DateHelper::toIsoDate($value) ?? $value;
             case 'strip_html':
                 return strip_tags($value);
             default:
@@ -2235,9 +2256,10 @@ class IngestService
                 // acquisitionDate format validation
                 if (!empty($enriched['acquisitionDate'])) {
                     $val = $enriched['acquisitionDate'];
-                    if (!preg_match('/^\d{4}(-\d{2}(-\d{2})?)?$/', $val) && !strtotime($val)) {
+                    // Same reader as the commit, so the warning names exactly the dates that would be lost.
+                    if (null === \AtomExtensions\Helpers\DateHelper::toIsoDate((string) $val)) {
                         $this->addValidation($sessionId, $row->row_number, 'warning', 'acquisitionDate',
-                            "Date '{$val}' may not be in a recognized format (YYYY-MM-DD preferred)");
+                            "Date '{$val}' cannot be read and will not be imported (use YYYY, YYYY-MM or YYYY-MM-DD)");
                         $rowWarnings++;
                     }
                 }
@@ -2300,9 +2322,10 @@ class IngestService
                 foreach (['creationDatesStart', 'creationDatesEnd', 'eventStartDates', 'eventEndDates'] as $dateField) {
                     if (!empty($enriched[$dateField])) {
                         $val = $enriched[$dateField];
-                        if (!preg_match('/^\d{4}(-\d{2}(-\d{2})?)?$/', $val) && !strtotime($val)) {
+                        // The commit keeps only YYYY, YYYY-MM and YYYY-MM-DD (IngestCommitService::fullDate).
+                        if (!preg_match('/^\d{4}(-\d{1,2}(-\d{1,2})?)?$/', (string) $val)) {
                             $this->addValidation($sessionId, $row->row_number, 'warning', $dateField,
-                                "Date '{$val}' may not be in a recognized format (YYYY-MM-DD preferred)");
+                                "Date '{$val}' cannot be read and will not be imported (use YYYY, YYYY-MM or YYYY-MM-DD)");
                             $rowWarnings++;
                         }
                     }

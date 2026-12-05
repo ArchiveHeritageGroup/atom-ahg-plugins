@@ -1,6 +1,11 @@
 <?php
 
 use AtomFramework\Http\Controllers\AhgController;
+
+// The lookup classes live in this plugin (not the framework) and are not autoloaded.
+require_once dirname(__DIR__, 3).'/lib/Repository/IsbnLookupRepository.php';
+require_once dirname(__DIR__, 3).'/lib/Service/WorldCatService.php';
+require_once dirname(__DIR__, 3).'/lib/Service/IsbnMetadataMapper.php';
 /**
  * ISBN / DOI / ISSN Resolver Module.
  *
@@ -22,7 +27,7 @@ class isbnActions extends AhgController
             $this->redirect('user/login');
         }
 
-        $repository = new \AtomFramework\Repositories\IsbnLookupRepository();
+        $repository = new \ahgLibraryPlugin\Repository\IsbnLookupRepository();
         $this->stats = $repository->getStatistics(30);
         $this->recentLookups = $repository->getRecentLookups(20);
         $this->providers = $repository->getProviders();
@@ -68,7 +73,7 @@ class isbnActions extends AhgController
             }
 
             // Map to preview data for form population
-            $mapper = new \AtomFramework\Services\IsbnMetadataMapper();
+            $mapper = new \ahgLibraryPlugin\Service\IsbnMetadataMapper();
             $preview = $mapper->getPreviewData($result['data']);
 
             return $this->renderText(json_encode([
@@ -110,9 +115,9 @@ class isbnActions extends AhgController
         $this->getResponse()->setContentType('application/json');
 
         try {
-            $repository = new \AtomFramework\Repositories\IsbnLookupRepository();
-            $service    = new \AtomFramework\Services\WorldCatService($repository);
-            $mapper     = new \AtomFramework\Services\IsbnMetadataMapper();
+            $repository = new \ahgLibraryPlugin\Repository\IsbnLookupRepository();
+            $service    = new \ahgLibraryPlugin\Service\WorldCatService($repository);
+            $mapper     = new \ahgLibraryPlugin\Service\IsbnMetadataMapper();
 
             $result = $service->lookup($isbn);
 
@@ -173,7 +178,7 @@ class isbnActions extends AhgController
                 ], JSON_PRETTY_PRINT));
             }
 
-            $mapper = new \AtomFramework\Services\IsbnMetadataMapper();
+            $mapper = new \ahgLibraryPlugin\Service\IsbnMetadataMapper();
             $preview = $mapper->getPreviewData($result['data']);
 
             return $this->renderText(json_encode([
@@ -203,9 +208,9 @@ class isbnActions extends AhgController
         $isbn = trim($request->getParameter('isbn', '9780134685991'));
 
         try {
-            $repository = new \AtomFramework\Repositories\IsbnLookupRepository();
-            $service    = new \AtomFramework\Services\WorldCatService($repository);
-            $mapper     = new \AtomFramework\Services\IsbnMetadataMapper();
+            $repository = new \ahgLibraryPlugin\Repository\IsbnLookupRepository();
+            $service    = new \ahgLibraryPlugin\Service\WorldCatService($repository);
+            $mapper     = new \ahgLibraryPlugin\Service\IsbnMetadataMapper();
 
             $result = $service->lookup($isbn);
 

@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     $institutionsList = array_values(array_map(function ($i) { return (array) $i; }, (array) $institutionsRaw));
     $vendorsList = array_values(array_map(function ($v) { return (array) $v; }, (array) $vendorsRaw));
   ?>
-  var institutions = <?php echo json_encode($institutionsList, JSON_UNESCAPED_UNICODE); ?>;
+  var institutions = <?php echo json_encode($institutionsList, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
   var markers = [];
   var listContainer = document.getElementById('institution-list');
   var countBadge = document.getElementById('map-count');
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (inst.slug) {
-      popupContent += '<br><a href="' + escapeHtml(inst.url || ('/registry/institutions/' + inst.slug)) + '" class="small"><?php echo __('View Profile'); ?> &rarr;</a>';
+      popupContent += '<br><a href="' + escapeHtml((inst.url && /^(https?:\/\/|\/(?!\/))/i.test(inst.url)) ? inst.url : ('/registry/institutions/' + encodeURIComponent(inst.slug || ''))) + '" class="small"><?php echo __('View Profile'); ?> &rarr;</a>';
     }
 
     popupContent += '</div>';
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // ---- Vendor markers ----
-  var vendors = <?php echo json_encode($vendorsList, JSON_UNESCAPED_UNICODE); ?>;
+  var vendors = <?php echo json_encode($vendorsList, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
   vendors.forEach(function(v) {
     if (!v.latitude || !v.longitude) return;

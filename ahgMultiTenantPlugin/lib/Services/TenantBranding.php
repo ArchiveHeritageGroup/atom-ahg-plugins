@@ -386,9 +386,14 @@ class TenantBranding
         }
 
         $repoName = TenantContext::getRepositoryName($repositoryId);
-        $comment = "/* Tenant branding for: {$repoName} (ID: {$repositoryId}) */";
+        // The name is user text inside a CSS comment: it must not close the comment or the tag.
+        $repoName = str_replace(['*/', '<', '>'], '', (string) $repoName);
+        $comment = "/* Tenant branding for: {$repoName} (ID: " . (int) $repositoryId . ") */";
+        // With a nonce, or the site's script policy drops the whole block (audit, Dec 2026).
+        $n = \sfConfig::get('csp_nonce', '');
+        $nonceAttr = $n ? ' ' . preg_replace('/^nonce=/', 'nonce="', $n) . '"' : '';
 
-        return "<style type=\"text/css\">\n{$comment}\n" . implode("\n", $css) . "\n</style>";
+        return "<style type=\"text/css\"{$nonceAttr}>\n{$comment}\n" . implode("\n", $css) . "\n</style>";
     }
 
     /**

@@ -101,13 +101,13 @@ $xlsxPending = isset($xlsxPending) ? $sf_data->getRaw('xlsxPending') : null;
                         </div>
                         <div class="card-body">
                             <div class="mb-3">
-                                <label for="ingest_file" class="form-label"><?php echo __('Select CSV, Excel, ZIP, or EAD file') ?></label>
+                                <label for="ingest_file" class="form-label"><?php echo __('Select a CSV, Excel, ZIP or ONIX file') ?></label>
                                 <div id="drop-zone" class="border border-2 border-dashed rounded p-5 text-center mb-3">
                                     <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
                                     <p class="mb-1"><?php echo __('Drag and drop file here, or click to browse') ?></p>
-                                    <small class="text-muted"><?php echo __('Supported: CSV, Excel (.xlsx, .xls), ZIP (with CSV + digital objects), EAD XML') ?></small>
+                                    <small class="text-muted"><?php echo __('Supported: CSV, Excel (.xlsx, .xls), ZIP (with CSV + digital objects), ONIX XML. For EAD use Import > XML.') ?></small>
                                     <input type="file" class="form-control mt-3" id="ingest_file" name="ingest_file"
-                                           accept=".csv,.xlsx,.xls,.zip,.xml,.ead">
+                                           accept=".csv,.xlsx,.xls,.zip,.xml">
                                 </div>
                                 <div id="file-info" class="alert alert-info" data-ahg-style="display:none;"></div>
                             </div>

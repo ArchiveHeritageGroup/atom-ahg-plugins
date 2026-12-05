@@ -87,20 +87,24 @@ class PrivacyNotificationService
     /**
      * Submit ROPA for approval
      */
+    // The records of processing live in privacy_processing_activity (status:
+    // draft, pending_review, approved, archived). This used to write to a
+    // privacy_ropa table that no install creates, so every submit, approve and
+    // reject failed (audit, Dec 2026).
     public function submitRopaForApproval(int $id, int $userId, ?int $assignedOfficerId = null): bool
     {
-        $activity = DB::table('privacy_ropa')->where('id', $id)->first();
+        $activity = DB::table('privacy_processing_activity')->where('id', $id)->first();
         if (!$activity) {
             return false;
         }
 
-        $oldStatus = $activity->approval_status;
+        $oldStatus = $activity->status;
 
         // Update status
-        DB::table('privacy_ropa')
+        DB::table('privacy_processing_activity')
             ->where('id', $id)
             ->update([
-                'approval_status' => 'pending',
+                'status' => 'pending_review',
                 'submitted_by' => $userId,
                 'submitted_at' => date('Y-m-d H:i:s'),
                 'updated_at' => date('Y-m-d H:i:s'),
@@ -117,7 +121,7 @@ class PrivacyNotificationService
                 $id,
                 'approval_required',
                 'ROPA Approval Required',
-                "Processing activity '{$activity->activity_name}' requires your approval.",
+                "Processing activity '{$activity->name}' requires your approval.",
                 "/privacy/ropa/{$id}",
                 $userId
             );
@@ -130,7 +134,7 @@ class PrivacyNotificationService
                     $id,
                     'approval_required',
                     'ROPA Approval Required',
-                    "Processing activity '{$activity->activity_name}' requires approval.",
+                    "Processing activity '{$activity->name}' requires approval.",
                     "/privacy/ropa/{$id}",
                     $userId
                 );
@@ -145,20 +149,19 @@ class PrivacyNotificationService
      */
     public function approveRopa(int $id, int $userId, ?string $comment = null): bool
     {
-        $activity = DB::table('privacy_ropa')->where('id', $id)->first();
-        if (!$activity || $activity->approval_status !== 'pending') {
+        $activity = DB::table('privacy_processing_activity')->where('id', $id)->first();
+        if (!$activity || $activity->status !== 'pending_review') {
             return false;
         }
 
-        $oldStatus = $activity->approval_status;
+        $oldStatus = $activity->status;
 
-        DB::table('privacy_ropa')
+        DB::table('privacy_processing_activity')
             ->where('id', $id)
             ->update([
-                'approval_status' => 'approved',
+                'status' => 'approved',
                 'approved_by' => $userId,
                 'approved_at' => date('Y-m-d H:i:s'),
-                'approval_comment' => $comment,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
@@ -172,7 +175,7 @@ class PrivacyNotificationService
                 $id,
                 'approval_result',
                 'ROPA Approved',
-                "Your processing activity '{$activity->activity_name}' has been approved.",
+                "Your processing activity '{$activity->name}' has been approved.",
                 "/privacy/ropa/{$id}",
                 $userId
             );
@@ -186,20 +189,21 @@ class PrivacyNotificationService
      */
     public function rejectRopa(int $id, int $userId, string $reason): bool
     {
-        $activity = DB::table('privacy_ropa')->where('id', $id)->first();
-        if (!$activity || $activity->approval_status !== 'pending') {
+        $activity = DB::table('privacy_processing_activity')->where('id', $id)->first();
+        if (!$activity || $activity->status !== 'pending_review') {
             return false;
         }
 
-        $oldStatus = $activity->approval_status;
+        $oldStatus = $activity->status;
 
-        DB::table('privacy_ropa')
+        DB::table('privacy_processing_activity')
             ->where('id', $id)
             ->update([
-                'approval_status' => 'rejected',
-                'approved_by' => $userId,
-                'approved_at' => date('Y-m-d H:i:s'),
-                'approval_comment' => $reason,
+                // Back to draft for rework; the reason is kept on the record.
+                'status' => 'draft',
+                'rejected_by' => $userId,
+                'rejected_at' => date('Y-m-d H:i:s'),
+                'rejection_reason' => $reason,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
@@ -213,7 +217,7 @@ class PrivacyNotificationService
                 $id,
                 'approval_result',
                 'ROPA Rejected',
-                "Your processing activity '{$activity->activity_name}' was rejected. Reason: {$reason}",
+                "Your processing activity '{$activity->name}' was rejected. Reason: {$reason}",
                 "/privacy/ropa/{$id}",
                 $userId
             );

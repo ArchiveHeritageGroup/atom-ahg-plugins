@@ -37,6 +37,9 @@ EOF;
     {
         sfContext::createInstance($this->configuration);
         \AhgCore\Core\AhgDb::init();
+        // AtoM's settings, as ingest:commit loads them: without them every search
+        // index update throws and the records never reach search (audit, Dec 2026).
+        sfConfig::add(QubitSetting::getSettingsArray());
 
         $pluginDir = sfConfig::get('sf_plugins_dir') . '/ahgIngestPlugin';
         require_once $pluginDir . '/lib/Services/IngestService.php';

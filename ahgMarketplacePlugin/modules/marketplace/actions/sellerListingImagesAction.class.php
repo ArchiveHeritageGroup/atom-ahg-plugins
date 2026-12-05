@@ -100,8 +100,10 @@ class marketplaceSellerListingImagesAction extends AhgController
         }
 
         // Validate file type
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        if (!in_array($file['type'], $allowedTypes)) {
+        // The type is read from the file itself and decides the extension: the
+        // browser's claim and the original name let .html/.svg be stored (audit, Dec 2026).
+        $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'][(new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name'])] ?? null;
+        if (null === $ext) {
             $this->getUser()->setFlash('error', 'Invalid file type. Allowed: JPEG, PNG, GIF, WebP.');
 
             return;
@@ -120,7 +122,6 @@ class marketplaceSellerListingImagesAction extends AhgController
             mkdir($uploadDir, 0775, true);
         }
 
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
         $filename = 'img_' . $listingId . '_' . time() . '_' . mt_rand(1000, 9999) . '.' . $ext;
         $destination = $uploadDir . '/' . $filename;
 

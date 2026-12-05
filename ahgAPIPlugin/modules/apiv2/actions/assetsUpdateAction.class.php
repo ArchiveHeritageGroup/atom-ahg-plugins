@@ -26,7 +26,7 @@ class apiv2AssetsUpdateAction extends AhgApiController
             return $this->error(404, 'Not Found', 'Asset not found');
         }
 
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
         $this->repository->updateAsset($id, $data);
 
         return $this->success([

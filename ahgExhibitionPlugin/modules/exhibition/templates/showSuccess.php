@@ -174,10 +174,10 @@
                 </div>
               <?php endif; ?>
               <div class="flex-grow-1">
-                <strong><?php echo $obj['object_title'] ?? 'Untitled'; ?></strong>
-                <br><small class="text-muted"><?php echo $obj['identifier'] ?? '-'; ?></small>
+                <strong><?php echo esc_entities($obj['object_title'] ?? 'Untitled'); ?></strong>
+                <br><small class="text-muted"><?php echo esc_entities($obj['identifier'] ?? '-'); ?></small>
               </div>
-              <span class="badge bg-secondary"><?php echo $obj['status_label']; ?></span>
+              <span class="badge bg-secondary"><?php echo esc_entities($obj['status_label']); ?></span>
             </div>
           <?php endforeach; ?>
           <?php if (count($objectsArray) > 5): ?>
@@ -204,8 +204,8 @@
           <?php foreach ($exhibition['sections'] as $section): ?>
             <div class="list-group-item">
               <div class="d-flex justify-content-between">
-                <strong><?php echo $section['title']; ?></strong>
-                <span class="badge bg-info"><?php echo $section['object_count']; ?> objects</span>
+                <strong><?php echo esc_entities($section['title']); ?></strong>
+                <span class="badge bg-info"><?php echo esc_entities($section['object_count']); ?> objects</span>
               </div>
               <?php if (!empty($section['description'])): ?>
                 <small class="text-muted"><?php echo mb_substr($section['description'], 0, 100); ?>...</small>
@@ -233,14 +233,14 @@
                   <?php if ($storyline['is_primary']): ?>
                     <i class="fas fa-star text-warning me-1"></i>
                   <?php endif; ?>
-                  <?php echo $storyline['title']; ?>
+                  <?php echo esc_entities($storyline['title']); ?>
                 </strong>
-                <span class="badge bg-secondary"><?php echo $storyline['stop_count']; ?> stops</span>
+                <span class="badge bg-secondary"><?php echo esc_entities($storyline['stop_count']); ?> stops</span>
               </div>
               <small class="text-muted">
                 <?php echo ucfirst($storyline['narrative_type']); ?>
                 <?php if ($storyline['estimated_duration_minutes']): ?>
-                  &middot; ~<?php echo $storyline['estimated_duration_minutes']; ?> min
+                  &middot; ~<?php echo esc_entities($storyline['estimated_duration_minutes']); ?> min
                 <?php endif; ?>
               </small>
             </a>
@@ -355,13 +355,13 @@
           <?php foreach (array_slice($upcomingEvents, 0, 3) as $event): ?>
               <div class="list-group-item">
                 <div class="d-flex justify-content-between">
-                  <strong><?php echo $event['title']; ?></strong>
-                  <span class="badge bg-info"><?php echo $event['event_type']; ?></span>
+                  <strong><?php echo esc_entities($event['title']); ?></strong>
+                  <span class="badge bg-info"><?php echo esc_entities($event['event_type']); ?></span>
                 </div>
                 <small class="text-muted">
-                  <?php echo $event['event_date']; ?>
+                  <?php echo esc_entities($event['event_date']); ?>
                   <?php if ($event['start_time']): ?>
-                    at <?php echo $event['start_time']; ?>
+                    at <?php echo esc_entities($event['start_time']); ?>
                   <?php endif; ?>
                 </small>
               </div>

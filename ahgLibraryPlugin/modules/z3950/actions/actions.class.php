@@ -101,10 +101,12 @@ class Z3950Actions extends AhgController
         try {
             if (!$this->yazLoaded) {
                 // SRU fallback test
-                $url = "http://{$host}:{$port}/{$database}";
+                // Through the framework HTTP client: no private or metadata
+                // addresses, so the test cannot be used to probe the internal network.
+                $url = 'http://'.rawurlencode($host).':'.$port.'/'.rawurlencode($database);
                 $start = microtime(true);
-                $ctx = stream_context_create(['http' => ['timeout' => 10]]);
-                $content = @file_get_contents($url, false, $ctx);
+                $resp = \AtomFramework\Services\HttpClientService::get($url, [], ['timeout' => 10]);
+                $content = null === $resp['error'] ? $resp['body'] : false;
                 $elapsed = round((microtime(true) - $start) * 1000, 1);
                 if ($content !== false) {
                     $result = ['ok' => true, 'records' => [], 'error' => 'SRU HTTP reachable', 'elapsed_ms' => $elapsed];

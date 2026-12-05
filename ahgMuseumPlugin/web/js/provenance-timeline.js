@@ -428,6 +428,8 @@
     },
 
     showTooltip: function(event, d) {
+      // Labels, places and notes are catalogue text: escape them for the tooltip HTML (audit, Dec 2026).
+      d = Object.keys(d || {}).reduce(function (o, k) { var v = d[k]; o[k] = 'string' === typeof v ? v.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) : v; return o; }, {});
       var html = '<div data-ahg-style="border-bottom:2px solid ' +
         (this.options.colors[d.ownerType] || '#999') + ';padding-bottom:6px;margin-bottom:6px">' +
         '<strong data-ahg-style="font-size:14px">' + (d.label || 'Unknown') + '</strong>';
@@ -468,6 +470,8 @@
     },
 
     showTransferTooltip: function(event, d) {
+      // Labels, places and notes are catalogue text: escape them for the tooltip HTML (audit, Dec 2026).
+      d = Object.keys(d || {}).reduce(function (o, k) { var v = d[k]; o[k] = 'string' === typeof v ? v.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) : v; return o; }, {});
       var html = '<strong>' + (d.label || 'Transfer') + '</strong>';
       if (d.year) html += '<br>Year: ' + this.formatYear(d.year);
       if (d.details) html += '<br>' + d.details;

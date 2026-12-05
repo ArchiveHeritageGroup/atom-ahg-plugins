@@ -104,6 +104,8 @@ class portableExportActions extends sfActions
         $destinationPath = null;
         if ($destination === 'folder') {
             $destinationPath = rtrim(trim((string) $request->getParameter('destination_path', '')), '/');
+            // Only inside the permitted file roots (AHG Settings, file_access_roots).
+            $destinationPath = (string) \AtomExtensions\Services\PathGuard::within($destinationPath, \AtomExtensions\Services\PathGuard::defaultRoots());
             if ($destinationPath === '' || !is_dir($destinationPath) || !is_writable($destinationPath)) {
                 return $this->jsonResponse([
                     'error' => 'Folder destination needs an existing, writable directory on the server (e.g. a mounted drive).',
@@ -703,6 +705,11 @@ class portableExportActions extends sfActions
         // Handle file upload or server path
         $serverPath = $request->getParameter('server_path');
         if ($serverPath) {
+            // Only inside the permitted file roots: any server path was opened (audit, Dec 2026).
+            $serverPath = \AtomExtensions\Services\PathGuard::within((string) $serverPath, \AtomExtensions\Services\PathGuard::defaultRoots());
+            if (null === $serverPath) {
+                return $this->jsonResponse(['error' => 'Path not found, or outside the permitted roots'], 400);
+            }
             if (pathinfo($serverPath, PATHINFO_EXTENSION) === 'zip') {
                 // Extract ZIP to temp
                 $tempDir = sys_get_temp_dir() . '/portable-validate-' . uniqid();
@@ -711,6 +718,11 @@ class portableExportActions extends sfActions
                 $zip = new \ZipArchive();
                 if ($zip->open($serverPath) !== true) {
                     return $this->jsonResponse(['error' => 'Failed to open ZIP file'], 400);
+                }
+                if (!$this->zipFits($zip, $tempDir)) {
+                    $zip->close();
+
+                    return $this->jsonResponse(['error' => 'The ZIP expands to more than the free disk space allows'], 400);
                 }
                 $zip->extractTo($tempDir);
                 $zip->close();
@@ -748,6 +760,11 @@ class portableExportActions extends sfActions
                 $zip = new \ZipArchive();
                 if ($zip->open($destPath) !== true) {
                     return $this->jsonResponse(['error' => 'Failed to open uploaded ZIP'], 400);
+                }
+                if (!$this->zipFits($zip, $tempDir)) {
+                    $zip->close();
+
+                    return $this->jsonResponse(['error' => 'The ZIP expands to more than the free disk space allows'], 400);
                 }
                 $zip->extractTo($tempDir);
                 $zip->close();
@@ -810,7 +827,12 @@ class portableExportActions extends sfActions
             return $this->jsonResponse(['error' => 'POST required'], 405);
         }
 
-        $archivePath = $request->getParameter('archive_path');
+        // The folder validate() produced: under the temp folder, the import upload
+        // folder or the permitted roots - never any path the browser sends back.
+        $archivePath = \AtomExtensions\Services\PathGuard::within((string) $request->getParameter('archive_path'), array_merge(
+            [sys_get_temp_dir(), sfConfig::get('sf_root_dir').'/downloads/portable-imports'],
+            \AtomExtensions\Services\PathGuard::defaultRoots()
+        ));
         $mode = $request->getParameter('mode', 'merge');
         $entityTypesParam = $request->getParameter('entity_types');
         $title = $request->getParameter('title', 'Web Import');
@@ -1007,4 +1029,23 @@ class portableExportActions extends sfActions
         @mkdir($atomRoot . '/downloads/portable-exports', 0755, true);
         exec($cmd);
     }
+
+    /**
+     * ZIP bomb guard: refuse an archive whose entries expand to more than half of
+     * the free space where it would be extracted, or that holds over 500,000 entries.
+     */
+    protected function zipFits(\ZipArchive $zip, string $dir): bool
+    {
+        if ($zip->numFiles > 500000) {
+            return false;
+        }
+        $total = 0;
+        for ($i = 0; $i < $zip->numFiles; ++$i) {
+            $total += (int) ($zip->statIndex($i)['size'] ?? 0);
+        }
+        $free = @disk_free_space(is_dir($dir) ? $dir : dirname($dir));
+
+        return false === $free || $total < $free / 2;
+    }
+
 }

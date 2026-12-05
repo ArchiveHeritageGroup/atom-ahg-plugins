@@ -68,7 +68,7 @@ class apiv2FileUploadAction extends AhgApiController
         }
 
         // Handle base64 uploads
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
         if (!empty($data['files'])) {
             foreach ($data['files'] as $fileData) {
                 if (!empty($fileData['base64'])) {

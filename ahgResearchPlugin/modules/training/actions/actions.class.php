@@ -45,6 +45,34 @@ class trainingActions extends AhgController
         return $uid ? (int) $uid : null;
     }
 
+    /**
+     * Course authoring is for staff or the course's own author; a learner action
+     * needs the learner's own enrolment (audit, Dec 2026: any signed-in user could
+     * edit or delete any course and mark modules done for others).
+     */
+    protected function requireCourseManager(?array $course): void
+    {
+        $u = $this->getUser();
+        if ($u->hasCredential(['administrator', 'editor'], false)) {
+            return;
+        }
+        $rid = $this->researcherId();
+        if (!$course || null === $rid || (int) ($course['researcher_id'] ?? 0) !== $rid) {
+            $this->forward('admin', 'secure');
+        }
+    }
+
+    protected function requireOwnEnrolment(?array $enrol): void
+    {
+        if (!$enrol) {
+            $this->forward404('Enrolment not found');
+        }
+        if ((int) ($enrol['user_id'] ?? 0) === (int) $this->currentUserId()) {
+            return;
+        }
+        $this->requireCourseManager($this->service->getCourse((int) $enrol['course_id']));
+    }
+
     protected function setFlash(string $type, string $message): void
     {
         $this->getUser()->setFlash($type, $message);
@@ -66,6 +94,9 @@ class trainingActions extends AhgController
         $this->course = $id ? $this->service->getCourse($id) : null;
         if ($id && !$this->course) {
             $this->forward404('Course not found');
+        }
+        if ($this->course) {
+            $this->requireCourseManager($this->course);
         }
 
         if ($request->isMethod('post')) {
@@ -102,6 +133,7 @@ class trainingActions extends AhgController
     {
         $this->requireAuth();
         $id = (int) $request->getParameter('id');
+        $this->requireCourseManager($this->service->getCourse($id));
         if ($request->isMethod('post')) {
             $this->service->deleteCourse($id);
             $this->setFlash('success', 'Course deleted.');
@@ -113,6 +145,7 @@ class trainingActions extends AhgController
     {
         $this->requireAuth();
         $id = (int) $request->getParameter('id');
+        $this->requireCourseManager($this->service->getCourse($id));
         if ($request->isMethod('post')) {
             $this->service->setCourseStatus($id, (string) $request->getParameter('status', 'draft'));
             $this->setFlash('success', 'Status updated.');
@@ -129,6 +162,7 @@ class trainingActions extends AhgController
         if (!$this->service->getCourse($courseId)) {
             $this->forward404('Course not found');
         }
+        $this->requireCourseManager($this->service->getCourse($courseId));
         if ($request->isMethod('post')) {
             $this->service->createModule($courseId, $this->moduleInput($request));
             $this->setFlash('success', 'Module added.');
@@ -145,6 +179,7 @@ class trainingActions extends AhgController
             $this->forward404('Module not found');
         }
         $this->course = $this->service->getCourse((int) $this->module['course_id']);
+        $this->requireCourseManager($this->course);
         $this->lectures = $this->service->curriculumLectures();
 
         if ($request->isMethod('post')) {
@@ -170,6 +205,7 @@ class trainingActions extends AhgController
         if (!$this->course) {
             $this->forward404('Course not found');
         }
+        $this->requireCourseManager($this->course);
         $this->assessment = $this->service->getAssessment($courseId);
         $this->questions = $this->service->questions($courseId);
 
@@ -233,6 +269,7 @@ class trainingActions extends AhgController
         if (!$enrol) {
             $this->forward404('Enrolment not found');
         }
+        $this->requireCourseManager($this->service->getCourse((int) $enrol['course_id']));
         $courseId = (int) $enrol['course_id'];
         if ($request->isMethod('post')) {
             $this->service->deleteEnrolment($id);
@@ -248,9 +285,7 @@ class trainingActions extends AhgController
         $this->requireAuth();
         $enrolmentId = (int) $request->getParameter('id');
         $this->enrol = $this->service->getEnrolment($enrolmentId);
-        if (!$this->enrol) {
-            $this->forward404('Enrolment not found');
-        }
+        $this->requireOwnEnrolment($this->enrol);
         $courseId = (int) $this->enrol['course_id'];
         $this->course = $this->service->getCourse($courseId);
         $this->modules = $this->service->listModules($courseId);
@@ -274,9 +309,7 @@ class trainingActions extends AhgController
         $this->requireAuth();
         $enrolmentId = (int) $request->getParameter('id');
         $moduleId = (int) $request->getParameter('module_id');
-        if (!$this->service->getEnrolment($enrolmentId)) {
-            $this->forward404('Enrolment not found');
-        }
+        $this->requireOwnEnrolment($this->service->getEnrolment($enrolmentId));
         if ($request->isMethod('post')) {
             $completed = $request->getParameter('completed', '1') !== '0';
             $this->service->markModule($enrolmentId, $moduleId, $completed);
@@ -290,9 +323,7 @@ class trainingActions extends AhgController
         $this->requireAuth();
         $enrolmentId = (int) $request->getParameter('id');
         $this->enrol = $this->service->getEnrolment($enrolmentId);
-        if (!$this->enrol) {
-            $this->forward404('Enrolment not found');
-        }
+        $this->requireOwnEnrolment($this->enrol);
         $courseId = (int) $this->enrol['course_id'];
         $this->course = $this->service->getCourse($courseId);
         $this->questions = $this->service->questions($courseId);
@@ -303,9 +334,7 @@ class trainingActions extends AhgController
     {
         $this->requireAuth();
         $enrolmentId = (int) $request->getParameter('id');
-        if (!$this->service->getEnrolment($enrolmentId)) {
-            $this->forward404('Enrolment not found');
-        }
+        $this->requireOwnEnrolment($this->service->getEnrolment($enrolmentId));
         $answers = array_map('intval', (array) $request->getParameter('answer', []));
         $result = $this->service->submitAssessment($enrolmentId, $answers);
 
@@ -326,9 +355,7 @@ class trainingActions extends AhgController
         $this->requireAuth();
         $enrolmentId = (int) $request->getParameter('id');
         $this->enrol = $this->service->getEnrolment($enrolmentId);
-        if (!$this->enrol) {
-            $this->forward404('Enrolment not found');
-        }
+        $this->requireOwnEnrolment($this->enrol);
         $this->cert = $this->service->getCertificate($enrolmentId);
         if (!$this->cert) {
             $this->forward404('Certificate not found');

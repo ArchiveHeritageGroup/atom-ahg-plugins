@@ -339,6 +339,8 @@
     },
 
     showTooltip: function(event, d, type) {
+      // Labels, places and notes are catalogue text: escape them for the tooltip HTML (audit, Dec 2026).
+      d = Object.keys(d || {}).reduce(function (o, k) { var v = d[k]; o[k] = 'string' === typeof v ? v.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) : v; return o; }, {});
       var html = '';
       
       if (type === 'node') {

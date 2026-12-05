@@ -501,17 +501,11 @@ class authorityActions extends sfActions
         $actorId = (int) $request->getParameter('actorId');
         $this->actor = $this->getActorOrForward($actorId);
 
-        // Delegate to ahgContactPlugin if available
+        // Contacts come from the core contact service. The old lookup asked for a
+        // class name that does not exist, so contacts never showed (audit, Dec 2026).
         $this->contacts = [];
-        $contactServiceFile = dirname(__FILE__, 5).'/ahgContactPlugin/lib/Extensions/Contact/Services/ContactInformationService.php';
-
-        if (file_exists($contactServiceFile)) {
-            require_once $contactServiceFile;
-            if (class_exists('\\AhgContact\\Services\\ContactInformationService')) {
-                $svc = new \AhgContact\Services\ContactInformationService();
-                $this->contacts = $svc->getContactsForActor($actorId);
-            }
-        }
+        require_once dirname(__FILE__, 5).'/ahgCorePlugin/lib/Services/ContactInformationService.php';
+        $this->contacts = \AhgCore\Services\ContactInformationService::getByActorId($actorId, $this->getUser()->getCulture());
 
         // Fallback: load from base AtoM contact_information table
         if (empty($this->contacts)) {

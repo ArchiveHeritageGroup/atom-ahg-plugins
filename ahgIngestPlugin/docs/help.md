@@ -31,7 +31,7 @@ The Data Ingest plugin provides an OAIS-aligned 6-step batch ingestion pipeline 
 - **Archival Descriptions** — ISAD(G), RAD, DACS, Dublin Core, MODS, COLLECTIONS PROCEDURES, CCO records
 - **Accessions** — Accession records with donors, events, and extended fields
 
-Data sources include CSV files, ZIP archives with digital objects, EAD XML, and server directories.
+Data sources include CSV and Excel files, ZIP archives with digital objects, ONIX XML, and server directories.
 
 ### Who can use it
 
@@ -39,6 +39,14 @@ Data sources include CSV files, ZIP archives with digital objects, EAD XML, and 
 - Server directory ingest and the SIP, AIP and DIP output folders are for administrators only. A folder must be inside the permitted file roots (AHG Settings, file_access_roots); anything else falls back to the ingest work folder.
 - A `digitalObjectPath` in the spreadsheet must name a file inside the uploaded ZIP or the registered server directory. Paths anywhere else on the server are not imported, and the row shows "Digital object file not found".
 - Rollback deletes only the records this ingest created. Records it updated ("update existing") are kept, with their updated values.
+- If Rollback cannot delete everything (for example because the search server is down), it says "Rollback incomplete", keeps the session and its Rollback button, and can be run again once the cause is fixed.
+- A committed ingest cannot be re-configured, re-uploaded or re-mapped: roll it back or start a new ingest.
+- Commit runs once per session; a second click shows the same job. A job with some failed rows ends as "Completed with errors" and lists the rows.
+- A row whose parentId names a row of the same file that was not imported is reported as an error rather than placed at the top level. An update row with no parentId keeps its record where it is.
+- Dates must be YYYY, YYYY-MM or YYYY-MM-DD; validation warns about any other date, which would not be imported.
+- CSV files saved with a byte-order mark or in Windows (Latin-1) encoding are converted to UTF-8 on upload.
+- EAD XML is not imported here: use Import > XML. XML uploads are read only when they are ONIX.
+- Links that delete or change data across the AHG plugins now open a short Confirm page first.
 
 ---
 

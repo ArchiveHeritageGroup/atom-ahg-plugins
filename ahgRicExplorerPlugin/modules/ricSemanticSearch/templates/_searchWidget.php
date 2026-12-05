@@ -225,7 +225,7 @@ $searchApiUrl = sfConfig::get('app_ric_search_api', 'http://localhost:5001/api')
       }
       var html = '';
       data.results.slice(0, 5).forEach(function(r) {
-        html += '<div class="ric-result-item"><a href="' + (r.atomUrl || '#') + '">' + r.title + '</a></div>';
+        html += '<div class="ric-result-item"><a href="' + String(/^(https?:\/\/|\/(?!\/))/i.test(r.atomUrl || '') ? r.atomUrl : '#').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '">' + String(r.title).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</a></div>';
       });
       if (data.count > 5) {
         html += '<div class="ric-result-item"><a href="/ric/search?q=' + encodeURIComponent(q) + '">View all ' + data.count + ' results →</a></div>';

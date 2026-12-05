@@ -514,14 +514,14 @@ $nonceAttr = $cspNonce ? preg_replace('/^nonce=/', 'nonce="', $cspNonce) . '"' :
         document.getElementById('stat-errors').textContent = data.error_count || 0;
         document.getElementById('stat-status').textContent = data.status || 'unknown';
 
-        if (data.status === 'completed') {
+        if (data.status === 'completed' || data.status === 'partial') {
           clearInterval(importPollInterval);
           bar.classList.remove('progress-bar-animated');
-          bar.classList.add('bg-success');
+          bar.classList.add(data.status === 'partial' ? 'bg-warning' : 'bg-success');
 
           document.getElementById('import-completed').style.display = '';
           document.getElementById('import-completed-msg').textContent =
-            'Import complete! ' + data.imported_entities + ' imported, ' +
+            (data.status === 'partial' ? 'Import finished with errors: ' : 'Import complete! ') + data.imported_entities + ' imported, ' +
             data.skipped_entities + ' skipped, ' + data.error_count + ' errors.';
 
           if (data.error_log) {

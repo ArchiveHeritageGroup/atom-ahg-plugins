@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS `ingest_row` (
 CREATE TABLE IF NOT EXISTS ingest_job (
     id INT AUTO_INCREMENT PRIMARY KEY,
     session_id INT NOT NULL,
-    status VARCHAR(57) COMMENT 'queued, running, completed, failed, cancelled' DEFAULT 'queued',
+    status VARCHAR(57) COMMENT 'queued, running, completed, completed_with_errors, failed, cancelled' DEFAULT 'queued',
     total_rows INT DEFAULT 0,
     processed_rows INT DEFAULT 0,
     created_records INT DEFAULT 0,

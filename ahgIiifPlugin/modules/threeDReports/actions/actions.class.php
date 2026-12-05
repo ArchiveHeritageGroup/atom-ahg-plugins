@@ -208,6 +208,10 @@ class threeDReportsActions extends AhgController
      */
     public function executeCreateConfig($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         $this->checkAccess();
         
         $digitalObjectId = $request->getParameter('do_id');
@@ -283,6 +287,10 @@ class threeDReportsActions extends AhgController
      */
     public function executeBulkCreateConfig($request)
     {
+        // Staff only (audit, Dec 2026): any signed-in user could call this.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         $this->checkAccess();
         
         // Get all 3D digital objects without configs

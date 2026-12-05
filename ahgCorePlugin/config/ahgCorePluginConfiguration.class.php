@@ -28,6 +28,17 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
         // here rather than in AtoM's ProjectConfiguration.
         self::bootstrapFramework($this->configuration->getRootDir());
 
+        // Session cookie SameSite (audit, Dec 2026): it had none. Lax keeps the
+        // cookie off cross-site POSTs and sub-requests. Set before the session
+        // starts. A site whose single sign-on posts back from another site and
+        // needs the session then can set app_session_cookie_samesite: None (with HTTPS).
+        if (PHP_SAPI !== 'cli' && PHP_SESSION_NONE === session_status()) {
+            $sameSite = (string) sfConfig::get('app_session_cookie_samesite', 'Lax');
+            if (in_array($sameSite, ['Lax', 'Strict', 'None'], true)) {
+                ini_set('session.cookie_samesite', $sameSite);
+            }
+        }
+
         // Register autoloader for AhgCore namespace
         $this->registerAutoloader();
 
@@ -62,6 +73,10 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
         // Cross-site POST guard for every action, not only AhgController ones
         // (security review, 3 Dec 2026). See refuseCrossSitePost().
         $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'refuseCrossSitePost']);
+
+        // Plugin actions that change data but were reachable by a plain GET (a
+        // link, an <img>): a GET now gets a confirm page that POSTs (audit, Dec 2026).
+        $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'confirmStateChangingGet']);
 
         // Sibling of the guard above, for the opposite case: no format asked for,
         // and the module can only answer in XML. /:slug;ead with no sf_format=xml
@@ -1239,6 +1254,96 @@ APPLIER;
         http_response_code(403);
         header('Content-Type: text/plain; charset=utf-8');
         echo 'Request refused: it was sent from another site.';
+        exit;
+    }
+
+    /**
+     * Plugin actions that delete, revoke, approve, toggle, send or run something
+     * and do not check the request method themselves (audit, 4 Dec 2026). Keys are
+     * module names, values action names, both as routed. Base AtoM modules are not
+     * listed: their behaviour stays as shipped.
+     */
+    private const STATE_CHANGING_ACTIONS = [
+        'research' => ['approveResearcher', 'rejectResearcher'],
+        'securityClearance' => ['revoke', 'revokeAccess'],
+        'accessRequest' => ['removeApprover'],
+        'model3d' => ['delete'],
+        'extendedRights' => ['clear'],
+        'workflow' => ['deleteWorkflow', 'deleteStep'],
+        'sharepoint' => ['driveDelete', 'ruleDelete', 'ruleRun'],
+        'privacyAdmin' => ['jurisdictionToggle', 'jurisdictionDelete'],
+        'reportBuilder' => ['scheduleDelete', 'deleteTemplate'],
+        'dedupe' => ['ruleDelete', 'dismiss'],
+        'kbartVendor' => ['toggle', 'delete'],
+        'z3950' => ['delete'],
+        'rightsAdmin' => ['removeTkLabel'],
+        'forms' => ['fieldDelete'],
+        'cco' => ['provenanceDelete'],
+        'provenance' => ['deleteDocument'],
+        'icip' => ['communityDelete'],
+        'media' => ['deleteSnippet'],
+        'mediaSettings' => ['clearQueue'],
+        'doi' => ['queueRetry'],
+        'ricDashboard' => ['ajaxResync', 'ajaxSync', 'ajaxClearQueueItem'],
+        'registry' => ['adminNewsletterSend', 'adminGroupEmail', 'myInstitutionInstanceDelete', 'adminDropdownDelete'],
+        'cart' => ['remove'],
+        'favorites' => ['remove'],
+        'ahgSettings' => ['reset'],
+        'searchEnhancement' => ['deleteSavedSearch'],
+        'spectrum' => ['photoDelete', 'privacyTemplateDelete'],
+        'heritageAdmin' => ['standardToggle', 'standardDelete', 'ruleToggle'],
+        'aiCondition' => ['apiClientTrainingToggle', 'apiClientApproveTraining'],
+        'integrity' => ['apiPolicyToggle', 'apiPolicyDelete', 'apiAlertDelete'],
+        'dataMigration' => ['deleteMapping', 'cancelJob'],
+    ];
+
+    /**
+     * A GET or HEAD to one of the actions above changes nothing. A browser gets a
+     * small page with a Confirm button that repeats the request as a POST (with the
+     * CSRF token), so existing links keep working with one extra click and an <img>
+     * or a link on another site can no longer trigger them. Script callers get 405.
+     */
+    public static function confirmStateChangingGet($event)
+    {
+        $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        if ('GET' !== $method && 'HEAD' !== $method) {
+            return;
+        }
+        $actions = self::STATE_CHANGING_ACTIONS[$event['module'] ?? ''] ?? null;
+        if (!$actions || !in_array(strtolower((string) ($event['action'] ?? '')), array_map('strtolower', $actions), true)) {
+            return;
+        }
+
+        $accept = (string) ($_SERVER['HTTP_ACCEPT'] ?? '');
+        $isScript = 'xmlhttprequest' === strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''))
+            || (false !== stripos($accept, 'application/json') && false === stripos($accept, 'text/html'));
+        http_response_code($isScript ? 405 : 200);
+        header('Allow: POST');
+        header('Cache-Control: no-store');
+        if ($isScript) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => 'POST required']);
+            exit;
+        }
+
+        $token = '';
+        try {
+            $token = \AtomFramework\Services\CsrfService::generateToken();
+        } catch (\Throwable $e) {
+        }
+        $e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $url = $_SERVER['REQUEST_URI'] ?? '/';
+        $back = $_SERVER['HTTP_REFERER'] ?? '/';
+        $back = (0 === strpos($back, '/') || \AtomFramework\Services\CsrfService::isSameOrigin()) ? $back : '/';
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            .'<title>Confirm</title></head><body style="font-family:Arial,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem">'
+            .'<h1 style="font-size:1.4rem">Please confirm</h1>'
+            .'<p>This action changes data. Confirm to continue, or go back.</p>'
+            .'<form method="post" action="'.$e($url).'">'
+            .'<input type="hidden" name="'.$e(\AtomFramework\Services\CsrfService::FIELD_NAME).'" value="'.$e($token).'">'
+            .'<button type="submit" style="padding:.5rem 1.2rem">Confirm</button> '
+            .'<a href="'.$e($back).'" style="margin-left:1rem">Go back</a></form></body></html>';
         exit;
     }
 

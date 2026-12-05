@@ -61,12 +61,10 @@ class reportsReportDonorAction extends BaseReportAction
 
     private function getReportService(): \AtomExtensions\Reports\Services\DonorReportService
     {
-        $repository = new \AtomExtensions\Repositories\DonorRepository();
         $termService = new \AtomExtensions\Services\TermService(sfContext::getInstance()->getUser()->getCulture());
         $logger = $this->getReportLogger();
 
         return new \AtomExtensions\Reports\Services\DonorReportService(
-            $repository,
             $termService,
             $logger
         );

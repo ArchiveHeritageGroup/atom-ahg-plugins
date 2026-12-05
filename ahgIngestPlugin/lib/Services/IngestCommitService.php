@@ -27,6 +27,9 @@ class IngestCommitService
 
     // ─── Job Management ─────────────────────────────────────────────────
 
+    /** True when the last startJob() returned a job that already existed. */
+    public bool $jobWasExisting = false;
+
     public function startJob(int $sessionId): int
     {
         $rowCount = DB::table('ingest_row')
@@ -35,21 +38,45 @@ class IngestCommitService
             ->where('is_valid', 1)
             ->count();
 
-        $jobId = DB::table('ingest_job')->insertGetId([
-            'session_id' => $sessionId,
-            'status' => 'queued',
-            'total_rows' => $rowCount,
-            'processed_rows' => 0,
-            'created_records' => 0,
-            'created_dos' => 0,
-            'error_count' => 0,
-            'error_log' => json_encode([]),
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
+        // One job per session. The session row is locked while checking, so a
+        // double click or a second tab cannot start a second job and create every
+        // record twice (audit, Dec 2026).
+        $this->jobWasExisting = false;
+        $jobId = DB::transaction(function () use ($sessionId, $rowCount) {
+            DB::table('ingest_session')->where('id', $sessionId)->lockForUpdate()->first();
+            $existing = DB::table('ingest_job')->where('session_id', $sessionId)
+                ->whereIn('status', ['queued', 'running', 'completed', 'completed_with_errors'])
+                ->orderByDesc('id')->value('id');
+            if ($existing) {
+                $this->jobWasExisting = true;
 
-        $this->ingestService->updateSessionStatus($sessionId, 'commit');
+                return (int) $existing;
+            }
+
+            return (int) DB::table('ingest_job')->insertGetId([
+                'session_id' => $sessionId,
+                'status' => 'queued',
+                'total_rows' => $rowCount,
+                'processed_rows' => 0,
+                'created_records' => 0,
+                'created_dos' => 0,
+                'error_count' => 0,
+                'error_log' => json_encode([]),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        });
+
+        if (!$this->jobWasExisting) {
+            $this->ingestService->updateSessionStatus($sessionId, 'commit');
+        }
 
         return $jobId;
+    }
+
+    /** Touch the job log: the status poll treats a log untouched for 10 minutes as a dead job. */
+    protected function heartbeat(int $jobId): void
+    {
+        @touch(IngestService::workDir().'/job_'.$jobId.'.log');
     }
 
     public function getJobStatus(int $jobId): ?object
@@ -105,6 +132,16 @@ class IngestCommitService
         $createdDOs = 0;
 
         foreach ($rows as $row) {
+            $this->heartbeat($jobId);
+            // A re-run (after a failed job) skips rows already committed, so they
+            // are not created a second time; they still count as parents.
+            if (!empty($row->created_atom_id)) {
+                if (!empty($row->legacy_id)) {
+                    $legacyToAtomId[$row->legacy_id] = (int) $row->created_atom_id;
+                }
+                DB::table('ingest_job')->where('id', $jobId)->update(['processed_rows' => DB::raw('processed_rows + 1')]);
+                continue;
+            }
             try {
                 $result = $this->processRow($jobId, $row, $session, $legacyToAtomId);
 
@@ -147,6 +184,7 @@ class IngestCommitService
         // (when ClamAV is present) and a PREMIS "ingestion" event. This is what
         // makes ingested objects appear in the Digital Preservation dashboard
         // with full provenance.
+        $this->heartbeat($jobId);
         try {
             $this->runPreservationBaseline($jobId, $session);
         } catch (\Throwable $e) {
@@ -162,6 +200,7 @@ class IngestCommitService
             }
         }
 
+        $this->heartbeat($jobId);
         try {
             $this->generateDerivatives($jobId);
         } catch (\Throwable $e) {
@@ -170,6 +209,7 @@ class IngestCommitService
 
         // Per-page document type and privacy screening (catalogue#320), when the
         // AI settings ask for it on ingest; PDFs only, run in the background.
+        $this->heartbeat($jobId);
         try {
             $this->classifyPages($jobId);
         } catch (\Throwable $e) {
@@ -263,6 +303,7 @@ class IngestCommitService
             }
         }
 
+        $this->heartbeat($jobId);
         try {
             $this->updateSearchIndex($jobId);
         } catch (\Throwable $e) {
@@ -271,6 +312,7 @@ class IngestCommitService
 
         // Generate manifest
         $manifestPath = null;
+        $this->heartbeat($jobId);
         try {
             $manifestPath = $this->generateManifest($jobId);
         } catch (\Throwable $e) {
@@ -283,7 +325,8 @@ class IngestCommitService
         }
 
         // Mark complete
-        $finalStatus = empty($errors) ? 'completed' : (count($errors) < $createdRecords ? 'completed' : 'failed');
+        // Any row error is reported: 400 failures out of 1,000 used to read "completed".
+        $finalStatus = empty($errors) ? 'completed' : ($createdRecords > 0 ? 'completed_with_errors' : 'failed');
 
         DB::table('ingest_job')->where('id', $jobId)->update([
             'status' => $finalStatus,
@@ -292,7 +335,7 @@ class IngestCommitService
             'completed_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $this->ingestService->updateSessionStatus($session->id, $finalStatus === 'completed' ? 'completed' : 'failed');
+        $this->ingestService->updateSessionStatus($session->id, in_array($finalStatus, ['completed', 'completed_with_errors'], true) ? 'completed' : 'failed');
 
         // Audit trail
         $this->logAudit('ingest_commit', [
@@ -340,6 +383,8 @@ class IngestCommitService
             ->get();
 
         foreach ($rows as $row) {
+
+            $this->heartbeat($jobId);
             $doId = (int) $row->created_do_id;
             if ($doId <= 0) {
                 continue;
@@ -417,7 +462,10 @@ class IngestCommitService
             : null;
 
         if ($existingId) {
-            $atomId = $this->updateInformationObject($existingId, $enriched, $parentId);
+            // An update moves the record only when the row names a parent; a blank
+            // parentId used to move it to the top level (audit, Dec 2026).
+            $moveTo = (empty($row->parent_id_ref) && in_array($session->parent_placement, ['csv_hierarchy', 'top_level', '', null], true)) ? null : $parentId;
+            $atomId = $this->updateInformationObject($existingId, $enriched, $moveTo);
         } else {
             // Create information_object via AtoM's object model
             $atomId = $this->createInformationObject($enriched, $parentId, $session);
@@ -583,7 +631,7 @@ class IngestCommitService
      * moves its descendants with it). Publication status changes only when the
      * row gives one.
      */
-    protected function updateInformationObject(int $id, array $data, int $parentId): ?int
+    protected function updateInformationObject(int $id, array $data, ?int $parentId): ?int
     {
         $io = \QubitInformationObject::getById($id);
         if (null === $io) {
@@ -690,6 +738,12 @@ class IngestCommitService
                     // Check if parent was already created in this batch
                     if (isset($legacyToAtomId[$row->parent_id_ref])) {
                         return $legacyToAtomId[$row->parent_id_ref];
+                    }
+                    // A parent that is a row of this file but was not imported (invalid,
+                    // excluded or failed): the child is an error, not a top-level record
+                    // or a match on some unrelated slug (audit, Dec 2026).
+                    if (DB::table('ingest_row')->where('session_id', $session->id)->where('legacy_id', $row->parent_id_ref)->exists()) {
+                        throw new \RuntimeException("Row {$row->row_number}: parent {$row->parent_id_ref} was not imported, so this row was skipped");
                     }
                     // Check if it's a slug in AtoM
                     $slugRow = DB::table('slug')
@@ -1277,6 +1331,8 @@ class IngestCommitService
         $atomRoot = \sfConfig::get('sf_root_dir');
 
         foreach ($rows as $row) {
+
+            $this->heartbeat($jobId);
             $slug = DB::table('slug')->where('object_id', $row->created_atom_id)->value('slug');
             if (!$slug) {
                 continue;
@@ -1572,12 +1628,14 @@ class IngestCommitService
         ]);
 
         foreach ($rows as $row) {
+
+            $this->heartbeat($jobId);
             $slug = null;
             if ($row->created_atom_id) {
                 $slug = DB::table('slug')->where('object_id', $row->created_atom_id)->value('slug');
             }
 
-            fputcsv($handle, [
+            fputcsv($handle, IngestService::csvSafe([
                 $row->row_number,
                 $row->legacy_id,
                 $row->title,
@@ -1587,7 +1645,7 @@ class IngestCommitService
                 $slug,
                 $row->is_excluded,
                 $row->is_valid,
-            ]);
+            ]));
         }
 
         fclose($handle);
@@ -1648,10 +1706,13 @@ class IngestCommitService
                     }
                 }
 
-                // Delete information object
-                $io = \QubitInformationObject::getById($row->created_atom_id);
-                if ($io) {
-                    $this->deleteWithoutIndexHook($io);
+                // Delete the record: an accession row holds an accession id, which
+                // the information object lookup never found, so accessions stayed.
+                $record = !empty($row->created_accession_id)
+                    ? \QubitAccession::getById($row->created_accession_id)
+                    : \QubitInformationObject::getById($row->created_atom_id);
+                if ($record) {
+                    $this->deleteWithoutIndexHook($record);
                     $deleted++;
                     $deletedIds[] = (int) $row->created_atom_id;
                 }
@@ -1659,6 +1720,7 @@ class IngestCommitService
                 // Clear created IDs
                 DB::table('ingest_row')->where('id', $row->id)->update([
                     'created_atom_id' => null,
+                    'created_accession_id' => null,
                     'created_do_id' => null,
                 ]);
             } catch (\Throwable $e) {
@@ -1700,12 +1762,17 @@ class IngestCommitService
 
         $this->rollbackErrors = $errors;
 
-        // Update job status
-        DB::table('ingest_job')->where('id', $jobId)->update([
-            'status' => 'cancelled',
-        ]);
+        // Only a complete rollback cancels the session. With errors (for example
+        // the search server down) the rows that failed keep their record ids and
+        // the session stays as it was, so Rollback can be run again; it used to be
+        // marked cancelled, which hid the button and orphaned the records.
+        if (empty($errors)) {
+            DB::table('ingest_job')->where('id', $jobId)->update([
+                'status' => 'cancelled',
+            ]);
 
-        $this->ingestService->updateSessionStatus($job->session_id, 'cancelled');
+            $this->ingestService->updateSessionStatus($job->session_id, 'cancelled');
+        }
 
         // Audit trail
         $this->logAudit('ingest_rollback', [
@@ -1814,6 +1881,8 @@ class IngestCommitService
             ->value('user_id');
 
         foreach ($rows as $row) {
+
+            $this->heartbeat($jobId);
             try {
                 \AtomExtensions\Services\SecurityClearanceService::classifyObject(
                     $row->created_atom_id,
@@ -1854,6 +1923,8 @@ class IngestCommitService
             ->get();
 
         foreach ($rows as $row) {
+
+            $this->heartbeat($jobId);
             try {
                 $result = $svc->scanForVirus($row->created_do_id, true, 'ingest');
                 if (($result['status'] ?? '') === 'infected') {

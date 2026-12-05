@@ -605,7 +605,7 @@ class acquisitionApiAction extends AhgController
         $isbns = array_slice($isbns, 0, 50);
 
         require_once \sfConfig::get('sf_root_dir') . '/atom-framework/src/Services/IsbnLookupService.php';
-        $isbnService = new \AtomExtensions\Services\IsbnLookupService();
+        $isbnService = new \AtomFramework\Services\IsbnLookupService();
 
         $results = [];
         foreach ($isbns as $isbn) {

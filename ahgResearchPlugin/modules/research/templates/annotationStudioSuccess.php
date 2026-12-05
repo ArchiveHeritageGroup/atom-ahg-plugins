@@ -1102,7 +1102,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 card.style.display = '';
 
                 if (data.success === false) {
-                    body.innerHTML = '<div class="alert alert-danger py-1 small mb-0">' + (data.error || 'Scan failed') + '</div>';
+                    body.innerHTML = '<div class="alert alert-danger py-1 small mb-0">' + String(data.error || 'Scan failed').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>';
                     return;
                 }
 

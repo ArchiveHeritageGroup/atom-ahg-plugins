@@ -86,8 +86,8 @@ $sessions = $sf_data->getRaw('sessions') ?? [];
                         <td>
                             <strong><?php echo esc_entities($s->title ?: __('Untitled session')) ?></strong>
                         </td>
-                        <td><span class="badge bg-secondary"><?php echo ucfirst($s->sector) ?></span></td>
-                        <td><span class="badge bg-<?php echo $statusClass ?>"><?php echo ucfirst($statusLabel) ?></span></td>
+                        <td><span class="badge bg-secondary"><?php echo esc_entities(ucfirst((string) $s->sector)) ?></span></td>
+                        <td><span class="badge bg-<?php echo $statusClass ?>"><?php echo esc_entities(ucfirst((string) $statusLabel)) ?></span></td>
                         <?php if ($sf_user->isAdministrator()): ?>
                             <td><?php echo esc_entities($s->user_name ?? '') ?></td>
                         <?php endif ?>

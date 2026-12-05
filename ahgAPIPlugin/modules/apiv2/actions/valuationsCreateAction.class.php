@@ -9,7 +9,7 @@ class apiv2ValuationsCreateAction extends AhgApiController
             return $this->error(403, 'Forbidden', 'Write scope required');
         }
 
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
 
         if (empty($data['asset_id'])) {
             return $this->error(400, 'Bad Request', 'asset_id required');

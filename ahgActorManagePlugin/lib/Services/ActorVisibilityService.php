@@ -179,11 +179,6 @@ class ActorVisibilityService
             return null;
         }
 
-        $ts = strtotime($date);
-        if (false === $ts) {
-            return null;
-        }
-
-        return date('Y-m-d', $ts);
+        return \AtomExtensions\Helpers\DateHelper::toIsoDate($date);
     }
 }

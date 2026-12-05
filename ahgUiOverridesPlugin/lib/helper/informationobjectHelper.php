@@ -424,7 +424,9 @@ function _render_archive_viewer(int $doId, $digitalObject, string $ext): string
     $html .= '<script ' . $nonceAttr . '>';
     $html .= 'fetch("/media/convert/' . $doId . '").then(function(r){return r.json()}).then(function(d){';
     $html .= 'var c=document.getElementById("archive-content-' . $doId . '");';
-    $html .= 'if(d.error){c.innerHTML=\'<div class="text-muted"><i class="fas fa-exclamation-triangle"></i> \'+d.error+\'</div>\';return;}';
+    // File names inside an uploaded archive are the uploader's text: escape them (audit, Dec 2026).
+    $html .= 'var E=function(s){return String(s==null?"":s).replace(/[&<>"\x27]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;","\x22":"&quot;","\x27":"&#39;"}[x];});};';
+    $html .= 'if(d.error){c.innerHTML=\'<div class="text-muted"><i class="fas fa-exclamation-triangle"></i> \'+E(d.error)+\'</div>\';return;}';
     // ZIP format with structured data
     $html .= 'if(d.files&&Array.isArray(d.files)){';
     $html .= 'var h=\'<p class="text-muted mb-2"><i class="fas fa-folder-open me-1"></i>\'+d.count+\' files</p>\';';
@@ -433,12 +435,12 @@ function _render_archive_viewer(int $doId, $digitalObject, string $ext): string
     $html .= 'for(var i=0;i<list.length;i++){';
     $html .= 'var f=list[i];var sz=typeof f==="string"?"":(f.size>=1048576?(f.size/1048576).toFixed(1)+" MB":f.size>=1024?(f.size/1024).toFixed(0)+" KB":f.size+" B");';
     $html .= 'var nm=typeof f==="string"?f:f.name;';
-    $html .= 'h+=\'<tr><td><i class="fas fa-file fa-sm text-muted me-1"></i>\'+nm+\'</td><td class="text-end text-muted">\'+sz+\'</td></tr>\';';
+    $html .= 'h+=\'<tr><td><i class="fas fa-file fa-sm text-muted me-1"></i>\'+E(nm)+\'</td><td class="text-end text-muted">\'+sz+\'</td></tr>\';';
     $html .= '}';
     $html .= 'if(d.count>200)h+=\'<tr><td colspan="2" class="text-muted">... and \'+(d.count-200)+\' more files</td></tr>\';';
     $html .= 'h+=\'</tbody></table></div>\';c.innerHTML=h;';
     // RAR/other text listing
-    $html .= '}else if(d.listing){c.innerHTML=\'<pre class="p-2 m-0" data-ahg-style="max-height:400px;overflow:auto;font-size:0.8rem;">\'+d.listing+\'</pre>\';';
+    $html .= '}else if(d.listing){c.innerHTML=\'<pre class="p-2 m-0" data-ahg-style="max-height:400px;overflow:auto;font-size:0.8rem;">\'+E(d.listing)+\'</pre>\';';
     $html .= '}else{c.innerHTML=\'<div class="text-muted">No file listing available</div>\';}';
     $html .= '}).catch(function(){document.getElementById("archive-content-' . $doId . '").innerHTML=\'<div class="text-muted">Failed to read archive</div>\';});';
     $html .= '</script>';

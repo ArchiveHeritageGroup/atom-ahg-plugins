@@ -65,8 +65,8 @@ if ($placeUnder && $tree) {
     <div class="col-md-4">
         <div class="card text-center">
             <div class="card-body">
-                <h3 class="mb-0"><?php echo ucfirst($session->sector) ?></h3>
-                <small class="text-muted"><?php echo $standardLabels[$session->standard] ?? strtoupper($session->standard) ?></small>
+                <h3 class="mb-0"><?php echo esc_entities(ucfirst((string) $session->sector)) ?></h3>
+                <small class="text-muted"><?php echo esc_entities($standardLabels[$session->standard] ?? strtoupper((string) $session->standard)) ?></small>
             </div>
         </div>
     </div>

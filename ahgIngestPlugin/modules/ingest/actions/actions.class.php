@@ -52,6 +52,19 @@ class ingestActions extends sfActions
         return (string) \AtomExtensions\Services\PathGuard::withinForWrite($path, $roots);
     }
 
+    /**
+     * Once a session has a commit job, its rows hold the ids of the records it
+     * created; re-configuring, re-uploading or re-mapping re-parses the file and
+     * deletes those rows, after which Rollback cannot find the records (audit, Dec 2026).
+     */
+    protected function refuseIfCommitted(object $session): void
+    {
+        if ($this->getCommitService()->getJobBySession((int) $session->id)) {
+            $this->getUser()->setFlash('error', 'This ingest has been committed. Roll it back or start a new ingest to change it.');
+            $this->redirect(['module' => 'ingest', 'action' => 'commit', 'id' => $session->id]);
+        }
+    }
+
     protected function requireSessionOwner(object $session): void
     {
         if ((int) $session->user_id !== (int) $this->getUser()->getAttribute('user_id')) {
@@ -102,11 +115,15 @@ class ingestActions extends sfActions
         }
 
         if ($request->isMethod('post')) {
+            if (!empty($this->session)) {
+                $this->refuseIfCommitted($this->session);
+            }
             $config = [
                 'title' => $request->getParameter('title', ''),
                 'entity_type' => $request->getParameter('entity_type', 'description'),
-                'sector' => $request->getParameter('sector', 'archive'),
-                'standard' => $request->getParameter('standard', 'isadg'),
+                // Plain identifiers only: these are shown on the dashboard (audit, Dec 2026).
+                'sector' => preg_match('/^[a-z_]{1,30}$/', (string) $request->getParameter('sector', 'archive')) ? $request->getParameter('sector', 'archive') : 'archive',
+                'standard' => preg_match('/^[a-z0-9_]{1,30}$/', (string) $request->getParameter('standard', 'isadg')) ? $request->getParameter('standard', 'isadg') : 'isadg',
                 'repository_id' => $request->getParameter('repository_id') ?: null,
                 'parent_id' => $request->getParameter('parent_id') ?: null,
                 'parent_placement' => $request->getParameter('parent_placement', 'top_level'),
@@ -206,6 +223,9 @@ class ingestActions extends sfActions
         $pendingKey = 'ingest_xlsx_pending_' . $id;
 
         if ($request->isMethod('post')) {
+            if (!empty($this->session)) {
+                $this->refuseIfCommitted($this->session);
+            }
             // Second step of an Excel upload with several worksheets: the
             // workbook is already on disk, the user has now picked a sheet.
             $formAction = $request->getParameter('form_action');
@@ -276,6 +296,18 @@ class ingestActions extends sfActions
                 ]);
             } elseif ($file && $file['error'] === UPLOAD_ERR_OK) {
                 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                // Only the formats the wizard reads (audit, Dec 2026: any file was kept).
+                if (!in_array($ext, ['csv', 'txt', 'tsv', 'zip', 'xml', 'xlsx', 'xls'], true)) {
+                    $this->getUser()->setFlash('error', 'Upload a CSV, Excel, ZIP or ONIX XML file.');
+
+                    return;
+                }
+                // EAD has no importer here: XML is read only when it is ONIX.
+                if ('xml' === $ext && false === stripos((string) file_get_contents($file['tmp_name'], false, null, 0, 4096), '<ONIXMessage')) {
+                    $this->getUser()->setFlash('error', 'EAD XML is not imported by Data Ingest. Use Import > XML for EAD.');
+
+                    return;
+                }
                 $storedName = uniqid('ingest_') . '.' . $ext;
                 $storedPath = $uploadDir . '/' . $storedName;
 
@@ -739,6 +771,9 @@ class ingestActions extends sfActions
         if ($this->isDirectoryImport) {
             // Directory import: metadata entry mode
             if ($request->isMethod('post')) {
+            if (!empty($this->session)) {
+                $this->refuseIfCommitted($this->session);
+            }
                 $metadata = $request->getParameter('metadata', []);
                 $svc->applyMetadataToRows($id, $metadata);
                 $svc->updateSessionStatus($id, 'validate');
@@ -774,6 +809,7 @@ class ingestActions extends sfActions
         }
 
         if ($request->isMethod('post')) {
+            $this->refuseIfCommitted($this->session);
             $action = $request->getParameter('form_action', 'save');
 
             if ($action === 'load_profile') {
@@ -853,6 +889,9 @@ class ingestActions extends sfActions
         $this->requireSessionOwner($this->session);
 
         if ($request->isMethod('post')) {
+            if (!empty($this->session)) {
+                $this->refuseIfCommitted($this->session);
+            }
             $action = $request->getParameter('form_action', 'validate');
 
             if ($action === 'exclude') {
@@ -950,30 +989,22 @@ class ingestActions extends sfActions
         $this->job = $commitSvc->getJobBySession($id);
 
         if ($request->isMethod('post') && !$this->job) {
-            // Start the commit job
+            // Start the commit job. startJob() returns the existing job when a second
+            // click or tab got there first; only a new job is launched.
+            $existing = $commitSvc->getJobBySession($id);
             $jobId = $commitSvc->startJob($id);
+            if ($existing || $commitSvc->jobWasExisting) {
+                $this->job = $commitSvc->getJobStatus($jobId);
 
-            // Dispatch to queue engine (falls back to nohup if queue unavailable)
-            $dispatched = false;
-            try {
-                if (class_exists('\AtomFramework\Services\QueueService')) {
-                    $queueService = new \AtomFramework\Services\QueueService();
-                    $userId = $this->userId();
-                    $queueService->dispatch(
-                        'ingest:commit',
-                        ['task' => 'ingest:commit', 'args' => '--job-id=' . $jobId],
-                        'ingest',
-                        3,
-                        0,
-                        1,
-                        $userId
-                    );
-                    $dispatched = true;
-                }
-            } catch (\Throwable $e) {
-                \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // Queue unavailable, fall through to nohup
+                return;
             }
+
+            // ponytail: launched with nohup only. The queue attempt that stood here
+            // called a method this class does not have, so it always failed and fell
+            // through to nohup; it was removed rather than switched on untested (audit,
+            // Dec 2026). To use the queue, dispatch ingest:commit with the user id from
+            // getAttribute('user_id') and keep this as the fallback.
+            $dispatched = false;
 
             if (!$dispatched) {
                 // Fallback: legacy nohup launch
@@ -1085,18 +1116,15 @@ class ingestActions extends sfActions
             $elapsed = time() - strtotime($job->started_at);
             $allProcessed = $job->processed_rows >= $job->total_rows;
 
-            // If all rows processed and running > 5 min, or running > 30 min regardless,
-            // check if the background process is still alive
-            if (($allProcessed && $elapsed > 300) || $elapsed > 1800) {
-                $processAlive = false;
-                $logFile = \AhgIngestPlugin\Services\IngestService::workDir() . '/job_' . $jobId . '.log';
-                if (file_exists($logFile)) {
-                    // If log file hasn't been modified in > 2 minutes, process is dead
-                    $processAlive = (time() - filemtime($logFile)) < 120;
-                }
+            // The job touches its log after every row and stage (heartbeat), so a log
+            // left untouched for 10 minutes means the process died. Elapsed time alone
+            // marked long jobs failed while they ran (audit, Dec 2026).
+            $logFile = \AhgIngestPlugin\Services\IngestService::workDir() . '/job_' . $jobId . '.log';
+            if (file_exists($logFile)) {
+                $processAlive = (time() - filemtime($logFile)) < 600;
 
                 if (!$processAlive) {
-                    $finalStatus = $allProcessed && $job->error_count == 0 ? 'completed' : 'failed';
+                    $finalStatus = $allProcessed ? (0 == $job->error_count ? 'completed' : 'completed_with_errors') : 'failed';
                     \Illuminate\Database\Capsule\Manager::table('ingest_job')
                         ->where('id', $jobId)
                         ->update([
@@ -1167,7 +1195,9 @@ class ingestActions extends sfActions
         $job = $commitSvc->getJobBySession($id);
         if ($job) {
             $count = $commitSvc->rollback($job->id);
-            $this->getUser()->setFlash('notice', "Rollback complete: {$count} records deleted");
+            $this->getUser()->setFlash('notice', $commitSvc->rollbackErrors
+                ? "Rollback incomplete: {$count} records deleted. Fix the cause below and run Rollback again."
+                : "Rollback complete: {$count} records deleted");
             if ($commitSvc->rollbackErrors) {
                 $this->getUser()->setFlash('error', 'Some records could not be deleted: '.implode('; ', array_map(
                     fn ($e) => "row {$e['row']}: {$e['error']}", array_slice($commitSvc->rollbackErrors, 0, 5))));
@@ -1192,7 +1222,7 @@ class ingestActions extends sfActions
         fwrite($out, "\xEF\xBB\xBF"); // UTF-8 mark, so Excel shows accents
         fputcsv($out, ['order', 'row', 'legacyId', 'parentId', 'title', 'level', 'action', 'record', 'placed under']);
         foreach ($rows as $r) {
-            fputcsv($out, array_values($r));
+            fputcsv($out, \AhgIngestPlugin\Services\IngestService::csvSafe(array_values($r)));
         }
         rewind($out);
 
@@ -1247,7 +1277,7 @@ class ingestActions extends sfActions
         $response = $this->getResponse();
         $response->clearHttpHeaders();
         $response->setContentType('text/csv');
-        $response->setHttpHeader('Content-Disposition', 'attachment; filename="ingest_template_' . $sector . '.csv"');
+        $response->setHttpHeader('Content-Disposition', 'attachment; filename="ingest_template_' . preg_replace('/[^a-z0-9_-]/i', '', (string) $sector) . '.csv"');
         $response->setContent($csv);
         $response->send();
 

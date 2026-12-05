@@ -222,6 +222,8 @@ if (isset($resource)) {
   </div>
 </div>
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
+// AI, OCR and HTR output and server errors are text: escape before inserting (audit, Dec 2026).
+function ctxEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
 function extractEntities(objectId) {
   var modal = new bootstrap.Modal(document.getElementById('nerModal'));
   modal.show();
@@ -232,7 +234,7 @@ function extractEntities(objectId) {
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (!data.success) {
-        document.getElementById('nerModalBody').innerHTML = '<div class="alert alert-danger">' + (data.error || 'Failed') + '</div>';
+        document.getElementById('nerModalBody').innerHTML = '<div class="alert alert-danger">' + ctxEsc(data.error || 'Failed') + '</div>';
         return;
       }
       var html = '';
@@ -243,8 +245,8 @@ function extractEntities(objectId) {
         if (items && items.length) {
           total += items.length;
           var c = cfg[type] || {icon:'bi-tag',color:'secondary',label:type};
-          html += '<div class="mb-3"><h6 class="text-'+c.color+'"><i class="'+c.icon+' me-1"></i>'+c.label+' <span class="badge bg-'+c.color+'">'+items.length+'</span></h6><div class="d-flex flex-wrap gap-2">';
-          for (var i=0; i<items.length; i++) { html += '<span class="badge bg-'+c.color+' bg-opacity-75 fs-6 fw-normal">'+items[i]+'</span>'; }
+          html += '<div class="mb-3"><h6 class="text-'+c.color+'"><i class="'+c.icon+' me-1"></i>'+ctxEsc(c.label)+' <span class="badge bg-'+c.color+'">'+items.length+'</span></h6><div class="d-flex flex-wrap gap-2">';
+          for (var i=0; i<items.length; i++) { html += '<span class="badge bg-'+c.color+' bg-opacity-75 fs-6 fw-normal">'+ctxEsc(items[i])+'</span>'; }
           html += '</div></div>';
         }
       }
@@ -271,7 +273,7 @@ function generateSummary(objectId) {
       btn.innerHTML = '<i class="bi bi-file-text me-1"></i>Generate Summary';
 
       if (!data.success) {
-        resultDiv.innerHTML = '<div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>' + (data.error || 'Failed') + '</div>';
+        resultDiv.innerHTML = '<div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>' + ctxEsc(data.error || 'Failed') + '</div>';
         resultDiv.classList.remove('ctx-hidden');
         return;
       }
@@ -304,7 +306,7 @@ function describeObject(objectId) {
       btn.innerHTML = '<i class="bi bi-eye me-1"></i>Describe Object/Image';
 
       if (!data.success) {
-        resultDiv.innerHTML = '<div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>' + (data.error || 'Failed') + '</div>';
+        resultDiv.innerHTML = '<div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>' + ctxEsc(data.error || 'Failed') + '</div>';
         resultDiv.classList.remove('ctx-hidden');
         return;
       }
@@ -396,7 +398,7 @@ function extractHandwriting(objectId, mode) {
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (!data.success) {
-        modalBody.innerHTML = '<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i>' + (data.error || 'HTR extraction failed') + '</div>';
+        modalBody.innerHTML = '<div class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i>' + ctxEsc(data.error || 'HTR extraction failed') + '</div>';
         return;
       }
 
@@ -425,7 +427,7 @@ function extractHandwriting(objectId, mode) {
           var bbox = zone.bbox || {};
           html += '<tr>';
           html += '<td><span class="badge bg-secondary">' + (zone.zone_id + 1) + '</span></td>';
-          html += '<td><strong>' + (zone.text || 'N/A') + '</strong></td>';
+          html += '<td><strong>' + ctxEsc(zone.text || 'N/A') + '</strong></td>';
           html += '<td class="small text-muted">x:' + (bbox.x || 0) + ' y:' + (bbox.y || 0) + ' ' + (bbox.w || 0) + 'x' + (bbox.h || 0) + '</td>';
           html += '</tr>';
         }
@@ -447,7 +449,7 @@ function extractHandwriting(objectId, mode) {
       if (data.text) {
         html += '<div class="mb-3">';
         html += '<h6 class="text-secondary"><i class="bi bi-file-text me-1"></i>Combined Text:</h6>';
-        html += '<div class="border rounded p-2 bg-light"><pre class="mb-0 ctx-prewrap">' + data.text + '</pre></div>';
+        html += '<div class="border rounded p-2 bg-light"><pre class="mb-0 ctx-prewrap">' + ctxEsc(data.text) + '</pre></div>';
         html += '</div>';
       }
 
@@ -481,7 +483,7 @@ function scanForPii(objectId) {
       btn.innerHTML = '<i class="bi bi-shield-exclamation me-1"></i>Scan for PII';
 
       if (!data.success) {
-        resultDiv.innerHTML = '<div class="alert alert-danger py-2 small">' + (data.error || 'Scan failed') + '</div>';
+        resultDiv.innerHTML = '<div class="alert alert-danger py-2 small">' + ctxEsc(data.error || 'Scan failed') + '</div>';
         resultDiv.classList.remove('ctx-hidden');
         return;
       }

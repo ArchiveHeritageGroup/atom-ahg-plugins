@@ -31,7 +31,8 @@ class dataMigrationValidateAction extends AhgController
 
         try {
             // Get parameters
-            $this->filename = $request->getParameter('filename');
+            // A bare file name in the upload folder: "../" walked out of it (audit, Dec 2026).
+            $this->filename = basename((string) $request->getParameter('filename'));
             $this->sector = $request->getParameter('sector', 'archive');
             $this->mappingId = $request->getParameter('mapping_id');
 

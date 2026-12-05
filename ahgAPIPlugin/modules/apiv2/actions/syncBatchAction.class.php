@@ -9,7 +9,7 @@ class apiv2SyncBatchAction extends AhgApiController
             return $this->error(403, 'Forbidden', 'Write scope required');
         }
 
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
         $results = [];
 
         // Process conditions

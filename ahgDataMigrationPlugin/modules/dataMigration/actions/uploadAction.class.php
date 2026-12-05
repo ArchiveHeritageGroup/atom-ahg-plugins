@@ -52,9 +52,11 @@ class dataMigrationUploadAction extends AhgController
 
         // Only the formats the importer reads (the form's accept list, plus the
         // text and MARC variants it parses). Anything else is refused before it is saved.
-        $allowed = ['csv', 'tsv', 'txt', 'xls', 'xlsx', 'xml', 'json', 'jsonl', 'opex', 'pax', 'zip', 'mrc', 'marc'];
+        // JSON Lines and MARC were accepted but have no reader, so they "imported" 0
+        // rows with no error (audit, Dec 2026); they are refused until one exists.
+        $allowed = ['csv', 'tsv', 'txt', 'xls', 'xlsx', 'xml', 'json', 'opex', 'pax', 'zip'];
         if (!in_array($ext, $allowed, true)) {
-            $this->getUser()->setFlash('error', 'This file type cannot be imported. Use CSV, Excel, XML, JSON, OPEX, PAX, MARC or ZIP.');
+            $this->getUser()->setFlash('error', 'This file type cannot be imported. Use CSV, TSV, Excel, XML, JSON, OPEX, PAX or ZIP.');
             $this->redirect(['module' => 'dataMigration', 'action' => 'index']);
         }
 
@@ -705,7 +707,10 @@ class dataMigrationUploadAction extends AhgController
                 $rows = $data;
             }
 
-        } elseif (in_array($ext, ['csv', 'txt'])) {
+        } elseif (in_array($ext, ['csv', 'txt', 'tsv'])) {
+            if ('tsv' === $ext && empty($delimiter)) {
+                $delimiter = "\t";
+            }
             // CSV file
             $content = file_get_contents($filepath);
 

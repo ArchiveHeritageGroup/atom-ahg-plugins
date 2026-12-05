@@ -388,6 +388,12 @@ class DoiService
     {
         $results = ['processed' => 0, 'success' => 0, 'failed' => 0, 'errors' => []];
 
+        // An item left 'processing' for over an hour belongs to a run that died:
+        // put it back in the queue (it stayed stuck for good before).
+        DB::table('ahg_doi_queue')->where('status', 'processing')
+            ->where('started_at', '<', date('Y-m-d H:i:s', time() - 3600))
+            ->update(['status' => 'pending']);
+
         $items = DB::table('ahg_doi_queue')
             ->where('status', 'pending')
             ->where('scheduled_at', '<=', date('Y-m-d H:i:s'))
@@ -398,16 +404,20 @@ class DoiService
             ->get();
 
         foreach ($items as $item) {
-            $results['processed']++;
-
-            // Mark as processing
-            DB::table('ahg_doi_queue')
+            // Claim the item: only the run whose update changes a still-pending row
+            // processes it, so two overlapping cron runs cannot mint the same DOI twice.
+            $claimed = DB::table('ahg_doi_queue')
                 ->where('id', $item->id)
+                ->where('status', 'pending')
                 ->update([
                     'status' => 'processing',
                     'started_at' => date('Y-m-d H:i:s'),
                     'attempts' => $item->attempts + 1,
                 ]);
+            if (1 !== $claimed) {
+                continue;
+            }
+            $results['processed']++;
 
             try {
                 $result = $this->processQueueItem($item);
@@ -432,7 +442,7 @@ class DoiService
                             'last_error' => $result['error'],
                         ]);
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 $results['failed']++;
                 $results['errors'][] = "Object {$item->information_object_id}: " . $e->getMessage();
 

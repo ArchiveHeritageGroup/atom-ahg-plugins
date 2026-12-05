@@ -422,11 +422,11 @@ class CaaisProfileService
             }
             $date = trim((string) ($r['event_date'] ?? ''));
             if ('' !== $date) {
-                $ts = strtotime($date);
-                if (false === $ts) {
+                $iso = \AtomExtensions\Helpers\DateHelper::toIsoDate($date);
+                if (null === $iso) {
                     return $this->t('the date is not a date');
                 }
-                $r['event_date'] = date('Y-m-d', $ts);
+                $r['event_date'] = $iso;
             }
             if (mb_strlen((string) ($r['agent'] ?? '')) > 255) {
                 return $this->t('agent longer than 255 characters');

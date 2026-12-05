@@ -216,8 +216,9 @@ class ArchiveImporter
         }
 
         // Save final state
+        // Report errors honestly: a failed entity type used to end as 'completed'.
         DB::table('portable_import')->where('id', $importId)->update([
-            'status' => 'completed',
+            'status' => $this->stats['errors'] > 0 ? 'partial' : 'completed',
             'progress' => 100,
             'imported_entities' => $this->stats['imported'],
             'skipped_entities' => $this->stats['skipped'],

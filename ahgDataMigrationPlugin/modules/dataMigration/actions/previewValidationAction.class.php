@@ -22,7 +22,8 @@ class dataMigrationPreviewValidationAction extends AhgController
 
         try {
             // Get parameters
-            $filename = $request->getParameter('filename');
+            // A bare file name in the upload folder: "../" walked out of it (audit, Dec 2026).
+            $filename = basename((string) $request->getParameter('filename'));
             $sector = $request->getParameter('sector', 'archive');
             $mappingJson = $request->getParameter('mapping', '{}');
             $sampleRows = (int) $request->getParameter('sample_rows', 10);

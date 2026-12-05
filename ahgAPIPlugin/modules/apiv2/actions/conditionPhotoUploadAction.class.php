@@ -29,7 +29,7 @@ class apiv2ConditionPhotoUploadAction extends AhgApiController
         }
 
         // Handle base64 upload (mobile)
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
         if (!empty($data['photo_base64'])) {
             $result = $this->handleBase64Upload($data, $conditionId);
             return $result;

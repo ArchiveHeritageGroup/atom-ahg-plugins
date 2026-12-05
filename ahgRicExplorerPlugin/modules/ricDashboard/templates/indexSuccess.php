@@ -428,14 +428,14 @@ function runManualSync() {
       if (data.success) {
         syncLogFile = data.log_file;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Syncing (PID: ' + data.pid + ')';
-        statusDiv.innerHTML = '<div class="alert alert-info py-1 small mb-0"><i class="fa fa-spinner fa-spin"></i> ' + data.message + '</div>';
+        statusDiv.innerHTML = '<div class="alert alert-info py-1 small mb-0"><i class="fa fa-spinner fa-spin"></i> ' + String(data.message).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>';
 
         // Poll for progress
         syncPollTimer = setInterval(pollSyncProgress, 3000);
       } else {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa fa-sync-alt"></i> Sync to Fuseki';
-        statusDiv.innerHTML = '<div class="alert alert-danger py-1 small mb-0">Error: ' + (data.error || 'Unknown') + '</div>';
+        statusDiv.innerHTML = '<div class="alert alert-danger py-1 small mb-0">Error: ' + String(data.error || 'Unknown').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</div>';
       }
     })
     .catch(err => {

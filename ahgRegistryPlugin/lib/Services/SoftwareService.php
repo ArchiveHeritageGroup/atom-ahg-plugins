@@ -415,6 +415,13 @@ class SoftwareService
         }
 
         $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $fileData['name']);
+        // Served from uploads/: a page or script type would run in the site's own
+        // origin (audit, Dec 2026). Release files are packages and documents.
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        $blocked = ['html', 'htm', 'xhtml', 'shtml', 'svg', 'svgz', 'xml', 'xsl', 'js', 'mjs', 'php', 'phtml', 'phar', 'pht', 'cgi', 'pl', 'py', 'sh', 'swf', 'hta'];
+        if ('' === $ext || in_array($ext, $blocked, true) || str_starts_with($filename, '.')) {
+            return ['success' => false, 'error' => 'This file type cannot be uploaded'];
+        }
         $destPath = $uploadDir . '/' . $filename;
 
         if (!move_uploaded_file($fileData['tmp_name'], $destPath)) {

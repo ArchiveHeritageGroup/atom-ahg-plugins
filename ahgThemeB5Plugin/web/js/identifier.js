@@ -163,7 +163,7 @@ function initIdentifierSelector(container) {
     function showValidation(result) {
         if (!feedbackDiv) return;
         const icon = result.valid ? 'check text-success' : 'times text-danger';
-        feedbackDiv.innerHTML = '<i class="fa-solid fa-' + icon + ' me-1"></i>' + result.message;
+        feedbackDiv.innerHTML = '<i class="fa-solid fa-' + icon + ' me-1"></i>' + String(result.message).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
         feedbackDiv.className = 'validation-feedback mt-1 small ' +
             (result.valid ? 'text-success' : 'text-danger');
     }

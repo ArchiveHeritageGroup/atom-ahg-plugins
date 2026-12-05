@@ -32,8 +32,9 @@ $job = $sf_data->getRaw('job');
 <?php if ($job): ?>
     <?php
     $isRunning = in_array($job->status, ['queued', 'running']);
-    $isCompleted = $job->status === 'completed';
+    $isCompleted = in_array($job->status, ['completed', 'completed_with_errors'], true);
     $isFailed = $job->status === 'failed';
+    $hasRowErrors = 'completed_with_errors' === $job->status;
     $pct = $job->total_rows > 0 ? round(($job->processed_rows / $job->total_rows) * 100) : 0;
     $errors = json_decode($job->error_log ?: '[]', true);
     ?>
@@ -83,10 +84,10 @@ $job = $sf_data->getRaw('job');
     <?php if ($isCompleted || $isFailed): ?>
         <!-- Completion Report -->
         <div class="card mb-4">
-            <div class="card-header bg-<?php echo $isCompleted ? 'success' : 'danger' ?> text-white">
+            <div class="card-header bg-<?php echo $hasRowErrors ? 'warning' : ($isCompleted ? 'success' : 'danger') ?> text-white">
                 <h5 class="mb-0">
                     <i class="fas fa-<?php echo $isCompleted ? 'check-circle' : 'exclamation-circle' ?> me-2"></i>
-                    <?php echo $isCompleted ? __('Ingest Completed') : __('Ingest Completed with Errors') ?>
+                    <?php echo $hasRowErrors ? __('Ingest Completed with Errors') : ($isCompleted ? __('Ingest Completed') : __('Ingest Failed')) ?>
                 </h5>
             </div>
             <div class="card-body">
@@ -272,7 +273,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (lbl) lbl.textContent = 'Post-processing...';
             }
 
-            if (data.status === 'completed' || data.status === 'failed') {
+            if (data.status === 'completed' || data.status === 'completed_with_errors' || data.status === 'failed') {
                 clearInterval(pollInterval);
                 location.reload();
             }

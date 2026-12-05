@@ -26,7 +26,7 @@ class apiv2ConditionsUpdateAction extends AhgApiController
             return $this->error(404, 'Not Found', 'Condition check not found');
         }
 
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
         $this->repository->updateCondition($id, $data);
 
         return $this->success([

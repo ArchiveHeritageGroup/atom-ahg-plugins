@@ -298,15 +298,16 @@ class contractActions extends AhgController
                 $contractData['logo_filename'] = null;
             } elseif (isset($_FILES['contract_logo']) && $_FILES['contract_logo']['error'] === UPLOAD_ERR_OK) {
                 $file = $_FILES['contract_logo'];
-                $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                // Type read from the file, extension from the type (audit, Dec 2026):
+                // the browser's claim and the original name let .html/.svg through.
+                $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'][(new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name'])] ?? null;
 
-                if (in_array($file['type'], $allowedTypes)) {
+                if (null !== $ext) {
                     $uploadDir = $this->config('sf_root_dir') . '/uploads/contracts/logos';
                     if (!is_dir($uploadDir)) {
                         mkdir($uploadDir, 0755, true);
                     }
 
-                    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
                     $filename = 'logo_' . uniqid() . '.' . $ext;
                     $destPath = $uploadDir . '/' . $filename;
 

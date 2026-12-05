@@ -6394,6 +6394,31 @@ class researchActions extends AhgController
         $this->redirect('/research/snapshots/' . $projectId);
     }
 
+    /**
+     * A snapshot belongs to a project: only its owner, an accepted collaborator or
+     * an administrator may open, compare or delete it (audit, Dec 2026: any
+     * researcher could, by id).
+     */
+    protected function requireSnapshotAccess(?object $snapshot): void
+    {
+        if (!$snapshot) {
+            $this->forward404('Snapshot not found');
+        }
+        if ($this->getUser()->isAdministrator()) {
+            return;
+        }
+        $researcher = $this->service->getResearcherByUserId((int) $this->getUser()->getAttribute('user_id'));
+        $pid = (int) $snapshot->project_id;
+        $ok = $researcher && (
+            DB::table('research_project')->where('id', $pid)->where('owner_id', $researcher->id)->exists()
+            || DB::table('research_project_collaborator')->where('project_id', $pid)->where('researcher_id', $researcher->id)
+                ->where('status', 'accepted')->exists()
+        );
+        if (!$ok) {
+            $this->forward404('Snapshot not found');
+        }
+    }
+
     public function executeViewSnapshot($request)
     {
         if (!$this->getUser()->isAuthenticated()) { $this->redirect('user/login'); }
@@ -6404,7 +6429,7 @@ class researchActions extends AhgController
         $snapshotService = $this->loadSnapshotService();
         $id = (int) $request->getParameter('id');
         $this->snapshot = $snapshotService->getSnapshot($id);
-        if (!$this->snapshot) { $this->forward404('Snapshot not found'); }
+        $this->requireSnapshotAccess($this->snapshot);
 
         // ODRL enforcement
         $odrl = $this->enforceOdrl('snapshot', $id, $this->researcher->id, 'use');
@@ -6427,7 +6452,8 @@ class researchActions extends AhgController
 
         $this->snapshotA = $snapshotService->getSnapshot($snapshotA);
         $this->snapshotB = $snapshotService->getSnapshot($snapshotB);
-        if (!$this->snapshotA || !$this->snapshotB) { $this->forward404('Snapshot not found'); }
+        $this->requireSnapshotAccess($this->snapshotA);
+        $this->requireSnapshotAccess($this->snapshotB);
 
         $this->diff = $snapshotService->compareSnapshots($snapshotA, $snapshotB);
     }
@@ -6438,7 +6464,7 @@ class researchActions extends AhgController
         $snapshotService = $this->loadSnapshotService();
         $id = (int) $request->getParameter('id');
         $snapshot = $snapshotService->getSnapshot($id);
-        if (!$snapshot) { $this->forward404('Snapshot not found'); }
+        $this->requireSnapshotAccess($snapshot);
 
         if ($request->isMethod('post')) {
             $snapshotService->deleteSnapshot($id);
@@ -8984,6 +9010,7 @@ class researchActions extends AhgController
      */
     public function executeRequestSla($request)
     {
+        $this->requireReadingRoomStaff();
         $requestId = (int) $request->getParameter('id');
         $requestType = $request->getParameter('type', 'material');
         $lifecycle = $this->loadLifecycleService();
@@ -9186,6 +9213,12 @@ class researchActions extends AhgController
         $this->requireAuth();
         $handoffId = (int) $request->getParameter('id');
         $custody = $this->loadCustodyService();
+
+        // Reading-room staff, or the person the item was handed to, may sign for it.
+        $to = DB::table('research_custody_handoff')->where('id', $handoffId)->value('to_handler_id');
+        if (!$this->isReadingRoomStaff() && (int) $to !== (int) $this->getCurrentUserId()) {
+            \AtomExtensions\Services\AclService::forwardUnauthorized();
+        }
 
         $result = $custody->confirmReceipt($handoffId, $this->getCurrentUserId());
 

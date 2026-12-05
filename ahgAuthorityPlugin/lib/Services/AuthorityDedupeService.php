@@ -34,8 +34,8 @@ class AuthorityDedupeService
 
         if (file_exists($path)) {
             require_once $path;
-            if (class_exists('\\AhgDedupe\\Services\\DedupeService')) {
-                return new \AhgDedupe\Services\DedupeService();
+            if (class_exists('\\ahgDedupePlugin\\Services\\DedupeService')) {
+                return new \ahgDedupePlugin\Services\DedupeService();
             }
         }
 

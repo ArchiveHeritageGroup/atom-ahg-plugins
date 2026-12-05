@@ -26,7 +26,7 @@ class apiv2DsarsUpdateAction extends AhgApiController
             return $this->error(404, 'Not Found', 'DSAR not found');
         }
 
-        $data = $this->getJsonInput();
+        $data = $this->getJsonBody();
         $data['user_id'] = $this->apiKey['user_id'] ?? null;
         $this->repository->updateDsar($id, $data);
 

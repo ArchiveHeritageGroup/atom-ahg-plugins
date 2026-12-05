@@ -1061,7 +1061,7 @@ class OpexParser
 
             $provenanceEvent = [
                 'event_type' => $eventType,
-                'event_date' => $event['date'] ? date('Y-m-d', strtotime($event['date'])) : null,
+                'event_date' => \AtomExtensions\Helpers\DateHelper::toIsoDate($event['date'] ?? null), // the text stays in event_date_text
                 'event_date_text' => $event['date'] ?? null,
                 'date_certainty' => 'exact',
                 'evidence_type' => 'documentary',

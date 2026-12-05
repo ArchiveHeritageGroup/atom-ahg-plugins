@@ -329,7 +329,7 @@
 
             summaryHtml += '<div class="mb-2"><strong>' + itemTitle + '</strong><ul class="mb-1 small">';
             cartSelections[cartId].forEach(function(product) {
-              summaryHtml += '<li>' + product.name + '</li>';
+              summaryHtml += '<li>' + String(product.name).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</li>';
               subtotal += product.price;
             });
             summaryHtml += '</ul></div>';

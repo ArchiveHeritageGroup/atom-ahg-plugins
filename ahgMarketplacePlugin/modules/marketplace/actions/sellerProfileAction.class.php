@@ -60,11 +60,12 @@ class marketplaceSellerProfileAction extends AhgController
                     mkdir($uploadDir, 0775, true);
                 }
 
-                $ext = pathinfo($avatarFile['name'], PATHINFO_EXTENSION);
-                $filename = 'avatar_' . $this->seller->id . '_' . time() . '.' . $ext;
+                // Extension from the detected image type; anything else is refused.
+                $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'][(new \finfo(FILEINFO_MIME_TYPE))->file($avatarFile['tmp_name'])] ?? null;
+                $filename = null === $ext ? null : 'avatar_' . $this->seller->id . '_' . time() . '.' . $ext;
                 $destination = $uploadDir . '/' . $filename;
 
-                if (move_uploaded_file($avatarFile['tmp_name'], $destination)) {
+                if (null !== $filename && move_uploaded_file($avatarFile['tmp_name'], $destination)) {
                     $data['avatar_path'] = '/uploads/marketplace/avatars/' . $filename;
                 }
             }
@@ -77,11 +78,12 @@ class marketplaceSellerProfileAction extends AhgController
                     mkdir($uploadDir, 0775, true);
                 }
 
-                $ext = pathinfo($bannerFile['name'], PATHINFO_EXTENSION);
-                $filename = 'banner_' . $this->seller->id . '_' . time() . '.' . $ext;
+                // Extension from the detected image type; anything else is refused.
+                $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'][(new \finfo(FILEINFO_MIME_TYPE))->file($bannerFile['tmp_name'])] ?? null;
+                $filename = null === $ext ? null : 'banner_' . $this->seller->id . '_' . time() . '.' . $ext;
                 $destination = $uploadDir . '/' . $filename;
 
-                if (move_uploaded_file($bannerFile['tmp_name'], $destination)) {
+                if (null !== $filename && move_uploaded_file($bannerFile['tmp_name'], $destination)) {
                     $data['banner_path'] = '/uploads/marketplace/banners/' . $filename;
                 }
             }

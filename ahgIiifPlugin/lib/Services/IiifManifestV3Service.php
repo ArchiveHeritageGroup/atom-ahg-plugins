@@ -749,9 +749,10 @@ class IiifManifestV3Service
                 return null;
             }
 
-            $ts = strtotime((string) $date);
+            // "1950-00-00" (unknown month and day) became 1949-11-30 through strtotime.
+            $iso = \AtomExtensions\Helpers\DateHelper::toIsoDate(preg_replace('/(-00)+$/', '', (string) $date));
 
-            return $ts ? gmdate('Y-m-d\TH:i:s\Z', $ts) : null;
+            return $iso ? $iso.'T00:00:00Z' : null;
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
             return null;

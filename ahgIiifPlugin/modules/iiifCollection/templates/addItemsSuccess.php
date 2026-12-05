@@ -141,8 +141,8 @@
                                 if (!item.hasDigital) {
                                     badges += '<span class="badge bg-warning ms-1">No image</span>';
                                 }
-                                div.innerHTML = '<span><strong>' + (item.title || 'Untitled') + '</strong>' +
-                                    (item.identifier ? ' <code class="ms-2 small">' + item.identifier + '</code>' : '') +
+                                div.innerHTML = '<span><strong>' + String(item.title || 'Untitled').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</strong>' +
+                                    (item.identifier ? ' <code class="ms-2 small">' + String(item.identifier).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</code>' : '') +
                                     '</span><span>' + badges + '</span>';
                                 div.onclick = function(e) {
                                     e.preventDefault();
@@ -176,8 +176,8 @@
             '<div class="card-body p-2">' +
                 '<div class="d-flex justify-content-between align-items-start">' +
                     '<div>' +
-                        '<strong>' + (item.title || 'Untitled') + '</strong>' +
-                        (item.identifier ? ' <code class="ms-2 small">' + item.identifier + '</code>' : '') +
+                        '<strong>' + String(item.title || 'Untitled').replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</strong>' +
+                        (item.identifier ? ' <code class="ms-2 small">' + String(item.identifier).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '</code>' : '') +
                         (item.hasChildren ? '<span class="badge bg-info ms-2">Has children</span>' : '') +
                     '</div>' +
                     '<button type="button" class="btn btn-sm btn-outline-danger remove-btn">' +

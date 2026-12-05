@@ -144,7 +144,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                                 <small class="text-muted"><?php echo __('Row') ?> <?php echo $sr->row_number ?></small>
                                 <div><strong><?php echo esc_entities($sr->title ?: '—') ?></strong></div>
                                 <?php if ($sr->digital_object_path): ?>
-                                    <small class="text-muted"><i class="fas fa-file me-1"></i><?php echo basename($sr->digital_object_path) ?></small>
+                                    <small class="text-muted"><i class="fas fa-file me-1"></i><?php echo esc_entities(basename((string) $sr->digital_object_path)) ?></small>
                                 <?php endif ?>
                             </div>
                         <?php endforeach ?>
@@ -294,7 +294,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                                 <small class="text-muted"><?php echo __('Row') ?> <?php echo $sr->row_number ?></small>
                                 <div><strong><?php echo esc_entities($sr->title ?: '—') ?></strong></div>
                                 <?php if ($sr->level_of_description): ?>
-                                    <small class="badge bg-secondary"><?php echo $sr->level_of_description ?></small>
+                                    <small class="badge bg-secondary"><?php echo esc_entities((string) $sr->level_of_description) ?></small>
                                 <?php endif ?>
                             </div>
                         <?php endforeach ?>

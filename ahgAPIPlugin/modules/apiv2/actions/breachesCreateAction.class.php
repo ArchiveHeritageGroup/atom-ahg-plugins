@@ -9,7 +9,7 @@ class apiv2BreachesCreateAction extends AhgApiController
             return $this->error(403, 'Forbidden', 'Write scope required');
         }
 
-        $data = (array) $this->getJsonInput();
+        $data = (array) $this->getJsonBody();
         $allowed = [
             'breach_type' => ['confidentiality', 'integrity', 'availability'],
             'severity' => ['low', 'medium', 'high', 'critical'],

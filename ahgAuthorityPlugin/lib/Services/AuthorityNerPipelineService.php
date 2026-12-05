@@ -104,11 +104,12 @@ class AuthorityNerPipelineService
         if (file_exists($nerRepoFile)) {
             require_once $nerRepoFile;
 
-            if (class_exists('\\AhgAI\\Repository\\NerRepository')) {
-                $repo = new \AhgAI\Repository\NerRepository();
-                if (method_exists($repo, 'findMatchingActors')) {
-                    return $repo->findMatchingActors($entityValue, $limit);
-                }
+            // The class is ahgAIPlugin\Repository\NerRepository and takes the entity
+            // type, not a limit; the old name never matched, so this never ran.
+            if (class_exists('\\ahgAIPlugin\\Repository\\NerRepository')) {
+                $repo = new \ahgAIPlugin\Repository\NerRepository();
+
+                return array_slice($repo->findMatchingActors($entityValue, $entityType), 0, $limit);
             }
         }
 

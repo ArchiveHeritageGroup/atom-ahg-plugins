@@ -144,22 +144,8 @@ HTML;
         // Dashboard
         $privacy->any('privacy_dashboard', '/privacy', 'dashboard');
 
-        // DSAR Management
-        $privacy->any('privacy_dsar_index', '/privacy/dsar', 'dsarIndex');
-        $privacy->any('privacy_dsar_new', '/privacy/dsar/new', 'dsarNew');
-        $privacy->any('privacy_dsar_view', '/privacy/dsar/:id', 'dsarView');
-        $privacy->any('privacy_dsar_update', '/privacy/dsar/:id/update', 'dsarUpdate');
-
-        // Breach Register
-        $privacy->any('privacy_breach_index', '/privacy/breaches', 'breachIndex');
-        $privacy->any('privacy_breach_new', '/privacy/breach/new', 'breachNew');
-        $privacy->any('privacy_breach_view', '/privacy/breach/:id', 'breachView');
-
-        // Consent Management
-        $privacy->any('privacy_consent_index', '/privacy/consent', 'consentIndex');
-
-        // Processing Activities (ROPA)
-        $privacy->any('privacy_ropa', '/privacy/ropa', 'ropa');
+        // DSAR, breach, consent and ROPA pages live in privacyAdmin (/admin/privacy/...).
+        // Routes here named actions this module never had, so each was a 404 (audit, Dec 2026).
 
         $privacy->register($event->getSubject());
 

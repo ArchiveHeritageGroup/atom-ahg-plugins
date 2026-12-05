@@ -39,8 +39,7 @@ class AccessionCommitHandler
         // 3. Create accession row
         $acquisitionDate = null;
         if (!empty($data['acquisitionDate'])) {
-            $ts = strtotime($data['acquisitionDate']);
-            $acquisitionDate = $ts ? date('Y-m-d', $ts) : null;
+            $acquisitionDate = \AtomExtensions\Helpers\DateHelper::toIsoDate((string) $data['acquisitionDate']);
         }
 
         DB::table('accession')->insert([
