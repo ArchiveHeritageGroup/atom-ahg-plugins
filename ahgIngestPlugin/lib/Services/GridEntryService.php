@@ -219,7 +219,7 @@ class GridEntryService
      */
     public function children(int $parentId, string $culture = 'en', int $limit = 500): array
     {
-        $creationId = class_exists('QubitTerm') ? \QubitTerm::CREATION_ID : 111;
+        $creationId = (int) (class_exists('QubitTerm') ? \QubitTerm::CREATION_ID : 111);
 
         return DB::table('information_object as io')
             ->leftJoin('information_object_i18n as cur', function ($j) use ($culture) {
@@ -245,7 +245,7 @@ class GridEntryService
                 DB::raw('COALESCE(cur.scope_and_content, src.scope_and_content) AS scope'),
                 DB::raw("(SELECT CONCAT_WS('|', COALESCE(ei.date, ''), COALESCE(e.start_date, ''), COALESCE(e.end_date, ''))
                           FROM event e LEFT JOIN event_i18n ei ON ei.id = e.id AND ei.culture = e.source_culture
-                          WHERE e.object_id = io.id AND e.type_id = {$creationId} ORDER BY e.id LIMIT 1) AS dates")
+                          WHERE e.object_id = io.id AND e.type_id = " . $creationId . " ORDER BY e.id LIMIT 1) AS dates")
             )
             ->get()
             ->all();

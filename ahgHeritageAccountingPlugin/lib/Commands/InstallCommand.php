@@ -49,12 +49,11 @@ class InstallCommand extends BaseCommand
 
         try {
             $sql = file_get_contents($coreFile);
-            $pdo = DB::connection()->getPdo();
 
             $statements = array_filter(array_map('trim', explode(';', $sql)));
             foreach ($statements as $statement) {
                 if (!empty($statement) && !preg_match('/^--/', $statement)) {
-                    $pdo->exec($statement);
+                    DB::unprepared($statement);
                 }
             }
             $this->success('Core schema installed successfully');

@@ -58,7 +58,7 @@ class MetadataRepository
                 ]);
         } else {
             // Insert new
-            DB::table('property')->insert([
+            $propertyId = DB::table('property')->insertGetId([
                 'object_id' => $objectId,
                 'name' => $name,
                 'value' => $value,
@@ -67,9 +67,6 @@ class MetadataRepository
                 'created_at' => date('Y-m-d H:i:s'),
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
-
-            // Get the inserted ID and create object record
-            $propertyId = DB::getPdo()->lastInsertId();
 
             DB::table('object')->insert([
                 'id' => $propertyId,

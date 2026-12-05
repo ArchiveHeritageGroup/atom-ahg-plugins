@@ -86,7 +86,6 @@ class ScanInstallCommand extends BaseCommand
 
         $this->info('Applying ahgScanPlugin schema...');
         $sql = file_get_contents($sqlFile);
-        $pdo = DB::connection()->getPdo();
 
         // Split on semicolons at end-of-line; the guarded ALTER blocks use
         // PREPARE/EXECUTE which are statement-terminated, so a naive split is
@@ -98,7 +97,7 @@ class ScanInstallCommand extends BaseCommand
                 continue;
             }
             try {
-                $pdo->exec($stmt);
+                DB::unprepared($stmt);
             } catch (\Throwable $e) {
                 $this->warning('Statement skipped: ' . $e->getMessage());
             }

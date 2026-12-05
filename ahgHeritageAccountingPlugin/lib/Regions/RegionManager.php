@@ -136,8 +136,7 @@ class RegionManager
             $sql = file_get_contents($sqlFile);
 
             // Execute SQL statements
-            $pdo = DB::connection()->getPdo();
-            $pdo->exec($sql);
+            DB::unprepared($sql);
 
             // Verify installation
             DB::table('heritage_regional_config')

@@ -558,13 +558,7 @@ class mediaActions extends AhgController
         }
 
         try {
-            if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                DB::table('media_snippets')->where('id', $id)->delete();
-            } else {
-                $conn = \Propel::getConnection();
-                $stmt = $conn->prepare('DELETE FROM media_snippets WHERE id = ?');
-                $stmt->execute([$id]);
-            }
+            DB::table('media_snippets')->where('id', $id)->delete();
 
             echo json_encode(['success' => true]);
         } catch (\Throwable $e) {
@@ -796,13 +790,7 @@ PHP;
             }
 
             try {
-                if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                    DB::table('media_transcription')->where('digital_object_id', $id)->delete();
-                } else {
-                    $conn = \Propel::getConnection();
-                    $stmt = $conn->prepare('DELETE FROM media_transcription WHERE digital_object_id = ?');
-                    $stmt->execute([$id]);
-                }
+                DB::table('media_transcription')->where('digital_object_id', $id)->delete();
                 echo json_encode(['success' => true]);
             } catch (\Throwable $e) {
                 echo json_encode(['error' => $e->getMessage()]);

@@ -2407,15 +2407,9 @@ class spectrumActions extends AhgController
                 }
             }
             
-            if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                DB::table('spectrum_condition_photo')
-                    ->where('id', $photoId)
-                    ->delete();
-            } else {
-                $conn = \Propel::getConnection();
-                $stmt = $conn->prepare('DELETE FROM spectrum_condition_photo WHERE id = ?');
-                $stmt->execute([$photoId]);
-            }
+            DB::table('spectrum_condition_photo')
+                ->where('id', $photoId)
+                ->delete();
 
             return $this->renderText(json_encode(['success' => true]));
         } catch (\Exception $e) {
@@ -2947,13 +2941,7 @@ class spectrumActions extends AhgController
             if ($template->file_path && file_exists($template->file_path)) {
                 unlink($template->file_path);
             }
-            if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-                DB::table('privacy_template')->where('id', $id)->delete();
-            } else {
-                $conn = \Propel::getConnection();
-                $stmt = $conn->prepare('DELETE FROM privacy_template WHERE id = ?');
-                $stmt->execute([$id]);
-            }
+            DB::table('privacy_template')->where('id', $id)->delete();
         }
         
         $this->redirect('/admin/privacy/templates');

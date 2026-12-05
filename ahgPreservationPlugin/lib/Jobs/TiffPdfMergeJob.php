@@ -752,8 +752,9 @@ class TiffPdfMergeJob
         error_log($logMessage);
 
         // Also update job notes
-        DB::table($this->jobTable)->where('id', $this->mergeJobId)->update([
-            'notes' => DB::raw("CONCAT(IFNULL(notes, ''), '\n', " . DB::connection()->getPdo()->quote($message) . ")"),
-        ]);
+        DB::update(
+            "UPDATE `{$this->jobTable}` SET notes = CONCAT(IFNULL(notes, ''), '\n', ?) WHERE id = ?",
+            [$message, $this->mergeJobId]
+        );
     }
 }

@@ -281,13 +281,7 @@ class provenanceActions extends AhgController
     protected function processEvents(sfWebRequest $request, int $recordId, $service, string $culture, ?int $userId)
     {
         // Delete existing events first to avoid duplicates
-        if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-            \Illuminate\Database\Capsule\Manager::table('provenance_event')->where('provenance_record_id', $recordId)->delete();
-        } else {
-            $conn = \Propel::getConnection();
-            $stmt = $conn->prepare('DELETE FROM provenance_event WHERE provenance_record_id = ?');
-            $stmt->execute([$recordId]);
-        }
+        \Illuminate\Database\Capsule\Manager::table('provenance_event')->where('provenance_record_id', $recordId)->delete();
         $eventTypes = $request->getParameter('event_type', []);
         $eventDates = $request->getParameter('event_date', []);
         $eventDateTexts = $request->getParameter('event_date_text', []);
@@ -510,13 +504,7 @@ class provenanceActions extends AhgController
             }
         }
 
-        if (class_exists('\\Illuminate\\Database\\Capsule\\Manager')) {
-            \Illuminate\Database\Capsule\Manager::table('provenance_document')->where('id', $docId)->delete();
-        } else {
-            $conn = \Propel::getConnection();
-            $stmt = $conn->prepare('DELETE FROM provenance_document WHERE id = ?');
-            $stmt->execute([$docId]);
-        }
+        \Illuminate\Database\Capsule\Manager::table('provenance_document')->where('id', $docId)->delete();
 
         return $this->renderJsonSuccess();
     }
