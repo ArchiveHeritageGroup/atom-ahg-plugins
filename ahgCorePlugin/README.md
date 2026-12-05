@@ -223,6 +223,17 @@ This plugin includes commonly-used vendor JavaScript and CSS libraries:
 - **select2.min.js** - Select2 for searchable dropdowns
 - **model-viewer.min.js** - 3D model viewer
 - **Sortable.min.js** - Drag and drop sorting
+- **fabric.min.js** - Fabric.js canvas (redaction and annotation editors)
+- **threejs/** - three.js r128 with OBJLoader, STLLoader and OrbitControls
+- **three-esm/three.module.js** - three.js 0.160.0 as an ES module (import maps)
+- **pdfjs/** - PDF.js 3.11.174 and its worker
+- **mirador/** - Mirador 3.4.3 (the .css is a placeholder; Mirador injects its styles)
+- **openseadragon/** - OpenSeadragon 4.1.0 with its button images
+- **tiptap/** - TipTap 2.27.2 bundle
+
+These are the single shared copies. Other plugins load them from
+`/plugins/ahgCorePlugin/web/js/vendor/...` rather than bundling their own,
+because ahgCorePlugin is always enabled and any other plugin may be disabled.
 
 CSS:
 - select2.min.css

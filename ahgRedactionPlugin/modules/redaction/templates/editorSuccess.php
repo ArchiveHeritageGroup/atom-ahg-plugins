@@ -247,14 +247,14 @@ $viewerId = 'redaction-viewer-' . $objectId;
 <!-- Load required libraries -->
 
 <?php if ($docInfo['is_pdf']): ?>
-<script src="/plugins/ahgRedactionPlugin/web/js/vendor/pdf.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/plugins/ahgRedactionPlugin/web/js/vendor/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.worker.min.js';
 </script>
 <?php else: ?>
 <?php endif; ?>
 
-<script src="/plugins/ahgRedactionPlugin/web/js/vendor/fabric.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/fabric.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
 
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 // Token for the mutating endpoints. The framework rejects any non-GET request

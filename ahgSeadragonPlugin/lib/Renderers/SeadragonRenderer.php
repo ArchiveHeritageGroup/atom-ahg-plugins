@@ -63,7 +63,7 @@ class SeadragonRenderer implements RendererInterface
              // Applied through the CSSOM by boot.js: a style attribute is dropped
              // by the host CSP without reporting anything.
              . ' data-height="' . htmlspecialchars($height, ENT_QUOTES) . '"'
-             . ' data-assets="/plugins/ahgSeadragonPlugin/web/openseadragon"'
+             . ' data-assets="/plugins/ahgCorePlugin/web/js/vendor/openseadragon"'
              . '></div>';
     }
 

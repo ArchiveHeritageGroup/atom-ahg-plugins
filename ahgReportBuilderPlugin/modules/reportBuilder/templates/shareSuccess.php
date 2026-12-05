@@ -216,7 +216,7 @@ if (!empty($rawSections)) {
 }
 if (!empty($chartSections)):
 ?>
-<script src="/plugins/ahgThemeB5Plugin/web/js/chart.umd.min.js"
+<script src="/plugins/ahgCorePlugin/web/js/vendor/chart.min.js"
         <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 document.addEventListener('DOMContentLoaded', function() {

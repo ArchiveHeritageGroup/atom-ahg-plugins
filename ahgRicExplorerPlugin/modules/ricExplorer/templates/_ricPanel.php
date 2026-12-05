@@ -53,7 +53,7 @@ if (!$resourceId) return;
 <!-- RiC Explorer dependencies - vendored locally (were CDN: cytoscape 3.28.1,
      three r128, three-spritetext 1.8.2, 3d-force-graph 1.73.3; exact versions). -->
 <script src="/plugins/ahgRicExplorerPlugin/web/js/cytoscape.min.js"></script>
-<script src="/plugins/ahgRicExplorerPlugin/web/js/three.min.js"></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/three.min.js"></script>
 <script src="/plugins/ahgRicExplorerPlugin/web/js/three-spritetext.min.js"></script>
 <script src="/plugins/ahgRicExplorerPlugin/web/js/3d-force-graph.min.js"></script>
 

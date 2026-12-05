@@ -241,7 +241,7 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
     <script<?php echo $nonce ?> src="/plugins/ahgExhibitionPlugin/web/vendor/npm/three@0.137.5/examples/js/controls/PointerLockControls.js"></script>
     <script<?php echo $nonce ?> src="/plugins/ahgExhibitionPlugin/web/vendor/npm/three@0.137.5/examples/js/controls/OrbitControls.js"></script>
     <script<?php echo $nonce ?> src="/plugins/ahgExhibitionPlugin/web/vendor/npm/three@0.137.5/examples/js/webxr/VRButton.js"></script>
-    <script<?php echo $nonce ?> src="/plugins/ahgIiifPlugin/web/js/vendor/pdf.min.js"></script>
+    <script<?php echo $nonce ?> src="/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.min.js"></script>
     <script<?php echo $nonce ?> type="application/json" id="exh-wt-config"><?php echo json_encode($wtConfig, $jsonFlags) ?></script>
     <script<?php echo $nonce ?>>
       try { window.EXH_WT = JSON.parse(document.getElementById('exh-wt-config').textContent); } catch (e) { window.EXH_WT = {}; }

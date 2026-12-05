@@ -508,10 +508,10 @@ function _render_3d_viewer(int $doId, $digitalObject, string $ext): string
     } elseif (in_array($ext, ['obj', 'stl'])) {
         // Three.js for OBJ/STL
         $html .= '<div id="' . $viewerId . '-threejs" data-ahg-style="width:100%;height:100%;border-radius:8px;"></div>';
-        $html .= '<script src="/plugins/ahgIiifPlugin/web/js/vendor/three.min.js"></script>';
-        $html .= '<script src="/plugins/ahgIiifPlugin/web/js/vendor/OBJLoader.js"></script>';
-        $html .= '<script src="/plugins/ahgIiifPlugin/web/js/vendor/STLLoader.js"></script>';
-        $html .= '<script src="/plugins/ahgIiifPlugin/web/js/vendor/OrbitControls.js"></script>';
+        $html .= '<script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/three.min.js"></script>';
+        $html .= '<script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/OBJLoader.js"></script>';
+        $html .= '<script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/STLLoader.js"></script>';
+        $html .= '<script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/OrbitControls.js"></script>';
         $html .= '<script ' . $nonceAttr . '>';
         $html .= '(function(){';
         $html .= 'var c=document.getElementById("' . $viewerId . '-threejs");if(!c)return;';

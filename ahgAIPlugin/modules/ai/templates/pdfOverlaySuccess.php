@@ -239,9 +239,9 @@ $typeColors = [
 
 <?php if ($docInfo && $docInfo['is_pdf']): ?>
 <!-- Load PDF.js -->
-<script src="/plugins/ahgIiifPlugin/web/js/vendor/pdf.min.js"></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.min.js"></script>
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/plugins/ahgIiifPlugin/web/js/vendor/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.worker.min.js';
 </script>
 
 <!-- Load NER PDF Overlay CSS -->

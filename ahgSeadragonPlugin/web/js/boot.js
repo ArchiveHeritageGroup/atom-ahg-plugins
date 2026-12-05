@@ -11,7 +11,7 @@
   var SELECTOR = '[data-viewer="openseadragon"]';
 
   function assetsFor(el) {
-    return (el && el.dataset.assets) || '/plugins/ahgSeadragonPlugin/web/openseadragon';
+    return (el && el.dataset.assets) || '/plugins/ahgCorePlugin/web/js/vendor/openseadragon';
   }
 
   // Height, applied through the CSSOM. A style attribute is dropped by AtoM's

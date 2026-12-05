@@ -342,7 +342,7 @@ export class IiifViewerManager {
         try {
             // Load OSD if not loaded
             if (!window.OpenSeadragon) {
-                await this.loadScript(this.options.pluginPath + '/public/openseadragon/openseadragon.min.js');
+                await this.loadScript('/plugins/ahgCorePlugin/web/js/vendor/openseadragon/openseadragon.min.js');
             }
 
             // Verify OpenSeadragon loaded
@@ -534,7 +534,7 @@ export class IiifViewerManager {
                 const link = document.createElement('link');
                 link.id = 'mirador-css';
                 link.rel = 'stylesheet';
-                link.href = `${path}/public/mirador/mirador.min.css`;
+                link.href = '/plugins/ahgCorePlugin/web/js/vendor/mirador/mirador.min.css';
                 document.head.appendChild(link);
             }
 
@@ -543,7 +543,7 @@ export class IiifViewerManager {
             if (!window.Mirador) {
                 await this.loadScript(this.options.canAnnotate
                     ? `${path}/public/mirador/mirador-annotations.min.js?v=0.4.0-1`
-                    : `${path}/public/mirador/mirador.min.js`);
+                    : '/plugins/ahgCorePlugin/web/js/vendor/mirador/mirador.min.js');
             }
 
             // Verify Mirador loaded
@@ -654,8 +654,8 @@ export class IiifViewerManager {
 
         // Load PDF.js
         if (!window.pdfjsLib) {
-            await this.loadScript(this.options.pluginPath + '/js/vendor/pdf.min.js');
-            pdfjsLib.GlobalWorkerOptions.workerSrc = this.options.pluginPath + '/js/vendor/pdf.worker.min.js';
+            await this.loadScript('/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.min.js');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = '/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.worker.min.js';
         }
 
         // Use direct PDF URL if provided, otherwise get from manifest
@@ -739,7 +739,7 @@ export class IiifViewerManager {
     async initModelViewer() {
         // Load model-viewer if not loaded
         if (!customElements.get('model-viewer')) {
-            await this.loadScript(this.options.pluginPath + '/js/vendor/model-viewer.min.js', 'module');
+            await this.loadScript('/plugins/ahgCorePlugin/web/js/vendor/model-viewer.min.js', 'module');
         }
 
         this.loaded.modelViewer = true;

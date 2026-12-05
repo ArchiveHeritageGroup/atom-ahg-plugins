@@ -85,7 +85,7 @@
             miradorContainer.style.display = 'none';
             return;
         }
-        loadScript(pluginPath + '/public/openseadragon/openseadragon.min.js').then(function() {
+        loadScript('/plugins/ahgCorePlugin/web/js/vendor/openseadragon/openseadragon.min.js').then(function() {
             // Fetch manifest and extract tile sources
             fetch(manifestUrl).then(function(r) { return r.json(); }).then(function(manifest) {
                 // Presentation 3 (what /iiif/manifest serves) and 2. Reading only v2
@@ -130,7 +130,7 @@
                     navigatorPosition: 'BOTTOM_RIGHT',
                     showReferenceStrip: tileSources.length > 1,
                     referenceStripScroll: 'horizontal',
-                    prefixUrl: '/plugins/ahgIiifPlugin/web/public/openseadragon/images/',
+                    prefixUrl: '/plugins/ahgCorePlugin/web/js/vendor/openseadragon/images/',
                     gestureSettingsMouse: { clickToZoom: true },
                     animationTime: 0.5,
                     zoomPerClick: 1.5,
@@ -149,7 +149,7 @@
         miradorContainer.style.display = 'block';
         if (miradorInstance) return;
 
-        var miradorJs = pluginPath + '/public/mirador/mirador.min.js';
+        var miradorJs = '/plugins/ahgCorePlugin/web/js/vendor/mirador/mirador.min.js';
         loadScript(miradorJs).then(function() {
             if (typeof Mirador !== 'undefined') {
                 miradorInstance = Mirador.viewer({

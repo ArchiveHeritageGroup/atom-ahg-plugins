@@ -46,7 +46,7 @@
     if (!nodes.length) { return; }
 
     if (typeof Mirador === 'undefined') {
-      var base = nodes[0].dataset.assets || '/plugins/ahgMiradorPlugin/web/mirador';
+      var base = nodes[0].dataset.assets || '/plugins/ahgCorePlugin/web/js/vendor/mirador';
       var s = document.createElement('script');
       s.src = base + '/mirador.min.js';
       s.onload = function () { nodes.forEach(boot); };
