@@ -62,7 +62,7 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
               <script type="importmap" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
               {
                 "imports": {
-                  "three": "/plugins/ahgGalleryPlugin/web/vendor/threejs-esm/three.module.js",
+                  "three": "/plugins/ahgCorePlugin/web/js/vendor/three-esm/three.module.js",
                   "three/addons/": "/plugins/ahgGalleryPlugin/web/vendor/threejs-esm/addons/"
                 }
               }
@@ -889,7 +889,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
 <script type="importmap" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 {
   "imports": {
-    "three": "/plugins/ahgGalleryPlugin/web/vendor/threejs-esm/three.module.js",
+    "three": "/plugins/ahgCorePlugin/web/js/vendor/three-esm/three.module.js",
     "three/addons/": "/plugins/ahgGalleryPlugin/web/vendor/threejs-esm/addons/"
   }
 }

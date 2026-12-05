@@ -171,7 +171,7 @@
   </div>
 </div>
 
-<script src="/plugins/ahgThemeB5Plugin/web/js/chart.umd.min.js" <?php echo $nonceAttr; ?>></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/chart.min.js" <?php echo $nonceAttr; ?>></script>
 <script <?php echo $nonceAttr; ?>>
 (function () {
   if (typeof Chart === 'undefined') return;

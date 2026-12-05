@@ -82,7 +82,7 @@ class MiradorRendererPlugin implements RendererInterface
              // dropped by the host CSP without reporting anything, which is what
              // left the viewer at the iframe default of 300x150.
              . ' data-height="' . htmlspecialchars($height, ENT_QUOTES) . '"'
-             . ' data-assets="/plugins/ahgMiradorPlugin/web/mirador">'
+             . ' data-assets="/plugins/ahgCorePlugin/web/js/vendor/mirador">'
              . '<iframe src="' . htmlspecialchars($src, ENT_QUOTES) . '" title="Mirador viewer"></iframe>'
              . '</div>';
     }

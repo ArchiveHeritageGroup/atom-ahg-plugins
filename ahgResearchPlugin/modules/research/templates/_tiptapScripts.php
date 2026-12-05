@@ -18,6 +18,6 @@ $_nonceValue = $_nonce ? preg_replace('/^nonce=/', '', $_nonce) : '';
      available server-side. -->
 <script <?php echo $_na; ?>>window.AHG_CSP_NONCE = <?php echo json_encode($_nonceValue); ?>;</script>
 <!-- TipTap Bundle (v2.27.2 - core + starter-kit + extensions, bundled with esbuild) -->
-<script src="/plugins/ahgResearchPlugin/web/js/tiptap.bundle.min.js" <?php echo $_na; ?>></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/tiptap/tiptap.bundle.min.js" <?php echo $_na; ?>></script>
 <!-- Research TipTap Wrapper -->
 <script src="/plugins/ahgResearchPlugin/web/js/research-tiptap.js" <?php echo $_na; ?>></script>

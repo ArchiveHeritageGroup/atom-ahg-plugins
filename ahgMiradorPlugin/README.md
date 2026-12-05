@@ -48,7 +48,7 @@ The bundled build is pinned to the published **Mirador 3.4.3** release
 the bundle matched no release between 3.0.0 and 3.4.3 and its provenance could not
 be established, which left any security question about it unanswerable.
 
-Mirador is vendored, so there is no CDN to whitelist and no build step. Mirador 3 injects its own styles from JavaScript; the `mirador.min.css` beside it is a placeholder and carries no rules.
+Mirador is vendored (the single shared copy lives in `ahgCorePlugin/web/js/vendor/`), so there is no CDN to whitelist and no build step. Mirador 3 injects its own styles from JavaScript; the `mirador.min.css` beside it is a placeholder and carries no rules.
 
 An IIIF image server is optional and stays yours - see the [image server guide](../docs/infrastructure/iiif-image-server.md).
 

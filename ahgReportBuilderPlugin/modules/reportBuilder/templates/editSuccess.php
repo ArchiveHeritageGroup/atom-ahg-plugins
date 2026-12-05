@@ -476,14 +476,14 @@ window.reportBuilder = {
 
 <!-- TipTap Bundle (v2.27.2 - core + starter-kit + extensions, bundled with esbuild) -->
 <link rel="stylesheet" href="/plugins/ahgReportBuilderPlugin/web/css/tiptap-report.css">
-<script src="/plugins/ahgReportBuilderPlugin/web/js/tiptap.bundle.min.js"></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/tiptap/tiptap.bundle.min.js"></script>
 
 <!-- TipTap init (provides TipTapManager + QuillManager backward-compat alias) -->
 <script src="/plugins/ahgReportBuilderPlugin/web/js/tiptap-init.js"></script>
 
 <!-- Load libraries (local copies to avoid CDN/CSP issues) -->
-<script src="/plugins/ahgReportBuilderPlugin/web/js/sortable.min.js"></script>
-<script src="/plugins/ahgReportBuilderPlugin/web/js/chart.umd.min.js"></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/Sortable.min.js"></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/chart.min.js"></script>
 
 <!-- Load designer.js (handles all Sortable init for columns + layout + headers + sections) -->
 <script src="/plugins/ahgReportBuilderPlugin/web/js/designer.js?v=20261009"></script>

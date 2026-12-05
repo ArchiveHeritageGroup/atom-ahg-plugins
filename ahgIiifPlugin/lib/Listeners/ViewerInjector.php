@@ -265,7 +265,7 @@ class ViewerInjector
             if (!isset($seen[$plugin])) {
                 $seen[$plugin] = true;
                 $assets .= '<link rel="stylesheet" href="/plugins/' . $plugin . '/web/css/viewer.css">';
-                $assets .= '<script src="/plugins/' . $plugin . '/web/js/boot.js"' . $nonceAttr . '></script>';
+                $assets .= '<script src="/plugins/' . $plugin . '/web/js/boot.js?v=e4"' . $nonceAttr . '></script>';
             }
 
             $active = 0 === $i;

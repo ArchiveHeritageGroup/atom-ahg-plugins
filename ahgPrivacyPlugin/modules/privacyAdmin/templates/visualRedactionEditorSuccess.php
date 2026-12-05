@@ -231,12 +231,12 @@ $viewerId = 'redaction-viewer-' . $objectId;
 <link rel="stylesheet" href="/plugins/ahgPrivacyPlugin/web/css/redaction-annotator.css" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 
 <?php if ($docInfo['is_pdf']): ?>
-<script src="/plugins/ahgIiifPlugin/web/js/vendor/pdf.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/plugins/ahgIiifPlugin/web/js/vendor/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/plugins/ahgCorePlugin/web/js/vendor/pdfjs/pdf.worker.min.js';
 </script>
 <?php else: ?>
-<script src="/plugins/ahgIiifPlugin/web/public/openseadragon/openseadragon.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
+<script src="/plugins/ahgCorePlugin/web/js/vendor/openseadragon/openseadragon.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
 <script src="<?php echo $frameworkPath; ?>/public/viewers/annotorious/openseadragon-annotorious.min.js" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
 <?php endif; ?>
 
@@ -536,7 +536,7 @@ document.addEventListener('DOMContentLoaded', function() {
         osdViewer = OpenSeadragon({
             id: 'osd-redaction-viewer',
             tileSources: iiifUrl,
-            prefixUrl: '/plugins/ahgIiifPlugin/web/public/openseadragon/images/',
+            prefixUrl: '/plugins/ahgCorePlugin/web/js/vendor/openseadragon/images/',
             showNavigator: true,
             navigatorPosition: 'BOTTOM_RIGHT',
             showRotationControl: true,

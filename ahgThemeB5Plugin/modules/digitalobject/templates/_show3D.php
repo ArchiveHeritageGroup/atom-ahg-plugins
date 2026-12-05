@@ -34,10 +34,10 @@ $viewerId = 'viewer-' . uniqid();
         </model-viewer>
       <?php else: ?>
         <div id="<?php echo $viewerId; ?>-threejs" data-ahg-style="width:100%;height:100%;border-radius:8px;"></div>
-        <script src="/plugins/ahg3DModelPlugin/web/vendor/threejs/three.min.js"></script>
-        <script src="/plugins/ahg3DModelPlugin/web/vendor/threejs/OBJLoader.js"></script>
-        <script src="/plugins/ahg3DModelPlugin/web/vendor/threejs/STLLoader.js"></script>
-        <script src="/plugins/ahg3DModelPlugin/web/vendor/threejs/OrbitControls.js"></script>
+        <script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/three.min.js"></script>
+        <script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/OBJLoader.js"></script>
+        <script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/STLLoader.js"></script>
+        <script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/OrbitControls.js"></script>
         <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
         (function() {
           const container = document.getElementById('<?php echo $viewerId; ?>-threejs');

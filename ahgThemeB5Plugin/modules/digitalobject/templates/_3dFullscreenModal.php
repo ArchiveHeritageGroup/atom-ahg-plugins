@@ -75,7 +75,7 @@ function initFullscreenThreeJs(container, modelPath, ext) {
     _doInitFullscreenThreeJs(container, modelPath, ext);
     return;
   }
-  var local = '/plugins/ahg3DModelPlugin/web/vendor/threejs';
+  var local = '/plugins/ahgCorePlugin/web/js/vendor/threejs';
   var srcs = [local+'/three.min.js', local+'/OBJLoader.js', local+'/STLLoader.js', local+'/OrbitControls.js'];
   var idx = 0;
   if (typeof THREE !== 'undefined') { idx = 1; }

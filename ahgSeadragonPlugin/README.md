@@ -42,7 +42,7 @@ A caller may also pass options per record through `$config['options']` on the re
     ahgCorePlugin     carried in this bundle
     ahgRuntimePlugin  2.14.1 or later, installed separately
 
-OpenSeadragon is vendored, so there is no CDN to whitelist and no build step.
+OpenSeadragon is vendored (the single shared copy lives in `ahgCorePlugin/web/js/vendor/`), so there is no CDN to whitelist and no build step.
 
 An IIIF image server is optional and stays yours - see the [image server guide](../docs/infrastructure/iiif-image-server.md). Whichever you run, it reads files straight off disk and knows nothing about AtoM's access control; the Cantaloupe delegate that closes that ships in this bundle at `ahgIiifPlugin/config/cantaloupe/delegates.rb`.
 

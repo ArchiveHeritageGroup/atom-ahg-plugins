@@ -71,7 +71,7 @@ $nonceValue = $n ? trim(preg_replace('/^nonce=/', '', $n), '"\'') : '';
 
   <div id="mirador-compare"></div>
 
-  <script src="<?php echo esc_specialchars($pluginPath); ?>/public/mirador/mirador.min.js"<?php echo $nonceAttr; ?>></script>
+  <script src="/plugins/ahgCorePlugin/web/js/vendor/mirador/mirador.min.js"<?php echo $nonceAttr; ?>></script>
   <script<?php echo $nonceAttr; ?>>
   (function () {
       var manifests = <?php echo json_encode($manifestUrls, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;

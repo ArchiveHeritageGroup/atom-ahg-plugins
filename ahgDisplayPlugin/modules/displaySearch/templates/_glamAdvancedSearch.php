@@ -75,7 +75,7 @@ $currentLevels = isset($levelsBySector[$currentType]) && !empty($levelsBySector[
     ? $levelsBySector[$currentType] 
     : $levelsBySector[''];
 ?>
-<link href="/plugins/ahgThemeB5Plugin/web/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<link href="/plugins/ahgCorePlugin/web/css/vendor/tom-select.bootstrap5.min.css" rel="stylesheet">
 
 <div class="accordion mb-3" id="glamAdvancedSearchAccordion">
   <div class="accordion-item">
