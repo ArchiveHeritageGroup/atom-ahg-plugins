@@ -195,6 +195,15 @@ Run daily via cron to process:
 php symfony security:process
 ```
 
+### Published records that are classified
+
+The publish gate's security check only took effect in plugins v3.121.264. Records classified above level 0 and published before then passed it. This read-only command lists them, so each can be declassified or unpublished:
+
+```bash
+php atom-framework/bin/ahg-cli.php security:published-classified
+php atom-framework/bin/ahg-cli.php security:published-classified --csv=/tmp/published-classified.csv
+```
+
 ## Dependencies
 
 - AtoM 2.x

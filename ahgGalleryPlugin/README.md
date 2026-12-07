@@ -10,6 +10,10 @@ Gallery and exhibition management with artist tracking, loans, insurance, and fa
 | Licence | AGPL-3.0-or-later |
 | Author | The Archive and Heritage Group |
 
+## Exhibition history
+
+The gallery edit form has an Exhibition History field (under Related Works): the exhibitions a work has been shown in, one per line with title, venue and dates. It is shown on the record and is filled by the Data Migration gallery CSV import (column exhibitionHistory).
+
 ## Requirements
 
 | Component | Version |

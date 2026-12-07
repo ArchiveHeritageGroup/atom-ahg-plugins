@@ -676,6 +676,18 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
     </section>
   <?php endif; ?>
   
+  <!-- Exhibition History -->
+  <?php if (!empty($galleryData['exhibition_history'])): ?>
+    <section class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-landmark me-2"></i><?php echo __('Exhibition History'); ?></h5>
+      </div>
+      <div class="card-body">
+        <div><?php echo nl2br(esc_entities($galleryData['exhibition_history'])); ?></div>
+      </div>
+    </section>
+  <?php endif; ?>
+
   <!-- Related Works -->
   <?php if (!empty($galleryData['related_works'])): ?>
     <section class="card mb-4">

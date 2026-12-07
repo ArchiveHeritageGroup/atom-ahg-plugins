@@ -10,8 +10,8 @@
 <?php slot('content'); ?>
 
 <form method="post" action="<?php echo $isNew 
-    ? url_for(['module' => 'rights', 'action' => 'add', 'slug' => $resource->slug]) 
-    : url_for(['module' => 'rights', 'action' => 'edit', 'slug' => $resource->slug, 'id' => $right['id']]); ?>" 
+    ? url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'add', 'slug' => $resource->slug]) 
+    : url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'edit', 'slug' => $resource->slug, 'id' => $right['id']]); ?>" 
     id="rightsEditForm">
     <input type="hidden" name="_csrf_token" value="<?php echo $sf_user->getAttribute('_csrf_token'); ?>">
 

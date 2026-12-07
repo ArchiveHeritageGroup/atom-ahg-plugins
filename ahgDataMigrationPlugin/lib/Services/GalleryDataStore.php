@@ -24,8 +24,7 @@ class GalleryDataStore
 
     /**
      * Sector CSV column => galleryData key (the gallery edit form field name).
-     * exhibition_history has no field on the gallery edit form: it is stored
-     * and exported, but a later save of the edit form drops it.
+     * exhibition_history is also a field on the gallery edit form (Related Works).
      */
     public const CSV_MAP = [
         'workType' => 'work_type',

@@ -767,6 +767,15 @@ class ahgCCOFieldDefinitions
                         'related_to' => 'Related to'
                     ],
                     'ccoRef' => '14.2'
+                ],
+                'exhibition_history' => [
+                    'label' => 'Exhibition History',
+                    'atomField' => null,
+                    'dbColumn' => 'exhibition_history',
+                    'helpText' => 'Exhibitions the work has been shown in: title, venue and dates, one per line.',
+                    'required' => false,
+                    'repeatable' => false,
+                    'ccoRef' => '14.3'
                 ]
             ]
         ];

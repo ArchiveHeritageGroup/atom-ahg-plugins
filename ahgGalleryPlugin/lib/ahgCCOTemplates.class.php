@@ -222,6 +222,7 @@ class ahgCCOTemplates
             // Related
             'related_works' => self::OPTIONAL,
             'relationship_type' => self::OPTIONAL,
+            'exhibition_history' => self::OPTIONAL,
 
             // Rights
             'rights_statement' => self::RECOMMENDED,

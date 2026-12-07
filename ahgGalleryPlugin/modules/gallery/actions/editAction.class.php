@@ -63,6 +63,20 @@ class galleryEditAction extends AhgController
         
         $this->loadFormOptions();
         $this->fieldDefinitions = ahgCCOFieldDefinitions::getAllCategories();
+        // ahgMuseumPlugin defines a class of the same name, and when both plugins are
+        // on its copy (without this field) is the one loaded: add the field here.
+        if (isset($this->fieldDefinitions['related_works']['fields'])
+            && !isset($this->fieldDefinitions['related_works']['fields']['exhibition_history'])) {
+            $this->fieldDefinitions['related_works']['fields']['exhibition_history'] = [
+                'label' => 'Exhibition History',
+                'atomField' => null,
+                'dbColumn' => 'exhibition_history',
+                'helpText' => 'Exhibitions the work has been shown in: title, venue and dates, one per line.',
+                'required' => false,
+                'repeatable' => false,
+                'ccoRef' => '14.3',
+            ];
+        }
         $this->createFormWidgets();
         $this->completeness = $this->calculateCompleteness();
 
@@ -166,6 +180,7 @@ class galleryEditAction extends AhgController
 
         // Related Works
         $this->addWidget('related_works', 'textarea', null, $data['related_works'] ?? '');
+        $this->addWidget('exhibition_history', 'textarea', null, $data['exhibition_history'] ?? '');
         $this->addWidget('relationship_type', 'select', ['part of' => 'Part of', 'companion to' => 'Companion to', 'preparatory study for' => 'Preparatory study for', 'copy of' => 'Copy of', 'version of' => 'Version of'], $data['relationship_type'] ?? '');
 
         // Rights
@@ -317,7 +332,7 @@ class galleryEditAction extends AhgController
                    'edition_number', 'edition_size', 'state', 'impression_quality',
                    'description', 'physical_description', 'condition_summary', 'condition_notes',
                    'location_within_repository', 'credit_line', 'related_works',
-                   'relationship_type', 'rights_statement', 'copyright_holder', 'reproduction_conditions'];
+                   'relationship_type', 'exhibition_history', 'rights_statement', 'copyright_holder', 'reproduction_conditions'];
 
         $this->galleryData = [];
             $this->itemLocation = [];

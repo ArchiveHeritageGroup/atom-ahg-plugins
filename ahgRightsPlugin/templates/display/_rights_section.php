@@ -26,7 +26,7 @@ $slug = $object->slug ?? '';
             <i class="fas fa-balance-scale text-muted me-2"></i><?php echo __('Rights'); ?>
         </span>
         <?php if ($canEdit): ?>
-            <a href="<?php echo url_for(['module' => 'rights', 'action' => 'add', 'slug' => $slug]); ?>" 
+            <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'add', 'slug' => $slug]); ?>" 
                class="btn btn-sm btn-outline-primary d-print-none">
                 <i class="fas fa-plus me-1"></i><?php echo __('Add'); ?>
             </a>
@@ -159,7 +159,7 @@ $slug = $object->slug ?? '';
                             <?php if ($canEdit): ?>
                                 <td class="d-print-none">
                                     <div class="btn-group btn-group-sm">
-                                        <a href="<?php echo url_for(['module' => 'rights', 'action' => 'edit', 'slug' => $slug, 'id' => $r['id']]); ?>" 
+                                        <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'edit', 'slug' => $slug, 'id' => $r['id']]); ?>" 
                                            class="btn btn-outline-secondary btn-sm" title="<?php echo __('Edit'); ?>">
                                             <i class="fas fa-edit"></i>
                                         </a>

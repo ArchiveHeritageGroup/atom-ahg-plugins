@@ -38,7 +38,7 @@ $accessCheck = $rightsService->checkAccess($objectId, $sf_user->getAttribute('us
             <i class="fas fa-balance-scale me-2"></i><?php echo __('Rights'); ?>
         </h5>
         <?php if ($canEdit): ?>
-            <a href="<?php echo url_for(['module' => 'rights', 'action' => 'add', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-primary">
+            <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'add', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-primary">
                 <i class="fas fa-plus me-1"></i><?php echo __('Add rights'); ?>
             </a>
         <?php endif; ?>
@@ -86,7 +86,7 @@ $accessCheck = $rightsService->checkAccess($objectId, $sf_user->getAttribute('us
                         <?php endif; ?>
                         <?php if ($canEdit): ?>
                             <div class="mt-2">
-                                <a href="<?php echo url_for(['module' => 'rights', 'action' => 'editEmbargo', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-outline-light">
+                                <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'editEmbargo', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-outline-light">
                                     <i class="fas fa-edit me-1"></i><?php echo __('Edit'); ?>
                                 </a>
                                 <button type="button" class="btn btn-sm btn-outline-light ms-1" data-bs-toggle="modal" data-bs-target="#releaseEmbargoModal">
@@ -115,7 +115,7 @@ $accessCheck = $rightsService->checkAccess($objectId, $sf_user->getAttribute('us
                     <?php endforeach; ?>
                 </div>
                 <?php if ($canEdit): ?>
-                    <a href="<?php echo url_for(['module' => 'rights', 'action' => 'tkLabels', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-link p-0 mt-1">
+                    <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'tkLabels', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-link p-0 mt-1">
                         <i class="fas fa-edit me-1"></i><?php echo __('Manage TK Labels'); ?>
                     </a>
                 <?php endif; ?>
@@ -140,7 +140,7 @@ $accessCheck = $rightsService->checkAccess($objectId, $sf_user->getAttribute('us
                     </p>
                 <?php endif; ?>
                 <?php if ($canEdit): ?>
-                    <a href="<?php echo url_for(['module' => 'rights', 'action' => 'orphanWork', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-link p-0 mt-1">
+                    <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'orphanWork', 'slug' => $resource->slug]); ?>" class="btn btn-sm btn-link p-0 mt-1">
                         <?php echo __('View/Edit Details'); ?>
                     </a>
                 <?php endif; ?>
@@ -219,7 +219,7 @@ $accessCheck = $rightsService->checkAccess($objectId, $sf_user->getAttribute('us
                                 <?php if ($canEdit): ?>
                                     <td>
                                         <div class="btn-group btn-group-sm">
-                                            <a href="<?php echo url_for(['module' => 'rights', 'action' => 'edit', 'slug' => $resource->slug, 'id' => $right['id']]); ?>" 
+                                            <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'edit', 'slug' => $resource->slug, 'id' => $right['id']]); ?>" 
                                                class="btn btn-outline-primary" title="<?php echo __('Edit'); ?>">
                                                 <i class="fas fa-edit"></i>
                                             </a>
@@ -286,7 +286,7 @@ $accessCheck = $rightsService->checkAccess($objectId, $sf_user->getAttribute('us
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo __('Cancel'); ?></button>
-                <form method="post" action="<?php echo url_for(['module' => 'rights', 'action' => 'releaseEmbargo', 'slug' => $resource->slug, 'id' => $embargo['id']]); ?>" data-ahg-style="display: inline;">
+                <form method="post" action="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'releaseEmbargo', 'slug' => $resource->slug, 'id' => $embargo['id']]); ?>" data-ahg-style="display: inline;">
                     <input type="hidden" name="_csrf_token" value="<?php echo $sf_user->getAttribute('_csrf_token'); ?>">
                     <button type="submit" class="btn btn-success">
                         <i class="fas fa-unlock me-1"></i><?php echo __('Release Now'); ?>
@@ -307,7 +307,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var button = event.relatedTarget;
             var rightId = button.getAttribute('data-right-id');
             var form = document.getElementById('deleteRightForm');
-            form.action = '<?php echo url_for(['module' => 'rights', 'action' => 'delete', 'slug' => $resource->slug]); ?>/' + rightId;
+            form.action = '<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'delete', 'slug' => $resource->slug]); ?>?id=' + encodeURIComponent(rightId);
         });
     }
     

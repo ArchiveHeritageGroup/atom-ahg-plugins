@@ -7,7 +7,7 @@
 
 <?php if ($sf_user->isAuthenticated()): ?>
 <div class="mb-3">
-  <a href="<?php echo url_for(['module' => 'rights', 'action' => 'edit', 'slug' => $resource->slug]); ?>" 
+  <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'add', 'slug' => $resource->slug]); ?>" 
      class="btn btn-primary">
     <i class="fas fa-plus me-1"></i><?php echo __('Add Rights'); ?>
   </a>
@@ -216,11 +216,11 @@
             <td>
               <?php if ($sf_user->isAuthenticated()): ?>
               <div class="btn-group btn-group-sm">
-                <a href="<?php echo url_for(['module' => 'rights', 'action' => 'edit', 'slug' => $resource->slug, 'id' => $right->id]); ?>" 
+                <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'edit', 'slug' => $resource->slug, 'id' => $right->id]); ?>" 
                    class="btn btn-outline-secondary" title="Edit">
                   <i class="fas fa-edit"></i>
                 </a>
-                <a href="<?php echo url_for(['module' => 'rights', 'action' => 'delete', 'slug' => $resource->slug, 'id' => $right->id]); ?>" 
+                <a href="<?php echo url_for(['sf_route' => 'slug/default', 'module' => 'rights', 'action' => 'delete', 'slug' => $resource->slug, 'id' => $right->id]); ?>" 
                    class="btn btn-outline-danger" title="Delete"
                    data-ahg-confirm="Delete this rights record?">
                   <i class="fas fa-trash"></i>
