@@ -99,6 +99,7 @@ The plugin integrates with `ahgSecurityClearancePlugin` to:
 - Require specific clearance levels for workflow steps
 - Filter task pool by user clearance
 - Enforce access control on sensitive items
+- Block publishing of classified records: the `security_cleared` publish gate fails for any record classified above level 0 until it is declassified (no classification, or level 0, passes)
 
 ### Starting a Workflow
 

@@ -420,41 +420,16 @@ class GalleryCsvImportCommand extends BaseCommand
 
     protected function saveSectorMetadata(int $objectId, array $row): void
     {
-        // gallery_metadata is optional: no plugin creates it (gallery records keep
-        // their fields in the galleryData property), so skip quietly without it.
-        if (!DB::schema()->hasTable('gallery_metadata')) {
-            return;
-        }
-
+        // Gallery records keep their fields in the galleryData property, the
+        // same storage the gallery edit form uses (there is no gallery_metadata).
         try {
-            $exists = DB::table('gallery_metadata')
-                ->where('information_object_id', $objectId)
-                ->exists();
-
-            $metadata = [
-                'information_object_id' => $objectId,
-                'work_type' => $row['workType'] ?? null,
-                'style_period' => $row['stylePeriod'] ?? null,
-                'cultural_context' => $row['culturalContext'] ?? null,
-                'technique' => $row['technique'] ?? null,
-                'measurements' => $row['measurements'] ?? null,
-                'inscriptions' => $row['inscriptions'] ?? null,
-                'edition_number' => $row['stateEdition'] ?? null,
-                'exhibition_history' => $row['exhibitionHistory'] ?? null,
-                'credit_line' => $row['creditLine'] ?? null,
-                'rights' => $row['rights'] ?? null,
-            ];
-
-            if ($exists) {
-                DB::table('gallery_metadata')
-                    ->where('information_object_id', $objectId)
-                    ->update($metadata);
-            } else {
-                DB::table('gallery_metadata')->insert($metadata);
-            }
+            require_once dirname(__DIR__).'/Services/GalleryDataStore.php';
+            \ahgDataMigrationPlugin\Services\GalleryDataStore::merge(
+                $objectId,
+                \ahgDataMigrationPlugin\Services\GalleryDataStore::fromCsvRow($row)
+            );
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table doesn't exist, skip sector metadata
         }
     }
 

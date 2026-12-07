@@ -14,6 +14,16 @@ Comprehensive Rights Management for AtoM 2.10 Laravel Rebuild
 - **Access Derivatives**: Watermarking and resolution controls
 - **Centralized View**: Integrates with ahgDisplayPlugin
 
+## Using the rights edit form
+
+The rights edit form (Add/Edit rights on a description) no longer has the **Copyright expiry date**, **Licence URL** or **Rights holder** fields. None of them had a column to save into, so anything typed there was lost. Record them instead as follows:
+
+- Copyright expiry - use the copyright status, its status date and the end date of the right.
+- Licence URL - choose a Creative Commons licence or a RightsStatements.org statement (each carries its own URL), or put the URL in the licence terms.
+- Rights holder - use the **Copyright holder** field (or the donor name for a donor basis).
+
+Embargoes, TK labels and orphan works are managed under **Admin > Rights administration** (administrators). The old per-record links `rights/editEmbargo`, `rights/tkLabels` and `rights/orphanWork` now open the matching Rights administration screen for that record. Embargoes that have been extended count as in force, the same as active ones.
+
 ## Installation
 
 ```bash

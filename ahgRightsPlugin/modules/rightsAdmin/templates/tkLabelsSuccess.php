@@ -138,7 +138,7 @@
           <div class="row">
             <div class="col-md-6 mb-3">
               <label class="form-label"><?php echo __('Object ID'); ?> <span class="text-danger">*</span></label>
-              <input type="number" name="object_id" class="form-control" required>
+              <input type="number" name="object_id" class="form-control" required value="<?php echo esc_entities($sf_request->getParameter('object_id', '')); ?>">
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label"><?php echo __('TK Label'); ?> <span class="text-danger">*</span></label>

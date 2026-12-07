@@ -184,7 +184,12 @@ class rightsActions extends AhgController
 
         $embargo = $this->service->getEmbargo($this->resource->id);
         $this->embargo = $embargo ? (array) $embargo : null;
-        $this->formOptions = $this->service->getFormOptions();
+
+        // No template of its own: the GET screen is rightsAdmin/embargoEdit.
+        // The POST save below stays for any form that still posts here.
+        $adminTarget = $this->embargo
+            ? ['module' => 'rightsAdmin', 'action' => 'embargoEdit', 'id' => $this->embargo['id']]
+            : ['module' => 'rightsAdmin', 'action' => 'embargoEdit', 'object_id' => $this->resource->id];
 
         if ($request->isMethod('post')) {
             // reason_detail / access_note / release_notification_days are the
@@ -217,6 +222,8 @@ class rightsActions extends AhgController
                 $this->getUser()->setFlash('error', $e->getMessage());
             }
         }
+
+        $this->redirectToAdminScreen($adminTarget);
     }
 
     /**
@@ -258,8 +265,9 @@ class rightsActions extends AhgController
             $this->forward("admin", "secure");
         }
 
-        $this->availableLabels = $this->service->getTkLabels();
-        $this->assignedLabels = $this->service->getTkLabelsForObject($this->resource->id);
+        // No template of its own: the GET screen is rightsAdmin/tkLabels.
+        // The POST save below stays for any form that still posts here.
+        $adminTarget = ['module' => 'rightsAdmin', 'action' => 'tkLabels', 'object_id' => $this->resource->id];
 
         if ($request->isMethod('post')) {
             $labelId = (int) $request->getParameter('tk_label_id');
@@ -275,13 +283,15 @@ class rightsActions extends AhgController
             try {
                 $this->service->assignTkLabel($this->resource->id, $labelId, $data);
                 $this->getUser()->setFlash('notice', $this->context->i18n->__('TK Label assigned.'));
-                $this->redirect(['module' => 'rights', 'action' => 'tkLabels', 'slug' => $this->resource->slug]);
+                $this->redirect([$this->resource, 'module' => 'informationobject']);
             } catch (sfStopException $e) {
                 throw $e;
             } catch (Exception $e) {
                 $this->getUser()->setFlash('error', $e->getMessage());
             }
         }
+
+        $this->redirectToAdminScreen($adminTarget);
     }
 
     /**
@@ -301,6 +311,12 @@ class rightsActions extends AhgController
 
         $orphanWork = $this->service->getOrphanWork($this->resource->id);
         $this->orphanWork = $orphanWork ? (array) $orphanWork : null;
+
+        // No template of its own: the GET screen is rightsAdmin/orphanWorkEdit.
+        // The POST save below stays for any form that still posts here.
+        $adminTarget = $this->orphanWork
+            ? ['module' => 'rightsAdmin', 'action' => 'orphanWorkEdit', 'id' => $this->orphanWork['id']]
+            : ['module' => 'rightsAdmin', 'action' => 'orphanWorkEdit', 'object_id' => $this->resource->id];
 
         if ($request->isMethod('post')) {
             // jurisdiction / evidence_summary are the former form names of
@@ -335,6 +351,8 @@ class rightsActions extends AhgController
                 $this->getUser()->setFlash('error', $e->getMessage());
             }
         }
+
+        $this->redirectToAdminScreen($adminTarget);
     }
 
     /**
@@ -364,6 +382,21 @@ class rightsActions extends AhgController
             'embargoed' => $embargo !== null,
             'embargo' => $embargo,
         ]));
+    }
+
+    /**
+     * Send a GET (or a failed POST) to the rightsAdmin screen that manages
+     * this object. rightsAdmin is administrator-only, so an editor goes back
+     * to the record with a notice instead of landing on the secure page.
+     */
+    protected function redirectToAdminScreen(array $target): void
+    {
+        if ($this->getUser()->isAdministrator()) {
+            $this->redirect($target);
+        }
+
+        $this->getUser()->setFlash('notice', $this->context->i18n->__('Embargoes, TK labels and orphan works are managed by an administrator under Rights administration.'));
+        $this->redirect([$this->resource, 'module' => 'informationobject']);
     }
 
     protected function currentUserId(): ?int

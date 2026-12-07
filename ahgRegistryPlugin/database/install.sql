@@ -1126,17 +1126,24 @@ ON DUPLICATE KEY UPDATE display_name=VALUES(display_name);
 -- ---------------------------------------------------
 -- 1. Instance: multi-repository, deployment architecture
 -- ---------------------------------------------------
-ALTER TABLE `registry_instance`
-  ADD COLUMN `multi_repository` tinyint(1) DEFAULT 0 AFTER `descriptive_standard`,
-  ADD COLUMN `repository_count` int DEFAULT NULL AFTER `multi_repository`,
-  ADD COLUMN `deployment_architecture` VARCHAR(50) DEFAULT NULL COMMENT 'single_site, split_edit_public, mirror, other' AFTER `repository_count`;
+-- Each column only when missing, so the file also runs on a fresh install where
+-- CREATE TABLE above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'registry_instance' AND COLUMN_NAME = 'multi_repository') = 0, "ALTER TABLE `registry_instance` ADD COLUMN `multi_repository` tinyint(1) DEFAULT 0", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'registry_instance' AND COLUMN_NAME = 'repository_count') = 0, "ALTER TABLE `registry_instance` ADD COLUMN `repository_count` int DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'registry_instance' AND COLUMN_NAME = 'deployment_architecture') = 0, "ALTER TABLE `registry_instance` ADD COLUMN `deployment_architecture` VARCHAR(50) DEFAULT NULL COMMENT 'single_site", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- ---------------------------------------------------
 -- 2. Vendor: add lat/lng for map display
 -- ---------------------------------------------------
-ALTER TABLE `registry_vendor`
-  ADD COLUMN `latitude` DECIMAL(10,7) DEFAULT NULL AFTER `country`,
-  ADD COLUMN `longitude` DECIMAL(10,7) DEFAULT NULL AFTER `latitude`;
+-- Each column only when missing, so the file also runs on a fresh install where
+-- CREATE TABLE above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'registry_vendor' AND COLUMN_NAME = 'latitude') = 0, "ALTER TABLE `registry_vendor` ADD COLUMN `latitude` DECIMAL(10", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'registry_vendor' AND COLUMN_NAME = 'longitude') = 0, "ALTER TABLE `registry_vendor` ADD COLUMN `longitude` DECIMAL(10", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- ---------------------------------------------------
 -- 3. Password reset tokens

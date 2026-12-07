@@ -24,6 +24,12 @@ use Illuminate\Support\Collection;
  */
 class RightsService
 {
+    /**
+     * Embargo statuses that still restrict access. extendEmbargo() writes
+     * 'extended' and the embargo stays in force, so both must count.
+     */
+    public const EMBARGO_IN_FORCE = ['active', 'extended'];
+
     protected static ?RightsService $instance = null;
     protected string $culture;
     protected array $cache = [];
@@ -542,7 +548,7 @@ class RightsService
                     ->where('ei.culture', '=', $this->culture);
             })
             ->where('e.object_id', $objectId)
-            ->where('e.status', 'active')
+            ->whereIn('e.status', self::EMBARGO_IN_FORCE)
             ->select(['e.*', 'ei.reason_note', 'ei.internal_note'])
             ->first();
     }
@@ -563,7 +569,7 @@ class RightsService
                     ->where('ioi.culture', '=', $this->culture);
             })
             ->leftJoin('slug as s', 's.object_id', '=', 'io.id')
-            ->where('e.status', 'active')
+            ->whereIn('e.status', self::EMBARGO_IN_FORCE)
             ->select([
                 'e.*',
                 'ei.reason_note',
@@ -585,7 +591,7 @@ class RightsService
                     ->where('ioi.culture', '=', $this->culture);
             })
             ->leftJoin('slug as s', 's.object_id', '=', 'e.object_id')
-            ->where('e.status', 'active')
+            ->whereIn('e.status', self::EMBARGO_IN_FORCE)
             ->whereNotNull('e.end_date')
             ->whereRaw('e.end_date <= DATE_ADD(NOW(), INTERVAL ? DAY)', [$days])
             ->where('e.notification_sent', 0)
@@ -605,7 +611,7 @@ class RightsService
                     ->where('ioi.culture', '=', $this->culture);
             })
             ->leftJoin('slug as s', 's.object_id', '=', 'e.object_id')
-            ->where('e.status', 'active')
+            ->whereIn('e.status', self::EMBARGO_IN_FORCE)
             ->whereNotNull('e.review_date')
             ->where('e.review_date', '<=', date('Y-m-d'))
             ->select(['e.*', 'ioi.title as object_title', 's.slug'])
@@ -736,7 +742,7 @@ class RightsService
     public function processExpiredEmbargoes(): int
     {
         $expired = DB::table('rights_embargo')
-            ->where('status', 'active')
+            ->whereIn('status', self::EMBARGO_IN_FORCE)
             ->where('auto_release', 1)
             ->whereNotNull('end_date')
             ->where('end_date', '<', date('Y-m-d'))
@@ -749,7 +755,7 @@ class RightsService
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
 
-            $this->logEmbargoAction($embargo->id, 'auto_released', 'active', 'expired');
+            $this->logEmbargoAction($embargo->id, 'auto_released', $embargo->status, 'expired');
             ++$count;
         }
 
@@ -1174,10 +1180,10 @@ class RightsService
                 ->pluck('count', 'basis')
                 ->toArray(),
             'active_embargoes' => DB::table('rights_embargo')
-                ->where('status', 'active')
+                ->whereIn('status', self::EMBARGO_IN_FORCE)
                 ->count(),
             'expiring_soon' => DB::table('rights_embargo')
-                ->where('status', 'active')
+                ->whereIn('status', self::EMBARGO_IN_FORCE)
                 ->whereNotNull('end_date')
                 ->whereRaw('end_date <= DATE_ADD(NOW(), INTERVAL 30 DAY)')
                 ->count(),
@@ -1205,14 +1211,14 @@ class RightsService
     // =========================================================================
 
     /**
-     * Record a change in the audit trail when the audit trail plugin is
-     * present (same optional hook as the other AHG services). Never throws:
+     * Record a change through the framework's audit hook, which the audit
+     * trail plugin handles when it is enabled. Never throws:
      * a missing or failing audit trail must not lose the user's save.
      */
     protected function logAudit(string $action, string $entityType, int $entityId, array $oldValues, array $newValues): void
     {
         try {
-            if (!class_exists('AhgAuditTrail\\Services\\AhgAuditService')) {
+            if (!class_exists('\\AtomFramework\\Services\\AuditHook')) {
                 return;
             }
 
@@ -1225,7 +1231,7 @@ class RightsService
                 }
             }
 
-            \AhgAuditTrail\Services\AhgAuditService::logAction($action, $entityType, $entityId, [
+            \AtomFramework\Services\AuditHook::record($action, $entityType, $entityId, [
                 'module' => 'ahgRightsPlugin',
                 'action_name' => $action,
                 'old_values' => $oldValues,

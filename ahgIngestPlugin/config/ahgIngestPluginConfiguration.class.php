@@ -59,6 +59,13 @@ class ahgIngestPluginConfiguration extends sfPluginConfiguration
         $enabledModules[] = 'ingestGrid';
         sfConfig::set('sf_enabled_modules', array_unique($enabledModules));
 
+        // Other plugins (SharePoint) reach the pipeline only through the
+        // framework's IngestGateway; without this plugin they get a clear error.
+        if (interface_exists('\AtomFramework\Contracts\IngestGatewayInterface')) {
+            require_once __DIR__.'/../lib/Services/IngestGatewayService.php';
+            \AtomFramework\Services\IngestGateway::register(new \AhgIngestPlugin\Services\IngestGatewayService());
+        }
+
         // Register queue handler for ingest:commit
         if (class_exists('\AtomFramework\Services\QueueJobRegistry')) {
             \AtomFramework\Services\QueueJobRegistry::register(

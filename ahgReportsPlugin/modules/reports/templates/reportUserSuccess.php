@@ -381,7 +381,7 @@
 								<td><?php echo link_to('Taxonomy/Term missing', ['module' => '', 'action' => 'taxonomy', 'source' => $item['RECORD_ID']]); ?></td> 
 							<?php } else { ?>
 								<?php if ('acl_group_i18n' == $item['DB_TABLE']) { ?>
-									<td><?php echo link_to($taxonomyObjectsAudit, ['module' => '', 'action' => 'auditPermissions', 'source' => $item['RECORD_ID']]); ?></td> 
+									<td><?php echo esc_entities($taxonomyObjectsAudit->name ?? ''); ?></td> 
 								<?php } else { ?>
 									<td><?php echo link_to($taxonomyObjectsAudit, ['module' => '', 'action' => 'taxonomy', 'source' => $item['RECORD_ID']]); ?></td> 
 								<?php } ?>

@@ -10,7 +10,7 @@ slot('title', $title);
 
 // Include photo gallery CSS/JS
 use_stylesheet('/plugins/ahgSpectrumPlugin/web/css/condition-photos.css?v=' . time());
-use_javascript('/plugins/ahgSpectrumPlugin/web/js/condition-photos.js');
+// condition-photos.js never existed in this plugin; the page's own scripts below handle uploads.
 ?>
 
 <style <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>

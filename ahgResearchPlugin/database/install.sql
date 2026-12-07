@@ -3432,9 +3432,10 @@ CREATE TABLE IF NOT EXISTS `research_dmp_dataset` (
 -- tools, Advanced reveals everything. Defaults to 'intermediate'.
 -- Run-once, additive. MySQL 8 ADD COLUMN is INSTANT.
 
-ALTER TABLE `research_researcher`
-    ADD COLUMN `experience_level` VARCHAR(20) NOT NULL DEFAULT 'intermediate'
-    COMMENT 'beginning, intermediate, advanced' AFTER `status`;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'research_researcher' AND COLUMN_NAME = 'experience_level') = 0, "ALTER TABLE `research_researcher` ADD COLUMN `experience_level` VARCHAR(20) NOT NULL DEFAULT 'intermediate' COMMENT 'beginning, intermediate, advanced'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- ---------------------------------------------------------------------------
 -- Merged in from database/journal_builder.sql on 2026-08-17.

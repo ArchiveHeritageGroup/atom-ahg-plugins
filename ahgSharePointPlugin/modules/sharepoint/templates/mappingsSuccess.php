@@ -36,10 +36,11 @@ foreach ($standardsBySector as $sec => $stds) {
 
 $targetFieldsForStandard = [];
 $targetFieldGroups = []; // [code => ['extras' => [...], 'core' => [...]]]
-if (class_exists('\AhgIngestPlugin\Services\IngestService')) {
-    $isadg = \AhgIngestPlugin\Services\IngestService::getTargetFields('isadg');
+if (class_exists('\AtomFramework\Services\IngestGateway') && \AtomFramework\Services\IngestGateway::available()) {
+    $ingestGateway = \AtomFramework\Services\IngestGateway::get();
+    $isadg = $ingestGateway->targetFields('isadg');
     foreach (array_keys($standardsAllFlat) as $code) {
-        $all = \AhgIngestPlugin\Services\IngestService::getTargetFields($code);
+        $all = $ingestGateway->targetFields($code);
         $targetFieldsForStandard[$code] = $all;
         $extras = ($code === 'isadg') ? [] : array_values(array_diff($all, $isadg));
         $core   = ($code === 'isadg') ? array_values($all) : array_values(array_intersect($all, $isadg));

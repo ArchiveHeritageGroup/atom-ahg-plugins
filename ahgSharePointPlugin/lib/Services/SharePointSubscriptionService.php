@@ -91,7 +91,12 @@ class SharePointSubscriptionService
                 $this->subscriptions->update((int) $sub->id, [
                     'status' => 'error',
                 ]);
-                // TODO: log via ahgAuditTrailPlugin AuditService
+                \AtomFramework\Services\AuditHook::record('update', 'SharePointSubscription', (int) $sub->id, [
+                    'module' => 'sharepoint',
+                    'action_name' => 'renew-subscription',
+                    'status' => 'failure',
+                    'error_message' => substr($e->getMessage(), 0, 1000),
+                ]);
             }
         }
         return ['renewed' => $renewed, 'errors' => $errors];

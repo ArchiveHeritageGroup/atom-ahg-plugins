@@ -144,9 +144,11 @@
           </td>
           <td><?php echo date('Y-m-d H:i', strtotime($req->created_at)) ?></td>
           <td>
-            <a href="<?php echo $req->review_url ?? url_for(['module' => 'securityClearance', 'action' => 'reviewRequest', 'id' => $req->request_id]) ?>" class="btn btn-sm btn-primary">
+            <?php if (!empty($req->review_url)): ?>
+            <a href="<?php echo $req->review_url ?>" class="btn btn-sm btn-primary">
               <?php echo __('Review') ?>
             </a>
+            <?php endif ?>
           </td>
         </tr>
         <?php endforeach ?>

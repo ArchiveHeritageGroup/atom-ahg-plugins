@@ -38,6 +38,12 @@ This feature is part of the AHG Extensions for AtoM (atom-framework v2.8.2), off
 | Access conditions set | has_access_condition | Blocker |
 | Security clearance passed | security_cleared | Blocker |
 
+### Security clearance check
+
+The security clearance rule reads the record's current security classification. A record with no classification, or one classified at level 0 (unrestricted), passes. A record classified above level 0 fails the gate, and the result names the classification, for example "Classified as Confidential - declassify before publishing". It keeps failing until the record is declassified to level 0 or its classification is removed. If the security classification module is not installed, the rule is skipped rather than failed.
+
+Before December 2026 this rule looked at a table that never existed and so never stopped a classified record. Records that were classified but published before then are not unpublished automatically; check them by re-running the gate.
+
 ## Architecture
 
 ### Database Tables

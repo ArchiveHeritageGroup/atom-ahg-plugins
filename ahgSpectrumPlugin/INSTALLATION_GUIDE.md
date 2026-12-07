@@ -361,8 +361,7 @@ plugins/ahgSpectrumPlugin/
 │   │   └── SpectrumMediaPlayer.php
 │   └── job/
 │       ├── arSpectrumPhotoProcessingJob.class.php
-│       ├── arSpectrumConditionReportJob.class.php
-│       └── arSpectrumBulkOperationsJob.class.php
+│       └── arSpectrumConditionReportJob.class.php
 ├── modules/
 │   ├── spectrum/
 │   │   ├── actions/

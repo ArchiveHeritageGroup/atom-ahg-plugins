@@ -1251,18 +1251,13 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 break;
 
             case 'gallery':
-                if ($this->tableExists('gallery_metadata')) {
-                    $DB::table('gallery_metadata')->updateOrInsert(
-                        ['information_object_id' => $objectId],
-                        [
-                            'medium' => $record['medium'] ?? null,
-                            'support' => $record['support'] ?? null,
-                            'dimensions_display' => $record['dimensions'] ?? null,
-                            'edition_number' => $record['editionNumber'] ?? null,
-                            'updated_at' => date('Y-m-d H:i:s'),
-                        ]
-                    );
-                }
+                // Gallery fields live in the galleryData property (as the
+                // gallery edit form saves them); there is no gallery_metadata.
+                require_once dirname(__FILE__, 4).'/lib/Services/GalleryDataStore.php';
+                \ahgDataMigrationPlugin\Services\GalleryDataStore::merge(
+                    (int) $objectId,
+                    \ahgDataMigrationPlugin\Services\GalleryDataStore::fromCsvRow($record)
+                );
                 break;
 
             case 'dam':

@@ -665,49 +665,41 @@ CREATE TABLE IF NOT EXISTS report_query (
 -- Use a stored procedure to safely add columns.
 -- ============================================================
 
-DELIMITER //
-DROP PROCEDURE IF EXISTS _rb_add_column//
-CREATE PROCEDURE _rb_add_column(
-    IN p_table VARCHAR(64),
-    IN p_column VARCHAR(64),
-    IN p_definition VARCHAR(255)
-)
-BEGIN
-    SET @col_exists = (
-        SELECT COUNT(*) FROM information_schema.COLUMNS
-        WHERE TABLE_SCHEMA = DATABASE()
-          AND TABLE_NAME = p_table
-          AND COLUMN_NAME = p_column
-    );
-    IF @col_exists = 0 THEN
-        SET @sql = CONCAT('ALTER TABLE `', p_table, '` ADD COLUMN `', p_column, '` ', p_definition);
-        PREPARE stmt FROM @sql;
-        EXECUTE stmt;
-        DEALLOCATE PREPARE stmt;
-    END IF;
-END//
-DELIMITER ;
+-- Columns added only when missing, without a stored procedure: the extension
+-- installer cannot run DELIMITER blocks (audit, Dec 2026).
+
 
 -- custom_report: Add workflow, template, and data binding fields
-CALL _rb_add_column('custom_report', 'status', "VARCHAR(59) COMMENT 'draft, in_review, approved, published, archived' DEFAULT 'draft'");
-CALL _rb_add_column('custom_report', 'template_id', 'BIGINT UNSIGNED DEFAULT NULL');
-CALL _rb_add_column('custom_report', 'data_mode', "VARCHAR(26) COMMENT 'live, snapshot' DEFAULT 'live'");
-CALL _rb_add_column('custom_report', 'snapshot_data', 'JSON DEFAULT NULL');
-CALL _rb_add_column('custom_report', 'snapshot_at', 'DATETIME DEFAULT NULL');
-CALL _rb_add_column('custom_report', 'cover_config', 'JSON DEFAULT NULL');
-CALL _rb_add_column('custom_report', 'version', 'INT DEFAULT 1');
-CALL _rb_add_column('custom_report', 'workflow_id', 'BIGINT UNSIGNED DEFAULT NULL');
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'status') = 0, "ALTER TABLE `custom_report` ADD COLUMN `status` VARCHAR(59) COMMENT 'draft, in_review, approved, published, archived' DEFAULT 'draft'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'template_id') = 0, 'ALTER TABLE `custom_report` ADD COLUMN `template_id` BIGINT UNSIGNED DEFAULT NULL', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'data_mode') = 0, "ALTER TABLE `custom_report` ADD COLUMN `data_mode` VARCHAR(26) COMMENT 'live, snapshot' DEFAULT 'live'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'snapshot_data') = 0, 'ALTER TABLE `custom_report` ADD COLUMN `snapshot_data` JSON DEFAULT NULL', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'snapshot_at') = 0, 'ALTER TABLE `custom_report` ADD COLUMN `snapshot_at` DATETIME DEFAULT NULL', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'cover_config') = 0, 'ALTER TABLE `custom_report` ADD COLUMN `cover_config` JSON DEFAULT NULL', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'version') = 0, 'ALTER TABLE `custom_report` ADD COLUMN `version` INT DEFAULT 1', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'custom_report' AND COLUMN_NAME = 'workflow_id') = 0, 'ALTER TABLE `custom_report` ADD COLUMN `workflow_id` BIGINT UNSIGNED DEFAULT NULL', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- report_schedule: Add trigger-based scheduling
-CALL _rb_add_column('report_schedule', 'schedule_type', "VARCHAR(30) COMMENT 'recurring, trigger' DEFAULT 'recurring'");
-CALL _rb_add_column('report_schedule', 'trigger_config', 'JSON DEFAULT NULL');
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'report_schedule' AND COLUMN_NAME = 'schedule_type') = 0, "ALTER TABLE `report_schedule` ADD COLUMN `schedule_type` VARCHAR(30) COMMENT 'recurring, trigger' DEFAULT 'recurring'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'report_schedule' AND COLUMN_NAME = 'trigger_config') = 0, 'ALTER TABLE `report_schedule` ADD COLUMN `trigger_config` JSON DEFAULT NULL', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- report_archive: Add share token for download links
-CALL _rb_add_column('report_archive', 'download_token', 'VARCHAR(64) DEFAULT NULL');
-CALL _rb_add_column('report_archive', 'download_count', 'INT DEFAULT 0');
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'report_archive' AND COLUMN_NAME = 'download_token') = 0, 'ALTER TABLE `report_archive` ADD COLUMN `download_token` VARCHAR(64) DEFAULT NULL', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'report_archive' AND COLUMN_NAME = 'download_count') = 0, 'ALTER TABLE `report_archive` ADD COLUMN `download_count` INT DEFAULT 0', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- Cleanup helper procedure
-DROP PROCEDURE IF EXISTS _rb_add_column;
 
 -- ---------------------------------------------------------------------------
 -- Merged in from database/seed_templates.sql on 2026-08-18.

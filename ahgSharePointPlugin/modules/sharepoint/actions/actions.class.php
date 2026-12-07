@@ -182,6 +182,13 @@ class sharepointActions extends sfActions
                 $payload['sites'] = $browser->listSites($tenantId, $request->getParameter('search'));
             } elseif ($op === 'drives') {
                 $payload['drives'] = $browser->listDrives($tenantId, (string) $request->getParameter('site_id'));
+            } elseif ($op === 'children') {
+                // Used by the ingest wizard's SharePoint tab to walk a drive.
+                $payload['items'] = $browser->listChildren(
+                    $tenantId,
+                    (string) $request->getParameter('drive_id'),
+                    (string) ($request->getParameter('item_id') ?: 'root'),
+                );
             } else {
                 throw new \InvalidArgumentException('unknown op: ' . $op);
             }
@@ -192,6 +199,140 @@ class sharepointActions extends sfActions
         $this->getResponse()->setContentType('application/json');
         $this->renderText(json_encode($payload));
         return sfView::NONE;
+    }
+
+    /**
+     * Ingest wizard, upload step: download the ticked SharePoint files into the
+     * ingest session and move it on to mapping. Formerly an action of the ingest
+     * module; ingest is reached through the framework's IngestGateway, so with
+     * ahgIngestPlugin disabled this reports that instead of failing.
+     */
+    public function executeIngestImport(sfWebRequest $request)
+    {
+        if (!$this->getUser()->isAuthenticated()) {
+            $this->redirect(['module' => 'user', 'action' => 'login']);
+        }
+        $id = (int) $request->getParameter('id');
+        $back = ['module' => 'ingest', 'action' => 'upload', 'id' => $id];
+
+        try {
+            $ingest = \AtomFramework\Services\IngestGateway::get();
+        } catch (\RuntimeException $e) {
+            $this->getUser()->setFlash('error', $e->getMessage());
+            $this->redirect(['module' => 'sharepoint', 'action' => 'index']);
+        }
+
+        $session = $ingest->getSession($id);
+        if (!$session) {
+            $this->forward404();
+        }
+        if ((int) $session->user_id !== (int) $this->getUser()->getAttribute('user_id') && !$this->getUser()->isAdministrator()) {
+            $this->forward('admin', 'secure');
+        }
+        if (!$request->isMethod('post')) {
+            $this->redirect($back);
+        }
+
+        $tenantId = (int) $request->getParameter('sp_tenant_id');
+        $driveGraphId = (string) $request->getParameter('sp_drive_id');
+        $driveName = (string) $request->getParameter('sp_drive_name');
+        $siteId = (string) $request->getParameter('sp_site_id');
+        $itemIds = (array) ($request->getParameter('sp_item_ids') ?: []);
+
+        if ($tenantId <= 0 || $driveGraphId === '' || empty($itemIds)) {
+            $this->getUser()->setFlash('error', 'SharePoint import requires tenant, drive, and at least one item.');
+            $this->redirect($back);
+        }
+
+        $this->loadSharePointBrowser();
+
+        // Resolve sharepoint_drive PK; register the drive on the fly if it isn't tracked yet.
+        $db = \Illuminate\Database\Capsule\Manager::connection();
+        $drivePk = (int) $db->table('sharepoint_drive')->where('drive_id', $driveGraphId)->value('id');
+        if (!$drivePk) {
+            $drivePk = (int) $db->table('sharepoint_drive')->insertGetId([
+                'tenant_id' => $tenantId,
+                'site_id' => $siteId,
+                'site_url' => '',
+                'site_title' => null,
+                'drive_id' => $driveGraphId,
+                'drive_name' => $driveName,
+                'ingest_enabled' => 0,
+                'sector' => $session->sector ?? 'archive',
+                'default_parent_placement' => 'top_level',
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        $browser = new \AtomExtensions\SharePoint\Services\SharePointBrowserService();
+        $uploadDir = $ingest->workDir((string) $id);
+
+        $imported = 0;
+        $errors = [];
+        foreach ($itemIds as $itemId) {
+            try {
+                $meta = $browser->getMetadata($tenantId, $driveGraphId, $itemId, true);
+                $name = $meta['name'] ?: $itemId;
+                $itemDir = $uploadDir . '/' . preg_replace('#[^A-Za-z0-9!_-]#', '_', (string) $itemId);
+                if (!is_dir($itemDir)) {
+                    mkdir($itemDir, 0775, true);
+                }
+                $destPath = $itemDir . '/' . preg_replace('#[^A-Za-z0-9._ \-]#', '_', $name);
+                $browser->downloadItem($tenantId, $driveGraphId, $itemId, $destPath);
+
+                $ingest->addFile($id, [
+                    'file_type' => 'sharepoint',
+                    'path' => $destPath,
+                    'original_name' => $name,
+                    'size' => $meta['size'] ?? null,
+                    'mime_type' => $meta['mimeType'] ?? null,
+                    'sidecar' => [
+                        'sp_drive_id' => $drivePk,
+                        'sp_drive_graph_id' => $driveGraphId,
+                        'sp_item_id' => $itemId,
+                        'sp_etag' => $meta['etag'] ?? null,
+                        'sp_web_url' => $meta['webUrl'] ?? null,
+                        'sp_list_item_fields' => $meta['_raw']['listItem']['fields'] ?? [],
+                        'sp_last_modified' => $meta['lastModifiedDateTime'] ?? null,
+                        'sp_created' => $meta['createdDateTime'] ?? null,
+                    ],
+                ]);
+                ++$imported;
+            } catch (\Throwable $e) {
+                $errors[] = "{$itemId}: " . $e->getMessage();
+            }
+        }
+
+        // Mark session as sourced from SharePoint manual flow
+        $ingest->updateSession($id, [
+            'source' => 'sharepoint_manual',
+            'source_id' => $drivePk,
+            'source_metadata' => json_encode([
+                'sp_drive_id' => $driveGraphId,
+                'sp_drive_pk' => $drivePk,
+                'sp_drive_name' => $driveName,
+                'sp_site_id' => $siteId,
+                'sp_item_ids' => $itemIds,
+                'imported_at' => date('c'),
+            ]),
+        ]);
+
+        if ($imported === 0) {
+            $msg = 'No SharePoint items could be imported.';
+            if (!empty($errors)) {
+                $msg .= ' ' . implode('; ', array_slice($errors, 0, 3));
+            }
+            $this->getUser()->setFlash('error', $msg);
+            $this->redirect($back);
+        }
+
+        $ingest->parseRows($id);
+        $ingest->setStatus($id, 'map');
+        if (!empty($errors)) {
+            $this->getUser()->setFlash('notice', sprintf('Imported %d of %d items (%d errors).', $imported, count($itemIds), count($errors)));
+        }
+        $this->redirect(['module' => 'ingest', 'action' => 'map', 'id' => $id]);
     }
 
     public function executeDriveRegister(sfWebRequest $request)
@@ -526,18 +667,24 @@ class sharepointActions extends sfActions
                 return sfView::NONE;
             }
             $id = (int) $request->getParameter('id');
-            $row = \Illuminate\Database\Capsule\Manager::table('ingest_job')->where('id', $id)->first();
+            $ingest = \AtomFramework\Services\IngestGateway::get();
+            $row = $ingest->getJob($id);
             if ($row === null) {
                 $this->getResponse()->setStatusCode(404);
                 $this->renderText(json_encode(['error' => 'not_found']));
                 return sfView::NONE;
             }
+            // ingest_job has no progress, error_message or primary_object_id
+            // columns; the same keys are derived from what it does have.
+            $created = $ingest->createdRecordIds($id);
+            $total = (int) ($row->total_rows ?? 0);
+            $errors = (int) ($row->error_count ?? 0);
             $this->renderText(json_encode([
                 'id' => (int) $row->id,
                 'status' => $row->status ?? null,
-                'progress' => $row->progress ?? null,
-                'error' => $row->error_message ?? null,
-                'primary_object_id' => isset($row->primary_object_id) ? (int) $row->primary_object_id : null,
+                'progress' => $total > 0 ? round(100 * (int) $row->processed_rows / $total) : null,
+                'error' => $errors > 0 ? $errors . ' row(s) failed' : null,
+                'primary_object_id' => $created[0] ?? null,
             ]));
         } catch (\Throwable $e) {
             $this->getResponse()->setStatusCode(500);
@@ -753,11 +900,8 @@ class sharepointActions extends sfActions
     public function executeMappings(sfWebRequest $request)
     {
         $this->checkAdmin();
-        // Load IngestService so the template can call getTargetFields()
-        $svcPath = sfConfig::get('sf_plugins_dir') . '/ahgIngestPlugin/lib/Services/IngestService.php';
-        if (file_exists($svcPath) && !class_exists('\AhgIngestPlugin\Services\IngestService')) {
-            require_once $svcPath;
-        }
+        // The template lists target fields through IngestGateway (empty when
+        // ahgIngestPlugin is not enabled).
         $driveId = (int) $request->getParameter('drive_id');
         $templateRaw = (string) $request->getParameter('template_id', '');
         $isNew = ($templateRaw === 'new');

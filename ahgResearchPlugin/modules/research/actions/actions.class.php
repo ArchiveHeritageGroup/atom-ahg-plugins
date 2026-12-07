@@ -6160,19 +6160,12 @@ class researchActions extends AhgController
      */
     protected function isResearchEmailEnabled(): bool
     {
-        try {
-            $enabled = DB::table('ahg_settings')
-                ->where('setting_key', 'research_email_notifications')
-                ->value('setting_value');
-            // Default to enabled if not set
-            if ($enabled === null) {
-                return true;
-            }
-            return $enabled !== 'false' && $enabled !== '0';
-        } catch (\Exception $e) {
-            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            return true; // default enabled
+        // Default to enabled if not set (or unreadable)
+        $enabled = \AtomExtensions\Services\AhgSettingsService::get('research_email_notifications');
+        if ($enabled === null) {
+            return true;
         }
+        return $enabled !== 'false' && $enabled !== '0';
     }
 
     /**

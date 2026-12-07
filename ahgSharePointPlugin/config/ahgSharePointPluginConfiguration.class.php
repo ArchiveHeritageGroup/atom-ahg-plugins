@@ -25,6 +25,8 @@ class ahgSharePointPluginConfiguration extends sfPluginConfiguration
     {
         $this->dispatcher->connect('context.load_factories', [$this, 'contextLoadFactories']);
         $this->dispatcher->connect('routing.load_configuration', [$this, 'addRoutes']);
+        // The ingest wizard's "save this mapping as the default for the drive".
+        $this->dispatcher->connect('ingest.save_mapping_template', [$this, 'onIngestSaveMappingTemplate']);
 
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'sharepoint';
@@ -96,10 +98,78 @@ class ahgSharePointPluginConfiguration extends sfPluginConfiguration
         $r->any('sharepoint_drive_save',     '/sharepoint/drives/save',                 'driveSave');
         $r->any('sharepoint_drive_delete',   '/sharepoint/drives/:id/delete',           'driveDelete', ['id' => '\d+']);
 
+        // Ingest wizard: import picked SharePoint files into an ingest session
+        $r->any('sharepoint_ingest_import',  '/sharepoint/ingest/:id/import',           'ingestImport', ['id' => '\d+']);
+
         // Without this none of the routes above existed: pages answered only
         // through base AtoM's /:module/:action route, so every route with an
         // :id (tenant edit, events, mappings, rules) and the /api/v2 push
         // routes were 404.
         $r->register($event->getSubject());
+    }
+
+    /**
+     * Save an ingest session's column mapping as the drive's default template,
+     * named "Saved from ingest" (created once, then replaced on each save). The
+     * ingest plugin sends the session and its ingest_mapping rows; only this
+     * plugin writes sharepoint_mapping*.
+     */
+    public function onIngestSaveMappingTemplate(sfEvent $event): void
+    {
+        $session = $event['session'];
+        $meta = !empty($session->source_metadata) ? (json_decode((string) $session->source_metadata, true) ?: []) : [];
+        $db = \Illuminate\Database\Capsule\Manager::connection();
+        $drivePk = (int) ($meta['sp_drive_pk'] ?? 0);
+        if ($drivePk <= 0 && !empty($meta['sp_drive_id'])) {
+            $drivePk = (int) $db->table('sharepoint_drive')->where('drive_id', $meta['sp_drive_id'])->value('id');
+        }
+        if ($drivePk <= 0) {
+            if (sfContext::hasInstance()) {
+                sfContext::getInstance()->getUser()->setFlash('error', 'Could not resolve SharePoint drive; mapping template NOT saved.');
+            }
+
+            return;
+        }
+
+        $standard = $session->standard ?? 'isadg';
+        $mappings = array_values(array_filter((array) $event['mappings'], static fn ($m) => empty($m->is_ignored) && '' !== (string) ($m->target_field ?? '')));
+        $db->transaction(function () use ($db, $drivePk, $session, $standard, $mappings) {
+            $now = date('Y-m-d H:i:s');
+            $name = 'Saved from ingest';
+            $templateId = (int) $db->table('sharepoint_mapping_template')
+                ->where('drive_id', $drivePk)->where('name', $name)->value('id');
+            if ($templateId <= 0) {
+                $templateId = (int) $db->table('sharepoint_mapping_template')->insertGetId([
+                    'drive_id' => $drivePk,
+                    'name' => $name,
+                    'sector' => $session->sector ?? 'archive',
+                    'standard' => $standard,
+                    'is_default' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+            $db->table('sharepoint_mapping_template')->where('drive_id', $drivePk)->where('id', '!=', $templateId)
+                ->update(['is_default' => 0, 'updated_at' => $now]);
+            $db->table('sharepoint_mapping_template')->where('id', $templateId)
+                ->update(['is_default' => 1, 'standard' => $standard, 'updated_at' => $now]);
+            $db->table('sharepoint_mapping')->where('template_id', $templateId)->delete();
+            foreach ($mappings as $i => $m) {
+                $db->table('sharepoint_mapping')->insert([
+                    'drive_id' => $drivePk,
+                    'template_id' => $templateId,
+                    'content_type_id' => null,
+                    'source_field' => $m->source_column,
+                    'target_field' => $m->target_field,
+                    'target_standard' => $standard,
+                    'transform' => $m->transform,
+                    'default_value' => $m->default_value,
+                    'is_required' => 0,
+                    'sort_order' => (int) ($m->sort_order ?? $i),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        });
     }
 }

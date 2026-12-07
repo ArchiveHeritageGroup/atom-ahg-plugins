@@ -53,9 +53,11 @@ EOF;
         QubitSearch::disable();
 
         require_once sfConfig::get('sf_plugins_dir') . '/ahgLibraryPlugin/lib/Service/LibraryCounterService.php';
-        require_once sfConfig::get('sf_plugins_dir') . '/ahgSettingsPlugin/lib/Services/AhgSettingsService.php';
+        if (!class_exists('\AtomExtensions\Services\AhgSettingsService')) {
+            require_once sfConfig::get('sf_root_dir') . '/atom-framework/src/Services/AhgSettingsService.php';
+        }
 
-        $S = '\AhgSettings\Services\AhgSettingsService';
+        $S = '\AtomExtensions\Services\AhgSettingsService';
 
         $enabled    = $S::getBool('counter_email_enabled', false);
         $recipients = array_values(array_filter(array_map('trim', explode(',', (string) $S::get('counter_email_recipients', ''))), function ($e) {

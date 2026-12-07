@@ -1,7 +1,7 @@
 <?php
 $session = $sf_data->getRaw('session');
 $files = $sf_data->getRaw('files') ?? [];
-$spEnabled = file_exists(sfConfig::get('sf_plugins_dir') . '/ahgSharePointPlugin');
+$spEnabled = in_array('sharepoint', (array) sfConfig::get('sf_enabled_modules', []), true);
 $spTenants = $sf_data->getRaw('sp_tenants') ?? [];
 $spDrives = $sf_data->getRaw('sp_drives') ?? [];
 $xlsxPending = isset($xlsxPending) ? $sf_data->getRaw('xlsxPending') : null;
@@ -169,7 +169,7 @@ $xlsxPending = isset($xlsxPending) ? $sf_data->getRaw('xlsxPending') : null;
                         <?php else: ?>
 
                         <form method="post" id="sp-import-form"
-                              action="<?php echo url_for(['module' => 'ingest', 'action' => 'importFromSharePoint', 'id' => $session->id]) ?>">
+                              action="<?php echo url_for(['module' => 'sharepoint', 'action' => 'ingestImport', 'id' => $session->id]) ?>">
 
                             <div class="mb-3">
                                 <label for="sp_tenant" class="form-label"><?php echo __('SharePoint tenant') ?></label>
@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ── SharePoint picker ─────────────────────────────────────────
-    var browseUrl = '<?php echo url_for(['module' => 'ingest', 'action' => 'browseSharePoint', 'id' => $session->id]) ?>';
+    var browseUrl = '<?php echo url_for(['module' => 'sharepoint', 'action' => 'driveBrowse']) ?>';
     var spTenant = document.getElementById('sp_tenant');
     var spSite = document.getElementById('sp_site');
     var spDrive = document.getElementById('sp_drive');

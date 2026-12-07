@@ -202,7 +202,7 @@ class RicManageService
     /**
      * Create a typed RiC relation: a base `relation` row (subject -> target) plus
      * the ric_relation_meta sidecar carrying the RiC-O predicate. The relation row
-     * is written through RelationService::save(), which creates the base `object`
+     * is written through the framework's RelationWriter, which creates the base `object`
      * row first (relation.id is a non-auto_increment QubitObject id under STRICT
      * mode). Runs in its own AJAX request, so it never collides with a form save's
      * transaction.
@@ -231,14 +231,10 @@ class RicManageService
 
         try {
             // One transaction: if the meta insert fails, the object + relation
-            // rows written by RelationService::save() roll back with it rather
+            // rows written by RelationWriter::create() roll back with it rather
             // than leaving an untyped orphan relation.
             $relationId = DB::connection()->transaction(function () use ($subjectId, $targetId, $type, $code, $certainty, $evidence, $culture) {
-                $relationId = (int) \AhgCore\Services\RelationService::save([
-                    'subject_id' => $subjectId,
-                    'object_id' => $targetId,
-                    'type_id' => self::RIC_RELATION_TYPE_ID,
-                ], $culture);
+                $relationId = \AtomFramework\Services\RelationWriter::create($subjectId, $targetId, self::RIC_RELATION_TYPE_ID, $culture);
 
                 DB::table('ric_relation_meta')->insert([
                     'relation_id' => $relationId,
@@ -268,7 +264,7 @@ class RicManageService
         }
         DB::connection()->transaction(function () use ($relationId) {
             DB::table('ric_relation_meta')->where('relation_id', $relationId)->delete();
-            \AhgCore\Services\RelationService::delete($relationId);
+            \AtomFramework\Services\RelationWriter::delete($relationId);
         });
     }
 

@@ -351,7 +351,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
             <code><?php echo htmlspecialchars($spDriveName ?: '?') ?></code>
         </label>
         <small class="d-block text-muted">
-            <?php echo __('Future ingests from this drive will pre-fill these mappings, including cron-driven auto-ingest.') ?>
+            <?php echo __('Saved as the drive\'s default mapping template "Saved from ingest"; future ingests from this drive, including cron-driven auto-ingest, pre-fill these mappings.') ?>
         </small>
     </div>
     <?php endif ?>

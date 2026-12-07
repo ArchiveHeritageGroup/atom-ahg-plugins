@@ -335,40 +335,74 @@ CREATE TABLE IF NOT EXISTS `object_3d_camera_bookmark` (
 -- Parity with Heratio object_3d_model (DB audit 2026-06-15). All columns
 -- nullable + additive (safe on populated tables). Run once on existing installs.
 
-ALTER TABLE `object_3d_model`
-  ADD COLUMN `turntable_mp4_path`    VARCHAR(500) NULL,
-  ADD COLUMN `turntable_generated_at` DATETIME NULL,
-  ADD COLUMN `real_width`            DECIMAL(12,4) NULL,
-  ADD COLUMN `real_height`           DECIMAL(12,4) NULL,
-  ADD COLUMN `real_depth`            DECIMAL(12,4) NULL,
-  ADD COLUMN `dimension_unit`        VARCHAR(16) NULL COMMENT 'dropdown model_3d_units',
-  ADD COLUMN `scale_note`            VARCHAR(64) NULL,
-  ADD COLUMN `coordinate_system`     VARCHAR(16) NULL COMMENT 'dropdown model_3d_coordinate_system',
-  ADD COLUMN `bounding_box`          VARCHAR(96) NULL COMMENT 'auto: minX,minY,minZ maxX,maxY,maxZ (model units)',
-  ADD COLUMN `format_version`        VARCHAR(32) NULL COMMENT 'auto: e.g. glTF 2.0',
-  ADD COLUMN `compression`           VARCHAR(24) NULL COMMENT 'dropdown model_3d_compression',
-  ADD COLUMN `is_lossless_master`    TINYINT(1) NULL,
-  ADD COLUMN `pbr_maps`              VARCHAR(128) NULL COMMENT 'baseColor,normal,metalRough,occlusion,emissive',
-  ADD COLUMN `texture_colorspace`    VARCHAR(24) NULL,
-  ADD COLUMN `lod_levels`            INT NULL,
-  ADD COLUMN `is_watertight`         TINYINT(1) NULL,
-  ADD COLUMN `has_rig`               TINYINT(1) NULL,
-  ADD COLUMN `capture_method`        VARCHAR(40) NULL COMMENT 'dropdown model_3d_capture_method',
-  ADD COLUMN `capture_device`        VARCHAR(255) NULL,
-  ADD COLUMN `capture_date`          DATE NULL,
-  ADD COLUMN `capture_operator`      VARCHAR(255) NULL,
-  ADD COLUMN `source_count`          INT NULL COMMENT 'e.g. number of source photos',
-  ADD COLUMN `point_density`         VARCHAR(64) NULL,
-  ADD COLUMN `accuracy_mm`           DECIMAL(8,3) NULL,
-  ADD COLUMN `processing_software`   VARCHAR(255) NULL,
-  ADD COLUMN `processing_notes`      TEXT NULL,
-  ADD COLUMN `georeference`          VARCHAR(255) NULL,
-  ADD COLUMN `model_author`          VARCHAR(255) NULL,
-  ADD COLUMN `derivation_note`       TEXT NULL,
-  ADD COLUMN `model_license`         VARCHAR(100) NULL COMMENT 'dropdown model_3d_licence',
-  ADD COLUMN `model_license_holder`  VARCHAR(255) NULL,
-  ADD COLUMN `attribution`           VARCHAR(500) NULL,
-  ADD COLUMN `alt_text`              VARCHAR(500) NULL;
+-- Each column only when missing, so the file also runs on a fresh install where
+-- CREATE TABLE above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'turntable_mp4_path') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `turntable_mp4_path` VARCHAR(500) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'turntable_generated_at') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `turntable_generated_at` DATETIME NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'real_width') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `real_width` DECIMAL(12", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'real_height') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `real_height` DECIMAL(12", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'real_depth') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `real_depth` DECIMAL(12", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'dimension_unit') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `dimension_unit` VARCHAR(16) NULL COMMENT 'dropdown model_3d_units'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'scale_note') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `scale_note` VARCHAR(64) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'coordinate_system') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `coordinate_system` VARCHAR(16) NULL COMMENT 'dropdown model_3d_coordinate_system'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'bounding_box') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `bounding_box` VARCHAR(96) NULL COMMENT 'auto: minX", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'format_version') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `format_version` VARCHAR(32) NULL COMMENT 'auto: e.g. glTF 2.0'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'compression') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `compression` VARCHAR(24) NULL COMMENT 'dropdown model_3d_compression'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'is_lossless_master') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `is_lossless_master` TINYINT(1) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'pbr_maps') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `pbr_maps` VARCHAR(128) NULL COMMENT 'baseColor", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'texture_colorspace') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `texture_colorspace` VARCHAR(24) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'lod_levels') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `lod_levels` INT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'is_watertight') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `is_watertight` TINYINT(1) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'has_rig') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `has_rig` TINYINT(1) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'capture_method') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `capture_method` VARCHAR(40) NULL COMMENT 'dropdown model_3d_capture_method'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'capture_device') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `capture_device` VARCHAR(255) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'capture_date') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `capture_date` DATE NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'capture_operator') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `capture_operator` VARCHAR(255) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'source_count') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `source_count` INT NULL COMMENT 'e.g. number of source photos'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'point_density') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `point_density` VARCHAR(64) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'accuracy_mm') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `accuracy_mm` DECIMAL(8", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'processing_software') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `processing_software` VARCHAR(255) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'processing_notes') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `processing_notes` TEXT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'georeference') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `georeference` VARCHAR(255) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'model_author') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `model_author` VARCHAR(255) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'derivation_note') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `derivation_note` TEXT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'model_license') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `model_license` VARCHAR(100) NULL COMMENT 'dropdown model_3d_licence'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'model_license_holder') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `model_license_holder` VARCHAR(255) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'attribution') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `attribution` VARCHAR(500) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'object_3d_model' AND COLUMN_NAME = 'alt_text') = 0, "ALTER TABLE `object_3d_model` ADD COLUMN `alt_text` VARCHAR(500) NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 -- ---------------------------------------------------------------------------
 -- Merged in from database/triposr_schema.sql on 2026-08-18.

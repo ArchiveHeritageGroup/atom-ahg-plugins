@@ -519,42 +519,30 @@ class VendorService
         }
     }
 
+    /** Record through the framework's audit hook; a no-op when the audit trail is not enabled. */
     protected function logAudit(string $action, string $entityType, int $entityId, array $oldValues, array $newValues, ?string $title = null): void
     {
-        try {
-            $auditServicePath = \sfConfig::get('sf_root_dir') . '/plugins/ahgAuditTrailPlugin/lib/Services/AhgAuditService.php';
-            if (file_exists($auditServicePath)) {
-                require_once $auditServicePath;
-            }
-
-            if (class_exists('AhgAuditTrail\\Services\\AhgAuditService')) {
-                $changedFields = [];
-                foreach ($newValues as $key => $val) {
-                    if (($oldValues[$key] ?? null) !== $val) {
-                        $changedFields[] = $key;
-                    }
-                }
-                if ($action === 'delete') {
-                    $changedFields = array_keys($oldValues);
-                }
-
-                \AhgAuditTrail\Services\AhgAuditService::logAction(
-                    $action,
-                    $entityType,
-                    $entityId,
-                    [
-                        'title' => $title,
-                        'module' => 'ahgVendorPlugin',
-                        'action_name' => $action,
-                        'old_values' => $oldValues,
-                        'new_values' => $newValues,
-                        'changed_fields' => $changedFields,
-                    ]
-                );
-            }
-        } catch (\Exception $e) {
-            error_log("VendorService AUDIT ERROR: " . $e->getMessage());
+        if (!class_exists('\\AtomFramework\\Services\\AuditHook')) {
+            return;
         }
+        $changedFields = [];
+        foreach ($newValues as $key => $val) {
+            if (($oldValues[$key] ?? null) !== $val) {
+                $changedFields[] = $key;
+            }
+        }
+        if ($action === 'delete') {
+            $changedFields = array_keys($oldValues);
+        }
+
+        \AtomFramework\Services\AuditHook::record($action, $entityType, $entityId, [
+            'title' => $title,
+            'module' => 'ahgVendorPlugin',
+            'action_name' => $action,
+            'old_values' => $oldValues,
+            'new_values' => $newValues,
+            'changed_fields' => $changedFields,
+        ]);
     }
 
 }

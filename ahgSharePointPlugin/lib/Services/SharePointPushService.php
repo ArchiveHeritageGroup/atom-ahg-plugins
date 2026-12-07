@@ -4,7 +4,6 @@ namespace AtomExtensions\SharePoint\Services;
 
 use AtomExtensions\SharePoint\Repositories\SharePointDriveRepository;
 use AtomExtensions\SharePoint\Repositories\SharePointTenantRepository;
-use Illuminate\Database\Capsule\Manager as DB;
 
 require_once __DIR__.'/SharePointWorkDir.php';
 
@@ -20,11 +19,14 @@ require_once __DIR__.'/SharePointWorkDir.php';
  *      c. Project metadata via SharePointMappingService (mapping rules).
  *      d. Merge user-edited overrides from the dialog.
  *      e. Resolve disposition via SharePointRetentionMapper.
- *   3. Create one synthetic ingest_session (source='sharepoint_push',
- *      source_id = sharepoint_push_log.id).
- *   4. One ingest_row + one ingest_file per item.
- *   5. IngestCommitService::startJob -> returns ingest_job.id.
- *   6. Audit-log via AuditService for each pushed item.
+ *   3. Create one ingest session (source='sharepoint_push').
+ *   4. One SharePoint file per item; ingest parses them into rows.
+ *   5. Start the commit job in the background -> returns its id.
+ *   6. Record one audit event per pushed item.
+ *
+ * Ingest is reached only through the framework's IngestGateway and the audit
+ * trail only through AuditHook; this plugin never touches ingest_* or audit
+ * tables. With ahgIngestPlugin disabled the push fails with a clear message.
  *
  * Returns the ingest job id so the SPFx dialog can poll status.
  *
@@ -116,6 +118,8 @@ class SharePointPushService
         if ($driveRow === null) {
             throw new \InvalidArgumentException("Drive {$request['drive_id']} not found");
         }
+        // Fails with a clear message, before any Graph call, when ingest is off.
+        $ingest = \AtomFramework\Services\IngestGateway::get();
 
         $userToken = (string) ($userClaims['_raw'] ?? '');
         $oboToken = $this->graph->acquireOboToken(
@@ -124,36 +128,32 @@ class SharePointPushService
             'https://graph.microsoft.com/Files.Read.All',
         );
 
-        $sessionId = (int) DB::table('ingest_session')->insertGetId([
-            'user_id' => $atomUserId,
+        $sessionId = $ingest->createSession($atomUserId, [
             'title' => 'SharePoint manual push by user ' . $atomUserId,
             'sector' => $driveRow->sector,
             'standard' => 'isadg',
-            'source' => 'sharepoint_push',
-            'source_id' => null,
             'repository_id' => $request['repository_id'] ?? $driveRow->default_repository_id,
             'parent_id' => $request['parent_id'] ?? $driveRow->default_parent_id,
             'parent_placement' => isset($request['parent_id']) ? 'existing' : ($driveRow->default_parent_placement ?? 'top_level'),
             'output_create_records' => 1,
-            'output_generate_sip' => 0,
-            'output_generate_aip' => 0,
-            'output_generate_dip' => 0,
             'derivative_thumbnails' => 1,
             'derivative_reference' => 1,
             'process_virus_scan' => 1,
-            'created_at' => date('Y-m-d H:i:s'),
+            'source' => 'sharepoint_push',
         ]);
 
-        foreach ($request['items'] as $idx => $item) {
+        $pushed = [];
+        foreach ($request['items'] as $item) {
             $driveItem = $this->graph->get(
                 $tenantId,
                 "/sites/{$item['site_id']}/drives/{$item['drive_id']}/items/{$item['item_id']}",
                 ['Authorization' => 'Bearer ' . $oboToken],
             );
+            $name = (string) ($driveItem['name'] ?? "item-{$item['item_id']}");
 
             $localPath = $this->downloadItemAsUser(
                 $tenantId, $oboToken, $item['site_id'], $item['drive_id'], $item['item_id'],
-                $sessionId, (string) ($driveItem['name'] ?? "item-{$item['item_id']}"),
+                $sessionId, $name,
             );
 
             // The dialog supplied edited metadata; trust those values directly.
@@ -163,23 +163,44 @@ class SharePointPushService
             $rowData['_pushed_by_user_id'] = $atomUserId;
             $rowData['_pushed_by_aad_oid'] = $userClaims['oid'] ?? null;
 
-            DB::table('ingest_row')->insert([
-                'session_id' => $sessionId,
-                'row_index' => $idx,
-                'data' => json_encode($rowData, JSON_UNESCAPED_SLASHES),
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
-            DB::table('ingest_file')->insert([
-                'session_id' => $sessionId,
-                'filename' => basename($localPath),
+            $ingest->addFile($sessionId, [
+                'file_type' => 'sharepoint',
                 'path' => $localPath,
+                'original_name' => $name,
                 'mime_type' => (string) ($driveItem['file']['mimeType'] ?? 'application/octet-stream'),
-                'size' => is_file($localPath) ? filesize($localPath) : 0,
-                'created_at' => date('Y-m-d H:i:s'),
+                'sidecar' => [
+                    'sp_drive_id' => (int) $driveRow->id,
+                    'sp_drive_graph_id' => $item['drive_id'],
+                    'sp_item_id' => $item['item_id'],
+                    'sp_etag' => $driveItem['eTag'] ?? null,
+                    'sp_web_url' => $driveItem['webUrl'] ?? null,
+                    // Becomes the row's metadata when ingest parses the session.
+                    'sp_list_item_fields' => $rowData,
+                ],
+            ]);
+            $pushed[] = ['item_id' => $item['item_id'], 'name' => $name];
+        }
+
+        $ingest->parseRows($sessionId);
+        $jobId = $ingest->startJob($sessionId);
+
+        foreach ($pushed as $p) {
+            \AtomFramework\Services\AuditHook::record('import', 'SharePointItem', null, [
+                'title' => $p['name'],
+                'module' => 'sharepoint',
+                'action_name' => 'push',
+                'user_id' => $atomUserId,
+                'metadata' => [
+                    'sp_drive_id' => (int) $driveRow->id,
+                    'sp_item_id' => $p['item_id'],
+                    'aad_oid' => $userClaims['oid'] ?? null,
+                    'ingest_session_id' => $sessionId,
+                    'ingest_job_id' => $jobId,
+                ],
             ]);
         }
 
-        return $this->dispatchCommit($sessionId, $userClaims);
+        return $jobId;
     }
 
     private function downloadItemAsUser(int $tenantId, string $oboToken, string $siteId, string $driveId, string $itemId, int $sessionId, string $name): string
@@ -194,29 +215,5 @@ class SharePointPushService
         $this->graph->downloadDriveItem($tenantId, $siteId, $driveId, $itemId, $absPath);
 
         return $absPath;
-    }
-
-    private function dispatchCommit(int $sessionId, array $userClaims): int
-    {
-        $svcFile = dirname(__FILE__, 4).'/ahgIngestPlugin/lib/Services/IngestCommitService.php';
-        if (!file_exists($svcFile)) {
-            throw new \RuntimeException('IngestCommitService not found at ' . $svcFile);
-        }
-        require_once $svcFile;
-        if (!class_exists('\\AhgIngestPlugin\\Services\\IngestCommitService')) {
-            throw new \RuntimeException('IngestCommitService class not visible after require');
-        }
-        $svc = new \AhgIngestPlugin\Services\IngestCommitService();
-        $jobId = (int) $svc->startJob($sessionId);
-
-        // ponytail: no audit entry for this push. The former call named
-        // \AhgAuditTrailPlugin\Services\AuditService, a class that does not exist,
-        // behind a class_exists() guard, so it never ran. The real audit trail
-        // (ahgAuditTrailPlugin) appends to a hash chain through its own writer and
-        // plugins may not call each other's classes; a direct INSERT would break
-        // the chain. Upgrade path: an audit hook in atom-framework that both
-        // plugins can use.
-
-        return $jobId;
     }
 }

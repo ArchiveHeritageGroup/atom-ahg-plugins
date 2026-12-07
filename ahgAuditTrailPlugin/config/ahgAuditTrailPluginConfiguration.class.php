@@ -54,6 +54,15 @@ class ahgAuditTrailPluginConfiguration extends sfPluginConfiguration
         // Register AhgAuditService with AhgCore
         $this->registerAuditService();
 
+        // Other plugins record audit events through the framework's AuditHook,
+        // never through this plugin's classes; the entry still goes through the
+        // hash-chained writer.
+        if (class_exists('\AtomFramework\Services\AuditHook')) {
+            \AtomFramework\Services\AuditHook::setHandler(static function (string $action, string $entityType, ?int $entityId, array $details): void {
+                \AhgAuditTrail\Services\AhgAuditService::logAction($action, $entityType, $entityId, $details);
+            });
+        }
+
         // Hook into response event for audit logging (fires after action completes)
         $this->dispatcher->connect('response.filter_content', [$this, 'onResponseFilterContent']);
     }

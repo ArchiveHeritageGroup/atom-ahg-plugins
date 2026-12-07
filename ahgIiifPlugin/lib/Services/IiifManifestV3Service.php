@@ -1087,18 +1087,10 @@ class IiifManifestV3Service
             return null;
         }
 
-        // Try ahg_settings for IIIF-specific attribution
-        try {
-            $attribution = DB::table('ahg_settings')
-                ->where('setting_key', 'iiif_attribution')
-                ->value('setting_value');
-
-            if (!empty($attribution)) {
-                return $attribution;
-            }
-        } catch (\Exception $e) {
-            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // ahg_settings table may not exist
+        // IIIF-specific attribution from AHG settings, if set
+        $attribution = \AtomExtensions\Services\AhgSettingsService::get('iiif_attribution');
+        if (!empty($attribution)) {
+            return $attribution;
         }
 
         // Fall back to repository name

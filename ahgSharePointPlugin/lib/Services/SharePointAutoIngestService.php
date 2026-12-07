@@ -533,15 +533,11 @@ class SharePointAutoIngestService
         if (!class_exists('\AtomFramework\Services\QueueService')) {
             return false;
         }
-        try {
-            $q = new \AtomFramework\Services\QueueService();
-            // Standard ahgIngestPlugin handler name (matches QueueJobRegistry)
-            $q->dispatch('ingest.commit', ['job_id' => $jobId], 'integrations');
-            return true;
-        } catch (\Throwable $e) {
-            error_log('QueueService dispatch failed, falling back to inline: ' . $e->getMessage());
-            return false;
-        }
+        // ponytail: run inline. This dispatched 'ingest.commit', which no handler is
+        // registered for (the registered name is 'ingest:commit'), and reported success,
+        // so the job waited forever (audit, Dec 2026). The ingest screen also launches
+        // directly; switch both to the queue together once a queue worker is known to run.
+        return false;
     }
 
     private function loadIngestServices(): void

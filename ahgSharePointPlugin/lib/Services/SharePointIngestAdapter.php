@@ -5,13 +5,12 @@ namespace AtomExtensions\SharePoint\Services;
 use AtomExtensions\SharePoint\Repositories\SharePointDriveRepository;
 use AtomExtensions\SharePoint\Repositories\SharePointEventRepository;
 use AtomExtensions\SharePoint\Repositories\SharePointTenantRepository;
-use Illuminate\Database\Capsule\Manager as DB;
 
 require_once __DIR__.'/SharePointWorkDir.php';
 
 /**
- * SharePointIngestAdapter - bridges a sharepoint_event row to the existing
- * IngestCommitService pipeline.
+ * SharePointIngestAdapter - bridges a sharepoint_event row to the ingest
+ * pipeline.
  *
  * Flow per plan §6.3 (auto/declare path) plus the §6.0 label-allowlist filter:
  *
@@ -24,9 +23,10 @@ require_once __DIR__.'/SharePointWorkDir.php';
  *   7. Project SP item via SharePointMappingService.
  *   8. Resolve disposition via SharePointRetentionMapper.
  *   9. Download driveItem content to the ingest work folder, sharepoint/{event_id}/.
- *  10. Create synthetic ingest_session (source='sharepoint_auto'), ingest_row,
- *      ingest_file. Hand to IngestCommitService.
- *  11. Audit + mark completed.
+ *  10. Create an ingest session (source='sharepoint_auto') holding the file,
+ *      parse it into a row and run the commit job, all through the framework's
+ *      IngestGateway (this plugin never touches ingest_* tables).
+ *  11. Audit (framework AuditHook) + mark completed.
  *
  * @phase 2.A
  */
@@ -84,6 +84,8 @@ class SharePointIngestAdapter
             if ($event->sp_item_id === null) {
                 throw new \RuntimeException("Event {$eventId} has no sp_item_id");
             }
+            // Fails the event with a clear message when ahgIngestPlugin is off.
+            $ingest = \AtomFramework\Services\IngestGateway::get();
 
             $driveItem = $this->graph->get(
                 (int) $tenant->id,
@@ -121,24 +123,59 @@ class SharePointIngestAdapter
                 $localPath,
             );
 
-            // Hand off to IngestCommitService
-            $sessionId = $this->createIngestSession((int) $drive->id, $eventId, $rowData);
-            $this->createIngestRow($sessionId, $rowData);
-            $this->createIngestFile($sessionId, $localPath, (string) ($driveItem['file']['mimeType'] ?? 'application/octet-stream'));
-            $jobId = $this->dispatchCommit($sessionId);
+            // Hand off to ingest. Runs the commit in this process: the adapter is
+            // run by the sharepoint:ingest-event task, and the created record id
+            // is only known once the job has finished.
+            $sessionId = $ingest->createSession(1, [ // service identity for auto mode
+                'title' => 'SharePoint auto-ingest event ' . $eventId,
+                'sector' => 'archive',
+                'standard' => 'isadg',
+                'parent_id' => $rowData['parentId'] ?? null,
+                'parent_placement' => isset($rowData['parentId']) ? 'existing' : 'top_level',
+                'output_create_records' => 1,
+                'derivative_thumbnails' => 1,
+                'derivative_reference' => 1,
+                'process_virus_scan' => 1,
+                'source' => 'sharepoint_auto',
+                'source_id' => $eventId,
+            ]);
+            $ingest->addFile($sessionId, [
+                'file_type' => 'sharepoint',
+                'path' => $localPath,
+                'original_name' => (string) ($driveItem['name'] ?? $fileName),
+                'mime_type' => (string) ($driveItem['file']['mimeType'] ?? 'application/octet-stream'),
+                'sidecar' => [
+                    'sp_drive_id' => (int) $drive->id,
+                    'sp_drive_graph_id' => $drive->drive_id,
+                    'sp_item_id' => $event->sp_item_id,
+                    'sp_etag' => $event->sp_etag,
+                    'sp_web_url' => $driveItem['webUrl'] ?? null,
+                    // Becomes the row's metadata when ingest parses the session.
+                    'sp_list_item_fields' => $rowData,
+                ],
+            ]);
+            $ingest->parseRows($sessionId);
+            $jobId = $ingest->startJob($sessionId, true);
 
-            $informationObjectId = $this->resolveInformationObjectId($jobId);
+            $informationObjectId = $ingest->createdRecordIds($jobId)[0] ?? null;
 
             $this->events->update($eventId, [
                 'ingest_job_id' => $jobId,
                 'information_object_id' => $informationObjectId,
             ]);
             $this->events->markStatus($eventId, self::STATUS_COMPLETED);
-            // ponytail: no audit-trail entry for an auto-ingest. The former
-            // auditIngest() called a class that does not exist, so it never ran;
-            // the sharepoint event row above is the record. Upgrade path: an
-            // audit hook in atom-framework (plugins may not call
-            // ahgAuditTrailPlugin, and its log is a hash chain).
+            \AtomFramework\Services\AuditHook::record('import', 'QubitInformationObject', $informationObjectId, [
+                'title' => (string) ($driveItem['name'] ?? $fileName),
+                'module' => 'sharepoint',
+                'action_name' => 'auto-ingest',
+                'metadata' => [
+                    'sharepoint_event_id' => $eventId,
+                    'sp_drive_id' => (int) $drive->id,
+                    'sp_item_id' => $event->sp_item_id,
+                    'ingest_session_id' => $sessionId,
+                    'ingest_job_id' => $jobId,
+                ],
+            ]);
 
             return self::STATUS_COMPLETED;
         } catch (\Throwable $e) {
@@ -204,83 +241,4 @@ class SharePointIngestAdapter
         $clean = preg_replace('/[^A-Za-z0-9._-]+/', '_', $raw) ?? 'item';
         return substr($clean, 0, 200);
     }
-
-    private function createIngestSession(int $driveId, int $eventId, array $rowData): int
-    {
-        // Reuse ingest_session schema from ahgIngestPlugin.
-        // source/source_id columns added by Phase 1 migration.
-        return (int) DB::table('ingest_session')->insertGetId([
-            'user_id' => 1, // service identity for auto mode; resolved manual-push user replaces this in Phase 2.B
-            'title' => 'SharePoint auto-ingest event ' . $eventId,
-            'sector' => 'archive',
-            'standard' => 'isadg',
-            'source' => 'sharepoint_auto',
-            'source_id' => $eventId,
-            'parent_id' => $rowData['parentId'] ?? null,
-            'parent_placement' => isset($rowData['parentId']) ? 'existing' : 'top_level',
-            'output_create_records' => 1,
-            'output_generate_sip' => 0,
-            'output_generate_aip' => 0,
-            'output_generate_dip' => 0,
-            'derivative_thumbnails' => 1,
-            'derivative_reference' => 1,
-            'process_virus_scan' => 1,
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-    }
-
-    private function createIngestRow(int $sessionId, array $rowData): void
-    {
-        DB::table('ingest_row')->insert([
-            'session_id' => $sessionId,
-            'row_index' => 0,
-            'data' => json_encode($rowData, JSON_UNESCAPED_SLASHES),
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-    }
-
-    private function createIngestFile(int $sessionId, string $localPath, string $mimeType): void
-    {
-        DB::table('ingest_file')->insert([
-            'session_id' => $sessionId,
-            'filename' => basename($localPath),
-            'path' => $localPath,
-            'mime_type' => $mimeType,
-            'size' => is_file($localPath) ? filesize($localPath) : 0,
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-    }
-
-    private function dispatchCommit(int $sessionId): int
-    {
-        // ahgIngestPlugin's IngestCommitService is namespaced and not autoloaded
-        // by Symfony 1.x. Lazy require + delegate.
-        $svcFile = dirname(__FILE__, 4).'/ahgIngestPlugin/lib/Services/IngestCommitService.php';
-        if (!file_exists($svcFile)) {
-            throw new \RuntimeException('IngestCommitService not found at ' . $svcFile);
-        }
-        require_once $svcFile;
-        // TODO: instantiate via the framework's DI/container if available; for now
-        // fall back to a minimal newable. The actual class name + signature must
-        // be confirmed during integration; this is the documented hand-off point.
-        if (!class_exists('\\AhgIngestPlugin\\Services\\IngestCommitService')) {
-            throw new \RuntimeException('IngestCommitService class not visible after require');
-        }
-        $svc = new \AhgIngestPlugin\Services\IngestCommitService();
-        return (int) $svc->startJob($sessionId);
-    }
-
-    private function resolveInformationObjectId(int $ingestJobId): ?int
-    {
-        // ahgIngestPlugin records the created IO on the job row (or in ingest_row).
-        // Keep this best-effort - completing Phase 2.A integration confirms the path.
-        $row = DB::table('ingest_job')
-            ->where('id', $ingestJobId)
-            ->first();
-        if ($row === null) {
-            return null;
-        }
-        return isset($row->primary_object_id) ? (int) $row->primary_object_id : null;
-    }
-
 }

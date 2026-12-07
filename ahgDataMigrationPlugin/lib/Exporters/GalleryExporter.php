@@ -50,33 +50,22 @@ class GalleryExporter extends BaseExporter
      */
     protected function loadGalleryMetadata(int $id): ?array
     {
-        // gallery_metadata is optional: no plugin creates it (gallery records keep
-        // their fields in the galleryData property), so skip quietly without it.
-        if (!DB::schema()->hasTable('gallery_metadata')) {
-            return null;
-        }
-
+        // Gallery records keep their fields in the galleryData property, the
+        // same storage the gallery edit form uses (there is no gallery_metadata).
         try {
-            $meta = DB::table('gallery_metadata')
-                ->where('information_object_id', $id)
-                ->first();
-
-            if (!$meta) {
+            require_once dirname(__DIR__).'/Services/GalleryDataStore.php';
+            $data = \ahgDataMigrationPlugin\Services\GalleryDataStore::load($id);
+            if (!$data) {
                 return null;
             }
 
-            return [
-                'workType' => $meta->work_type ?? null,
-                'stylePeriod' => $meta->style_period ?? null,
-                'culturalContext' => $meta->cultural_context ?? null,
-                'technique' => $meta->technique ?? null,
-                'measurements' => $meta->measurements ?? null,
-                'inscriptions' => $meta->inscriptions ?? null,
-                'stateEdition' => $meta->edition_number ?? null,
-                'exhibitionHistory' => $meta->exhibition_history ?? null,
-                'creditLine' => $meta->credit_line ?? null,
-                'rights' => $meta->rights ?? null,
-            ];
+            $row = [];
+            foreach (['workType', 'stylePeriod', 'culturalContext', 'technique', 'measurements', 'inscriptions', 'stateEdition', 'exhibitionHistory', 'creditLine', 'rights'] as $column) {
+                $key = \ahgDataMigrationPlugin\Services\GalleryDataStore::CSV_MAP[$column];
+                $row[$column] = isset($data[$key]) && '' !== $data[$key] ? $data[$key] : null;
+            }
+
+            return $row;
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
             return null;

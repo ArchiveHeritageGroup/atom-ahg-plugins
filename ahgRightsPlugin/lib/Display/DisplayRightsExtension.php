@@ -216,10 +216,15 @@ class DisplayRightsExtension implements DisplayActionProviderInterface
                 ->where('object_id', $objectId)
                 ->exists();
 
-            $isEmbargoed = AhgDb::table('embargo')
+            // This plugin's own rights_embargo table (the former 'embargo'
+            // table belongs to ahgExtendedRightsPlugin). An open-ended
+            // embargo (end_date NULL) is in force until lifted.
+            $isEmbargoed = AhgDb::table('rights_embargo')
                 ->where('object_id', $objectId)
-                ->where('end_date', '>', date('Y-m-d'))
-                ->where('is_active', 1)
+                ->whereIn('status', ['active', 'extended'])
+                ->where(function ($q) {
+                    $q->whereNull('end_date')->orWhere('end_date', '>=', date('Y-m-d'));
+                })
                 ->exists();
 
             $hasTkLabels = AhgDb::table('rights_object_tk_label')

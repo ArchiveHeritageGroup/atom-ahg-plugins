@@ -36,36 +36,11 @@ class reportsreportSelectAction extends AhgEditController
 
             if ($this->form->isValid()) {
                 $this->processForm();
-                if ('audit_trail' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportAuditTrail',
-                    ];
-                } elseif ('access' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportAccess',
-                    ];
-                } elseif ('accession' == $request->getParameter('objectType')) {
+                if ('accession' == $request->getParameter('objectType')) {
                     $reportSelectRoute = [
                         $this->getRoute()->resource,
                         'module' => 'reports',
                         'action' => 'reportAccession',
-                    ];
-                } elseif ('booked_in' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportBookIn',
-                    ];
-                } elseif ('booked_out' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportBookOut',
-                        'reportType' => $request->getParameter('objectType'),
                     ];
                 } elseif ('informationObject' == $request->getParameter('objectType')) {
                     $reportSelectRoute = [
@@ -79,29 +54,11 @@ class reportsreportSelectAction extends AhgEditController
                         'module' => 'reports',
                         'action' => 'reportRepository',
                     ];
-                } elseif ('preservation' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportPreservation',
-                    ];
                 } elseif ('authorityRecord' == $request->getParameter('objectType')) {
                     $reportSelectRoute = [
                         $this->getRoute()->resource,
                         'module' => 'reports',
                         'action' => 'reportAuthorityRecord',
-                    ];
-                } elseif ('registry' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportRegistry',
-                    ];
-                } elseif ('researcher' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportResearcher',
                     ];
                 } elseif ('donor' == $request->getParameter('objectType')) {
                     $reportSelectRoute = [
@@ -114,12 +71,6 @@ class reportsreportSelectAction extends AhgEditController
                         $this->getRoute()->resource,
                         'module' => 'reports',
                         'action' => 'reportPhysicalStorage',
-                    ];
-                } elseif ('service_provider' == $request->getParameter('objectType')) {
-                    $reportSelectRoute = [
-                        $this->getRoute()->resource,
-                        'module' => 'reports',
-                        'action' => 'reportServiceProvider',
                     ];
                 } elseif ('user' == $request->getParameter('objectType')) {
                     $reportSelectRoute = [

@@ -1103,35 +1103,106 @@ CREATE TABLE IF NOT EXISTS heritage_featured_collection (
 -- the richer one above. Tables created from the curated layout gain the other
 -- columns here; the installer counts "already present" as done, so re-running
 -- is safe. Nothing is removed and no row changes.
-ALTER TABLE heritage_featured_collection ADD COLUMN source_type VARCHAR(23) DEFAULT NULL COMMENT 'iiif, archival';
-ALTER TABLE heritage_featured_collection ADD COLUMN source_id INT DEFAULT NULL COMMENT 'iiif_collection.id or information_object.id';
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'source_type') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `source_type` VARCHAR(23) DEFAULT NULL COMMENT 'iiif, archival'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'source_id') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `source_id` INT DEFAULT NULL COMMENT 'iiif_collection.id or information_object.id'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 ALTER TABLE heritage_featured_collection MODIFY source_type VARCHAR(23) DEFAULT NULL COMMENT 'iiif, archival';
 ALTER TABLE heritage_featured_collection MODIFY source_id INT DEFAULT NULL COMMENT 'iiif_collection.id or information_object.id';
-ALTER TABLE heritage_featured_collection ADD COLUMN thumbnail_path VARCHAR(500) DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN subtitle VARCHAR(500) DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN curator_note TEXT DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN cover_image VARCHAR(500) DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN thumbnail_image VARCHAR(500) DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN background_color VARCHAR(7) DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN text_color VARCHAR(7) DEFAULT '#ffffff';
-ALTER TABLE heritage_featured_collection ADD COLUMN link_type VARCHAR(52) COMMENT 'collection, search, repository, external' DEFAULT 'search';
-ALTER TABLE heritage_featured_collection ADD COLUMN link_reference VARCHAR(500) DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN collection_id INT DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN repository_id INT DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN search_query JSON DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN item_count INT DEFAULT 0;
-ALTER TABLE heritage_featured_collection ADD COLUMN image_count INT DEFAULT 0;
-ALTER TABLE heritage_featured_collection ADD COLUMN display_size VARCHAR(42) COMMENT 'small, medium, large, featured' DEFAULT 'medium';
-ALTER TABLE heritage_featured_collection ADD COLUMN show_on_landing TINYINT(1) DEFAULT 1;
-ALTER TABLE heritage_featured_collection ADD COLUMN is_featured TINYINT(1) DEFAULT 0;
-ALTER TABLE heritage_featured_collection ADD COLUMN start_date DATE DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN end_date DATE DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD COLUMN created_by INT DEFAULT NULL;
-ALTER TABLE heritage_featured_collection ADD UNIQUE KEY uk_source (source_type, source_id, institution_id);
-ALTER TABLE heritage_featured_collection ADD INDEX idx_institution (institution_id);
-ALTER TABLE heritage_featured_collection ADD INDEX idx_featured (is_featured);
-ALTER TABLE heritage_featured_collection ADD INDEX idx_dates (start_date, end_date);
-ALTER TABLE heritage_featured_collection ADD INDEX idx_link_type (link_type);
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'thumbnail_path') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `thumbnail_path` VARCHAR(500) DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'subtitle') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `subtitle` VARCHAR(500) DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'curator_note') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `curator_note` TEXT DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'cover_image') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `cover_image` VARCHAR(500) DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'thumbnail_image') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `thumbnail_image` VARCHAR(500) DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'background_color') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `background_color` VARCHAR(7) DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'text_color') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `text_color` VARCHAR(7) DEFAULT '#ffffff'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'link_type') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `link_type` VARCHAR(52) COMMENT 'collection, search, repository, external' DEFAULT 'search'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'link_reference') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `link_reference` VARCHAR(500) DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'collection_id') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `collection_id` INT DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'repository_id') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `repository_id` INT DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'search_query') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `search_query` JSON DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'item_count') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `item_count` INT DEFAULT 0", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'image_count') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `image_count` INT DEFAULT 0", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'display_size') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `display_size` VARCHAR(42) COMMENT 'small, medium, large, featured' DEFAULT 'medium'", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'show_on_landing') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `show_on_landing` TINYINT(1) DEFAULT 1", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'is_featured') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `is_featured` TINYINT(1) DEFAULT 0", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'start_date') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `start_date` DATE DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'end_date') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `end_date` DATE DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+-- Each column only when missing, so the file also runs where CREATE TABLE
+-- above already has it (audit, Dec 2026).
+SET @s := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND COLUMN_NAME = 'created_by') = 0, "ALTER TABLE `heritage_featured_collection` ADD COLUMN `created_by` INT DEFAULT NULL", 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND INDEX_NAME = 'uk_source') = 0, 'ALTER TABLE heritage_featured_collection ADD UNIQUE KEY uk_source (source_type, source_id, institution_id)', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND INDEX_NAME = 'idx_institution') = 0, 'ALTER TABLE heritage_featured_collection ADD INDEX idx_institution (institution_id)', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND INDEX_NAME = 'idx_featured') = 0, 'ALTER TABLE heritage_featured_collection ADD INDEX idx_featured (is_featured)', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND INDEX_NAME = 'idx_dates') = 0, 'ALTER TABLE heritage_featured_collection ADD INDEX idx_dates (start_date, end_date)', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
+SET @s := IF((SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'heritage_featured_collection' AND INDEX_NAME = 'idx_link_type') = 0, 'ALTER TABLE heritage_featured_collection ADD INDEX idx_link_type (link_type)', 'SELECT 1');
+PREPARE s FROM @s; EXECUTE s; DEALLOCATE PREPARE s;
 
 
 -- Table: heritage_hero_slide

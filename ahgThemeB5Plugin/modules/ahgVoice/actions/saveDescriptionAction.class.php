@@ -96,8 +96,11 @@ class ahgVoiceSaveDescriptionAction extends sfAction
 
         // Save to digital object alt text
         if ($saveTarget === 'alt_text' || $saveTarget === 'both') {
-            $this->saveAltText($ioId, $description, $saveMode);
-            $saved[] = 'alt text';
+            if ($this->saveAltText($ioId, $description, $saveMode, $culture)) {
+                $saved[] = 'alt text';
+            } elseif ($saveTarget === 'alt_text') {
+                return $this->renderJson(['success' => false, 'error' => 'Alt text could not be saved: the record has no digital object, or the accessibility plugin (image_alt_text table) is not installed'], 422);
+            }
         }
 
         // Audit log
@@ -139,42 +142,76 @@ class ahgVoiceSaveDescriptionAction extends sfAction
     }
 
     /**
-     * Save alt text to digital_object record.
+     * Save alt text for the record's master digital object.
+     *
+     * Alt text lives in ahgAccessibilityPlugin's image_alt_text table (one row
+     * per digital object and language) - AtoM has no alt text column and no
+     * digital_object_i18n table, which this used to write to, so nothing was
+     * ever saved. Plugins may not call each other's classes, so this writes
+     * the same table directly, guarded by hasTable.
+     *
+     * @return bool true when a row was written
      */
-    protected function saveAltText($ioId, $text, $mode)
+    protected function saveAltText($ioId, $text, $mode, $culture)
     {
-        // Find digital object linked to this information object
+        $text = trim((string) $text);
+        if ($text === '') {
+            return false;
+        }
+
         $do = DB::table('digital_object')
             ->where('object_id', $ioId)
             ->first();
 
         if (!$do) {
-            return; // No digital object to update
+            return false;
         }
 
-        // Check if digital_object has an i18n table with alt text
         try {
-            if (DB::getSchemaBuilder()->hasTable('digital_object_i18n')) {
-                $existing = DB::table('digital_object_i18n')
-                    ->where('id', $do->id)
-                    ->where('culture', sfConfig::get('sf_default_culture', 'en'))
-                    ->first();
-
-                if ($existing) {
-                    $currentAlt = $existing->alt_text ?? '';
-                    $newAlt = ($mode === 'append' && !empty($currentAlt))
-                        ? $currentAlt . ' ' . $text
-                        : $text;
-
-                    DB::table('digital_object_i18n')
-                        ->where('id', $do->id)
-                        ->where('culture', sfConfig::get('sf_default_culture', 'en'))
-                        ->update(['alt_text' => $newAlt]);
-                }
+            if (!DB::getSchemaBuilder()->hasTable('image_alt_text')) {
+                return false;
             }
+
+            $lang = $culture ?: 'en';
+            $userId = $this->getUser()->getAttribute('user_id');
+            $userId = $userId ? (int) $userId : null;
+            $now = date('Y-m-d H:i:s');
+
+            $existing = DB::table('image_alt_text')
+                ->where('digital_object_id', $do->id)
+                ->where('lang', $lang)
+                ->first();
+
+            if ($existing) {
+                $currentAlt = trim((string) ($existing->alt_text ?? ''));
+                $newAlt = ($mode === 'append' && $currentAlt !== '')
+                    ? $currentAlt . ' ' . $text
+                    : $text;
+
+                DB::table('image_alt_text')
+                    ->where('id', $existing->id)
+                    ->update([
+                        'alt_text' => $newAlt,
+                        'updated_by' => $userId,
+                        'updated_at' => $now,
+                    ]);
+            } else {
+                DB::table('image_alt_text')->insert([
+                    'digital_object_id' => $do->id,
+                    'lang' => $lang,
+                    'alt_text' => $text,
+                    'contributed_by' => $userId,
+                    'updated_by' => $userId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+
+            return true;
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            // Table may not exist or have different schema
+
+            return false;
         }
     }
 
