@@ -240,7 +240,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                                             <code><?php echo esc_entities($map->source_column) ?></code>
                                         </td>
                                         <td>
-                                            <select class="form-select form-select-sm" name="target_field[<?php echo $map->id ?>]">
+                                            <select class="form-select form-select-sm map-target" name="target_field[<?php echo $map->id ?>]">
                                                 <option value=""><?php echo __('- unmapped -') ?></option>
                                                 <?php foreach ($targetFields as $tf): ?>
                                                     <option value="<?php echo $tf ?>"
@@ -268,7 +268,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                                             </select>
                                         </td>
                                         <td class="text-center">
-                                            <input type="checkbox" class="form-check-input"
+                                            <input type="checkbox" class="form-check-input map-ignore"
                                                    name="is_ignored[<?php echo $map->id ?>]" value="1"
                                                    <?php echo $map->is_ignored ? 'checked' : '' ?>>
                                         </td>
@@ -403,3 +403,16 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <?php endif ?>
+
+<script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
+// Choosing a target means the column is wanted: untick Ignore on that row.
+// Setting it back to unmapped ticks Ignore again. Ignore can still be ticked
+// by hand afterwards to skip a mapped column on purpose.
+document.addEventListener('change', function (e) {
+    var sel = e.target.closest ? e.target.closest('select.map-target') : null;
+    if (!sel) { return; }
+    var row = sel.closest('tr');
+    var ignore = row ? row.querySelector('input.map-ignore') : null;
+    if (ignore) { ignore.checked = '' === sel.value; }
+});
+</script>

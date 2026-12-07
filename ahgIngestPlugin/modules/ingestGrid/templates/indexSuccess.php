@@ -33,6 +33,11 @@ foreach ($columns as $field => $label) {
 #grid-table textarea.grid-cell { resize: vertical; min-height: 2rem; }
 #grid-table .grid-cell.is-invalid { background: #f8d7da; }
 #grid-table th { font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* table-layout: fixed takes widths from the <col>s: without these two the row
+   number and action columns collapsed and the buttons covered the identifier. */
+#grid-table col.c-rownum { width: 3.2rem; }
+#grid-table col.c-actions { width: 12.5rem; }
+#grid-table td.grid-actions { overflow: hidden; }
 #grid-table col.c-identifier { width: 9rem; }
 #grid-table col.c-title { width: 18rem; }
 #grid-table col.c-levelOfDescription { width: 9rem; }
@@ -130,8 +135,8 @@ foreach ($columns as $field => $label) {
         <div id="grid-scroll" class="border rounded">
             <table class="table table-bordered mb-0" id="grid-table">
                 <colgroup>
-                    <col>
-                    <col>
+                    <col class="c-rownum">
+                    <col class="c-actions">
                     <?php foreach ($columns as $field => $label): ?><col class="c-<?php echo $field ?>"><?php endforeach ?>
                 </colgroup>
                 <thead class="table-light">

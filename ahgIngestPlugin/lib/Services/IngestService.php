@@ -2225,10 +2225,10 @@ class IngestService
         $checksums = [];
 
         foreach ($rows as $row) {
-            $enriched = json_decode($row->enriched_data, true) ?: [];
-            if (empty($enriched)) {
-                $enriched = json_decode($row->data, true) ?: [];
-            }
+            // Check what the commit will use: the mapped data only. Falling back to
+            // the raw spreadsheet when every column was ignored let a column headed
+            // "title" pass here while the commit created untitled records.
+            $enriched = json_decode((string) $row->enriched_data, true) ?: [];
             $rowErrors = 0;
             $rowWarnings = 0;
 
