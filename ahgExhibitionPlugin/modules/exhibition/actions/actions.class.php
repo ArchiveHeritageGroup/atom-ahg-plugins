@@ -1058,13 +1058,18 @@ class exhibitionActions extends AhgController
                     ->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
             ->leftJoin('digital_object as do', 'do.object_id', '=', 'io.id')
+            ->leftJoin('digital_object as thumb', function ($join) {
+                $join->on('thumb.parent_id', '=', 'do.id')
+                    ->where('thumb.usage_id', '=', \QubitTerm::THUMBNAIL_ID);
+            })
             ->where('io.id', '!=', 1) // Exclude root
             ->whereNotIn('io.id', $existingIds ?: [0])
             ->where(function ($q) use ($query) {
                 $q->where('io.identifier', 'LIKE', "%{$query}%")
                     ->orWhere('ioi.title', 'LIKE', "%{$query}%");
             })
-            ->select('io.id', 'io.identifier as object_number', 'ioi.title', 'do.path as thumbnail')
+            ->select('io.id', 'io.identifier as object_number', 'ioi.title',
+                'thumb.path as thumb_path', 'thumb.name as thumb_name', 'do.path as master_path', 'do.name as master_name')
             ->limit(20)
             ->get()
             ->map(function ($row) {
@@ -1072,12 +1077,31 @@ class exhibitionActions extends AhgController
                     'id' => $row->id,
                     'object_number' => $row->object_number,
                     'title' => $row->title,
-                    'thumbnail' => $row->thumbnail ? '/uploads/'.$row->thumbnail : null,
+                    'thumbnail' => $this->pickerThumbnailUrl($row),
                 ];
             })
             ->all();
 
         return $this->renderText(json_encode(['objects' => $objects]));
+    }
+
+    /**
+     * Thumbnail URL for the object picker. digital_object.path already holds
+     * the full /uploads/r/... folder, so the URL is path + name; prefixing
+     * /uploads/ and dropping the name gave '/uploads//uploads/r/.../' (broken).
+     * Prefer the thumbnail derivative, fall back to an image master.
+     */
+    private function pickerThumbnailUrl($row): ?string
+    {
+        if ($row->thumb_path && $row->thumb_name) {
+            return rtrim($row->thumb_path, '/').'/'.ltrim($row->thumb_name, '/');
+        }
+        if ($row->master_path && $row->master_name
+            && preg_match('/\.(jpe?g|png|gif|webp)$/i', $row->master_name)) {
+            return rtrim($row->master_path, '/').'/'.ltrim($row->master_name, '/');
+        }
+
+        return null;
     }
 
     /**

@@ -127,7 +127,9 @@ class GalleryService
             'value_amount' => $data['value_amount'],
             'currency' => $data['currency'] ?? 'ZAR',
             'valuation_date' => $data['valuation_date'] ?? date('Y-m-d'),
-            'valid_until' => $data['valid_until'] ?? null,
+            // An empty date field must store NULL; '' became 0000-00-00 and
+            // showed as "30 Nov -0001".
+            'valid_until' => self::dateOrNull($data['valid_until'] ?? null),
             'appraiser_name' => $data['appraiser_name'] ?? null,
             'appraiser_credentials' => $data['appraiser_credentials'] ?? null,
             'appraiser_organization' => $data['appraiser_organization'] ?? null,
@@ -137,6 +139,15 @@ class GalleryService
             'created_by' => $data['created_by'] ?? null,
             'created_at' => date('Y-m-d H:i:s'),
         ]);
+    }
+
+    /** A Y-m-d date, or NULL for an empty or invalid value. */
+    public static function dateOrNull($value): ?string
+    {
+        $value = trim((string) $value);
+        $d = \DateTime::createFromFormat('!Y-m-d', $value);
+
+        return ($d && $d->format('Y-m-d') === $value) ? $value : null;
     }
 
     public function getInsurancePolicies(): array

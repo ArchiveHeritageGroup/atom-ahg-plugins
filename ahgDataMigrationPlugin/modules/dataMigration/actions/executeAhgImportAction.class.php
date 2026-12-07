@@ -178,26 +178,38 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         // ================================================================
         // STEP 3: Create records in order - parent's ID is known when creating child
         // ================================================================
+        // Each row is all-or-nothing: its object, information object, slug,
+        // i18n, event, artist, keymap and AHG field rows commit together or
+        // not at all, so a failing row leaves no half-made record behind.
+        $counters = ['created', 'updated', 'provenance_created', 'rights_created', 'security_set'];
         foreach ($sortedRecords as $record) {
+            $before = array_intersect_key($this->stats, array_flip($counters));
+            $pendingBefore = count($this->pendingDigitalObjects);
             try {
                 $legacyId = $record['_legacyId'];
                 $parentLegacyId = $record['_parentLegacyId'] ?? null;
-                
+
                 // Determine actual parent_id
                 $actualParentId = $defaultParentId;
                 if ($parentLegacyId && isset($this->refMap[$parentLegacyId])) {
                     $actualParentId = $this->refMap[$parentLegacyId];
                 }
-                
+
                 // Create the record with correct parent
-                $objectId = $this->importAhgRecord($record, $repositoryId, $actualParentId, $culture, $updateExisting);
-                
+                $objectId = $DB::connection()->transaction(function () use ($record, $repositoryId, $actualParentId, $culture, $updateExisting) {
+                    return $this->importAhgRecord($record, $repositoryId, $actualParentId, $culture, $updateExisting);
+                });
+
                 // Store in reference map for children to find
                 if ($objectId) {
                     $this->refMap[$legacyId] = $objectId;
-                    $this->stats['imported']++;
+                    $this->stats['imported'] = ($this->stats['imported'] ?? 0) + 1;
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
+                // The transaction was rolled back: undo the row's counters and
+                // any digital object queued for it.
+                $this->stats = array_merge($this->stats, $before);
+                array_splice($this->pendingDigitalObjects, $pendingBefore);
                 $this->stats['errors'][] = "Row " . (($record['_index'] ?? 0) + 2) . ": " . $e->getMessage();
                 $this->stats['skipped']++;
             }
@@ -531,7 +543,7 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         $this->setPublicationStatus($objectId);
 
         // Create date/event from dateRange field
-        $this->createDateEvent($objectId, $record, $culture);
+        $record['_creation'] = $this->createDateEvent($objectId, $record, $culture);
 
         // Set GLAM/DAM type in display_object_config
         $sector = $this->getUser()->getAttribute('migration_target_type', 'archives');
@@ -865,10 +877,11 @@ class dataMigrationExecuteAhgImportAction extends AhgController
             return null;
         }
 
-        // Try various formats
+        // Try various formats. The '!' resets unparsed fields, so a bare
+        // year gives 1 January rather than today's month and day.
         $formats = ['Y-m-d', 'd/m/Y', 'm/d/Y', 'Y', 'd-m-Y', 'j F Y'];
         foreach ($formats as $format) {
-            $date = \DateTime::createFromFormat($format, $dateStr);
+            $date = \DateTime::createFromFormat('!' . $format, $dateStr);
             if ($date) {
                 return $date->format('Y-m-d');
             }
@@ -1254,9 +1267,18 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 // Gallery fields live in the galleryData property (as the
                 // gallery edit form saves them); there is no gallery_metadata.
                 require_once dirname(__FILE__, 4).'/lib/Services/GalleryDataStore.php';
+                // The gallery edit form and view read the artist and dates
+                // from galleryData, so mirror the creation event there.
+                $creation = $record['_creation'] ?? [];
+                $creationFields = array_filter([
+                    'creator' => $creation['actor_id'] ?? null,
+                    'creation_date_display' => $creation['date'] ?? null,
+                    'creation_date_earliest' => $creation['start_date'] ?? null,
+                    'creation_date_latest' => $creation['end_date'] ?? null,
+                ], function ($v) { return null !== $v && '' !== $v; });
                 \ahgDataMigrationPlugin\Services\GalleryDataStore::merge(
                     (int) $objectId,
-                    \ahgDataMigrationPlugin\Services\GalleryDataStore::fromCsvRow($record)
+                    \ahgDataMigrationPlugin\Services\GalleryDataStore::fromCsvRow($record) + $creationFields
                 );
                 break;
 
@@ -1338,33 +1360,27 @@ class dataMigrationExecuteAhgImportAction extends AhgController
     }
 
     /**
-     * Create date/event from dateRange, eventDates, or date field in CSV
+     * Create the creation event from the date field (dateRange, eventDates,
+     * date) and/or the artist/creator (eventActors, creator, artist).
+     * Returns what was stored, or null when the row has neither.
      */
-    protected function createDateEvent($objectId, array $record, $culture)
+    protected function createDateEvent($objectId, array $record, $culture): ?array
     {
         $DB = \Illuminate\Database\Capsule\Manager::class;
 
         // Try multiple field names for dates
         $dateStr = $record['dateRange'] ?? $record['eventDates'] ?? $record['date'] ?? $record['dates'] ?? null;
+        $dateStr = '' === trim((string) $dateStr) ? null : $dateStr;
+        $hasActor = '' !== trim((string) ($record['eventActors'] ?? $record['creator'] ?? $record['artist'] ?? ''));
 
-        if (empty($dateStr)) {
-            return;
+        if (null === $dateStr && !$hasActor) {
+            return null;
         }
 
-        // Create actor placeholder for event (required by AtoM schema)
-        $actorId = $DB::table('object')->insertGetId([
-            'class_name' => 'QubitActor',
-            'created_at' => date('Y-m-d H:i:s'),
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
-        $DB::table('actor')->insert([
-            'id' => $actorId,
-            'entity_type_id' => null,
-            'parent_id' => QubitActor::ROOT_ID,
-            'source_culture' => $culture,
-            'lft' => 0,
-            'rgt' => 0,
-        ]);
+        // Link the artist/creator when the row names one. event.actor_id
+        // may be null, so a date without an artist needs no actor at all.
+        $actorName = trim((string) ($record['eventActors'] ?? $record['creator'] ?? $record['artist'] ?? ''));
+        $actorId = '' !== $actorName ? $this->findOrCreateActor($actorName, $culture) : null;
 
         // Create event (type 111 = Creation)
         $eventObjectId = $DB::table('object')->insertGetId([
@@ -1374,11 +1390,11 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         ]);
 
         // Parse start/end dates from the string
-        $startDate = $this->parseDate($dateStr);
+        $startDate = null !== $dateStr ? $this->parseDate($dateStr) : null;
         $endDate = null;
 
         // Check for date range patterns like "1986-1990" or "1986 - 1990"
-        if (preg_match('/^(\d{4})\s*[--]\s*(\d{4})$/', trim($dateStr), $m)) {
+        if (null !== $dateStr && preg_match('/^(\d{4})\s*[-\x{2013}]\s*(\d{4})$/u', trim($dateStr), $m)) {
             $startDate = $m[1] . '-01-01';
             $endDate = $m[2] . '-12-31';
         }
@@ -1386,7 +1402,7 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         $DB::table('event')->insert([
             'id' => $eventObjectId,
             'type_id' => 111, // Creation
-            'information_object_id' => $objectId,
+            'object_id' => $objectId,
             'actor_id' => $actorId,
             'source_culture' => $culture,
             'start_date' => $startDate,
@@ -1396,8 +1412,57 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         $DB::table('event_i18n')->insert([
             'id' => $eventObjectId,
             'culture' => $culture,
-            'date' => trim($dateStr),
+            'date' => null !== $dateStr ? trim($dateStr) : null,
         ]);
+
+        return [
+            'actor_id' => $actorId,
+            'date' => null !== $dateStr ? trim($dateStr) : null,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+        ];
+    }
+
+    /**
+     * Find an actor by authorised name, or create one the way AtoM stores it:
+     * object + actor (child of the actor root; the actor table has no
+     * lft/rgt) + actor_i18n + slug.
+     */
+    protected function findOrCreateActor(string $name, string $culture): int
+    {
+        $DB = \Illuminate\Database\Capsule\Manager::class;
+
+        $existing = $DB::table('actor as a')
+            ->join('actor_i18n as ai', 'a.id', '=', 'ai.id')
+            ->join('object as o', 'a.id', '=', 'o.id')
+            ->where('o.class_name', 'QubitActor')
+            ->where('ai.authorized_form_of_name', $name)
+            ->value('a.id');
+        if ($existing) {
+            return (int) $existing;
+        }
+
+        $actorId = $DB::table('object')->insertGetId([
+            'class_name' => 'QubitActor',
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $DB::table('actor')->insert([
+            'id' => $actorId,
+            'parent_id' => QubitActor::ROOT_ID,
+            'source_culture' => $culture,
+        ]);
+        $DB::table('actor_i18n')->insert([
+            'id' => $actorId,
+            'culture' => $culture,
+            'authorized_form_of_name' => $name,
+        ]);
+        $DB::table('slug')->insert([
+            'object_id' => $actorId,
+            'slug' => $this->generateSlug($name),
+        ]);
+
+        return $actorId;
     }
 
     /**

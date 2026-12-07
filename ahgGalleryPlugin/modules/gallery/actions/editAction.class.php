@@ -331,163 +331,219 @@ class galleryEditAction extends AhgController
             $this->galleryData[$field] = $request->getParameter($field);
         }
 
-        if ($isNew) {
-            // Get parent from request parameter (slug) or use root
-            $parentSlug = $request->getParameter('parent');
-            $parentId = 1; // ROOT_INFORMATION_OBJECT_ID
+        // A creator must be an existing actor id; anything else used to fail
+        // half way through the save and leave orphan rows behind.
+        $creator = $this->galleryData['creator'] ?? '';
+        if ('' !== (string) $creator && (!ctype_digit((string) $creator) || !DB::table('actor')->where('id', (int) $creator)->exists())) {
+            $this->saveError = 'The selected creator was not found. Choose a creator from the list.';
+            $this->createFormWidgets();
+
+            return;
+        }
+
+        // All or nothing: every row of the save is written in one transaction.
+        $resourceBefore = $this->resource;
+        $db = DB::connection();
+        $db->beginTransaction();
+        try {
+            if ($isNew) {
+                // Get parent from request parameter (slug) or use root
+                $parentSlug = $request->getParameter('parent');
+                $parentId = 1; // ROOT_INFORMATION_OBJECT_ID
             
-            if ($parentSlug) {
-                $parentRecord = DB::table('slug')
-                    ->join('information_object', 'slug.object_id', '=', 'information_object.id')
-                    ->where('slug.slug', $parentSlug)
-                    ->select('information_object.id')
-                    ->first();
-                if ($parentRecord) {
-                    $parentId = $parentRecord->id;
-                }
-            }
-            
-            // Get parent lft/rgt for nested set
-            $parent = DB::table('information_object')
-                ->where('id', $parentId)
-                ->first();
-            
-            // Create object record
-            $objectId = DB::table('object')->insertGetId([
-                'class_name' => 'QubitInformationObject',
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-            
-            // Calculate nested set values
-            $lft = $parent->rgt;
-            $rgt = $parent->rgt + 1;
-            
-            // Make room in nested set
-            DB::table('information_object')
-                ->where('rgt', '>=', $parent->rgt)
-                ->increment('rgt', 2);
-            DB::table('information_object')
-                ->where('lft', '>', $parent->rgt)
-                ->increment('lft', 2);
-            
-            // Auto-generate identifier if empty
-            $identifier = $request->getParameter('object_number');
-            $generatedIdentifier = null;
-            if (empty($identifier)) {
-                try {
-                    $numberingService = NumberingService::getInstance();
-                    $generatedIdentifier = $numberingService->generateForNewRecord('gallery');
-                    if ($generatedIdentifier) {
-                        $identifier = $generatedIdentifier;
+                if ($parentSlug) {
+                    $parentRecord = DB::table('slug')
+                        ->join('information_object', 'slug.object_id', '=', 'information_object.id')
+                        ->where('slug.slug', $parentSlug)
+                        ->select('information_object.id')
+                        ->first();
+                    if ($parentRecord) {
+                        $parentId = $parentRecord->id;
                     }
-                } catch (\Exception $e) {
-                    \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                    // Numbering service unavailable, proceed without
                 }
-            }
-
-            DB::table('information_object')->insert([
-                'id' => $objectId,
-                'identifier' => $identifier,
-                'level_of_description_id' => null,
-                'repository_id' => $request->getParameter('repository') ?: null,
-                'parent_id' => $parentId,
-                'lft' => $lft,
-                'rgt' => $rgt,
-                'source_culture' => \AtomExtensions\Helpers\CultureHelper::getCulture(),
-                'display_standard_id' => $this->getTermIdByCode('gallery', 70) ?? 353,
-            ]);
-            DB::table('information_object_i18n')->insert([
-                'id' => $objectId,
-                'culture' => \AtomExtensions\Helpers\CultureHelper::getCulture(),
-                'title' => $request->getParameter('title'),
-                'scope_and_content' => $request->getParameter('description'),
-                'extent_and_medium' => $request->getParameter('dimensions_display'),
-            ]);
-            $slug = $this->generateSlug($request->getParameter('title'));
-            DB::table('slug')->insert([
-                'object_id' => $objectId,
-                'slug' => $slug,
-            ]);
-            DB::table('status')->insert([
-                'object_id' => $objectId,
-                'type_id' => 158,
-                'status_id' => 159,
-            ]);
-
-            // Link generated identifier to object
-            if ($generatedIdentifier) {
-                try {
-                    $numberingService = NumberingService::getInstance();
-                    $numberingService->linkReferenceToObject($generatedIdentifier, $objectId);
-                } catch (\Exception $e) {
-                    \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                    // Non-fatal
-                }
-            }
-
-            $resourceId = $objectId;
-            $this->resource = (object)['id' => $objectId, 'slug' => $slug];
-        } else {
-            $resourceId = $this->resource->id;
-
-            DB::table('information_object')
-                ->where('id', $resourceId)
-                ->update([
-                    'identifier' => $request->getParameter('object_number'),
-                    'repository_id' => $request->getParameter('repository') ?: null,
+            
+                // Get parent lft/rgt for nested set
+                $parent = DB::table('information_object')
+                    ->where('id', $parentId)
+                    ->first();
+            
+                // Create object record
+                $objectId = DB::table('object')->insertGetId([
+                    'class_name' => 'QubitInformationObject',
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
                 ]);
+            
+                // Calculate nested set values
+                $lft = $parent->rgt;
+                $rgt = $parent->rgt + 1;
+            
+                // Make room in nested set
+                DB::table('information_object')
+                    ->where('rgt', '>=', $parent->rgt)
+                    ->increment('rgt', 2);
+                DB::table('information_object')
+                    ->where('lft', '>', $parent->rgt)
+                    ->increment('lft', 2);
+            
+                // Auto-generate identifier if empty
+                $identifier = $request->getParameter('object_number');
+                $generatedIdentifier = null;
+                if (empty($identifier)) {
+                    try {
+                        $numberingService = NumberingService::getInstance();
+                        $generatedIdentifier = $numberingService->generateForNewRecord('gallery');
+                        if ($generatedIdentifier) {
+                            $identifier = $generatedIdentifier;
+                        }
+                    } catch (\Exception $e) {
+                        \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+                        // Numbering service unavailable, proceed without
+                    }
+                }
 
-            DB::table('information_object_i18n')
-                ->where('id', $resourceId)
-                ->where('culture', \AtomExtensions\Helpers\CultureHelper::getCulture())
-                ->update([
+                DB::table('information_object')->insert([
+                    'id' => $objectId,
+                    'identifier' => $identifier,
+                    'level_of_description_id' => null,
+                    'repository_id' => $request->getParameter('repository') ?: null,
+                    'parent_id' => $parentId,
+                    'lft' => $lft,
+                    'rgt' => $rgt,
+                    'source_culture' => \AtomExtensions\Helpers\CultureHelper::getCulture(),
+                    'display_standard_id' => $this->getTermIdByCode('gallery', 70) ?? 353,
+                ]);
+                DB::table('information_object_i18n')->insert([
+                    'id' => $objectId,
+                    'culture' => \AtomExtensions\Helpers\CultureHelper::getCulture(),
                     'title' => $request->getParameter('title'),
                     'scope_and_content' => $request->getParameter('description'),
                     'extent_and_medium' => $request->getParameter('dimensions_display'),
                 ]);
+                $slug = $this->generateSlug($request->getParameter('title'));
+                DB::table('slug')->insert([
+                    'object_id' => $objectId,
+                    'slug' => $slug,
+                ]);
+                DB::table('status')->insert([
+                    'object_id' => $objectId,
+                    'type_id' => 158,
+                    'status_id' => 159,
+                ]);
+
+                // Link generated identifier to object
+                if ($generatedIdentifier) {
+                    try {
+                        $numberingService = NumberingService::getInstance();
+                        $numberingService->linkReferenceToObject($generatedIdentifier, $objectId);
+                    } catch (\Exception $e) {
+                        \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+                        // Non-fatal
+                    }
+                }
+
+                $resourceId = $objectId;
+                $this->resource = (object)['id' => $objectId, 'slug' => $slug];
+            } else {
+                $resourceId = $this->resource->id;
+
+                DB::table('information_object')
+                    ->where('id', $resourceId)
+                    ->update([
+                        'identifier' => $request->getParameter('object_number'),
+                        'repository_id' => $request->getParameter('repository') ?: null,
+                    ]);
+
+                DB::table('information_object_i18n')
+                    ->where('id', $resourceId)
+                    ->where('culture', \AtomExtensions\Helpers\CultureHelper::getCulture())
+                    ->update([
+                        'title' => $request->getParameter('title'),
+                        'scope_and_content' => $request->getParameter('description'),
+                        'extent_and_medium' => $request->getParameter('dimensions_display'),
+                    ]);
+            }
+
+            $this->saveProperty($resourceId, 'galleryData', json_encode($this->galleryData));
+
+            // Set display type for GLAM facet
+            DB::table('display_object_config')->updateOrInsert(
+                ['object_id' => $resourceId],
+                ['object_type' => 'gallery', 'updated_at' => date('Y-m-d H:i:s')]
+            );
+
+            if (!empty($this->galleryData['creator'])) {
+                $this->saveCreator($resourceId, $this->galleryData['creator']);
+            }
+            // Save item physical location
+            require_once sfConfig::get('sf_root_dir') . '/atom-framework/src/Repositories/ItemPhysicalLocationRepository.php';
+            $locRepo = new \AtomFramework\Repositories\ItemPhysicalLocationRepository();
+            $locationData = [
+                'physical_object_id' => $request->getParameter('item_physical_object_id') ?: null,
+                'barcode' => $request->getParameter('item_barcode'),
+                'box_number' => $request->getParameter('item_box_number'),
+                'folder_number' => $request->getParameter('item_folder_number'),
+                'shelf' => $request->getParameter('item_shelf'),
+                'row' => $request->getParameter('item_row'),
+                'position' => $request->getParameter('item_position'),
+                'item_number' => $request->getParameter('item_item_number'),
+                'extent_value' => $request->getParameter('item_extent_value') ?: null,
+                'extent_unit' => $request->getParameter('item_extent_unit'),
+                'condition_status' => $request->getParameter('item_condition_status') ?: null,
+                'condition_notes' => $request->getParameter('item_condition_notes'),
+                'access_status' => $request->getParameter('item_access_status') ?: 'available',
+                'notes' => $request->getParameter('item_location_notes'),
+            ];
+            if (array_filter($locationData)) {
+                $locRepo->saveLocationData($resourceId, $locationData);
+            }
+
+            $db->commit();
+        } catch (\Throwable $e) {
+            while ($db->transactionLevel() > 0) {
+                $db->rollBack();
+            }
+            error_log('gallery.save_failed: '.($resourceBefore->id ?? 'new').': '.$e->getMessage());
+            $this->resource = $resourceBefore;
+            $this->saveError = 'The artwork could not be saved. Nothing was changed. Please check the values and try again.';
+            $this->createFormWidgets();
+
+            return;
         }
 
-        $this->saveProperty($resourceId, 'galleryData', json_encode($this->galleryData));
-
-        // Set display type for GLAM facet
-        DB::table('display_object_config')->updateOrInsert(
-            ['object_id' => $resourceId],
-            ['object_type' => 'gallery', 'updated_at' => date('Y-m-d H:i:s')]
-        );
-
-        if (!empty($this->galleryData['creator'])) {
-            $this->saveCreator($resourceId, $this->galleryData['creator']);
-        }
-        // Save item physical location
-        require_once sfConfig::get('sf_root_dir') . '/atom-framework/src/Repositories/ItemPhysicalLocationRepository.php';
-        $locRepo = new \AtomFramework\Repositories\ItemPhysicalLocationRepository();
-        $locationData = [
-            'physical_object_id' => $request->getParameter('item_physical_object_id') ?: null,
-            'barcode' => $request->getParameter('item_barcode'),
-            'box_number' => $request->getParameter('item_box_number'),
-            'folder_number' => $request->getParameter('item_folder_number'),
-            'shelf' => $request->getParameter('item_shelf'),
-            'row' => $request->getParameter('item_row'),
-            'position' => $request->getParameter('item_position'),
-            'item_number' => $request->getParameter('item_item_number'),
-            'extent_value' => $request->getParameter('item_extent_value') ?: null,
-            'extent_unit' => $request->getParameter('item_extent_unit'),
-            'condition_status' => $request->getParameter('item_condition_status') ?: null,
-            'condition_notes' => $request->getParameter('item_condition_notes'),
-            'access_status' => $request->getParameter('item_access_status') ?: 'available',
-            'notes' => $request->getParameter('item_location_notes'),
-        ];
-        if (array_filter($locationData)) {
-            $locRepo->saveLocationData($resourceId, $locationData);
-        }
+        $this->reindex((int) $resourceId);
 
         // Capture new values and log audit trail
         $newValues = $this->captureCurrentValues($resourceId);
         $this->logAudit($isNew ? 'create' : 'update', $resourceId, $oldValues, $newValues);
 
         $this->redirect(['module' => 'gallery', 'action' => 'index', 'slug' => $this->resource->slug ?? $this->resourceSlug]);
+    }
+
+    /**
+     * Put the saved artwork into the search index. The save writes through the
+     * query builder on its own connection, which never touches the index, so new
+     * artworks were missing from search and publishing them failed until someone
+     * ran search:populate. AtoM holds one Propel transaction open for the web
+     * request; commit it and start a new one first so the search model, which
+     * reads the record back through Propel, sees this save and not the old row.
+     */
+    protected function reindex(int $id): void
+    {
+        try {
+            $c = \Propel::getConnection();
+            if ($c->isInTransaction()) {
+                $c->commit();
+                $c->beginTransaction();
+            }
+            \QubitInformationObject::clearCache();
+            $io = \QubitInformationObject::getById($id);
+            if (null !== $io) {
+                \QubitSearch::getInstance()->update($io);
+            }
+        } catch (\Throwable $e) {
+            error_log('gallery.reindex_failed: '.$id.': '.$e->getMessage());
+        }
     }
 
     protected function saveCreator($resourceId, $actorId)

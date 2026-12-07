@@ -72,22 +72,21 @@
         </thead>
         <tbody>
             <?php foreach ($valuations as $v): ?>
-            <tr class="<?php echo ($v->is_current && $v->valid_until && strtotime($v->valid_until) <= strtotime('+90 days')) ? 'table-warning' : ''; ?>">
+            <?php $validUntil = ($v->valid_until && 0 !== strpos($v->valid_until, '0000-00-00')) ? strtotime($v->valid_until) : null; ?>
+            <tr class="<?php echo ($v->is_current && $validUntil && $validUntil <= strtotime('+90 days')) ? 'table-warning' : ''; ?>">
                 <td><?php echo esc_specialchars($v->object_title ?? 'Object #' . $v->object_id); ?></td>
                 <td><span class="badge bg-secondary"><?php echo ucfirst(str_replace('_', ' ', $v->valuation_type)); ?></span></td>
                 <td class="text-end"><strong><?php echo $v->currency ?? 'ZAR'; ?> <?php echo number_format($v->value_amount, 2); ?></strong></td>
                 <td><?php echo date('d M Y', strtotime($v->valuation_date)); ?></td>
                 <td>
-                    <?php if ($v->valid_until): ?>
-                        <?php if (strtotime($v->valid_until) < time()): ?>
-                            <span class="text-danger"><?php echo date('d M Y', strtotime($v->valid_until)); ?></span>
-                        <?php elseif (strtotime($v->valid_until) <= strtotime('+90 days')): ?>
-                            <span class="text-warning"><?php echo date('d M Y', strtotime($v->valid_until)); ?></span>
+                    <?php if ($validUntil): ?>
+                        <?php if ($validUntil < time()): ?>
+                            <span class="text-danger"><?php echo date('d M Y', $validUntil); ?></span>
+                        <?php elseif ($validUntil <= strtotime('+90 days')): ?>
+                            <span class="text-warning"><?php echo date('d M Y', $validUntil); ?></span>
                         <?php else: ?>
-                            <?php echo date('d M Y', strtotime($v->valid_until)); ?>
+                            <?php echo date('d M Y', $validUntil); ?>
                         <?php endif; ?>
-                    <?php else: ?>
-                        -
                     <?php endif; ?>
                 </td>
                 <td><?php echo esc_specialchars($v->appraiser_name ?? '-'); ?></td>

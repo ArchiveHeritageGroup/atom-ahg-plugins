@@ -358,9 +358,29 @@ document.getElementById('objectSearch').addEventListener('input', function() {
           data.objects.forEach(function(obj) {
             const item = document.createElement('button');
             item.type = 'button';
-            item.className = 'list-group-item list-group-item-action';
-            item.innerHTML = '<strong>' + (obj.title || obj.object_number) + '</strong>' +
-                           (obj.object_number ? '<br><small class="text-muted">' + obj.object_number + '</small>' : '');
+            item.className = 'list-group-item list-group-item-action d-flex align-items-center';
+            if (obj.thumbnail) {
+              const img = document.createElement('img');
+              img.src = obj.thumbnail;
+              img.alt = '';
+              img.width = 40;
+              img.height = 40;
+              img.className = 'me-2 rounded';
+              img.style.objectFit = 'cover';
+              item.appendChild(img);
+            }
+            const text = document.createElement('span');
+            const strong = document.createElement('strong');
+            strong.textContent = obj.title || obj.object_number || '';
+            text.appendChild(strong);
+            if (obj.object_number) {
+              text.appendChild(document.createElement('br'));
+              const small = document.createElement('small');
+              small.className = 'text-muted';
+              small.textContent = obj.object_number;
+              text.appendChild(small);
+            }
+            item.appendChild(text);
             item.onclick = function() {
               selectObject(obj);
             };

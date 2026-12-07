@@ -25,7 +25,7 @@
                             <td><strong><?php echo $v->currency; ?> <?php echo number_format($v->value_amount, 2); ?></strong></td>
                             <td><?php echo $v->valuation_date; ?></td>
                             <td><?php echo $v->appraiser_name ?: '-'; ?><?php if ($v->appraiser_organization): ?><br><small class="text-muted"><?php echo $v->appraiser_organization; ?></small><?php endif; ?></td>
-                            <td><?php echo $v->valid_until ?: '-'; ?></td>
+                            <td><?php echo ($v->valid_until && 0 !== strpos($v->valid_until, '0000-00-00')) ? $v->valid_until : ''; ?></td>
                             <td><?php echo $v->is_current ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'; ?></td>
                         </tr>
                     <?php endforeach; ?>

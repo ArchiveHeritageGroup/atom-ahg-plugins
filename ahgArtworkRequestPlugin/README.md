@@ -10,6 +10,12 @@ Staff requests to place artworks in offices and shared spaces. Captures the requ
 | Licence | AGPL-3.0-or-later |
 | Author | The Archive and Heritage Group |
 
+## Who sees what
+
+A request page shows the requester's name, email address and office, so it opens only for the requester, for active approvers, and for users with the editor or administrator credential. Anyone else gets "not found", the same as for a request that does not exist.
+
+While filling in the form, a requester sees only that a work is busy and between which dates. Who asked for it, and the request number, are shown to reviewers only.
+
 ## Requirements
 
 | Component | Version |

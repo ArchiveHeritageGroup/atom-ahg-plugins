@@ -492,6 +492,12 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 <?php endif; ?>
 
+<?php if (!empty($saveError)): ?>
+<div class="alert alert-danger" role="alert">
+  <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <?php echo __($saveError); ?>
+</div>
+<?php endif; ?>
+
 <?php echo $form->renderFormTag(url_for(['module' => 'gallery', 'action' => ($resource->slug ?? null) ? 'edit' : 'add', 'slug' => $resource->slug ?? null]), [
   'id' => 'gallery-form',
   'class' => 'gallery-cataloguing-form'
@@ -617,6 +623,13 @@ document.addEventListener("DOMContentLoaded", function() {
   </div>
   <?php endforeach; ?>
 </div>
+<?php // Admin-defined custom fields for information objects, as on the ISAD
+      // form. The custom fields plugin's own partial renders nothing when no
+      // fields are defined and saves the values itself when this form is
+      // submitted. Only on an existing record: values key off the object id. ?>
+<?php if ($resourceId && in_array('ahgCustomFieldsPlugin', sfProjectConfiguration::getActive()->getPlugins())): ?>
+  <?php include_partial('customField/editFields', ['entityType' => 'informationobject', 'objectId' => (int) $resourceId]); ?>
+<?php endif; ?>
 <?php if ($resourceId): ?>
   <?php $qubitResource = QubitInformationObject::getById($resourceId); ?>
   <?php echo get_partial('informationobject/adminInfo', ['form' => $form, 'resource' => $qubitResource]); ?>

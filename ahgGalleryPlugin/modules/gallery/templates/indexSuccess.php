@@ -709,6 +709,11 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
     </section>
   <?php endif; ?>
 
+  <!-- Additional Fields (admin-defined custom fields, from the custom fields plugin) -->
+  <?php if (in_array('ahgCustomFieldsPlugin', sfProjectConfiguration::getActive()->getPlugins())): ?>
+    <?php include_partial('customField/viewFields', ['entityType' => 'informationobject', 'objectId' => (int) $resource->id]); ?>
+  <?php endif; ?>
+
   <!-- Action buttons bar -->
   <?php if ($canEdit): ?>
     <section class="actions">

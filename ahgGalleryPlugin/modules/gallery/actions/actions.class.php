@@ -175,7 +175,7 @@ class galleryActions extends AhgController
                 'value_amount' => $request->getParameter('value_amount'),
                 'currency' => $request->getParameter('currency') ?: 'ZAR',
                 'valuation_date' => $request->getParameter('valuation_date') ?: date('Y-m-d'),
-                'valid_until' => $request->getParameter('valid_until'),
+                'valid_until' => $request->getParameter('valid_until') ?: null,
                 'appraiser_name' => $request->getParameter('appraiser_name'),
                 'appraiser_credentials' => $request->getParameter('appraiser_credentials'),
                 'appraiser_organization' => $request->getParameter('appraiser_organization'),

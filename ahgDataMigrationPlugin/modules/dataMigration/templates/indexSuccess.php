@@ -109,9 +109,9 @@
                 <div class="col-md-6 d-none" id="serverPathDiv">
                   <label class="form-label">Server Folder Path</label>
                   <select name="digital_object_folder" id="digitalObjectFolder" class="form-select">
-                    <option value="' . sfConfig::get('sf_upload_dir') . '/migration/">uploads/migration/</option>
-                    <option value="' . sfConfig::get('sf_upload_dir') . '/imports/">uploads/imports/</option>
-                    <option value="' . sfConfig::get('sf_upload_dir') . '/digital_objects/">uploads/digital_objects/</option>
+                    <option value="<?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/migration/"><?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/migration/</option>
+                    <option value="<?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/imports/"><?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/imports/</option>
+                    <option value="<?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/digital_objects/"><?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/digital_objects/</option>
                     <option value="custom">Custom path...</option>
                   </select>
                 </div>
@@ -120,7 +120,7 @@
                 <div class="col-md-12">
                   <label class="form-label">Custom Server Path</label>
                   <input type="text" name="custom_digital_path" id="customDigitalPath" class="form-control" 
-                         placeholder="' . sfConfig::get('sf_upload_dir') . '/myfiles/">
+                         placeholder="<?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/myfiles/">
                   <small class="text-muted">Full server path where digital objects are stored</small>
                 </div>
               </div>
@@ -176,7 +176,7 @@
                   <label class="form-label">Or Select Server Folder</label>
                   <div class="input-group">
                     <input type="text" name="source_folder" id="sourceFolder" class="form-control" 
-                           placeholder="' . sfConfig::get('sf_upload_dir') . '/preservica_export/">
+                           placeholder="<?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/preservica_export/">
                     <button type="button" class="btn btn-outline-secondary" data-ahg-call="browseServerFolder">
                       <i class="bi bi-folder"></i>
                     </button>

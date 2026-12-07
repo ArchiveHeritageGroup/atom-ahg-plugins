@@ -61,49 +61,70 @@ class ArtworkRequestService
             ];
         }
 
-        // Institutional loans, when ahgLoanPlugin is installed.
-        if (self::hasTable('ahg_loan_object') && self::hasTable('ahg_loan')) {
-            $loans = DB::table('ahg_loan_object as lo')
-                ->join('ahg_loan as l', 'l.id', '=', 'lo.loan_id')
-                ->where('lo.information_object_id', $objectId)
-                ->whereNotIn('l.status', ['cancelled', 'completed', 'returned'])
-                ->where('l.start_date', '<=', $to)
-                ->where('l.end_date', '>=', $from)
-                ->select('l.loan_number', 'l.partner_institution', 'l.start_date', 'l.end_date')
-                ->get();
+        // Institutional loans, when ahgLoanPlugin is installed. Each optional
+        // source is fenced off: another plugin's schema drifting must cost this
+        // check one source, never take down the request form or its submit.
+        try {
+            if (self::hasTable('ahg_loan_object') && self::hasTable('ahg_loan')) {
+                $loans = DB::table('ahg_loan_object as lo')
+                    ->join('ahg_loan as l', 'l.id', '=', 'lo.loan_id')
+                    ->where('lo.information_object_id', $objectId)
+                    ->whereNotIn('l.status', ['cancelled', 'completed', 'returned'])
+                    ->where('l.start_date', '<=', $to)
+                    ->where('l.end_date', '>=', $from)
+                    ->select('l.loan_number', 'l.partner_institution', 'l.start_date', 'l.end_date')
+                    ->get();
 
-            foreach ($loans as $row) {
-                $conflicts[] = [
-                    'source' => 'loan',
-                    'reference' => $row->loan_number,
-                    'who' => $row->partner_institution,
-                    'from' => $row->start_date,
-                    'to' => $row->end_date,
-                    'detail' => 'On loan to '.$row->partner_institution,
-                ];
+                foreach ($loans as $row) {
+                    $conflicts[] = [
+                        'source' => 'loan',
+                        'reference' => $row->loan_number,
+                        'who' => $row->partner_institution,
+                        'from' => $row->start_date,
+                        'to' => $row->end_date,
+                        'detail' => 'On loan to '.$row->partner_institution,
+                    ];
+                }
             }
+        } catch (\Throwable $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
         }
 
-        // Exhibition commitments, when ahgExhibitionPlugin is installed.
-        if (self::hasTable('exhibition_object') && self::hasTable('exhibition')) {
-            $shows = DB::table('exhibition_object as eo')
-                ->join('exhibition as e', 'e.id', '=', 'eo.exhibition_id')
-                ->where('eo.information_object_id', $objectId)
-                ->where('e.start_date', '<=', $to)
-                ->where('e.end_date', '>=', $from)
-                ->select('e.title', 'e.start_date', 'e.end_date')
-                ->get();
+        // Exhibition commitments, when ahgExhibitionPlugin is installed. The
+        // exhibition table carries opening_date / closing_date (it never had
+        // start_date / end_date, which made every submit fail with an unknown
+        // column). A work's own display dates win where the checklist sets them,
+        // and an actual closing date beats the planned one.
+        try {
+            if (self::hasTable('exhibition_object') && self::hasTable('exhibition')) {
+                $shows = DB::table('exhibition_object as eo')
+                    ->join('exhibition as e', 'e.id', '=', 'eo.exhibition_id')
+                    ->where('eo.information_object_id', $objectId)
+                    ->where(function ($q) {
+                        $q->whereNull('e.status')->orWhere('e.status', '!=', 'canceled');
+                    })
+                    ->where(function ($q) {
+                        $q->whereNull('eo.status')->orWhereNotIn('eo.status', ['removed', 'returned']);
+                    })
+                    ->whereRaw('COALESCE(eo.display_start_date, e.opening_date) <= ?', [$to])
+                    ->whereRaw('COALESCE(eo.display_end_date, e.actual_closing_date, e.closing_date) >= ?', [$from])
+                    ->selectRaw('e.title, COALESCE(eo.display_start_date, e.opening_date) as start_date, '
+                        .'COALESCE(eo.display_end_date, e.actual_closing_date, e.closing_date) as end_date')
+                    ->get();
 
-            foreach ($shows as $row) {
-                $conflicts[] = [
-                    'source' => 'exhibition',
-                    'reference' => $row->title,
-                    'who' => $row->title,
-                    'from' => $row->start_date,
-                    'to' => $row->end_date,
-                    'detail' => 'Committed to exhibition: '.$row->title,
-                ];
+                foreach ($shows as $row) {
+                    $conflicts[] = [
+                        'source' => 'exhibition',
+                        'reference' => $row->title,
+                        'who' => $row->title,
+                        'from' => $row->start_date,
+                        'to' => $row->end_date,
+                        'detail' => 'Committed to exhibition: '.$row->title,
+                    ];
+                }
             }
+        } catch (\Throwable $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
         }
 
         return $conflicts;
@@ -112,62 +133,113 @@ class ArtworkRequestService
     /**
      * Create a request and, if it is being submitted, tell the approvers.
      *
+     * The request row, its works and its first log entry are written in one
+     * transaction. They used to be separate writes, so a failure part-way (the
+     * conflict check once threw on every submit) left a submitted request with
+     * no works on it - one nobody could approve and nobody had asked for in that
+     * form. Approvers are told only after the commit, so nobody is mailed about
+     * a request that was rolled back.
+     *
      * @param array $objectIds AtoM information object ids
+     *
+     * @throws \InvalidArgumentException when no usable work id is given
      */
     public static function create(array $data, array $objectIds, bool $submit = true): int
     {
-        $number = self::nextRequestNumber();
+        $objectIds = array_values(array_unique(array_filter(array_map('intval', $objectIds), static fn ($id) => $id > 0)));
 
-        $requestId = DB::table('artwork_request')->insertGetId([
-            'request_number' => $number,
-            'requester_user_id' => $data['requester_user_id'] ?? null,
-            'requester_name' => $data['requester_name'] ?? null,
-            'requester_email' => $data['requester_email'] ?? null,
-            'department' => $data['department'] ?? null,
-            'status' => $submit ? 'submitted' : 'draft',
-            'purpose' => $data['purpose'] ?? null,
-            'justification' => $data['justification'] ?? null,
-            'requested_from' => $data['requested_from'] ?? null,
-            'requested_to' => $data['requested_to'] ?? null,
-            'placement_building' => $data['placement_building'] ?? null,
-            'placement_floor' => $data['placement_floor'] ?? null,
-            'placement_room' => $data['placement_room'] ?? null,
-            'placement_occupant' => $data['placement_occupant'] ?? null,
-            'placement_notes' => $data['placement_notes'] ?? null,
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-
-        foreach ($objectIds as $objectId) {
-            $objectId = (int) $objectId;
-
-            if ($objectId < 1) {
-                continue;
-            }
-
-            $conflicts = ($data['requested_from'] ?? null) && ($data['requested_to'] ?? null)
-                ? self::findConflicts($objectId, $data['requested_from'], $data['requested_to'], $requestId)
-                : [];
-
-            DB::table('artwork_request_object')->insert([
-                'request_id' => $requestId,
-                'information_object_id' => $objectId,
-                'object_title' => self::objectTitle($objectId),
-                'object_identifier' => self::objectIdentifier($objectId),
-                'status' => 'requested',
-                'conflict_note' => $conflicts
-                    ? implode('; ', array_column($conflicts, 'detail'))
-                    : null,
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
+        if (!$objectIds) {
+            throw new \InvalidArgumentException('A request needs at least one work.');
         }
 
-        self::log($requestId, $submit ? 'submitted' : 'created', $data['requester_name'] ?? null, null, $data['requester_user_id'] ?? null);
+        $requestId = DB::connection()->transaction(static function () use ($data, $objectIds, $submit) {
+            $requestId = DB::table('artwork_request')->insertGetId([
+                'request_number' => self::nextRequestNumber(),
+                'requester_user_id' => $data['requester_user_id'] ?? null,
+                'requester_name' => $data['requester_name'] ?? null,
+                'requester_email' => $data['requester_email'] ?? null,
+                'department' => $data['department'] ?? null,
+                'status' => $submit ? 'submitted' : 'draft',
+                'purpose' => $data['purpose'] ?? null,
+                'justification' => $data['justification'] ?? null,
+                'requested_from' => $data['requested_from'] ?? null,
+                'requested_to' => $data['requested_to'] ?? null,
+                'placement_building' => $data['placement_building'] ?? null,
+                'placement_floor' => $data['placement_floor'] ?? null,
+                'placement_room' => $data['placement_room'] ?? null,
+                'placement_occupant' => $data['placement_occupant'] ?? null,
+                'placement_notes' => $data['placement_notes'] ?? null,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            foreach ($objectIds as $objectId) {
+                $conflicts = ($data['requested_from'] ?? null) && ($data['requested_to'] ?? null)
+                    ? self::findConflicts($objectId, $data['requested_from'], $data['requested_to'], $requestId)
+                    : [];
+
+                DB::table('artwork_request_object')->insert([
+                    'request_id' => $requestId,
+                    'information_object_id' => $objectId,
+                    'object_title' => self::objectTitle($objectId),
+                    'object_identifier' => self::objectIdentifier($objectId),
+                    'status' => 'requested',
+                    'conflict_note' => $conflicts
+                        ? implode('; ', array_column($conflicts, 'detail'))
+                        : null,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
+
+            self::log($requestId, $submit ? 'submitted' : 'created', $data['requester_name'] ?? null, null, $data['requester_user_id'] ?? null);
+
+            return $requestId;
+        });
 
         if ($submit) {
             self::notifyApprovers($requestId);
         }
 
         return $requestId;
+    }
+
+    /**
+     * Whether a user is an active approver, for any department.
+     *
+     * Approvers see every request in the queue, so seeing one in full is no
+     * wider than what the queue already shows them.
+     */
+    public static function isApprover(?int $userId): bool
+    {
+        if (!$userId) {
+            return false;
+        }
+
+        try {
+            return DB::table('artwork_request_approver')
+                ->where('user_id', $userId)
+                ->where('active', 1)
+                ->exists();
+        } catch (\Throwable $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+
+            return false;
+        }
+    }
+
+    /**
+     * Clashes as a requester may see them: busy, and when.
+     *
+     * Another person's request names them, its number and its status; none of
+     * that is the asker's business, and with sequential ids it was a way to
+     * learn who has asked for what. The dates are enough to pick other dates.
+     */
+    public static function redactConflicts(array $conflicts): array
+    {
+        return array_map(static fn ($c) => [
+            'from' => $c['from'] ?? null,
+            'to' => $c['to'] ?? null,
+            'detail' => sprintf('Not available %s to %s', $c['from'] ?? '?', $c['to'] ?? '?'),
+        ], $conflicts);
     }
 
     /**

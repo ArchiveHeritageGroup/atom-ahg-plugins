@@ -95,21 +95,30 @@ class artworkRequestActions extends sfActions
             if (!$this->errors) {
                 $user = $this->getUser();
 
-                $requestId = Requests::create([
-                    'requester_user_id' => $user->getAttribute('user_id'),
-                    'requester_name' => $user->getAttribute('user_name'),
-                    'requester_email' => $this->currentUserEmail(),
-                    'department' => $this->values['department'],
-                    'purpose' => $this->values['purpose'],
-                    'justification' => $this->values['justification'],
-                    'requested_from' => $from,
-                    'requested_to' => $to,
-                    'placement_building' => $this->values['placement_building'],
-                    'placement_floor' => $this->values['placement_floor'],
-                    'placement_room' => $this->values['placement_room'],
-                    'placement_occupant' => $this->values['placement_occupant'],
-                    'placement_notes' => $this->values['placement_notes'],
-                ], $objectIds, true);
+                try {
+                    $requestId = Requests::create([
+                        'requester_user_id' => $user->getAttribute('user_id'),
+                        'requester_name' => $user->getAttribute('user_name'),
+                        'requester_email' => $this->currentUserEmail(),
+                        'department' => $this->values['department'],
+                        'purpose' => $this->values['purpose'],
+                        'justification' => $this->values['justification'],
+                        'requested_from' => $from,
+                        'requested_to' => $to,
+                        'placement_building' => $this->values['placement_building'],
+                        'placement_floor' => $this->values['placement_floor'],
+                        'placement_room' => $this->values['placement_room'],
+                        'placement_occupant' => $this->values['placement_occupant'],
+                        'placement_notes' => $this->values['placement_notes'],
+                    ], $objectIds, true);
+                } catch (\Throwable $e) {
+                    // create() is one transaction, so nothing half-made is left
+                    // behind. Say so and hand the form back filled in.
+                    \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+                    $this->errors[] = 'The request could not be saved. Nothing was submitted - please try again, or contact the gallery if it keeps happening.';
+
+                    return;
+                }
 
                 $this->getUser()->setFlash('notice', 'Request submitted. The gallery has been notified.');
 
@@ -134,8 +143,16 @@ class artworkRequestActions extends sfActions
         $to = $request->getParameter('to');
 
         $conflicts = ($objectId && $from && $to)
-            ? Requests::findConflicts($objectId, $from, $to)
+            ? Requests::findConflicts($objectId, (string) $from, (string) $to)
             : [];
+
+        // Only reviewers see whose request a clash is. Anyone else gets busy
+        // and the dates - see Requests::redactConflicts().
+        if (!$this->isReviewer()) {
+            $conflicts = Requests::redactConflicts($conflicts);
+        }
+
+        $this->getResponse()->setContentType('application/json');
 
         return $this->renderText(json_encode([
             'object_id' => $objectId,
@@ -226,10 +243,32 @@ class artworkRequestActions extends sfActions
             $this->forward404('No such request');
         }
 
+        // A request carries a name, an email address and an office. Ids are
+        // sequential, so without this any signed-in user could read them all.
+        // Someone else's request answers exactly as a missing one does, so the
+        // page does not confirm which ids exist.
+        $userId = (int) $this->getUser()->getAttribute('user_id');
+        $isOwner = $userId && $userId === (int) $this->request_row->requester_user_id;
+        $isReviewer = $this->isReviewer();
+
+        if (!$isOwner && !$isReviewer) {
+            $this->forward404('No such request');
+        }
+
         $this->works = Requests::objects($id);
         $this->log = Requests::logEntries($id);
         $this->canReview = $this->getUser()->hasCredential('editor')
             || $this->getUser()->hasCredential('administrator');
+
+        // The stored clash note names whoever else asked for the work. The
+        // requester learns that it is busy, not who has it.
+        if (!$isReviewer) {
+            foreach ($this->works as $w) {
+                if ($w->conflict_note) {
+                    $w->conflict_note = 'Possible clash with another booking - the gallery will advise.';
+                }
+            }
+        }
     }
 
     /**
@@ -307,6 +346,19 @@ class artworkRequestActions extends sfActions
             ->orderBy('department')
             ->pluck('department')
             ->all();
+    }
+
+    /**
+     * Editors, administrators and configured approvers: the people who decide
+     * requests and so may see who made them.
+     */
+    protected function isReviewer(): bool
+    {
+        $user = $this->getUser();
+
+        return $user->hasCredential('editor')
+            || $user->hasCredential('administrator')
+            || Requests::isApprover((int) $user->getAttribute('user_id'));
     }
 
     protected function currentUserEmail(): ?string
