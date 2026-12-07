@@ -16,6 +16,22 @@ class SharePointDriveRepository
         return DB::table('sharepoint_drive')->where('id', $id)->first();
     }
 
+    /**
+     * The registered, ingest-enabled drive for this tenant whose Graph site and
+     * drive ids match. Used by the SPFx push: the caller never names a
+     * sharepoint_drive.id, so it cannot reach another tenant's or a disabled drive.
+     */
+    public function findEnabledForTenant(int $tenantId, string $siteId, string $graphDriveId): ?\stdClass
+    {
+        $drive = DB::table('sharepoint_drive')
+            ->where('tenant_id', $tenantId)
+            ->where('drive_id', $graphDriveId)
+            ->where('ingest_enabled', 1)
+            ->first();
+
+        return (null !== $drive && 0 === strcasecmp((string) $drive->site_id, $siteId)) ? $drive : null;
+    }
+
     /** @return array<int, \stdClass> */
     public function forTenant(int $tenantId): array
     {

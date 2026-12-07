@@ -589,108 +589,97 @@ class sharepointActions extends sfActions
     }
 
     // ---- Phase 2.B - Push endpoints (PUBLIC, AAD-bearer-authed, NO CSRF) ----
+    //
+    // Contract (all JSON; errors are {"error": code, "message": text}):
+    //   POST /api/v2/sharepoint/push/projection  200 {drive, destination, editable_fields, limits, items[]}
+    //   POST /api/v2/sharepoint/push             202 {ingest_job_id, ingest_session_id, status_url}
+    //   GET  /api/v2/sharepoint/push/jobs/:id    200 {id, status, state, progress, error, primary_object_id}
+    //   400 bad request/JSON, 401 token, 403 not allowed, 404 not found (also
+    //   for another user's job), 405 method, 409 item changed, 413 too large,
+    //   422 invalid input, 429 throttled, 502 SharePoint failed, 503 push off.
+    //
+    // Switched OFF unless setting sharepoint_push_enabled is on (see README).
 
     /**
      * POST /api/v2/sharepoint/push/projection
-     * Body: { tenant_id, drive_id, items: [{site_id, drive_id, item_id}] }
-     * Returns 200 JSON: [ {sp_item_id, metadata, disposition, name, mimeType, size}, ... ]
+     * Body: { tenant_id, site_id, list_id, items: [{list_item_id}] }
      */
     public function executePushProjection(sfWebRequest $request)
     {
-        return $this->handlePushAction($request, function (array $body, array $claims) {
-            require_once __DIR__ . '/../../../lib/Services/SharePointMappingService.php';
-            require_once __DIR__ . '/../../../lib/Services/SharePointRetentionMapper.php';
-            require_once __DIR__ . '/../../../lib/Services/GraphClientService.php';
-            require_once __DIR__ . '/../../../lib/Services/SharePointPushService.php';
-            require_once __DIR__ . '/../../../lib/Repositories/SharePointTenantRepository.php';
-            require_once __DIR__ . '/../../../lib/Repositories/SharePointDriveRepository.php';
-
-            $svc = new \AtomExtensions\SharePoint\Services\SharePointPushService(
-                new \AtomExtensions\SharePoint\Services\GraphClientService(),
-                new \AtomExtensions\SharePoint\Repositories\SharePointTenantRepository(),
-                new \AtomExtensions\SharePoint\Repositories\SharePointDriveRepository(),
-                new \AtomExtensions\SharePoint\Services\SharePointMappingService(),
-                new \AtomExtensions\SharePoint\Services\SharePointRetentionMapper(),
-            );
-            return $svc->project($body, $claims);
+        return $this->handlePushAction($request, 'POST', function (array $body, array $ctx) {
+            return [200, $this->pushService()->project($body, $ctx)];
         });
     }
 
     /**
      * POST /api/v2/sharepoint/push
-     * Body: { tenant_id, drive_id, repository_id?, parent_id?, items: [{...,metadata}] }
-     * Returns 201 JSON: { ingest_job_id, ingest_session_id }
+     * Header: Idempotency-Key (optional, recommended)
+     * Body: { tenant_id, site_id, list_id, repository_id?, parent_id?, items: [{list_item_id, etag?, metadata}] }
      */
     public function executePush(sfWebRequest $request)
     {
-        return $this->handlePushAction($request, function (array $body, array $claims) {
-            require_once __DIR__ . '/../../../lib/Services/SharePointMappingService.php';
-            require_once __DIR__ . '/../../../lib/Services/SharePointRetentionMapper.php';
-            require_once __DIR__ . '/../../../lib/Services/GraphClientService.php';
-            require_once __DIR__ . '/../../../lib/Services/SharePointPushService.php';
-            require_once __DIR__ . '/../../../lib/Services/SharePointUserMappingService.php';
-            require_once __DIR__ . '/../../../lib/Repositories/SharePointTenantRepository.php';
-            require_once __DIR__ . '/../../../lib/Repositories/SharePointDriveRepository.php';
-            require_once __DIR__ . '/../../../lib/Repositories/SharePointUserMappingRepository.php';
-
-            $userMap = new \AtomExtensions\SharePoint\Services\SharePointUserMappingService(
-                new \AtomExtensions\SharePoint\Repositories\SharePointUserMappingRepository(),
+        return $this->handlePushAction($request, 'POST', function (array $body, array $ctx) use ($request) {
+            $key = trim((string) $request->getHttpHeader('Idempotency-Key'));
+            $result = $this->pushService()->commit(
+                $body,
+                $ctx,
+                fn (int $userId, ?int $parentId, ?int $repositoryId) => $this->canCreateUnder($userId, $parentId, $repositoryId),
+                '' === $key ? null : $key,
             );
-            $userId = $userMap->resolve($claims);
-            if ($userId === null) {
-                throw new \RuntimeException('AAD user not mapped and auto-create disabled');
-            }
 
-            $svc = new \AtomExtensions\SharePoint\Services\SharePointPushService(
-                new \AtomExtensions\SharePoint\Services\GraphClientService(),
-                new \AtomExtensions\SharePoint\Repositories\SharePointTenantRepository(),
-                new \AtomExtensions\SharePoint\Repositories\SharePointDriveRepository(),
-                new \AtomExtensions\SharePoint\Services\SharePointMappingService(),
-                new \AtomExtensions\SharePoint\Services\SharePointRetentionMapper(),
-            );
-            $jobId = $svc->commit($body, $userId, $claims);
-            return ['ingest_job_id' => $jobId];
+            return [202, [
+                'ingest_job_id' => $result['ingest_job_id'],
+                'ingest_session_id' => $result['ingest_session_id'],
+                'replayed' => $result['replayed'],
+                'status_url' => '/api/v2/sharepoint/push/jobs/'.$result['ingest_job_id'].'?tenant_id='.$ctx['tenant_pk'],
+            ]];
         });
     }
 
     /**
-     * GET /api/v2/sharepoint/push/jobs/{id} - poll ingest_job status for the SPFx dialog.
+     * GET /api/v2/sharepoint/push/jobs/{id}?tenant_id=N - job status for the
+     * user who started it (or an AtoM administrator) in the same tenant only.
+     * Anything else is 404, so job ids cannot be probed.
      */
     public function executePushJob(sfWebRequest $request)
     {
-        $this->getResponse()->setContentType('application/json');
-        try {
-            $claims = $this->validateBearer($request);
-            if ($claims === null) {
-                $this->getResponse()->setStatusCode(401);
-                $this->renderText(json_encode(['error' => 'unauthorized']));
-                return sfView::NONE;
-            }
-            $id = (int) $request->getParameter('id');
+        return $this->handlePushAction($request, 'GET', function (array $body, array $ctx) use ($request) {
+            $notFound = new \AtomExtensions\SharePoint\Services\SharePointPushException(404, 'not_found', 'Job not found.');
             $ingest = \AtomFramework\Services\IngestGateway::get();
-            $row = $ingest->getJob($id);
-            if ($row === null) {
-                $this->getResponse()->setStatusCode(404);
-                $this->renderText(json_encode(['error' => 'not_found']));
-                return sfView::NONE;
+            $id = (int) $request->getParameter('id');
+            $job = $id > 0 ? $ingest->getJob($id) : null;
+            $session = null !== $job ? $ingest->getSession((int) $job->session_id) : null;
+            if (null === $session || 'sharepoint_push' !== (string) ($session->source ?? '')) {
+                throw $notFound;
             }
+            $meta = json_decode((string) ($session->source_metadata ?? ''), true) ?: [];
+            if ((int) ($meta['tenant_pk'] ?? 0) !== (int) $ctx['tenant_pk']) {
+                throw $notFound;
+            }
+            $isOwner = (int) $session->user_id === (int) $ctx['atom_user_id']
+                && (string) ($meta['aad_oid'] ?? '') === (string) $ctx['claims']['oid'];
+            $user = $isOwner ? null : \QubitUser::getById((int) $ctx['atom_user_id']);
+            if (!$isOwner && (null === $user || !$user->hasGroup(\QubitAclGroup::ADMINISTRATOR_ID))) {
+                throw $notFound;
+            }
+
             // ingest_job has no progress, error_message or primary_object_id
             // columns; the same keys are derived from what it does have.
             $created = $ingest->createdRecordIds($id);
-            $total = (int) ($row->total_rows ?? 0);
-            $errors = (int) ($row->error_count ?? 0);
-            $this->renderText(json_encode([
-                'id' => (int) $row->id,
-                'status' => $row->status ?? null,
-                'progress' => $total > 0 ? round(100 * (int) $row->processed_rows / $total) : null,
-                'error' => $errors > 0 ? $errors . ' row(s) failed' : null,
+            $total = (int) ($job->total_rows ?? 0);
+            $errors = (int) ($job->error_count ?? 0);
+            $status = (string) ($job->status ?? '');
+
+            return [200, [
+                'id' => (int) $job->id,
+                'status' => $status,
+                // pending | running | completed | failed - what the dialog acts on.
+                'state' => in_array($status, ['completed', 'failed'], true) ? $status : ('running' === $status ? 'running' : 'pending'),
+                'progress' => $total > 0 ? round(100 * (int) $job->processed_rows / $total) : null,
+                'error' => $errors > 0 ? $errors.' row(s) failed' : null,
                 'primary_object_id' => $created[0] ?? null,
-            ]));
-        } catch (\Throwable $e) {
-            $this->getResponse()->setStatusCode(500);
-            $this->renderText(json_encode(['error' => $e->getMessage()]));
-        }
-        return sfView::NONE;
+            ]];
+        });
     }
 
     // ---- Phase 3 stubs ----
@@ -700,74 +689,213 @@ class sharepointActions extends sfActions
         return $this->phaseUnavailable(3);
     }
 
+    private function pushService(): \AtomExtensions\SharePoint\Services\SharePointPushService
+    {
+        require_once __DIR__ . '/../../../lib/Services/SharePointMappingService.php';
+        require_once __DIR__ . '/../../../lib/Services/SharePointRetentionMapper.php';
+        require_once __DIR__ . '/../../../lib/Services/GraphClientService.php';
+        require_once __DIR__ . '/../../../lib/Services/SharePointPushService.php';
+        require_once __DIR__ . '/../../../lib/Repositories/SharePointDriveRepository.php';
+
+        return new \AtomExtensions\SharePoint\Services\SharePointPushService(
+            new \AtomExtensions\SharePoint\Services\GraphClientService(),
+            new \AtomExtensions\SharePoint\Repositories\SharePointDriveRepository(),
+            new \AtomExtensions\SharePoint\Services\SharePointMappingService(),
+            new \AtomExtensions\SharePoint\Services\SharePointRetentionMapper(),
+        );
+    }
+
     /**
-     * Common flow for push endpoints: validate AAD JWT, decode body, run the
-     * supplied closure, return the result as JSON.
+     * May this AtoM user create a description under $parentId (or at top
+     * level), inside $repositoryId? Checked with base AtoM's ACL for that user.
+     *
+     * The ACL reads the request's sf user, so the mapped user is signed in for
+     * the check only and signed out again (the same thing base AtoM's REST API
+     * does for API-key requests). No session survives the request.
      */
-    private function handlePushAction(sfWebRequest $request, callable $closure): string
+    private function canCreateUnder(int $userId, ?int $parentId, ?int $repositoryId): bool
+    {
+        $user = \QubitUser::getById($userId);
+        if (null === $user || !$user->active) {
+            return false;
+        }
+        $parent = \QubitInformationObject::getById($parentId ?: \QubitInformationObject::ROOT_ID);
+        if (null === $parent) {
+            return false;
+        }
+        if (null !== $repositoryId) {
+            if (null === \QubitRepository::getById($repositoryId)) {
+                return false;
+            }
+            if (null !== $parentId) {
+                $repo = $parent->getRepository(['inherit' => true]);
+                if (null === $repo || (int) $repo->id !== $repositoryId) {
+                    return false;
+                }
+            }
+        }
+
+        $sfUser = $this->getUser();
+        if ($sfUser->isAuthenticated()) {
+            // A cookie session rode along; do not swap identities under it.
+            return false;
+        }
+        $sfUser->signIn($user);
+        try {
+            return (bool) \QubitAcl::check($parent, 'create');
+        } finally {
+            $sfUser->signOut();
+        }
+    }
+
+    /**
+     * Common flow for the push endpoints: feature switch, CORS, method, one
+     * body read, tenant binding, token validation, user mapping, then the
+     * closure, which returns [status, payload]. Errors never carry internal
+     * exception text.
+     */
+    private function handlePushAction(sfWebRequest $request, string $method, callable $closure): string
     {
         $this->getResponse()->setContentType('application/json');
-        if (!$request->isMethod(sfRequest::POST)) {
-            $this->getResponse()->setStatusCode(405);
-            $this->renderText(json_encode(['error' => 'method_not_allowed']));
-            return sfView::NONE;
-        }
+        $this->getResponse()->setHttpHeader('Cache-Control', 'no-store');
+
+        require_once __DIR__ . '/../../../lib/Services/SharePointSettings.php';
+        require_once __DIR__ . '/../../../lib/Services/SharePointPushException.php';
+
         try {
-            $claims = $this->validateBearer($request);
-            if ($claims === null) {
-                $this->getResponse()->setStatusCode(401);
-                $this->renderText(json_encode(['error' => 'unauthorized']));
+            if (!$this->applyCors($request)) {
+                return $this->pushJson(403, ['error' => 'origin_not_allowed', 'message' => 'This site may not call the archive.']);
+            }
+            // sfWebRequest reports OPTIONS as GET, so read the raw method.
+            $rawMethod = strtoupper((string) ($request->getPathInfoArray()['REQUEST_METHOD'] ?? 'GET'));
+            if ('OPTIONS' === $rawMethod) {
+                $this->getResponse()->setStatusCode(204);
+
                 return sfView::NONE;
             }
-            $rawBody = file_get_contents('php://input');
-            $body = json_decode($rawBody ?: '{}', true);
-            if (!is_array($body)) {
-                $this->getResponse()->setStatusCode(400);
-                $this->renderText(json_encode(['error' => 'invalid_json']));
-                return sfView::NONE;
+            if (!\AtomExtensions\SharePoint\Services\SharePointSettings::bool('sharepoint_push_enabled')) {
+                return $this->pushJson(503, ['error' => 'push_disabled', 'message' => 'Sending to the archive from SharePoint is switched off.']);
             }
-            $result = $closure($body, $claims);
-            $this->renderText(json_encode($result));
+            if ($rawMethod !== $method) {
+                $this->getResponse()->setHttpHeader('Allow', $method . ', OPTIONS');
+
+                return $this->pushJson(405, ['error' => 'method_not_allowed', 'message' => 'Method not allowed.']);
+            }
+
+            $body = [];
+            if ('POST' === $method) {
+                $body = json_decode((string) file_get_contents('php://input') ?: 'null', true);
+                if (!is_array($body)) {
+                    return $this->pushJson(400, ['error' => 'invalid_json', 'message' => 'The request body is not valid JSON.']);
+                }
+            }
+
+            // One tenant per request: query and body must agree when both are given.
+            $queryTenant = $request->getGetParameter('tenant_id');
+            $bodyTenant = $body['tenant_id'] ?? null;
+            if (null !== $queryTenant && null !== $bodyTenant && (int) $queryTenant !== (int) $bodyTenant) {
+                return $this->pushJson(400, ['error' => 'tenant_mismatch', 'message' => 'Conflicting tenant ids.']);
+            }
+            $tenantPk = (int) ($queryTenant ?? $bodyTenant ?? 0);
+
+            $claims = $this->validateBearer($request, $tenantPk);
+            if (null === $claims) {
+                $this->getResponse()->setHttpHeader('WWW-Authenticate', 'Bearer');
+
+                return $this->pushJson(401, ['error' => 'unauthorized', 'message' => 'Your sign-in could not be verified.']);
+            }
+
+            require_once __DIR__ . '/../../../lib/Services/SharePointUserMappingService.php';
+            require_once __DIR__ . '/../../../lib/Repositories/SharePointUserMappingRepository.php';
+            $userId = (new \AtomExtensions\SharePoint\Services\SharePointUserMappingService(
+                new \AtomExtensions\SharePoint\Repositories\SharePointUserMappingRepository(),
+            ))->resolve($claims);
+            if (null === $userId) {
+                return $this->pushJson(403, ['error' => 'user_not_mapped', 'message' => 'Your account is not linked to an active archive user. Ask an archive administrator.']);
+            }
+
+            [$status, $payload] = $closure($body, ['tenant_pk' => $tenantPk, 'claims' => $claims, 'atom_user_id' => $userId]);
+
+            return $this->pushJson($status, $payload);
+        } catch (\AtomExtensions\SharePoint\Services\SharePointPushException $e) {
+            return $this->pushJson($e->httpStatus(), ['error' => $e->errorCode(), 'message' => $e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->getResponse()->setStatusCode(500);
-            $this->renderText(json_encode(['error' => $e->getMessage()]));
+            error_log('[ahgSharePointPlugin] push endpoint error: ' . get_class($e) . ': ' . $e->getMessage());
+
+            return $this->pushJson(500, ['error' => 'internal_error', 'message' => 'The archive could not complete the request.']);
         }
+    }
+
+    private function pushJson(int $status, array $payload): string
+    {
+        $this->getResponse()->setStatusCode($status);
+        $this->renderText(json_encode($payload));
+
         return sfView::NONE;
     }
 
     /**
-     * Pull bearer token from Authorization header, validate via JWT validator.
-     * Returns claims array or null on failure.
+     * CORS for the SPFx client: only origins listed in setting
+     * sharepoint_push_allowed_origins (the tenant's https://<name>.sharepoint.com),
+     * no wildcard and no credentials (bearer only). Same-origin and non-browser
+     * calls (no Origin header) pass without CORS headers.
+     *
+     * @return bool false when a cross-origin caller is not allowed
      */
-    private function validateBearer(sfWebRequest $request): ?array
+    private function applyCors(sfWebRequest $request): bool
     {
-        $authHeader = $request->getHttpHeader('Authorization');
-        if (!$authHeader || stripos($authHeader, 'Bearer ') !== 0) {
+        $origin = rtrim((string) $request->getHttpHeader('Origin'), '/');
+        if ('' === $origin) {
+            return true;
+        }
+        $self = ($request->isSecure() ? 'https://' : 'http://') . $request->getHost();
+        if (0 === strcasecmp($origin, $self)) {
+            return true;
+        }
+        $allowed = array_filter(
+            array_map(static fn ($o) => rtrim(strtolower($o), '/'), \AtomExtensions\SharePoint\Services\SharePointSettings::list('sharepoint_push_allowed_origins')),
+            static fn ($o) => (bool) preg_match('#^https://[a-z0-9.-]+$#', $o),
+        );
+        if (!in_array(strtolower($origin), $allowed, true)) {
+            return false;
+        }
+        $resp = $this->getResponse();
+        $resp->setHttpHeader('Access-Control-Allow-Origin', $origin);
+        $resp->setHttpHeader('Vary', 'Origin');
+        $resp->setHttpHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        $resp->setHttpHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Idempotency-Key');
+        $resp->setHttpHeader('Access-Control-Max-Age', '600');
+
+        return true;
+    }
+
+    /**
+     * Validate the bearer token against ONE tenant row. Returns claims, or
+     * null on any failure (construction included: it is inside the try, so a
+     * broken validator refuses rather than letting the request through).
+     */
+    private function validateBearer(sfWebRequest $request, int $tenantId): ?array
+    {
+        $authHeader = (string) $request->getHttpHeader('Authorization');
+        if ($tenantId <= 0 || 0 !== stripos($authHeader, 'Bearer ')) {
             return null;
         }
         $token = trim(substr($authHeader, 7));
-        if ($token === '') {
-            return null;
-        }
-        $tenantId = (int) ($request->getParameter('tenant_id') ?? 0);
-        if ($tenantId <= 0) {
-            // Try body
-            $body = json_decode(file_get_contents('php://input') ?: '{}', true);
-            $tenantId = (int) ($body['tenant_id'] ?? 0);
-        }
-        if ($tenantId <= 0) {
+        if ('' === $token) {
             return null;
         }
 
-        require_once __DIR__ . '/../../../lib/Services/GraphTokenValidatorService.php';
-        require_once __DIR__ . '/../../../lib/Repositories/SharePointTenantRepository.php';
-        $validator = new \AtomExtensions\SharePoint\Services\GraphTokenValidatorService(
-            new \AtomExtensions\SharePoint\Repositories\SharePointTenantRepository(),
-        );
         try {
+            require_once __DIR__ . '/../../../lib/Services/GraphTokenValidatorService.php';
+            require_once __DIR__ . '/../../../lib/Repositories/SharePointTenantRepository.php';
+            $validator = new \AtomExtensions\SharePoint\Services\GraphTokenValidatorService(
+                new \AtomExtensions\SharePoint\Repositories\SharePointTenantRepository(),
+            );
+
             return $validator->validate($token, $tenantId);
         } catch (\Throwable $e) {
-            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+            error_log('[ahgSharePointPlugin] bearer rejected: ' . $e->getMessage());
+
             return null;
         }
     }

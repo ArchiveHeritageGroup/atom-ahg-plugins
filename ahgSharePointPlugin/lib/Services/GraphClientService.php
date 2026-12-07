@@ -5,6 +5,8 @@ namespace AtomExtensions\SharePoint\Services;
 use AtomExtensions\SharePoint\Repositories\SharePointTenantRepository;
 use AtomFramework\Services\HttpClientService;
 
+require_once __DIR__.'/GraphRequestException.php';
+
 /**
  * GraphClientService - hand-rolled Microsoft Graph wrapper.
  *
@@ -18,6 +20,14 @@ class GraphClientService
     private const TOKEN_URL = 'https://login.microsoftonline.com/%s/oauth2/v2.0/token';
     private const GRAPH_DEFAULT_SCOPE = 'https://graph.microsoft.com/.default';
     private const DOWNLOAD_MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap; streaming for larger files is Phase 2.B.1
+
+    /**
+     * Hosts a Graph /content redirect may point at (the pre-authenticated
+     * download URL). The redirect is followed WITHOUT the Authorization header.
+     * ponytail: fixed list for the commercial and sovereign clouds; make it a
+     * setting if a tenant ever downloads from another host.
+     */
+    private const DOWNLOAD_HOST_SUFFIXES = ['.sharepoint.com', '.sharepoint.us', '.sharepoint-mil.us', '.sharepoint.de', '.sharepoint.cn', '.svc.ms'];
 
     private SharePointTenantRepository $tenants;
     private GraphTokenCache $cache;
@@ -100,6 +110,9 @@ class GraphClientService
         if ($tenant === null) {
             throw new \RuntimeException("Tenant {$tenantId} not found");
         }
+        if ('' === $userToken) {
+            throw new GraphRequestException('OBO needs the caller\'s token');
+        }
         $secret = $this->tenants->resolveSecret($tenantId);
 
         $url = sprintf(self::TOKEN_URL, $tenant->tenant_id);
@@ -120,14 +133,13 @@ class GraphClientService
         );
 
         if ($resp['status'] < 200 || $resp['status'] >= 300) {
-            throw new \RuntimeException(
-                "OBO token exchange failed: HTTP {$resp['status']} {$resp['body']}",
-            );
+            // The body can carry the user's assertion details; keep it out of messages.
+            throw new GraphRequestException('OBO token exchange failed: HTTP '.$resp['status'], (int) $resp['status']);
         }
 
         $payload = json_decode($resp['body'], true);
         if (!is_array($payload) || empty($payload['access_token'])) {
-            throw new \RuntimeException('OBO token response malformed');
+            throw new GraphRequestException('OBO token response malformed');
         }
 
         // OBO tokens are NOT cached at the tenant key - they're per-user.
@@ -160,83 +172,69 @@ class GraphClientService
     }
 
     /**
-     * Stream a driveItem content URL to a local path.
-     *
-     * Phase 1 limit: 100MB cap (HttpClientService loads the body in memory).
-     * Phase 2.B.1 enhancement: replace with curl streaming for files >100MB.
+     * App-only download (background ingest and the admin browser only, never
+     * a user request). Phase 1 limit: 100MB cap (body is held in memory).
      */
     public function downloadDriveItem(int $tenantId, string $siteId, string $driveId, string $itemId, string $destinationPath): void
     {
-        $token = $this->acquireToken($tenantId);
-        $url = $this->resolveBase($tenantId)
-            . "/sites/{$siteId}/drives/{$driveId}/items/{$itemId}/content";
-
-        $resp = HttpClientService::get(
-            $url,
-            ['Authorization' => 'Bearer ' . $token],
-            [
-                'timeout' => 60,
-                'maxSize' => self::DOWNLOAD_MAX_BYTES,
-                'followRedirects' => true,
-            ],
-        );
-
-        if ($resp['status'] < 200 || $resp['status'] >= 300) {
-            throw new \RuntimeException(
-                "downloadDriveItem failed: HTTP {$resp['status']} for {$url}",
-            );
-        }
-
-        $dir = dirname($destinationPath);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
-        $written = file_put_contents($destinationPath, $resp['body']);
-        if ($written === false) {
-            throw new \RuntimeException("Cannot write driveItem to {$destinationPath}");
-        }
+        $url = $this->resolveBase($tenantId)."/sites/{$siteId}/drives/{$driveId}/items/{$itemId}/content";
+        $this->fetchContent($url, $this->acquireToken($tenantId), $destinationPath, self::DOWNLOAD_MAX_BYTES);
     }
 
     /**
-     * Stream a driveItem to a local path using the drive-scoped URL
-     * (no siteId required). Used by SharePointBrowserService - the v2 ingest
-     * flow keys on drive_id only (sites are resolved upfront when drives are
-     * registered in sharepoint_drive).
+     * App-only download by drive id (no siteId). Used by SharePointBrowserService
+     * - the v2 ingest flow keys on drive_id only.
      */
     public function downloadDriveItemByDriveId(int $tenantId, string $driveId, string $itemId, string $destinationPath): void
     {
-        $token = $this->acquireToken($tenantId);
-        $url = $this->resolveBase($tenantId)
-            . "/drives/{$driveId}/items/{$itemId}/content";
+        $url = $this->resolveBase($tenantId)."/drives/{$driveId}/items/{$itemId}/content";
+        $this->fetchContent($url, $this->acquireToken($tenantId), $destinationPath, self::DOWNLOAD_MAX_BYTES);
+    }
 
+    // ---- Delegated (on-behalf-of) calls ----
+    //
+    // These take the user's OBO token and NEVER fall back to the app-only
+    // token: a 401/403 means the user may not see the item, and the call
+    // fails. There is no retry with other credentials.
+
+    /** Delegated GET. Throws GraphRequestException (code = HTTP status). */
+    public function getAsUser(int $tenantId, string $delegatedToken, string $path): array
+    {
+        if ('' === $delegatedToken) {
+            throw new GraphRequestException('Delegated call without a delegated token', 401);
+        }
         $resp = HttpClientService::get(
-            $url,
-            ['Authorization' => 'Bearer ' . $token],
-            [
-                'timeout' => 60,
-                'maxSize' => self::DOWNLOAD_MAX_BYTES,
-                'followRedirects' => true,
-            ],
+            $this->resolveBase($tenantId).$this->ensureLeadingSlash($path),
+            ['Authorization' => 'Bearer '.$delegatedToken, 'Accept' => 'application/json'],
+            ['timeout' => 30, 'followRedirects' => false],
         );
-
         if ($resp['status'] < 200 || $resp['status'] >= 300) {
-            throw new \RuntimeException(
-                "downloadDriveItemByDriveId failed: HTTP {$resp['status']} for {$url}",
-            );
+            throw new GraphRequestException('Graph delegated GET failed: HTTP '.$resp['status'], (int) $resp['status']);
         }
+        $decoded = json_decode((string) $resp['body'], true);
 
-        $dir = dirname($destinationPath);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
-        $written = file_put_contents($destinationPath, $resp['body']);
-        if ($written === false) {
-            throw new \RuntimeException("Cannot write driveItem to {$destinationPath}");
-        }
+        return is_array($decoded) ? $decoded : [];
     }
 
     /**
-     * Read listItem.fields for a driveItem. Phase 2 reads _ComplianceTag from here.
+     * Delegated download of a driveItem, so SharePoint permissions apply.
+     *
+     * @return int bytes written
+     */
+    public function downloadDriveItemAsUser(int $tenantId, string $delegatedToken, string $driveId, string $itemId, string $destinationPath, int $maxBytes = self::DOWNLOAD_MAX_BYTES): int
+    {
+        if ('' === $delegatedToken) {
+            throw new GraphRequestException('Delegated call without a delegated token', 401);
+        }
+        $url = $this->resolveBase($tenantId)."/drives/{$driveId}/items/{$itemId}/content";
+
+        return $this->fetchContent($url, $delegatedToken, $destinationPath, min($maxBytes, self::DOWNLOAD_MAX_BYTES));
+    }
+
+    /**
+     * Read listItem.fields for a driveItem with the APP-ONLY token (background
+     * ingest). User requests use getAsUser() instead. Phase 2 reads
+     * _ComplianceTag from here.
      *
      * @return array<string, mixed> Decoded listItem.fields object.
      */
@@ -257,6 +255,14 @@ class GraphClientService
      */
     private function request(int $tenantId, string $method, string $path, ?array $body, array $headers, bool $expectJson = true): array
     {
+        // App-only path. A caller-supplied Authorization header (for example a
+        // user's OBO token) must not ride here: the 401 retry below would
+        // replace it with the app token. Delegated calls use getAsUser().
+        foreach (array_keys($headers) as $name) {
+            if (0 === strcasecmp((string) $name, 'Authorization')) {
+                throw new \LogicException('Authorization override is not allowed on app-only Graph calls; use getAsUser().');
+            }
+        }
         $token = $this->acquireToken($tenantId);
         $url = $this->resolveBase($tenantId) . $this->ensureLeadingSlash($path);
 
@@ -276,7 +282,7 @@ class GraphClientService
             $url,
             $bodyString,
             $finalHeaders,
-            ['timeout' => 30],
+            ['timeout' => 30, 'followRedirects' => false],
         );
 
         if ($resp['status'] === 401) {
@@ -284,12 +290,13 @@ class GraphClientService
             $this->cache->invalidate($tenantId);
             $token = $this->acquireToken($tenantId);
             $finalHeaders['Authorization'] = 'Bearer ' . $token;
-            $resp = HttpClientService::request($method, $url, $bodyString, $finalHeaders, ['timeout' => 30]);
+            $resp = HttpClientService::request($method, $url, $bodyString, $finalHeaders, ['timeout' => 30, 'followRedirects' => false]);
         }
 
         if ($resp['status'] < 200 || $resp['status'] >= 300) {
-            throw new \RuntimeException(
-                "Graph {$method} {$path} failed: HTTP {$resp['status']} " . substr($resp['body'], 0, 1000),
+            throw new GraphRequestException(
+                "Graph {$method} {$path} failed: HTTP {$resp['status']} ".substr((string) $resp['body'], 0, 1000),
+                (int) $resp['status'],
             );
         }
 
@@ -299,6 +306,67 @@ class GraphClientService
 
         $decoded = json_decode($resp['body'], true);
         return is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * GET a Graph /content URL and write the body to $destinationPath.
+     *
+     * Redirects are NOT followed by the HTTP client (it would resend the
+     * Authorization header to the new host). Graph answers /content with a
+     * 302 to a pre-authenticated download URL; that one hop is followed here,
+     * to an allow-listed https host, with no Authorization header.
+     *
+     * @return int bytes written
+     */
+    private function fetchContent(string $url, string $bearer, string $destinationPath, int $maxBytes): int
+    {
+        $options = ['timeout' => 120, 'maxSize' => $maxBytes, 'followRedirects' => false];
+        $resp = HttpClientService::get($url, ['Authorization' => 'Bearer '.$bearer], $options);
+
+        if (in_array((int) $resp['status'], [301, 302, 303, 307, 308], true)) {
+            $location = '';
+            foreach ((array) ($resp['headers'] ?? []) as $name => $value) {
+                if (0 === strcasecmp((string) $name, 'Location')) {
+                    $location = trim((string) $value);
+                }
+            }
+            $this->assertDownloadHost($location);
+            $resp = HttpClientService::get($location, [], $options);
+        }
+
+        if (!empty($resp['error']) || $resp['status'] < 200 || $resp['status'] >= 300) {
+            throw new GraphRequestException('Graph download failed: HTTP '.(int) $resp['status'].(!empty($resp['error']) ? ' ('.$resp['error'].')' : ''), (int) $resp['status']);
+        }
+        if (strlen((string) $resp['body']) > $maxBytes) {
+            throw new GraphRequestException('Graph download exceeds the size limit', 413);
+        }
+
+        $dir = dirname($destinationPath);
+        if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Cannot create download folder');
+        }
+        $written = file_put_contents($destinationPath, $resp['body'], LOCK_EX);
+        if (false === $written) {
+            throw new \RuntimeException('Cannot write the downloaded file');
+        }
+
+        return $written;
+    }
+
+    private function assertDownloadHost(string $location): void
+    {
+        $parts = parse_url($location);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if ('https' !== strtolower((string) ($parts['scheme'] ?? '')) || '' === $host || isset($parts['user']) || isset($parts['port'])) {
+            throw new GraphRequestException('Graph download redirect refused (not a plain https URL)', 502);
+        }
+        foreach (self::DOWNLOAD_HOST_SUFFIXES as $suffix) {
+            if (str_ends_with($host, $suffix)) {
+                return;
+            }
+        }
+
+        throw new GraphRequestException('Graph download redirect refused (host not allowed)', 502);
     }
 
     private function resolveBase(int $tenantId): string
