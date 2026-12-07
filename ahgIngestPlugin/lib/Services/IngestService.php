@@ -1860,21 +1860,42 @@ class IngestService
             return;
         }
 
+        // Data Migration saves {"fields":[{source_field, atom_field, constant_value,
+        // include, transform}]}; older ingest profiles were a flat list of
+        // {source, target, default, transform}. Read both, so "Load saved
+        // profile" applies the mapping instead of silently changing nothing.
+        $entries = isset($fieldMappings['fields']) && is_array($fieldMappings['fields'])
+            ? $fieldMappings['fields'] : $fieldMappings;
+        $profileMap = [];
+        foreach ($entries as $fm) {
+            if (!is_array($fm)) {
+                continue;
+            }
+            if (array_key_exists('include', $fm) && empty($fm['include'])) {
+                continue; // Data Migration skips fields that are not ticked Include
+            }
+            $source = trim((string) ($fm['source_field'] ?? $fm['source'] ?? ''));
+            $target = trim((string) ($fm['atom_field'] ?? $fm['target'] ?? ''));
+            if ('' === $source || '' === $target) {
+                continue;
+            }
+            $profileMap[strtolower($source)] ??= [
+                'target' => $target,
+                'default' => ($fm['constant_value'] ?? $fm['default'] ?? '') ?: null,
+                'transform' => ($fm['transform'] ?? '') ?: null,
+            ];
+        }
+
         // Apply profile mappings to current session
-        $existing = $this->getMappings($sessionId);
-        foreach ($existing as $map) {
-            foreach ($fieldMappings as $fm) {
-                $srcMatch = ($fm['source'] ?? '') === $map->source_column
-                    || strtolower($fm['source'] ?? '') === strtolower($map->source_column);
-                if ($srcMatch && !empty($fm['target'])) {
-                    DB::table('ingest_mapping')->where('id', $map->id)->update([
-                        'target_field' => $fm['target'],
-                        'is_ignored' => 0,
-                        'default_value' => $fm['default'] ?? null,
-                        'transform' => $fm['transform'] ?? null,
-                    ]);
-                    break;
-                }
+        foreach ($this->getMappings($sessionId) as $map) {
+            $fm = $profileMap[strtolower(trim((string) $map->source_column))] ?? null;
+            if ($fm) {
+                DB::table('ingest_mapping')->where('id', $map->id)->where('session_id', $sessionId)->update([
+                    'target_field' => $fm['target'],
+                    'is_ignored' => 0,
+                    'default_value' => $fm['default'],
+                    'transform' => $fm['transform'],
+                ]);
             }
         }
     }
@@ -2322,8 +2343,12 @@ class IngestService
                 foreach (['creationDatesStart', 'creationDatesEnd', 'eventStartDates', 'eventEndDates'] as $dateField) {
                     if (!empty($enriched[$dateField])) {
                         $val = $enriched[$dateField];
-                        // The commit keeps only YYYY, YYYY-MM and YYYY-MM-DD (IngestCommitService::fullDate).
-                        if (!preg_match('/^\d{4}(-\d{1,2}(-\d{1,2})?)?$/', (string) $val)) {
+                        // Same rule as the commit (IngestCommitService::fullDate): only real
+                        // YYYY, YYYY-MM and YYYY-MM-DD dates are kept, so 1999-02-30 warns too.
+                        if (!class_exists(IngestCommitService::class, false)) {
+                            require_once __DIR__.'/IngestCommitService.php';
+                        }
+                        if (null === IngestCommitService::fullDate((string) $val, false)) {
                             $this->addValidation($sessionId, $row->row_number, 'warning', $dateField,
                                 "Date '{$val}' cannot be read and will not be imported (use YYYY, YYYY-MM or YYYY-MM-DD)");
                             $rowWarnings++;
