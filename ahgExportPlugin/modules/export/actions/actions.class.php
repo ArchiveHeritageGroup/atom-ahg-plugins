@@ -81,7 +81,7 @@ class exportActions extends AhgController
             ->where('io.id', '!=', QubitInformationObject::ROOT_ID);
 
         if ($repositoryId) {
-            $query->where('io.repository_id', '=', $repositoryId);
+            $this->whereInRepository($query, (int) $repositoryId);
         }
 
         if (!empty($levelIds)) {
@@ -607,6 +607,36 @@ class exportActions extends AhgController
     }
 
     /**
+     * Limit $query (alias io) to descriptions held by a repository: through their
+     * own repository_id or, when they have none, through their nearest ancestor
+     * that has one (AtoM's inheritance). Matching only the record's own column
+     * left out every child that inherits its repository from the fonds.
+     */
+    protected function whereInRepository($query, int $repositoryId): void
+    {
+        $query->where(function ($q) use ($repositoryId) {
+            $q->where('io.repository_id', '=', $repositoryId)
+                ->orWhere(function ($q) use ($repositoryId) {
+                    $q->whereNull('io.repository_id')
+                        ->whereExists(function ($a) use ($repositoryId) {
+                            $a->from('information_object as anc')
+                                ->whereColumn('anc.lft', '<', 'io.lft')
+                                ->whereColumn('anc.rgt', '>', 'io.rgt')
+                                ->where('anc.repository_id', '=', $repositoryId)
+                                // nearest: no ancestor in between names a repository
+                                ->whereNotExists(function ($b) {
+                                    $b->from('information_object as mid')
+                                        ->whereColumn('mid.lft', '>', 'anc.lft')
+                                        ->whereColumn('mid.lft', '<', 'io.lft')
+                                        ->whereColumn('mid.rgt', '>', 'io.rgt')
+                                        ->whereNotNull('mid.repository_id');
+                                });
+                        });
+                });
+        });
+    }
+
+    /**
      * Process archival CSV export
      */
     protected function processArchivalCsvExport($request, $DB, $repositoryId, $levelIds, $limit)
@@ -619,7 +649,7 @@ class exportActions extends AhgController
             ->where('io.id', '!=', QubitInformationObject::ROOT_ID);
 
         if ($repositoryId) {
-            $query->where('io.repository_id', '=', $repositoryId);
+            $this->whereInRepository($query, (int) $repositoryId);
         }
 
         if (!empty($levelIds) && is_array($levelIds)) {
