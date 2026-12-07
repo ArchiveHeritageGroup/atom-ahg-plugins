@@ -57,26 +57,17 @@ class galleryEditAction extends AhgController
             $this->resourceSlug = null;
         }
 
+        // Gallery's own CCO definitions. They shared class names with ahgMuseumPlugin's
+        // copies, so with both plugins on, whichever loaded first served both.
+        require_once dirname(__DIR__, 3).'/lib/ahgGalleryCCOFieldDefinitions.class.php';
+        require_once dirname(__DIR__, 3).'/lib/ahgGalleryCCOTemplates.class.php';
+
         $this->templateId = $request->getParameter('template', 'generic');
-        $this->availableTemplates = ahgCCOTemplates::getTemplates();
+        $this->availableTemplates = ahgGalleryCCOTemplates::getTemplates();
         $this->ccoData = $this->galleryData;
-        
+
         $this->loadFormOptions();
-        $this->fieldDefinitions = ahgCCOFieldDefinitions::getAllCategories();
-        // ahgMuseumPlugin defines a class of the same name, and when both plugins are
-        // on its copy (without this field) is the one loaded: add the field here.
-        if (isset($this->fieldDefinitions['related_works']['fields'])
-            && !isset($this->fieldDefinitions['related_works']['fields']['exhibition_history'])) {
-            $this->fieldDefinitions['related_works']['fields']['exhibition_history'] = [
-                'label' => 'Exhibition History',
-                'atomField' => null,
-                'dbColumn' => 'exhibition_history',
-                'helpText' => 'Exhibitions the work has been shown in: title, venue and dates, one per line.',
-                'required' => false,
-                'repeatable' => false,
-                'ccoRef' => '14.3',
-            ];
-        }
+        $this->fieldDefinitions = ahgGalleryCCOFieldDefinitions::getAllCategories();
         $this->createFormWidgets();
         $this->completeness = $this->calculateCompleteness();
 

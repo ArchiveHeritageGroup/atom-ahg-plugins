@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ead xmlns="http://ead3.archivists.org/schema/">
+  <control><recordid>E3TEST</recordid><filedesc><titlestmt><titleproper>EAD3 test</titleproper></titlestmt></filedesc><maintenancestatus value="new"/><maintenanceagency><agencyname>Test</agencyname></maintenanceagency><maintenancehistory><maintenanceevent><eventtype value="created"/><eventdatetime>2026</eventdatetime><agenttype value="human"/><agent>T</agent></maintenanceevent></maintenancehistory></control>
+  <archdesc level="collection">
+    <did>
+      <unitid>E3-1</unitid>
+      <unittitle>Mission Station Photographs</unittitle>
+      <unitdatestructured><daterange><fromdate standarddate="1880">1880</fromdate><todate standarddate="1920">1920</todate></daterange></unitdatestructured>
+      <physdescstructured physdescstructuredtype="materialtype" coverage="whole"><quantity>240</quantity><unittype>photographs</unittype></physdescstructured>
+      <origination><persname><part>Moffat, Robert</part></persname></origination>
+    </did>
+    <scopecontent><p>Glass plate negatives and prints.</p></scopecontent>
+    <controlaccess><subject><part>Missions</part></subject><geogname><part>Kuruman</part></geogname></controlaccess>
+    <dsc>
+      <c level="series"><did><unitid>E3-1/1</unitid><unittitle>Glass plates</unittitle><unitdatestructured><datesingle standarddate="1899-05-01">1 May 1899</datesingle></unitdatestructured></did>
+        <c level="item"><did><unitid>E3-1/1/1</unitid><unittitle>Church exterior</unittitle></did></c>
+      </c>
+    </dsc>
+  </archdesc>
+</ead>

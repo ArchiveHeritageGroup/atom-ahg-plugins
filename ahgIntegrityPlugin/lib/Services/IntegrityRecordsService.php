@@ -180,6 +180,20 @@ class IntegrityRecordsService
         return sprintf('DC-%s-%04d', $year, $count);
     }
 
+    /** A disposed queue entry is only a status, so a NARSSA stub or a missing record is the evidence. */
+    public function isDisposed(int $ioId): bool
+    {
+        if ($ioId <= 1) {
+            return false;
+        }
+        if (!DB::table('information_object')->where('id', $ioId)->exists()) {
+            return DB::table('integrity_disposition_queue')->where('information_object_id', $ioId)->where('status', 'disposed')->exists();
+        }
+
+        return DB::connection()->getSchemaBuilder()->hasTable('narssa_disposal_stub')
+            && DB::table('narssa_disposal_stub')->where('information_object_id', $ioId)->where('status', 'complete')->exists();
+    }
+
     public function generateCertificate(array $data, int $userId): int
     {
         $number = $this->getCertificateNumber();

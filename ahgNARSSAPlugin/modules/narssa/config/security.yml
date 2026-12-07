@@ -1,0 +1,9 @@
+# narssa module access: administrators only (disposal cannot be undone).
+#
+# The actions also check the Administrator group in code (narssaActions::start), but a
+# missing security.yml inherits `default: is_secure: false` and fails open. `all:`
+# covers every action, so a new one is secured by default.
+
+all:
+  is_secure:   true
+  credentials: [[ administrator ]]

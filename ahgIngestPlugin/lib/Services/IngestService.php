@@ -1318,7 +1318,194 @@ class IngestService
             return $this->parseRowsFromOnix($sessionId, $onix);
         }
 
+        // EAD 2002 or EAD3 finding aid
+        $ead = DB::table('ingest_file')
+            ->where('session_id', $sessionId)
+            ->where('file_type', 'ead')
+            ->first();
+        if ($ead && file_exists($ead->stored_path)) {
+            return $this->parseRowsFromEad($sessionId, $ead);
+        }
+
         return 0;
+    }
+
+    /**
+     * Read an EAD 2002 or EAD3 finding aid into ingest_row entries: one row for
+     * <archdesc> and one per component (<c> or <c01>..<c12>), with legacyId and
+     * parentId so the hierarchy commit rebuilds the tree. Rows use AtoM's own CSV
+     * column names, so the mapping step matches them without help.
+     *
+     * ponytail: the common ISAD(G) elements only. Not read: <dao> digital objects,
+     * <bioghist> (an authority record field in AtoM), multiple languages, and
+     * <eadheader>/<control> (the finding aid's own metadata).
+     */
+    public function parseRowsFromEad(int $sessionId, object $file): int
+    {
+        DB::table('ingest_row')->where('session_id', $sessionId)->delete();
+
+        $content = (string) @file_get_contents($file->stored_path);
+        // Namespaces off so plain element access works for EAD 2002 and EAD3 alike.
+        $content = preg_replace('/\sxmlns(:\w+)?\s*=\s*"[^"]*"/', '', $content);
+        $content = preg_replace('/<(\/?)\w+:/', '<$1', $content);
+        // No entity substitution and no network: an uploaded file cannot pull in other files.
+        $xml = '' === $content ? false : @simplexml_load_string($content, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA);
+        if (!$xml || 'ead' !== strtolower($xml->getName()) || !isset($xml->archdesc)) {
+            return 0;
+        }
+
+        // The tree comes from the file: rows without a parent go under the parent chosen
+        // in step 1 (or at top level). A "new parent" session keeps its own placement.
+        DB::table('ingest_session')->where('id', $sessionId)
+            ->whereIn('parent_placement', ['top_level', 'existing', 'csv_hierarchy', ''])
+            ->update(['parent_placement' => 'csv_hierarchy']);
+        DB::table('ingest_session')->where('id', $sessionId)->whereNull('parent_placement')
+            ->update(['parent_placement' => 'csv_hierarchy']);
+
+        $now = date('Y-m-d H:i:s');
+        $rowNum = 0;
+        $columns = [];
+        $repository = $this->eadText($xml->archdesc->did->repository ?? null);
+
+        $walk = function (\SimpleXMLElement $node, ?string $parentLegacy) use (&$walk, &$rowNum, &$columns, $sessionId, $now, $repository) {
+            $rowNum++;
+            $legacy = trim((string) ($node['id'] ?? '')) ?: 'ead-'.$rowNum;
+            $data = $this->eadRow($node, $legacy, $parentLegacy);
+            if (1 === $rowNum && '' !== $repository) {
+                $data['repository'] = $repository;
+            }
+            $columns += array_fill_keys(array_keys($data), true);
+            DB::table('ingest_row')->insert([
+                'session_id' => $sessionId,
+                'row_number' => $rowNum,
+                'legacy_id' => $legacy,
+                'parent_id_ref' => $parentLegacy,
+                'title' => $data['title'] ?: null,
+                'level_of_description' => $data['levelOfDescription'] ?: null,
+                'data' => json_encode($data),
+                'created_at' => $now,
+            ]);
+            $children = isset($node->dsc) ? $node->dsc->children() : $node->children();
+            foreach ($children as $child) {
+                if (preg_match('/^c(0[1-9]|1[0-2])?$/', $child->getName())) {
+                    $walk($child, $legacy);
+                }
+            }
+        };
+        $walk($xml->archdesc, null);
+
+        // The columns the rows use stand in for a CSV header row, so the map step and
+        // auto-mapping see them (they are AtoM's names and map to themselves).
+        DB::table('ingest_file')->where('id', $file->id)->update([
+            'row_count' => $rowNum,
+            'headers' => json_encode(array_keys($columns)),
+        ]);
+
+        return $rowNum;
+    }
+
+    /** One EAD description (archdesc or a component) as an AtoM CSV row. */
+    private function eadRow(\SimpleXMLElement $n, string $legacy, ?string $parent): array
+    {
+        $did = $n->did;
+        $level = trim((string) ($n['level'] ?? ''));
+        if ('otherlevel' === $level) {
+            $level = trim((string) ($n['otherlevel'] ?? ''));
+        }
+
+        // Dates: the text as written; start and end from @normal (EAD 2002) or
+        // <unitdatestructured> (EAD3), kept only when they are ISO years or dates.
+        $dates = [];
+        $start = $end = '';
+        foreach ($did->unitdate ?? [] as $d) {
+            $dates[] = $this->eadText($d);
+            if ('' === $start && preg_match('#^(\d{4}(?:-\d{2}(?:-\d{2})?)?)(?:/(\d{4}(?:-\d{2}(?:-\d{2})?)?))?$#', trim((string) $d['normal']), $m)) {
+                $start = $m[1];
+                $end = $m[2] ?? $m[1];
+            }
+        }
+        foreach ($did->unitdatestructured ?? [] as $d) {
+            $from = trim((string) ($d->daterange->fromdate['standarddate'] ?? $d->datesingle['standarddate'] ?? ''));
+            $to = trim((string) ($d->daterange->todate['standarddate'] ?? $from));
+            if ('' === $start && preg_match('/^\d{4}(-\d{2}(-\d{2})?)?$/', $from)) {
+                $start = $from;
+                $end = preg_match('/^\d{4}(-\d{2}(-\d{2})?)?$/', $to) ? $to : $from;
+            }
+            $dates[] = isset($d->daterange)
+                ? trim($this->eadText($d->daterange->fromdate).' - '.$this->eadText($d->daterange->todate), ' -')
+                : ($this->eadText($d) ?: $from);
+        }
+
+        $names = function ($parent, array $tags): string {
+            $out = [];
+            foreach ($tags as $t) {
+                foreach ($parent->{$t} ?? [] as $e) {
+                    if ('' !== ($v = $this->eadText($e))) {
+                        $out[] = $v;
+                    }
+                }
+            }
+
+            return implode('|', array_unique($out));
+        };
+        $access = $n->controlaccess;
+
+        $extent = [];
+        foreach ($did->physdesc ?? [] as $p) {
+            $extent[] = $this->eadText($p);
+        }
+        foreach ($did->physdescstructured ?? [] as $p) {
+            $extent[] = trim($this->eadText($p->quantity).' '.$this->eadText($p->unittype));
+        }
+
+        return array_filter([
+            'legacyId' => $legacy,
+            'parentId' => (string) $parent,
+            'identifier' => $this->eadText($did->unitid ?? null),
+            'title' => $this->eadText($did->unittitle ?? null),
+            'levelOfDescription' => '' === $level ? '' : ucfirst(strtolower($level)),
+            'extentAndMedium' => implode("\n", array_filter($extent)),
+            'creators' => isset($did->origination) ? $names($did->origination, ['persname', 'corpname', 'famname', 'name']) : '',
+            'creationDates' => implode('|', array_filter($dates)),
+            'creationDatesStart' => $start,
+            'creationDatesEnd' => $end,
+            'scopeAndContent' => $this->eadText($n->scopecontent ?? null),
+            'archivalHistory' => $this->eadText($n->custodhist ?? null),
+            'acquisition' => $this->eadText($n->acqinfo ?? null),
+            'appraisal' => $this->eadText($n->appraisal ?? null),
+            'accruals' => $this->eadText($n->accruals ?? null),
+            'arrangement' => $this->eadText($n->arrangement ?? null),
+            'accessConditions' => $this->eadText($n->accessrestrict ?? null),
+            'reproductionConditions' => $this->eadText($n->userestrict ?? null),
+            'physicalCharacteristics' => $this->eadText($n->phystech ?? null),
+            'findingAids' => $this->eadText($n->otherfindaid ?? null),
+            'locationOfOriginals' => $this->eadText($n->originalsloc ?? null),
+            'locationOfCopies' => $this->eadText($n->altformavail ?? null),
+            'relatedUnitsOfDescription' => $this->eadText($n->relatedmaterial ?? null),
+            'subjectAccessPoints' => $access ? $names($access, ['subject']) : '',
+            'placeAccessPoints' => $access ? $names($access, ['geogname']) : '',
+            'nameAccessPoints' => $access ? $names($access, ['persname', 'corpname', 'famname', 'name']) : '',
+            'genreAccessPoints' => $access ? $names($access, ['genreform']) : '',
+        ], fn ($v) => '' !== $v);
+    }
+
+    /** Text of an EAD element: paragraphs on their own lines, inline markup dropped, a <head> left out. */
+    private function eadText($el): string
+    {
+        // The element itself (asXML of a property list is its first element). Iterating
+        // a SimpleXMLElement walks its children, which lost text-only elements.
+        if (!$el instanceof \SimpleXMLElement || false === ($xml = $el->asXML())) {
+            return '';
+        }
+        $xml = preg_replace('#<head\b[^>]*>.*?</head>#s', '', (string) $xml);
+        $xml = preg_replace('#</(p|item|chronitem|entry|row)>#i', "\n", $xml);
+        // A space after other closing tags, so <part>A</part><part>B</part> does not run together.
+        $xml = preg_replace('#(</[^>]+>)#', '$1 ', $xml);
+
+        $text = preg_replace('/[ \t\r]+/', ' ', html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        $text = preg_replace('/ ([.,;:!?)\]])/', '$1', $text);
+
+        return trim(preg_replace("/[ \t]*\n\s*/", "\n", $text));
     }
 
     /**
@@ -1560,9 +1747,10 @@ class IngestService
 
     public function autoMapColumns(int $sessionId, string $standard = 'isadg'): array
     {
+        // EAD files carry the column names the EAD reader produced (parseRowsFromEad).
         $file = DB::table('ingest_file')
             ->where('session_id', $sessionId)
-            ->where('file_type', 'csv')
+            ->whereIn('file_type', ['csv', 'ead'])
             ->first();
 
         if (!$file) {

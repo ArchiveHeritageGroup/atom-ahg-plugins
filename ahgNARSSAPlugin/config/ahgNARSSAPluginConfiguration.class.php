@@ -10,7 +10,7 @@
 class ahgNARSSAPluginConfiguration extends sfPluginConfiguration
 {
     public static $summary = 'South African NARSSA Act 1996 transfer manifest generator';
-    public static $version = '0.1.0';
+    public static $version = '0.2.0';
 
     public function initialize(): void
     {
@@ -21,6 +21,29 @@ class ahgNARSSAPluginConfiguration extends sfPluginConfiguration
             $enabledModules[] = 'narssa';
             sfConfig::set('sf_enabled_modules', $enabledModules);
         }
+
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'NARSSA disposal', [
+                'url' => '/index.php/admin/narssa',
+                'label' => 'NARSSA disposal',
+                'credentials' => ['administrator'],
+                'weight' => 72,
+            ]);
+        }
+        $this->dispatcher->connect('routing.load_configuration', [$this, 'addRoutes']);
+    }
+
+    public function addRoutes(sfEvent $event): void
+    {
+        $r = new \AtomFramework\Routing\RouteLoader('narssa');
+        $r->any('narssa_index', '/admin/narssa', 'index');
+        $r->any('narssa_retention', '/admin/narssa/retention', 'retention');
+        $r->any('narssa_due', '/admin/narssa/due', 'due');
+        $r->any('narssa_stubs', '/admin/narssa/stubs', 'stubs');
+        $r->any('narssa_manifest', '/admin/narssa/manifest/:id', 'manifest', ['id' => '\d+']);
+        $r->any('narssa_letter', '/admin/narssa/manifest/:id/letter', 'letter', ['id' => '\d+']);
+        $r->any('narssa_export', '/admin/narssa/manifest/:id/export/:format', 'export', ['id' => '\d+', 'format' => 'csv|pdf']);
+        $r->register($event->getSubject());
     }
 
     /** PSR-4 autoloader for the AhgNARSSA\ namespace. */

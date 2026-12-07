@@ -32,7 +32,8 @@ Examples:
   php symfony integrity:retention --scan-eligible --policy-id=1
   php symfony integrity:retention --process-queue
   php symfony integrity:retention --hold=12345 --reason="Legal investigation"
-  php symfony integrity:retention --release=1
+
+Holds are released on the Legal Holds page, which needs a reason and a second administrator.
 EOF;
     }
 
@@ -87,12 +88,12 @@ EOF;
 
         // Release hold
         if (!empty($options['release'])) {
-            $this->releaseHold($service, (int) $options['release']);
+            $this->releaseHold();
 
             return;
         }
 
-        $this->logSection('retention', 'Use --list, --status, --scan-eligible, --process-queue, --hold=IO_ID, or --release=HOLD_ID');
+        $this->logSection('retention', 'Use --list, --status, --scan-eligible, --process-queue, or --hold=IO_ID');
     }
 
     protected function listPolicies(IntegrityRetentionService $service): void
@@ -169,14 +170,8 @@ EOF;
             null, 'INFO');
     }
 
-    protected function releaseHold(IntegrityRetentionService $service, int $holdId): void
+    protected function releaseHold(): void
     {
-        $result = $service->releaseHold($holdId, 'cli');
-
-        if ($result) {
-            $this->logSection('retention', "  Hold #{$holdId} released", null, 'INFO');
-        } else {
-            $this->logSection('retention', "  Hold #{$holdId} not found or already released", null, 'ERROR');
-        }
+        $this->logSection('retention', '  Releasing a hold needs a reason and a second administrator. Use Integrity > Legal Holds.', null, 'ERROR');
     }
 }

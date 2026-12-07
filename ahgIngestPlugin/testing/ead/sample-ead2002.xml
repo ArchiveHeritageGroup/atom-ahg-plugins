@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ead [ <!ENTITY xxe SYSTEM "file:///etc/hostname"> ]>
+<ead xmlns="urn:isbn:1-931666-22-9" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <eadheader><eadid>ZA-TEST-EAD</eadid><filedesc><titlestmt><titleproper>Test finding aid</titleproper></titlestmt></filedesc></eadheader>
+  <archdesc level="fonds">
+    <did>
+      <unitid>EADT-1</unitid>
+      <unittitle>Mpumalanga Farm Records &amp; Papers &xxe;</unittitle>
+      <unitdate normal="1902/1951">1902-1951</unitdate>
+      <physdesc><extent>3 boxes</extent></physdesc>
+      <origination><persname>Van der Merwe, Jan</persname><corpname>Lydenburg Farmers' Union</corpname></origination>
+      <repository><corpname>Test Repository EAD</corpname></repository>
+    </did>
+    <scopecontent><head>Scope</head><p>Letters, ledgers and photographs.</p><p>Second paragraph with <emph render="italic">markup</emph>.</p></scopecontent>
+    <accessrestrict><p>Open to researchers.</p></accessrestrict>
+    <controlaccess><subject>Agriculture</subject><geogname>Lydenburg</geogname><persname>Van der Merwe, Jan</persname><genreform>Ledgers</genreform></controlaccess>
+    <dsc>
+      <c01 level="series" id="ser1">
+        <did><unitid>EADT-1/1</unitid><unittitle>Correspondence</unittitle><unitdate normal="1902/1930">1902-1930</unitdate></did>
+        <c02 level="file"><did><unitid>EADT-1/1/1</unitid><unittitle>Letters to the Union</unittitle><unitdate normal="1910-03">March 1910</unitdate></did></c02>
+        <c02 level="otherlevel" otherlevel="Item"><did><unitid>EADT-1/1/2</unitid><unittitle>Telegram</unittitle><unitdate>c. 1925</unitdate></did></c02>
+      </c01>
+    </dsc>
+  </archdesc>
+</ead>

@@ -9,7 +9,7 @@
  * @package ahgGalleryPlugin
  */
 
-class ahgCCOTemplates
+class ahgGalleryCCOTemplates
 {
     const TEMPLATE_PAINTING = 'painting';
     const TEMPLATE_SCULPTURE = 'sculpture';
@@ -437,7 +437,7 @@ class ahgCCOTemplates
 
         $requiredFields = self::getRequiredFields($templateId);
         $template = self::getTemplate($templateId);
-        $fieldDefs = ahgCCOFieldDefinitions::getAllCategories();
+        $fieldDefs = ahgGalleryCCOFieldDefinitions::getAllCategories();
 
         foreach ($requiredFields as $fieldName) {
             $value = isset($recordData[$fieldName]) ? $recordData[$fieldName] : null;

@@ -1,7 +1,7 @@
 {
     "name": "NARSSA Transfer (South Africa)",
     "machine_name": "ahgNARSSAPlugin",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "status": "source",
     "description": "South African National Archives and Records Service Act 1996 compliance - generates NARSSA-compliant transfer manifests (METS-EAD2002 XML + digital files + manifest.csv) for records reaching disposal-due via the ahgExtendedRightsPlugin disposal workflow.",
     "author": "The Archive and Heritage Group (Pty) Ltd",
@@ -32,7 +32,10 @@
     },
     "tables": [
         "narssa_transfer",
-        "narssa_transfer_item"
+        "narssa_transfer_item",
+        "narssa_manifest",
+        "narssa_manifest_item",
+        "narssa_disposal_stub"
     ],
     "is_core": false,
     "is_locked": false,

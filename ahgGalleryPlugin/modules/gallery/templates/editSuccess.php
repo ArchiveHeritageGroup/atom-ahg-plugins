@@ -61,7 +61,7 @@
 <?php slot('title'); ?>
 <h1 class="multiline">
   <?php echo __('Gallery Cataloguing'); ?>
-  <span class="sub"><?php echo ahgCCOTemplates::getTemplate($templateId)['label']; ?> Template</span>
+  <span class="sub"><?php echo ahgGalleryCCOTemplates::getTemplate($templateId)['label']; ?> Template</span>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>
@@ -512,7 +512,7 @@ document.addEventListener("DOMContentLoaded", function() {
   foreach ($fieldDefinitions as $categoryId => $category):
     $categoryHasVisibleFields = false;
     foreach ($category['fields'] as $fieldName => $fieldDef) {
-      if (ahgCCOTemplates::isFieldVisible($templateId, $fieldName)) {
+      if (ahgGalleryCCOTemplates::isFieldVisible($templateId, $fieldName)) {
         $categoryHasVisibleFields = true;
         break;
       }
@@ -543,8 +543,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
         <?php foreach ($category['fields'] as $fieldName => $fieldDef): ?>
           <?php
-          if (!ahgCCOTemplates::isFieldVisible($templateId, $fieldName)) continue;
-          $level = ahgCCOTemplates::getFieldLevel($templateId, $fieldName);
+          if (!ahgGalleryCCOTemplates::isFieldVisible($templateId, $fieldName)) continue;
+          $level = ahgGalleryCCOTemplates::getFieldLevel($templateId, $fieldName);
           $hasWidget = isset($form[$fieldName]);
           if (!$hasWidget) continue;
           ?>

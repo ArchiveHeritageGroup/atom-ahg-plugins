@@ -46,6 +46,7 @@
         "integrity_dead_letter",
         "integrity_retention_policy",
         "integrity_legal_hold",
+        "integrity_hold_release",
         "integrity_disposition_queue",
         "integrity_alert_config",
         "vital_record",

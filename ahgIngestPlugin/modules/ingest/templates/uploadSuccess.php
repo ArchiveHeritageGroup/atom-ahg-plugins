@@ -105,7 +105,7 @@ $xlsxPending = isset($xlsxPending) ? $sf_data->getRaw('xlsxPending') : null;
                                 <div id="drop-zone" class="border border-2 border-dashed rounded p-5 text-center mb-3">
                                     <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
                                     <p class="mb-1"><?php echo __('Drag and drop file here, or click to browse') ?></p>
-                                    <small class="text-muted"><?php echo __('Supported: CSV, Excel (.xlsx, .xls), ZIP (with CSV + digital objects), ONIX XML. For EAD use Import > XML.') ?></small>
+                                    <small class="text-muted"><?php echo __('Supported: CSV, Excel (.xlsx, .xls), ZIP (with CSV + digital objects), EAD XML (2002 or EAD3, read with its hierarchy), ONIX XML.') ?></small>
                                     <input type="file" class="form-control mt-3" id="ingest_file" name="ingest_file"
                                            accept=".csv,.xlsx,.xls,.zip,.xml">
                                 </div>

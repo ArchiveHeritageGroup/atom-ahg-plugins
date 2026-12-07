@@ -1,0 +1,5 @@
+<?php $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); ?>
+<?php include_partial('narssa/head', ['title' => __('Disposed records')]); ?>
+<div class="table-responsive"><table class="table table-bordered"><thead><tr><th><?php echo __('Reference'); ?></th><th><?php echo __('Title'); ?></th><th><?php echo __('Dates'); ?></th><th><?php echo __('Manifest'); ?></th><th><?php echo __('Authority number'); ?></th><th><?php echo __('Method'); ?></th><th><?php echo __('Disposed'); ?></th><th><?php echo __('Seen by'); ?></th><th><?php echo __('Status'); ?></th></tr></thead><tbody>
+<?php foreach ($sf_data->getRaw('rows') as $r) { ?><tr><td><a href="<?php echo url_for(['module' => 'informationobject', 'slug' => $r->slug]); ?>"><?php echo $h($r->reference ?: $r->information_object_id); ?></a></td><td><?php echo $h($r->title); ?></td><td><?php echo $h($r->dates); ?></td><td><?php echo $h($r->manifest_number); ?></td><td><?php echo $h($r->authority_number); ?></td><td><?php echo $h($r->method); ?></td><td><?php echo $h($r->disposed_at); ?></td><td><?php echo $h($r->visibility); ?></td><td><?php echo $h($r->status); ?></td></tr><?php } ?>
+</tbody></table></div>

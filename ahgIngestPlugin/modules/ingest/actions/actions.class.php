@@ -298,13 +298,14 @@ class ingestActions extends sfActions
                 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
                 // Only the formats the wizard reads (audit, Dec 2026: any file was kept).
                 if (!in_array($ext, ['csv', 'txt', 'tsv', 'zip', 'xml', 'xlsx', 'xls'], true)) {
-                    $this->getUser()->setFlash('error', 'Upload a CSV, Excel, ZIP or ONIX XML file.');
+                    $this->getUser()->setFlash('error', 'Upload a CSV, Excel, ZIP, EAD or ONIX XML file.');
 
                     return;
                 }
-                // EAD has no importer here: XML is read only when it is ONIX.
-                if ('xml' === $ext && false === stripos((string) file_get_contents($file['tmp_name'], false, null, 0, 4096), '<ONIXMessage')) {
-                    $this->getUser()->setFlash('error', 'EAD XML is not imported by Data Ingest. Use Import > XML for EAD.');
+                // XML is read when it is an EAD finding aid (2002 or EAD3) or an ONIX message.
+                $head = 'xml' === $ext ? (string) file_get_contents($file['tmp_name'], false, null, 0, 8192) : '';
+                if ('xml' === $ext && false === stripos($head, '<ONIXMessage') && !preg_match('/<(\w+:)?ead[\s>]/i', $head)) {
+                    $this->getUser()->setFlash('error', 'This XML file is neither an EAD finding aid nor an ONIX message.');
 
                     return;
                 }

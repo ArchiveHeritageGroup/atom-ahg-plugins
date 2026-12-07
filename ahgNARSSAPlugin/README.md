@@ -75,3 +75,16 @@ Verify against whichever list governs, not against the admin screen.
 ## Licence
 
 AGPL-3.0-or-later. Copyright The Archive and Heritage Digital Commons Group (Pty) Ltd.
+
+## Disposal manifests (0.2.0)
+
+Manage > NARSSA disposal, administrators only: assign retention, list due records, build a manifest, submit it, record NARSSA's decision per item with the disposal authority number, dispose of approved items, keep a stub.
+
+Setup on each site:
+
+1. Run `ahgExtendedRightsPlugin/database/migrations/2026_05_17_retention_schedule_disposal_workflow.sql` if `retention_schedule` is missing. It is not in that plugin's install.sql.
+2. Run `database/install.sql` (safe to repeat).
+3. Create `/var/lib/ahg-narssa/<AtoM folder name>`, owned by www-data, mode 0750, for NARSSA's letters.
+4. `uploads/narssa` must be writable by www-data and not served by nginx.
+
+Disposal strips the record and never deletes it. If `uploads/r` is outside the AtoM folder it is blocked until an administrator confirms that no other system uses the files. The audit log and backups are not changed.

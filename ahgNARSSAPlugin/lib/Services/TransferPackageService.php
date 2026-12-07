@@ -265,9 +265,10 @@ class TransferPackageService
             if (empty($do->path)) {
                 continue;
             }
-            $src = rtrim($uploadsBase, '/') . '/' . ltrim((string) $do->path, '/') . '/' . (string) $do->name;
+            // digital_object.path is relative to the web root and already starts with /uploads/.
+            $src = rtrim(dirname($uploadsBase), '/') . '/' . trim((string) $do->path, '/') . '/' . (string) $do->name;
             if (!is_file($src)) {
-                continue;
+                throw new \RuntimeException("File missing for record {$ioId}: {$src}");
             }
             $dst = $destDir . '/' . basename($do->name);
             if (copy($src, $dst)) {

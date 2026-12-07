@@ -12,7 +12,7 @@
  * @package ahgGalleryPlugin
  */
 
-class ahgCCOFieldDefinitions
+class ahgGalleryCCOFieldDefinitions
 {
     const CATEGORY_OBJECT_WORK = 'object_work';
     const CATEGORY_TITLES = 'titles';

@@ -1,6 +1,9 @@
 <?php
 $holds = $sf_data->getRaw('holds') ?: [];
 $filterStatus = $sf_data->getRaw('filterStatus') ?: '';
+$releases = $sf_data->getRaw('releases') ?: [];
+$userId = (int) $sf_data->getRaw('userId');
+$token = (string) $sf_data->getRaw('token');
 ?>
 
 <main id="content" class="container-xxl py-4">
@@ -25,6 +28,8 @@ $filterStatus = $sf_data->getRaw('filterStatus') ?: '';
       </select>
     </div>
   </form>
+
+  <p class="text-muted small"><?php echo __('A held record, and everything above and below it, cannot be disposed of or deleted on its record pages. Releasing a hold needs a reason and the approval of a second administrator.'); ?></p>
 
   <div class="card">
     <div class="card-body p-0">
@@ -51,8 +56,21 @@ $filterStatus = $sf_data->getRaw('filterStatus') ?: '';
                   <td><span class="badge <?php echo $h->status === 'active' ? 'bg-danger' : 'bg-secondary'; ?>"><?php echo $h->status; ?></span></td>
                   <td><?php echo htmlspecialchars($h->released_by ?? "\xE2\x80\x94"); ?></td>
                   <td>
-                    <?php if ($h->status === 'active'): ?>
-                      <button class="btn btn-sm btn-outline-warning" data-hold-release="<?php echo $h->id; ?>"><i class="fas fa-unlock"></i></button>
+                    <?php $last = isset($releases[$h->id]) ? $releases[$h->id]->first() : null; ?>
+                    <?php if ($h->status === 'active' && $last && 'pending' === $last->status): ?>
+                      <div class="small mb-1"><?php echo __('Release requested by %1% on %2%: %3%', ['%1%' => htmlspecialchars($last->requested_by), '%2%' => $last->requested_at, '%3%' => htmlspecialchars($last->reason)]); ?></div>
+                      <?php if ((int) $last->requested_by_id !== $userId): ?>
+                        <button type="button" class="btn btn-sm btn-warning" data-hold="<?php echo $h->id; ?>" data-release="<?php echo $last->id; ?>" data-decision="approve"><?php echo __('Approve release'); ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-hold="<?php echo $h->id; ?>" data-release="<?php echo $last->id; ?>" data-decision="refuse"><?php echo __('Refuse'); ?></button>
+                      <?php else: ?>
+                        <div class="small text-muted mb-1"><?php echo __('Waiting for another administrator'); ?></div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-hold="<?php echo $h->id; ?>" data-release="<?php echo $last->id; ?>" data-decision="refuse"><?php echo __('Withdraw'); ?></button>
+                      <?php endif; ?>
+                    <?php elseif ($h->status === 'active'): ?>
+                      <?php if ($last): ?><div class="small text-muted mb-1"><?php echo __('Last request %1% by %2%', ['%1%' => $last->status, '%2%' => htmlspecialchars($last->decided_by ?? '')]); ?></div><?php endif; ?>
+                      <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#releaseHoldModal" data-hold-id="<?php echo $h->id; ?>"><i class="fas fa-unlock me-1" aria-hidden="true"></i><?php echo __('Request release'); ?></button>
+                    <?php elseif ($last): ?>
+                      <div class="small"><?php echo htmlspecialchars($last->reason); ?></div>
                     <?php endif; ?>
                   </td>
                 </tr>
@@ -90,26 +108,60 @@ $filterStatus = $sf_data->getRaw('filterStatus') ?: '';
   </div>
 </div>
 
+<div class="modal fade" id="releaseHoldModal" tabindex="-1" aria-labelledby="releaseHoldTitle">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="releaseHoldTitle"><?php echo __('Request release of a hold'); ?></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php echo __('Close'); ?>"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="releaseReason"><?php echo __('Reason'); ?> *</label>
+        <textarea id="releaseReason" class="form-control" rows="3" required></textarea>
+        <p class="form-text"><?php echo __('The hold stays in force until another administrator approves.'); ?></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo __('Cancel'); ?></button>
+        <button type="button" class="btn btn-warning" id="btnRequestRelease"><?php echo __('Send request'); ?></button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
+var holdToken = <?php echo json_encode($token, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+var placeUrl = <?php echo json_encode(url_for('@integrity_api_hold_place'), JSON_HEX_TAG); ?>;
+var releaseUrl = <?php echo json_encode(url_for('@integrity_api_hold_release?id=0'), JSON_HEX_TAG); ?>;
+function holdPost(url, data) {
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': holdToken },
+    body: new URLSearchParams(data).toString()
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.success) { location.reload(); } else { alert(d.error || 'Failed'); }
+  }).catch(function() { alert('Failed. Reload the page and try again.'); });
+}
+function holdReleaseUrl(id) { return releaseUrl.replace('/hold/0/', '/hold/' + id + '/'); }
 document.getElementById('btnPlaceHold').addEventListener('click', function() {
   var ioId = document.getElementById('holdIoId').value;
   var reason = document.getElementById('holdReason').value;
   if (!ioId || !reason) { alert('Both fields required'); return; }
-  fetch('/api/integrity/hold/place', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'information_object_id=' + ioId + '&reason=' + encodeURIComponent(reason)
-  }).then(function(r) { return r.json(); }).then(function(d) {
-    if (d.success) { location.reload(); } else { alert(d.error || 'Failed'); }
-  });
+  holdPost(placeUrl, { information_object_id: ioId, reason: reason });
 });
-document.querySelectorAll('[data-hold-release]').forEach(function(btn) {
+var releaseId = null;
+document.getElementById('releaseHoldModal').addEventListener('show.bs.modal', function(e) {
+  releaseId = e.relatedTarget.getAttribute('data-hold-id');
+  document.getElementById('releaseReason').value = '';
+});
+document.getElementById('btnRequestRelease').addEventListener('click', function() {
+  var reason = document.getElementById('releaseReason').value.trim();
+  if (!reason) { alert('A reason is required'); return; }
+  holdPost(holdReleaseUrl(releaseId), { reason: reason });
+});
+document.querySelectorAll('[data-decision]').forEach(function(btn) {
   btn.addEventListener('click', function() {
-    if (!confirm('Release this hold?')) return;
-    var id = this.getAttribute('data-hold-release');
-    fetch('/api/integrity/hold/' + id + '/release', { method: 'POST' })
-      .then(function(r) { return r.json(); })
-      .then(function() { location.reload(); });
+    if (!confirm(this.textContent.trim() + '?')) return;
+    holdPost(holdReleaseUrl(this.getAttribute('data-hold')), { release_id: this.getAttribute('data-release'), decision: this.getAttribute('data-decision') });
   });
 });
 </script>

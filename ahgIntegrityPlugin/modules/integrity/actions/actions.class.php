@@ -73,6 +73,10 @@ class integrityActions extends AhgController
                     $svc->approveDeclaration((int) $request->getParameter('declaration_id'), $userId);
                     break;
                 case 'generate_certificate':
+                    if (!$svc->isDisposed($ioId)) {
+                        $this->getUser()->setFlash('error', 'A certificate can only be issued for a record that has been disposed of.');
+                        break;
+                    }
                     $svc->generateCertificate([
                         'information_object_id' => $ioId ?: null,
                         'destruction_date' => $request->getParameter('destruction_date'),
@@ -530,6 +534,9 @@ class integrityActions extends AhgController
         }
 
         $this->holds = $retentionService->listHolds($filters);
+        $this->releases = $retentionService->listReleases();
+        $this->userId = (int) $this->getUser()->getAttribute('user_id');
+        $this->token = \AtomFramework\Services\CsrfService::generateToken();
         $this->pageTitle = 'Legal Holds';
     }
 
@@ -730,6 +737,9 @@ class integrityActions extends AhgController
     public function executeApiHoldPlace($request)
     {
         $this->requireAdmin();
+        if (!$this->holdPostAllowed($request)) {
+            return $this->renderJson(['success' => false, 'error' => 'Your session has expired. Reload the page and try again.']);
+        }
         $retentionService = $this->getRetentionService();
 
         $ioId = (int) $request->getParameter('information_object_id');
@@ -748,20 +758,40 @@ class integrityActions extends AhgController
         }
     }
 
+    /** Ask for the release of a hold, or approve / refuse a waiting request (release_id). */
     public function executeApiHoldRelease($request)
     {
         $this->requireAdmin();
-        $retentionService = $this->getRetentionService();
-
-        $id = (int) $request->getParameter('id');
+        if (!$this->holdPostAllowed($request)) {
+            return $this->renderJson(['success' => false, 'error' => 'Your session has expired. Reload the page and try again.']);
+        }
+        $service = $this->getRetentionService();
+        $userId = (int) $this->getUser()->getAttribute('user_id');
+        $userName = (string) $this->getUser()->getUserName();
 
         try {
-            $result = $retentionService->releaseHold($id, $this->getUser()->getUserName());
+            $releaseId = (int) $request->getPostParameter('release_id');
+            if ($releaseId) {
+                $decision = (string) $request->getPostParameter('decision');
+                if (!in_array($decision, ['approve', 'refuse'], true)) {
+                    throw new \RuntimeException('Choose approve or refuse');
+                }
+                $service->decideRelease($releaseId, 'approve' === $decision, $userId, $userName);
+            } else {
+                $service->requestRelease((int) $request->getParameter('id'), $userId, $userName, (string) $request->getPostParameter('reason'));
+            }
 
-            return $this->renderJson(['success' => $result]);
-        } catch (\Exception $e) {
+            return $this->renderJson(['success' => true]);
+        } catch (\RuntimeException $e) {
             return $this->renderJson(['success' => false, 'error' => $e->getMessage()]);
         }
+    }
+
+    /** Holds decide what may be destroyed, so the token is checked whatever the site's CSRF mode is. */
+    private function holdPostAllowed($request): bool
+    {
+        return $request->isMethod('post')
+            && \AtomFramework\Services\CsrfService::validateToken((string) \AtomFramework\Services\CsrfService::getTokenFromRequest());
     }
 
     public function executeApiDispositionAction($request)

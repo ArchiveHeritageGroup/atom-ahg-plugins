@@ -102,36 +102,86 @@ class IntegrityRetentionService
         return $holdId;
     }
 
-    public function releaseHold(int $holdId, string $releasedBy): bool
+    /** First step of a release: one administrator asks, with a reason. The hold stays active. */
+    public function requestRelease(int $holdId, int $userId, string $userName, string $reason): int
     {
-        $hold = DB::table('integrity_legal_hold')->where('id', $holdId)->first();
-        if (!$hold || $hold->status !== 'active') {
-            return false;
+        $reason = trim($reason);
+        if ('' === $reason) {
+            throw new \RuntimeException('Give a reason for releasing the hold');
         }
+        $this->requireReleaseTable();
 
-        $now = date('Y-m-d H:i:s');
+        return DB::connection()->transaction(function () use ($holdId, $userId, $userName, $reason) {
+            $hold = DB::table('integrity_legal_hold')->where('id', $holdId)->lockForUpdate()->first();
+            if (!$hold || 'active' !== $hold->status) {
+                throw new \RuntimeException('This hold is not active');
+            }
+            if (DB::table('integrity_hold_release')->where('hold_id', $holdId)->where('status', 'pending')->exists()) {
+                throw new \RuntimeException('A release of this hold is already waiting for approval');
+            }
+            $id = (int) DB::table('integrity_hold_release')->insertGetId([
+                'hold_id' => $holdId, 'reason' => $reason,
+                'requested_by_id' => $userId, 'requested_by' => $userName, 'requested_at' => date('Y-m-d H:i:s'),
+                'status' => 'pending',
+            ]);
+            $this->logToLedger((int) $hold->information_object_id, 'legal_hold_release_requested', "Hold #{$holdId} release requested by {$userName}: {$reason}");
 
-        DB::table('integrity_legal_hold')->where('id', $holdId)->update([
-            'released_by' => $releasedBy,
-            'released_at' => $now,
-            'status' => 'released',
-        ]);
+            return $id;
+        });
+    }
 
-        // Re-evaluate disposition queue entries for this IO
-        // Only revert to 'eligible' if no other active holds exist
-        if (!$this->isUnderHold($hold->information_object_id)) {
-            DB::table('integrity_disposition_queue')
-                ->where('information_object_id', $hold->information_object_id)
-                ->where('status', 'held')
-                ->update([
-                    'status' => 'eligible',
-                    'updated_at' => $now,
+    /** Second step: a different administrator approves. Refusing (or withdrawing one's own request) is open to any administrator. */
+    public function decideRelease(int $releaseId, bool $approve, int $userId, string $userName): void
+    {
+        $this->requireReleaseTable();
+        DB::connection()->transaction(function () use ($releaseId, $approve, $userId, $userName) {
+            $holdId = DB::table('integrity_hold_release')->where('id', $releaseId)->value('hold_id');
+            // Same lock order as requestRelease(): the hold first, then the request.
+            $hold = $holdId ? DB::table('integrity_legal_hold')->where('id', $holdId)->lockForUpdate()->first() : null;
+            $req = DB::table('integrity_hold_release')->where('id', $releaseId)->lockForUpdate()->first();
+            if (!$hold || !$req || 'pending' !== $req->status || 'active' !== $hold->status) {
+                throw new \RuntimeException('This release request is no longer waiting');
+            }
+            $own = (int) $req->requested_by_id === $userId;
+            if ($approve && ($own || $userId < 1)) {
+                throw new \RuntimeException('A different administrator must approve the release');
+            }
+            $now = date('Y-m-d H:i:s');
+            $status = $approve ? 'approved' : ($own ? 'withdrawn' : 'refused');
+            DB::table('integrity_hold_release')->where('id', $releaseId)->update([
+                'status' => $status, 'decided_by_id' => $userId, 'decided_by' => $userName, 'decided_at' => $now,
+            ]);
+            $io = (int) $hold->information_object_id;
+            if ($approve) {
+                DB::table('integrity_legal_hold')->where('id', $hold->id)->update([
+                    'released_by' => mb_substr("{$req->requested_by} / {$userName}", 0, 255), 'released_at' => $now, 'status' => 'released',
                 ]);
+                // Only revert to 'eligible' if no other active holds exist
+                if (!$this->isUnderHold($io)) {
+                    DB::table('integrity_disposition_queue')->where('information_object_id', $io)->where('status', 'held')
+                        ->update(['status' => 'eligible', 'updated_at' => $now]);
+                }
+            }
+            $this->logToLedger($io, $approve ? 'legal_hold_released' : 'legal_hold_release_'.$status,
+                "Hold #{$hold->id}: requested by {$req->requested_by}, {$status} by {$userName}: {$req->reason}");
+        });
+    }
+
+    /** Waiting and past release requests, newest first, by hold id. */
+    public function listReleases(): array
+    {
+        if (!DB::connection()->getSchemaBuilder()->hasTable('integrity_hold_release')) {
+            return [];
         }
 
-        $this->logToLedger($hold->information_object_id, 'legal_hold_released', "Hold #{$holdId} released by {$releasedBy}");
+        return DB::table('integrity_hold_release')->orderByDesc('id')->get()->groupBy('hold_id')->all();
+    }
 
-        return true;
+    private function requireReleaseTable(): void
+    {
+        if (!DB::connection()->getSchemaBuilder()->hasTable('integrity_hold_release')) {
+            throw new \RuntimeException('Holds cannot be released until database/install.sql of the integrity plugin has been run');
+        }
     }
 
     public function listHolds(array $filters = []): array
@@ -179,22 +229,22 @@ class IntegrityRetentionService
             $cutoff = date('Y-m-d H:i:s', strtotime("-{$policy->retention_period_days} days"));
 
             // Build scope query for information objects
-            $ioQuery = DB::table('information_object as io');
+            $ioQuery = DB::table('information_object as io')->join('object as ob', 'ob.id', '=', 'io.id');
 
             // Apply trigger type
             switch ($policy->trigger_type) {
                 case 'ingest_date':
-                    $ioQuery->where('io.created_at', '<=', $cutoff);
+                    $ioQuery->where('ob.created_at', '<=', $cutoff);
                     break;
                 case 'last_modified':
-                    $ioQuery->where('io.updated_at', '<=', $cutoff);
+                    $ioQuery->where('ob.updated_at', '<=', $cutoff);
                     break;
                 case 'closure_date':
                     // Closure date is not a standard field - use created_at as fallback
-                    $ioQuery->where('io.created_at', '<=', $cutoff);
+                    $ioQuery->where('ob.created_at', '<=', $cutoff);
                     break;
                 case 'last_access':
-                    $ioQuery->where('io.updated_at', '<=', $cutoff);
+                    $ioQuery->where('ob.updated_at', '<=', $cutoff);
                     break;
             }
 
