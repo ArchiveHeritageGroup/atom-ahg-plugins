@@ -568,6 +568,10 @@ class ExhibitionService
             })
             ->leftJoin('exhibition_section as es', 'es.id', '=', 'eo.section_id')
             ->leftJoin('digital_object as do', 'do.object_id', '=', 'io.id')
+            ->leftJoin('digital_object as thumb', function ($join) {
+                $join->on('thumb.parent_id', '=', 'do.id')
+                    ->where('thumb.usage_id', '=', \QubitTerm::THUMBNAIL_ID);
+            })
             ->leftJoin('slug', 'slug.object_id', '=', 'io.id')
             ->where('eo.exhibition_id', $exhibitionId);
 
@@ -582,8 +586,10 @@ class ExhibitionService
                 'io.identifier',
                 'ioi.title as object_title',
                 'es.title as section_title',
-                'do.path as thumbnail_path',
-                'do.name as thumbnail_name'
+                'thumb.path as thumb_path',
+                'thumb.name as thumb_name',
+                'do.path as master_path',
+                'do.name as master_name'
             )
             ->orderBy('eo.section_id')
             ->orderBy('eo.sequence_order')
@@ -592,14 +598,33 @@ class ExhibitionService
                 $data = (array) $row;
                 $objectStatuses = $this->getObjectStatuses();
                 $data['status_label'] = $objectStatuses[$data['status']] ?? $data['status'];
-                if (!empty($data['thumbnail_path']) && !empty($data['thumbnail_name'])) {
-                    // Path already contains /uploads/, just append filename
-                    $data['thumbnail_url'] = rtrim($data['thumbnail_path'], '/').'/'.ltrim($data['thumbnail_name'], '/');
-                }
+                // Same rule as the object picker: the thumbnail derivative, else
+                // an image master. The master alone was often a TIFF or PDF.
+                $data['thumbnail_url'] = self::thumbnailUrl($row);
 
                 return $data;
             })
             ->all();
+    }
+
+    /**
+     * Thumbnail URL for a row carrying thumb_path/thumb_name (the thumbnail
+     * derivative) and master_path/master_name (the master). digital_object.path
+     * already holds the full /uploads/r/... folder, so the URL is path + name.
+     * Prefers the derivative, falls back to a master that is itself an image.
+     */
+    public static function thumbnailUrl($row): ?string
+    {
+        $row = (object) $row;
+        if (!empty($row->thumb_path) && !empty($row->thumb_name)) {
+            return rtrim($row->thumb_path, '/').'/'.ltrim($row->thumb_name, '/');
+        }
+        if (!empty($row->master_path) && !empty($row->master_name)
+            && preg_match('/\.(jpe?g|png|gif|webp)$/i', $row->master_name)) {
+            return rtrim($row->master_path, '/').'/'.ltrim($row->master_name, '/');
+        }
+
+        return null;
     }
 
     /**
@@ -924,6 +949,10 @@ class ExhibitionService
                     ->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
             ->leftJoin('digital_object as do', 'do.object_id', '=', 'io.id')
+            ->leftJoin('digital_object as thumb', function ($join) {
+                $join->on('thumb.parent_id', '=', 'do.id')
+                    ->where('thumb.usage_id', '=', \QubitTerm::THUMBNAIL_ID);
+            })
             ->leftJoin('slug', 'slug.object_id', '=', 'io.id')
             ->where('ss.storyline_id', $storylineId)
             ->orderBy('ss.sequence_order')
@@ -933,8 +962,10 @@ class ExhibitionService
                 'slug.slug as object_slug',
                 'io.identifier',
                 'ioi.title as object_title',
-                'do.path as thumbnail_path',
-                'do.name as thumbnail_name'
+                'thumb.path as thumb_path',
+                'thumb.name as thumb_name',
+                'do.path as master_path',
+                'do.name as master_name'
             )
             ->get()
             ->map(function ($row) {
@@ -942,10 +973,7 @@ class ExhibitionService
                 if ($item['key_points']) {
                     $item['key_points'] = json_decode($item['key_points'], true);
                 }
-                if (!empty($item['thumbnail_path']) && !empty($item['thumbnail_name'])) {
-                    // Path already contains /uploads/, just append filename
-                    $item['thumbnail_url'] = rtrim($item['thumbnail_path'], '/').'/'.ltrim($item['thumbnail_name'], '/');
-                }
+                $item['thumbnail_url'] = self::thumbnailUrl($row);
 
                 return $item;
             })
@@ -1287,6 +1315,8 @@ class ExhibitionService
      */
     public function generateObjectList(int $exhibitionId): array
     {
+        // object_number, section_name, display_location and is_loan are the names the
+        // object list page and its CSV read; without them every row showed "-".
         return $this->db->table('exhibition_object as eo')
             ->join('exhibition as e', 'e.id', '=', 'eo.exhibition_id')
             ->leftJoin('exhibition_section as es', 'es.id', '=', 'eo.section_id')
@@ -1304,14 +1334,18 @@ class ExhibitionService
                 'eo.information_object_id',
                 'slug.slug as object_slug',
                 'io.identifier',
+                'io.identifier as object_number',
                 'ioi.title as object_title',
                 'es.id as section_id',
                 'es.title as section_title',
+                'es.title as section_name',
                 'es.gallery_name',
                 'eo.display_position',
+                'eo.display_position as display_location',
                 'eo.status',
                 'eo.insurance_value',
                 'eo.requires_loan',
+                'eo.requires_loan as is_loan',
                 'eo.lender_institution',
                 'eo.label_text'
             )
@@ -1453,6 +1487,191 @@ class ExhibitionService
     public function getValidTransitions(string $status): array
     {
         return self::STATUS_TRANSITIONS[$status] ?? [];
+    }
+
+    // =========================================================================
+    // INSTALLATION SHOTS (exhibition_media, usage_type 'installation')
+    // =========================================================================
+
+    /** Accepted image types for installation shots, by detected MIME type. */
+    public const MEDIA_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
+    /** Largest accepted upload, in bytes. */
+    public const MEDIA_MAX_BYTES = 15728640; // 15 MB
+
+    /** Longest side of the generated thumbnail, in pixels. */
+    private const MEDIA_THUMB_SIZE = 400;
+
+    /**
+     * Installation shots for an exhibition, in display order.
+     */
+    public function getInstallationShots(int $exhibitionId): array
+    {
+        return $this->db->table('exhibition_media')
+            ->where('exhibition_id', $exhibitionId)
+            ->where('usage_type', 'installation')
+            ->orderBy('sequence_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all();
+    }
+
+    /**
+     * Disk file and MIME type of one installation shot, for streaming.
+     * Files are sent by the application rather than straight from the web
+     * server: stock AtoM nginx refuses static files under /uploads/ outside r/,
+     * and this keeps the shots behind the module's sign-in.
+     *
+     * @param bool $thumb The generated thumbnail, falling back to the original
+     *
+     * @return array{0: string, 1: string}|null [absolute path, mime type]
+     */
+    public function getInstallationShotFile(int $exhibitionId, int $mediaId, bool $thumb): ?array
+    {
+        $row = $this->db->table('exhibition_media')
+            ->where('id', $mediaId)
+            ->where('exhibition_id', $exhibitionId)
+            ->where('usage_type', 'installation')
+            ->first();
+        if (!$row || !self::isOwnPath($exhibitionId, (string) $row->file_path)) {
+            return null;
+        }
+        if ($thumb && is_file($abs = $this->uploadDir().'/'.self::thumbPathFor($row->file_path))) {
+            return [$abs, 'image/jpeg'];
+        }
+        $abs = $this->uploadDir().'/'.$row->file_path;
+
+        return is_file($abs) ? [$abs, (string) $row->mime_type] : null;
+    }
+
+    /** True when a stored path sits inside this exhibition's own upload folder. */
+    private static function isOwnPath(int $exhibitionId, string $relPath): bool
+    {
+        return str_starts_with($relPath, 'exhibition/'.$exhibitionId.'/') && !str_contains($relPath, '..');
+    }
+
+    /**
+     * Store one uploaded installation shot.
+     *
+     * @param array $file An entry of $_FILES (tmp_name, name, size, error)
+     *
+     * @throws \RuntimeException when the file is missing, too large or not a JPEG, PNG or WebP image
+     */
+    public function addInstallationShot(int $exhibitionId, array $file, array $data = []): int
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'] ?? '')) {
+            throw new \RuntimeException('No file was uploaded, or the upload failed.');
+        }
+        $size = (int) filesize($file['tmp_name']);
+        if ($size <= 0 || $size > self::MEDIA_MAX_BYTES) {
+            throw new \RuntimeException('The image must be smaller than 15 MB.');
+        }
+
+        // Trust the file's content, not its name or the browser's claim.
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $info = @getimagesize($file['tmp_name']);
+        if (!isset(self::MEDIA_TYPES[$mime]) || !$info || $info['mime'] !== $mime) {
+            throw new \RuntimeException('Only JPEG, PNG and WebP images can be uploaded.');
+        }
+
+        $relDir = 'exhibition/'.$exhibitionId;
+        $absDir = $this->uploadDir().'/'.$relDir;
+        if (!is_dir($absDir) && !mkdir($absDir, 0775, true) && !is_dir($absDir)) {
+            throw new \RuntimeException('Could not create the upload folder.');
+        }
+
+        // Random stored name: the visitor's file name never reaches the disk path.
+        $relPath = $relDir.'/'.bin2hex(random_bytes(12)).'.'.self::MEDIA_TYPES[$mime];
+        if (!move_uploaded_file($file['tmp_name'], $this->uploadDir().'/'.$relPath)) {
+            throw new \RuntimeException('Could not save the uploaded image.');
+        }
+        $this->makeThumbnail($this->uploadDir().'/'.$relPath, $this->uploadDir().'/'.self::thumbPathFor($relPath));
+
+        $next = (int) $this->db->table('exhibition_media')
+            ->where('exhibition_id', $exhibitionId)
+            ->where('usage_type', 'installation')
+            ->max('sequence_order') + 1;
+
+        return $this->db->table('exhibition_media')->insertGetId([
+            'exhibition_id' => $exhibitionId,
+            'media_type' => 'image',
+            'usage_type' => 'installation',
+            'file_path' => $relPath,
+            'file_name' => mb_substr(basename((string) ($file['name'] ?? '')), 0, 255),
+            'mime_type' => $mime,
+            'file_size' => $size,
+            'title' => mb_substr(trim((string) ($data['title'] ?? '')), 0, 255) ?: null,
+            'caption' => trim((string) ($data['caption'] ?? '')) ?: null,
+            'credits' => mb_substr(trim((string) ($data['credits'] ?? '')), 0, 500) ?: null,
+            'is_public' => 1,
+            'sequence_order' => $next,
+        ]);
+    }
+
+    /**
+     * Delete one installation shot of this exhibition, with its files.
+     */
+    public function deleteInstallationShot(int $exhibitionId, int $mediaId): bool
+    {
+        $row = $this->db->table('exhibition_media')
+            ->where('id', $mediaId)
+            ->where('exhibition_id', $exhibitionId)
+            ->where('usage_type', 'installation')
+            ->first();
+        if (!$row) {
+            return false;
+        }
+
+        $this->db->table('exhibition_media')->where('id', $mediaId)->delete();
+
+        // Only ever unlink inside this exhibition's own folder.
+        if (self::isOwnPath($exhibitionId, (string) $row->file_path)) {
+            foreach ([$row->file_path, self::thumbPathFor($row->file_path)] as $rel) {
+                $abs = $this->uploadDir().'/'.$rel;
+                if (is_file($abs)) {
+                    @unlink($abs);
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function uploadDir(): string
+    {
+        return rtrim((string) \sfConfig::get('sf_upload_dir'), '/');
+    }
+
+    private static function thumbPathFor(string $relPath): string
+    {
+        return preg_replace('/\.[a-z0-9]+$/i', '', $relPath).'_thumb.jpg';
+    }
+
+    /**
+     * JPEG thumbnail with GD. Without GD, or for an image GD cannot read, no
+     * thumbnail is written and the page shows the original scaled by the browser.
+     */
+    private function makeThumbnail(string $src, string $dest): void
+    {
+        if (!function_exists('imagecreatefromstring')) {
+            return;
+        }
+        $img = @imagecreatefromstring((string) file_get_contents($src));
+        if (!$img) {
+            return;
+        }
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $scale = min(1, self::MEDIA_THUMB_SIZE / max($w, $h));
+        $thumb = imagescale($img, max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale)));
+        if ($thumb) {
+            // Flatten transparency onto white so PNG/WebP thumbnails do not turn black.
+            $canvas = imagecreatetruecolor(imagesx($thumb), imagesy($thumb));
+            imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+            imagecopy($canvas, $thumb, 0, 0, 0, 0, imagesx($thumb), imagesy($thumb));
+            imagejpeg($canvas, $dest, 82);
+        }
     }
 
     /**

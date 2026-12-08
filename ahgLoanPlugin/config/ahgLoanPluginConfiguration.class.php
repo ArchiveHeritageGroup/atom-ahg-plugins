@@ -41,7 +41,7 @@ class ahgLoanPluginConfiguration extends sfPluginConfiguration
      */
     public function initialize()
     {
-        // Remove this plugin's rows for a deleted description.
+        // A deleted description's legacy loan_object rows go; ahg_loan_object rows stay as loan history.
         $this->dispatcher->connect('ahg.information_object.deleted', [$this, 'onDescriptionDeleted']);
 
         // Menu entry, registered here so it exists exactly while this plugin is
@@ -156,10 +156,10 @@ class ahgLoanPluginConfiguration extends sfPluginConfiguration
         if ($id <= 0) {
             return;
         }
+        // ahg_loan_object rows are kept: they carry the object's title and identifier,
+        // so the loan still shows what was lent or borrowed, marked "Record deleted".
+        // Removing them erased the loan's history. The delete page lists the loans first.
         try {
-            if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('ahg_loan_object')) {
-                \Illuminate\Database\Capsule\Manager::table('ahg_loan_object')->where('information_object_id', $id)->delete();
-            }
             if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('loan_object')) {
                 \Illuminate\Database\Capsule\Manager::table('loan_object')->where('information_object_id', $id)->delete();
             }

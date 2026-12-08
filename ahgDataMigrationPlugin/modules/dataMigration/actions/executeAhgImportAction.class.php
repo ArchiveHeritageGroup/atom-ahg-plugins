@@ -60,25 +60,38 @@ class dataMigrationExecuteAhgImportAction extends AhgController
 
         // Show confirmation page
         $this->rowCount = count($this->detection['rows'] ?? []);
-        $this->hasAhgFields = $this->detectAhgFields();
+        $this->hasAhgFields = [];
+
+        // The same row checks the import runs, shown before anything is written.
+        $this->rowProblems = [];
+        try {
+            \AhgCore\Core\AhgDb::init();
+            $records = $this->transformToAhgRecords($this->detection['rows'] ?? [], $this->detection['headers'] ?? [], $this->mapping ?? []);
+            $this->hasAhgFields = $this->detectAhgFields($records);
+            foreach ($records as $record) {
+                foreach ($this->validateRecord($record, false) as $problem) {
+                    $this->rowProblems[] = 'Row '.$record['_row'].': '.$problem;
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('dataMigration.preview_validation_failed: '.$e->getMessage());
+        }
     }
 
     /**
-     * Detect which AHG fields are mapped
+     * The AHG extended fields that carry a value in at least one row - the
+     * same _ahg_fields the import reads, so the list matches what is written.
      */
-    protected function detectAhgFields(): array
+    protected function detectAhgFields(array $records): array
     {
         $ahgFields = [];
-        $mapping = $this->mapping ?? [];
-
-        foreach ($mapping as $field) {
-            $atomField = $field['atom_field'] ?? '';
-            if (strpos($atomField, 'ahg') === 0 || in_array($atomField, ['Filename', 'digitalObjectChecksum'])) {
-                $ahgFields[] = $atomField;
+        foreach ($records as $record) {
+            foreach ($record['_ahg_fields'] ?? [] as $field => $value) {
+                $ahgFields[$field] = true;
             }
         }
 
-        return array_unique($ahgFields);
+        return array_keys($ahgFields);
     }
 
     /**
@@ -183,6 +196,17 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         // not at all, so a failing row leaves no half-made record behind.
         $counters = ['created', 'updated', 'provenance_created', 'rights_created', 'security_set'];
         foreach ($sortedRecords as $record) {
+            // Check the row before anything is written: a row with a missing
+            // title or a date that is not real is skipped and reported.
+            $problems = $this->validateRecord($record, $updateExisting);
+            if ($problems) {
+                foreach ($problems as $problem) {
+                    $this->stats['errors'][] = 'Row '.$record['_row'].': '.$problem;
+                }
+                $this->stats['skipped']++;
+
+                continue;
+            }
             $before = array_intersect_key($this->stats, array_flip($counters));
             $pendingBefore = count($this->pendingDigitalObjects);
             try {
@@ -210,7 +234,11 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 // any digital object queued for it.
                 $this->stats = array_merge($this->stats, $before);
                 array_splice($this->pendingDigitalObjects, $pendingBefore);
-                $this->stats['errors'][] = "Row " . (($record['_index'] ?? 0) + 2) . ": " . $e->getMessage();
+                $rowNumber = $record['_row'];
+                // The results page shows a short reason; the database detail
+                // (SQL, constraint names) goes to the log only.
+                error_log('dataMigration.import_row_failed: row '.$rowNumber.': '.$e->getMessage());
+                $this->stats['errors'][] = 'Row '.$rowNumber.': '.$this->shortError($e);
                 $this->stats['skipped']++;
             }
         }
@@ -223,7 +251,11 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         // Store stats and redirect to results
         // Process pending digital objects after all records are created and nested set is rebuilt
         $this->processPendingDigitalObjects();
-        
+
+        // Put every imported record into the search index, so it can be found
+        // and published at once (it used to need a save in the edit form first).
+        $this->reindex(array_values($this->refMap));
+
         $this->getUser()->setAttribute('ahg_import_stats', $this->stats);
         $this->redirect(['module' => 'dataMigration', 'action' => 'ahgImportResults']);
     }
@@ -264,6 +296,79 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 }
             }
         }
+    }
+
+    /**
+     * Index the imported records. The import writes through the query builder,
+     * which never touches the search index, so new records were missing from
+     * search and "Update publication status" failed with an Elasticsearch error
+     * until each was saved once in its edit form. Same pattern as the gallery
+     * edit form: commit the request's open Propel transaction so the search
+     * model reads the committed rows, clear the instance cache, index each.
+     * A failure is logged and the import carries on.
+     */
+    protected function reindex(array $ids): void
+    {
+        if (!$ids) {
+            return;
+        }
+        try {
+            $c = \Propel::getConnection();
+            if ($c->isInTransaction()) {
+                $c->commit();
+                $c->beginTransaction();
+            }
+            \QubitInformationObject::clearCache();
+        } catch (\Throwable $e) {
+            error_log('dataMigration.reindex_failed: '.$e->getMessage());
+
+            return;
+        }
+        foreach ($ids as $id) {
+            try {
+                $io = \QubitInformationObject::getById((int) $id);
+                if (null !== $io) {
+                    \QubitSearch::getInstance()->update($io);
+                }
+            } catch (\Throwable $e) {
+                error_log('dataMigration.reindex_failed: '.$id.': '.$e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * A short, readable reason for a failed row: the field and what is wrong,
+     * never the SQL. The full message is logged by the caller.
+     */
+    protected function shortError(\Throwable $e): string
+    {
+        if ($e instanceof \InvalidArgumentException) {
+            return $e->getMessage();
+        }
+        $m = $e->getMessage();
+        $field = function (string $column): string {
+            $names = ['repository_id' => 'repository', 'parent_id' => 'parent', 'level_of_description_id' => 'level of description',
+                'actor_id' => 'artist / creator', 'start_date' => 'date', 'end_date' => 'date', 'slug' => 'title (web address)'];
+
+            return $names[$column] ?? str_replace('_', ' ', $column);
+        };
+        if (preg_match('/FOREIGN KEY \(`([a-z_]+)`\)/i', $m, $x)) {
+            return $field($x[1]).': the value does not match an existing record';
+        }
+        if (preg_match("/Data too long for column '([a-z_]+)'/i", $m, $x)) {
+            return $field($x[1]).': the value is too long';
+        }
+        if (preg_match("/Incorrect (?:date|datetime|integer|decimal)[a-z ]* value: .* for column '([a-z_]+)'/i", $m, $x)) {
+            return $field($x[1]).': the value is not in a valid format';
+        }
+        if (preg_match('/Duplicate entry/i', $m)) {
+            return 'a record with the same value already exists';
+        }
+        if (preg_match("/Column '([a-z_]+)' cannot be null/i", $m, $x)) {
+            return $field($x[1]).': a value is required';
+        }
+
+        return 'the row could not be imported (details are in the server log)';
     }
 
     /**
@@ -324,9 +429,11 @@ class dataMigrationExecuteAhgImportAction extends AhgController
     protected function transformToAhgRecords(array $rows, array $headers, array $mapping): array
     {
         $records = [];
-        foreach ($rows as $row) {
+        foreach ($rows as $rowIndex => $row) {
             $record = [
                 '_ahg_fields' => [],
+                // The sheet row number (row 1 is the header), for messages.
+                '_row' => (int) $rowIndex + 2,
             ];
 
             // ================================================================
@@ -414,7 +521,10 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 $record['legacyId'] = $record['identifier'];
             }
 
-            if (!empty($record['title']) || !empty($record['identifier'])) {
+            // A blank row is passed over; a row with any value goes on to the
+            // row checks, so a missing title is reported, not dropped silently.
+            $values = array_diff_key($record, ['_ahg_fields' => 1, '_row' => 1]);
+            if (array_filter($values, fn ($v) => '' !== trim((string) $v)) || $record['_ahg_fields']) {
                 $records[] = $record;
             }
         }
@@ -496,9 +606,15 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         $resolvedRepoId = $repositoryId;
         $repoName = $record['repository'] ?? null;
         if (!empty($repoName) && !is_numeric($repoName)) {
-            $resolvedRepoId = $this->resolveRepositoryByName($repoName, $culture) ?: $repositoryId;
+            $resolvedRepoId = $this->resolveRepositoryByName($repoName, $culture);
+            if (!$resolvedRepoId) {
+                throw new \InvalidArgumentException('repository: no repository named "'.$repoName.'"');
+            }
         } elseif (!empty($repoName) && is_numeric($repoName)) {
             $resolvedRepoId = (int) $repoName;
+            if (!$DB::table('repository')->where('id', $resolvedRepoId)->exists()) {
+                throw new \InvalidArgumentException('repository: no repository with ID '.$resolvedRepoId);
+            }
         }
 
         // Create information object - lft/rgt will be set in Pass 3
@@ -520,12 +636,19 @@ class dataMigrationExecuteAhgImportAction extends AhgController
             'slug' => $slug,
         ]);
 
+        // A gallery record keeps its dimensions in extent and medium, as the
+        // gallery edit form saves it; the medium goes to the gallery fields.
+        $extent = $record['extentAndMedium'] ?? null;
+        if ('gallery' === $this->getUser()->getAttribute('migration_target_type', 'archives') && '' === trim((string) $extent)) {
+            $extent = $record['dimensions'] ?? $record['measurements'] ?? null;
+        }
+
         // Create i18n
         $DB::table('information_object_i18n')->insert([
             'id' => $objectId,
             'culture' => $culture,
             'title' => $record['title'] ?? null,
-            'extent_and_medium' => $record['extentAndMedium'] ?? null,
+            'extent_and_medium' => $extent,
             'archival_history' => $record['archivalHistory'] ?? null,
             'acquisition' => $record['acquisition'] ?? null,
             'scope_and_content' => $record['scopeAndContent'] ?? null,
@@ -539,8 +662,8 @@ class dataMigrationExecuteAhgImportAction extends AhgController
             'related_units_of_description' => $record['relatedUnitsOfDescription'] ?? null,
         ]);
 
-        // Set publication status
-        $this->setPublicationStatus($objectId);
+        // Set publication status (Draft unless the row maps one)
+        $this->setPublicationStatus($objectId, $record['publicationStatus'] ?? null);
 
         // Create date/event from dateRange field
         $record['_creation'] = $this->createDateEvent($objectId, $record, $culture);
@@ -692,12 +815,14 @@ class dataMigrationExecuteAhgImportAction extends AhgController
     /**
      * Set publication status
      */
-    protected function setPublicationStatus($objectId)
+    protected function setPublicationStatus($objectId, $value = null)
     {
         $DB = \Illuminate\Database\Capsule\Manager::class;
 
-        // Get default status from settings
-        $defaultStatus = QubitTerm::PUBLICATION_STATUS_DRAFT_ID;
+        // Draft unless a Publication Status column says Published
+        $defaultStatus = 'published' === strtolower(trim((string) $value))
+            ? QubitTerm::PUBLICATION_STATUS_PUBLISHED_ID
+            : QubitTerm::PUBLICATION_STATUS_DRAFT_ID;
 
         $DB::table('status')->insert([
             'object_id' => $objectId,
@@ -879,10 +1004,14 @@ class dataMigrationExecuteAhgImportAction extends AhgController
 
         // Try various formats. The '!' resets unparsed fields, so a bare
         // year gives 1 January rather than today's month and day.
+        // A value that only parses by rolling over (1990-13-45 would become
+        // 1991-02-14) is not a date: PHP flags that as a warning.
+        $dateStr = trim((string) $dateStr);
         $formats = ['Y-m-d', 'd/m/Y', 'm/d/Y', 'Y', 'd-m-Y', 'j F Y'];
         foreach ($formats as $format) {
             $date = \DateTime::createFromFormat('!' . $format, $dateStr);
-            if ($date) {
+            $issues = \DateTime::getLastErrors();
+            if ($date && (false === $issues || 0 === $issues['warning_count'] + $issues['error_count'])) {
                 return $date->format('Y-m-d');
             }
         }
@@ -893,6 +1022,102 @@ class dataMigrationExecuteAhgImportAction extends AhgController
         }
 
         return null;
+    }
+
+    /**
+     * Read a date cell. Returns [start, end] (Y-m-d or null) when the value
+     * can be used, or a string saying why it cannot. Free text with a year in
+     * it ("c. 1935", "1940s") is kept as the display date with no start/end,
+     * as AtoM allows; a value made of digits that is not a real calendar date
+     * is refused, never rolled over into another date.
+     *
+     * @return array|string
+     */
+    protected function readDate(string $value)
+    {
+        $v = trim($value);
+        if (preg_match('/^(\d{4})(?:\.0)?$/', $v, $m)) {
+            // A year on its own covers the whole year, as Data Ingest stores it.
+            return [$m[1].'-01-01', $m[1].'-12-31'];
+        }
+        if (preg_match('/^(\d{4})\s*[-\x{2013}]\s*(\d{4})$/u', $v, $m)) {
+            return $m[1] <= $m[2] ? [$m[1].'-01-01', $m[2].'-12-31'] : "'".$v."' ends before it starts";
+        }
+        if (preg_match('/^(\d{4})-(\d{2})$/', $v, $m)) {
+            if ((int) $m[2] < 1 || (int) $m[2] > 12) {
+                return "'".$v."' is not a real calendar date";
+            }
+
+            return [$v.'-01', date('Y-m-t', strtotime($v.'-01'))];
+        }
+        if (null !== ($day = $this->parseDate($v))) {
+            return [$day, null];
+        }
+        // Two dates joined by a spaced dash, an en dash or a slash.
+        if (preg_match('/^(.+?)\s*(?:\x{2013}|\s-\s|\/)\s*(.+)$/u', $v, $m)) {
+            $from = $this->readDate($m[1]);
+            $to = $this->readDate($m[2]);
+            if (is_array($from) && is_array($to) && null !== $from[0] && null !== $to[0]) {
+                $end = $to[1] ?? $to[0];
+
+                return $from[0] <= $end ? [$from[0], $end] : "'".$v."' ends before it starts";
+            }
+        }
+        if (preg_match('/^[\d\s\/.\-\x{2013}]+$/u', $v)) {
+            return "'".$v."' is not a real calendar date";
+        }
+        if (preg_match('/\b\d{3,4}(?:s|\'s)?\b/', $v) || preg_match('/^(?:n\.?\s?d\.?|s\.?\s?d\.?|undated|unknown|no date)$/i', $v)) {
+            return [null, null];
+        }
+
+        return "'".$v."' is not a recognised date (use YYYY-MM-DD, YYYY-MM, YYYY, YYYY-YYYY, or text with a year such as c. 1935)";
+    }
+
+    /**
+     * Check a row before anything is written. Returns "field: reason" for
+     * each problem; an empty list means the row can be imported.
+     */
+    protected function validateRecord(array $record, bool $updateExisting): array
+    {
+        $DB = \Illuminate\Database\Capsule\Manager::class;
+        $problems = [];
+
+        $legacyId = $record['legacyId'] ?? null;
+        $existing = $updateExisting && !empty($legacyId) && $DB::table('keymap')
+            ->where('source_name', 'migration')->where('source_id', $legacyId)->exists();
+
+        if (!$existing && '' === trim((string) ($record['title'] ?? ''))) {
+            $problems[] = 'title: a title is required';
+        }
+
+        $dateStr = $record['dateRange'] ?? $record['eventDates'] ?? $record['date'] ?? $record['dates'] ?? null;
+        if ('' !== trim((string) $dateStr) && is_string($reason = $this->readDate((string) $dateStr))) {
+            $problems[] = 'date: '.$reason;
+        }
+
+        $ahg = $record['_ahg_fields'] ?? [];
+        $dateFields = ['ahgProvenanceEventDate' => 'provenance event date', 'ahgSecurityDeclassifyDate' => 'declassify date',
+            'ahgConditionAssessmentDate' => 'condition assessment date'];
+        foreach ($dateFields as $key => $label) {
+            foreach ($this->parseMultiValue($ahg[$key] ?? '') as $value) {
+                if ('' !== trim((string) $value) && is_string($reason = $this->readDate((string) $value))) {
+                    $problems[] = $label.': '.$reason;
+                }
+            }
+        }
+
+        $repo = $record['repository'] ?? null;
+        if (!$existing && !empty($repo) && is_numeric($repo) && !$DB::table('repository')->where('id', (int) $repo)->exists()) {
+            $problems[] = 'repository: no repository with ID '.(int) $repo;
+        }
+        if (!$existing && !empty($repo) && !is_numeric($repo)) {
+            $culture = \sfContext::hasInstance() ? (string) \sfContext::getInstance()->getRequest()->getParameter('culture', 'en') : 'en';
+            if (!$this->resolveRepositoryByName((string) $repo, $culture)) {
+                $problems[] = 'repository: no repository named "'.$repo.'"';
+            }
+        }
+
+        return $problems;
     }
 
     /**
@@ -1202,7 +1427,8 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 ]);
                 
             } catch (\Exception $e) {
-                $this->stats["errors"][] = "Digital object error for $objectId: " . $e->getMessage();
+                error_log('dataMigration.import_digital_object_failed: '.$objectId.': '.$e->getMessage());
+                $this->stats["errors"][] = "Digital object for record $objectId: ".$this->shortError($e);
             }
         }
     }
@@ -1270,12 +1496,21 @@ class dataMigrationExecuteAhgImportAction extends AhgController
                 // The gallery edit form and view read the artist and dates
                 // from galleryData, so mirror the creation event there.
                 $creation = $record['_creation'] ?? [];
+                // creator_display carries the artist's name too: the edit form
+                // posts it back, so a save without changes keeps the name.
                 $creationFields = array_filter([
+                    'object_number' => $record['identifier'] ?? null,
                     'creator' => $creation['actor_id'] ?? null,
+                    'creator_display' => $creation['actor_name'] ?? null,
                     'creation_date_display' => $creation['date'] ?? null,
                     'creation_date_earliest' => $creation['start_date'] ?? null,
                     'creation_date_latest' => $creation['end_date'] ?? null,
                 ], function ($v) { return null !== $v && '' !== $v; });
+                // A mapping saved before the Medium target existed sends the
+                // medium to Extent and Medium (labelled Materials / Medium).
+                if (empty($record['medium']) && !empty($record['extentAndMedium'])) {
+                    $creationFields['materials_display'] = $record['extentAndMedium'];
+                }
                 \ahgDataMigrationPlugin\Services\GalleryDataStore::merge(
                     (int) $objectId,
                     \ahgDataMigrationPlugin\Services\GalleryDataStore::fromCsvRow($record) + $creationFields
@@ -1389,15 +1624,11 @@ class dataMigrationExecuteAhgImportAction extends AhgController
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
 
-        // Parse start/end dates from the string
-        $startDate = null !== $dateStr ? $this->parseDate($dateStr) : null;
-        $endDate = null;
-
-        // Check for date range patterns like "1986-1990" or "1986 - 1990"
-        if (null !== $dateStr && preg_match('/^(\d{4})\s*[-\x{2013}]\s*(\d{4})$/u', trim($dateStr), $m)) {
-            $startDate = $m[1] . '-01-01';
-            $endDate = $m[2] . '-12-31';
-        }
+        // Start/end dates from the string (the row checks have already
+        // refused a date that is not real, so a string here is free text).
+        $bounds = null !== $dateStr ? $this->readDate($dateStr) : null;
+        $startDate = is_array($bounds) ? $bounds[0] : null;
+        $endDate = is_array($bounds) ? $bounds[1] : null;
 
         $DB::table('event')->insert([
             'id' => $eventObjectId,
@@ -1417,6 +1648,7 @@ class dataMigrationExecuteAhgImportAction extends AhgController
 
         return [
             'actor_id' => $actorId,
+            'actor_name' => '' !== $actorName ? $actorName : null,
             'date' => null !== $dateStr ? trim($dateStr) : null,
             'start_date' => $startDate,
             'end_date' => $endDate,

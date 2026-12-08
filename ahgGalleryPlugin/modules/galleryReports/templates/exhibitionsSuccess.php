@@ -46,7 +46,7 @@
 
 <?php slot('content'); ?>
 <div class="alert alert-info">
-    <strong><?php echo count($exhibitions); ?></strong> <?php echo __('exhibitions found'); ?>
+    <strong><?php echo count($exhibitions); ?></strong> <?php echo 1 === count($exhibitions) ? __('exhibition found') : __('exhibitions found'); ?>
 </div>
 
 <div class="table-responsive">

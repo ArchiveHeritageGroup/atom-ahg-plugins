@@ -118,7 +118,8 @@ class displayActions extends AhgController
         $this->esAssistedSearch = false;
 
         $noCorrect = $request->getParameter('noCorrect');
-        if ($this->queryFilter && !$noCorrect) {
+        // An identifier is matched as typed, never "corrected" into a word.
+        if ($this->queryFilter && !$noCorrect && !$this->looksLikeIdentifier($this->queryFilter)) {
             try {
                 $fuzzyService = new \AhgDisplay\Services\FuzzySearchService();
                 $correction = $fuzzyService->correctQuery($this->queryFilter);
@@ -156,6 +157,9 @@ class displayActions extends AhgController
         $this->subjectSearchFilter = $request->getParameter("subjectSearch");
         $this->placeSearchFilter = $request->getParameter("placeSearch");
         $this->genreSearchFilter = $request->getParameter("genreSearch");
+        // Artwork fields (gallery galleryData / museum ccoData): free-text like creatorSearch.
+        $this->mediumSearchFilter = $request->getParameter("mediumSearch");
+        $this->workTypeSearchFilter = $request->getParameter("workTypeSearch");
 
         // Custom-field ("Additional Fields") search: read any cf_<field_key> param
         // for a searchable custom field. Prefixed cf_ so keys never collide with the
@@ -187,6 +191,27 @@ class displayActions extends AhgController
         $this->endDateFilter = $request->getParameter('endDate');
         $this->rangeTypeFilter = $request->getParameter('rangeType', 'inclusive');
 
+        // Every search parameter on this request, in one place, so page and facet
+        // links keep all of them (advanced-search fields, date range, cf_*, ...),
+        // not only the ones the template happens to list. Aliases are folded into
+        // their native names so a facet "remove" link can actually remove them.
+        $searchParams = array_filter(
+            (array) $request->getGetParameters(),
+            static fn ($v, $k) => !in_array($k, ['module', 'action', 'page', 'ancestor', 'onlyMedia', 'topLod'], true)
+                && 0 !== strpos((string) $k, 'sf_') && null !== $v && '' !== $v && [] !== $v,
+            ARRAY_FILTER_USE_BOTH
+        );
+        if ($this->parentId) {
+            $searchParams['parent'] = $this->parentId;
+        }
+        if ($this->hasDigital) {
+            $searchParams['hasDigital'] = $this->hasDigital;
+        }
+        if (null !== $request->getParameter('topLod')) {
+            $searchParams['topLevel'] = $this->topLevelOnly;
+        }
+        $this->searchParams = $searchParams;
+
         // Load facets: use dynamic counts when filters are active, cached counts otherwise
         $sfx = $this->seesDrafts ? '_all' : '';
         $facetOptions = [
@@ -216,6 +241,8 @@ class displayActions extends AhgController
             'subjectSearchFilter' => $this->subjectSearchFilter,
             'placeSearchFilter' => $this->placeSearchFilter,
             'genreSearchFilter' => $this->genreSearchFilter,
+            'mediumSearchFilter' => $this->mediumSearchFilter,
+            'workTypeSearchFilter' => $this->workTypeSearchFilter,
             'startDateFilter' => $this->startDateFilter,
             'endDateFilter' => $this->endDateFilter,
             'rangeTypeFilter' => $this->rangeTypeFilter,
@@ -253,15 +280,41 @@ class displayActions extends AhgController
         $this->discoveryMeta = [];
         $this->esIds = null;
 
+        // Records whose identifier or gallery/museum object number is exactly
+        // the query come first, then records whose title holds every word of
+        // it, whatever Discovery ranks. Visibility is applied below, on the
+        // same paths as every other hit.
+        $this->exactIds = $this->queryFilter ? array_values(array_unique(array_merge(
+            $this->exactIdentifierIds((string) $this->originalQuery),
+            $this->titleMatchIds((string) $this->originalQuery)
+        ))) : [];
+
+        // Advanced-search field filters (artist, medium, work type, title, dates ...)
+        // are applied by the classic query only, so a keyword search that also
+        // carries any of them must not take the Discovery path, which would drop them.
+        $hasFieldFilters = !empty($this->customFieldFilters) || array_filter([
+            $this->titleFilter ?? null, $this->identifierFilter, $this->referenceCodeFilter, $this->scopeAndContentFilter,
+            $this->extentAndMediumFilter, $this->archivalHistoryFilter, $this->acquisitionFilter,
+            $this->creatorSearchFilter, $this->subjectSearchFilter, $this->placeSearchFilter, $this->genreSearchFilter,
+            $this->mediumSearchFilter, $this->workTypeSearchFilter, $this->startDateFilter, $this->endDateFilter,
+        ], static fn ($v) => null !== $v && '' !== trim((string) $v));
+
         $useDiscovery = $this->queryFilter
+            && !$hasFieldFilters
             && $request->getParameter('discovery', '1') !== '0'
             && !$this->looksLikeIdentifier($this->queryFilter)
             && file_exists(\sfConfig::get('sf_plugins_dir') . '/ahgDiscoveryPlugin/lib/Services/QueryExpander.php');
 
         if ($useDiscovery) {
             try {
-                $discoveryIds = $this->runDiscoveryPipeline($this->queryFilter);
-                if (!empty($discoveryIds)) {
+                // Exact hits ride on Discovery's results; with none, the classic
+                // search runs and orders them first, so they never stand alone.
+                $pipelineIds = $this->runDiscoveryPipeline($this->queryFilter);
+                $discoveryIds = array_values(array_unique(array_map('intval', array_merge(
+                    $this->exactIds,
+                    $pipelineIds
+                ))));
+                if (!empty($pipelineIds)) {
                     $this->discoveryMode = true;
 
                     // Apply facet filters to narrow the Discovery ID set
@@ -292,7 +345,9 @@ class displayActions extends AhgController
             $this->applyFilters($countQuery);
             $this->total = isset($cachedCounts['total']) ? (int) $cachedCounts['total'] : $countQuery->count();
 
-            if ($this->total === 0 && $this->queryFilter) {
+            // The fuzzy fallback searches the keyword alone, so it must not replace an
+            // empty result that field filters (artist, medium, ...) produced.
+            if ($this->total === 0 && $this->queryFilter && !$hasFieldFilters) {
                 try {
                     $esIds = $this->withoutHidden($this->tryElasticsearchFuzzy($this->queryFilter));
                     if (!empty($esIds)) {
@@ -375,6 +430,10 @@ class displayActions extends AhgController
 
         // Sort
         $sortDir = $this->sortDir === 'desc' ? 'desc' : 'asc';
+        if (!empty($this->exactIds)) {
+            $exactList = implode(',', array_map('intval', $this->exactIds));
+            $query->orderByRaw("FIELD(io.id, $exactList) = 0")->orderByRaw("FIELD(io.id, $exactList)");
+        }
         if ($this->discoveryMode && ($this->sort === 'relevance' || $this->sort === 'date')) {
             // Discovery mode default: preserve relevance ranking via ORDER BY FIELD
             if (!empty($this->esIds)) {
@@ -866,17 +925,7 @@ class displayActions extends AhgController
             });
         }
 
-        if ($this->creatorSearchFilter) {
-            $query->whereExists(function($sub) {
-                $sub->select(DB::raw(1))
-                    ->from("event as e")
-                    ->join("actor_i18n as ai", function($j) {
-                        $j->on("e.actor_id", "=", "ai.id")->where("ai.culture", "=", "en");
-                    })
-                    ->whereRaw("e.object_id = io.id")
-                    ->where("ai.authorized_form_of_name", "like", "%".$this->creatorSearchFilter."%");
-            });
-        }
+        \AhgDisplay\Services\DynamicFacetService::applyCreatorSearch($query, (string) $this->creatorSearchFilter);
 
         if ($this->subjectSearchFilter) {
             $query->whereExists(function($sub) {
@@ -919,6 +968,9 @@ class displayActions extends AhgController
                     ->where("ti.name", "like", "%".$this->genreSearchFilter."%");
             });
         }
+
+        \AhgDisplay\Services\DynamicFacetService::applyArtworkFieldSearch($query, 'medium', (string) $this->mediumSearchFilter);
+        \AhgDisplay\Services\DynamicFacetService::applyArtworkFieldSearch($query, 'workType', (string) $this->workTypeSearchFilter);
 
         // Custom-field ("Additional Fields") filters - one whereExists per selected field.
         foreach (($this->customFieldFilters ?? []) as $cf) {
@@ -1376,6 +1428,13 @@ class displayActions extends AhgController
      */
     protected function looksLikeIdentifier(string $query): bool
     {
+        // Reference code / object number: one token holding letters and digits
+        // joined by - / . or _ (FINAL4-DM-001, ABC/12/3, MS.42_a).
+        $query = trim($query);
+        if (preg_match('~^[\pL\pN]+(?:[-/._][\pL\pN]+)+$~u', $query)
+            && preg_match('~\pL~u', $query) && preg_match('~\pN~u', $query)) {
+            return true;
+        }
         $stripped = preg_replace('/[\s\-]/', '', $query);
         if ($stripped === '' || $stripped === null) {
             return false;
@@ -1394,6 +1453,109 @@ class displayActions extends AhgController
             return true;
         }
         return false;
+    }
+
+    /**
+     * IDs of records whose identifier, or gallery/museum object number, equals
+     * the query exactly (case-insensitive, as the column collation compares).
+     *
+     * @return int[]
+     */
+    protected function exactIdentifierIds(string $query): array
+    {
+        $query = trim($query);
+        if ('' === $query || mb_strlen($query) > 255) {
+            return [];
+        }
+
+        $ids = DB::table('information_object')->where('identifier', $query)->where('id', '>', 1)->pluck('id')->all();
+
+        // object_number lives inside the galleryData / ccoData JSON blob.
+        $esc = fn (string $v) => str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $v);
+        $patterns = array_unique([
+            '%"object_number":'.$esc(json_encode($query)).'%',
+            '%"object_number":'.$esc(json_encode($query, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)).'%',
+        ]);
+        $ids = array_merge($ids, DB::table('property as p')
+            ->join('property_i18n as pi', 'pi.id', '=', 'p.id')
+            ->whereIn('p.name', ['galleryData', 'ccoData'])
+            ->where(function ($w) use ($patterns) {
+                foreach ($patterns as $pat) {
+                    $w->orWhere('pi.value', 'like', $pat);
+                }
+            })
+            ->pluck('p.object_id')->all());
+
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    /**
+     * IDs of records whose title, in the current culture or else the source
+     * culture, holds every word of the query as a whole word or word prefix
+     * (case-insensitive). Best first: title equals the query, then holds it
+     * as a phrase, then holds all its words. At most 50.
+     *
+     * ponytail: unanchored LIKE on a 200-row candidate cap, the same scan the
+     * classic search runs; switch to the title FULLTEXT index if it shows up
+     * in the slow log on large catalogues.
+     *
+     * @return int[]
+     */
+    protected function titleMatchIds(string $query): array
+    {
+        preg_match_all('~[\pL\pN]+~u', mb_strtolower(trim($query)), $m);
+        $words = array_values(array_unique($m[0]));
+        if ([] === $words || count($words) > 8 || mb_strlen($query) > 255) {
+            return [];
+        }
+
+        $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+        $esc = fn (string $v) => str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $v);
+        $q = DB::table('information_object_i18n as i')
+            ->join('information_object as io', 'io.id', '=', 'i.id')
+            ->where('io.id', '>', 1)
+            ->where(function ($w) use ($culture) {
+                $w->where('i.culture', $culture)->orWhereColumn('i.culture', 'io.source_culture');
+            })
+            ->select('i.id', 'i.culture', 'i.title')
+            ->limit(200);
+        foreach ($words as $word) {
+            $q->where('i.title', 'like', '%'.$esc($word).'%');
+        }
+        if (!$this->seesDrafts) {
+            $q->whereExists(function ($s) {
+                $s->select(DB::raw(1))->from('status')
+                    ->whereRaw('status.object_id = io.id')
+                    ->where('status.type_id', 158)
+                    ->where('status.status_id', 160);
+            });
+        }
+
+        // One title per record: the current culture wins over the source culture.
+        $titles = [];
+        foreach ($q->get() as $row) {
+            if (!isset($titles[$row->id]) || $row->culture === $culture) {
+                $titles[$row->id] = (string) $row->title;
+            }
+        }
+
+        $b = '(?<![\pL\pN])';
+        $phrase = '~'.$b.implode('[^\pL\pN]+', array_map(fn ($w) => preg_quote($w, '~'), $m[0])).'(?![\pL\pN])~u';
+        $ranked = [];
+        foreach ($titles as $id => $title) {
+            $lower = mb_strtolower($title);
+            foreach ($words as $word) {
+                if (!preg_match('~'.$b.preg_quote($word, '~').'~u', $lower)) {
+                    continue 2;
+                }
+            }
+            preg_match_all('~[\pL\pN]+~u', $lower, $t);
+            $rank = $t[0] === $m[0] ? 0 : (preg_match($phrase, $lower) ? 1 : 2);
+            $ranked[] = [$rank, mb_strlen($title), (int) $id];
+        }
+        sort($ranked);
+
+        return array_slice(array_column($ranked, 2), 0, 50);
     }
 
     /**
@@ -1525,7 +1687,7 @@ class displayActions extends AhgController
                     $j->on('pi_cco.id', '=', 'p_cco.id')->where('pi_cco.culture', '=', 'en');
                 })
                 ->whereRaw('p_cco.object_id = io.id')
-                ->where('p_cco.name', '=', 'ccoData')
+                ->whereIn('p_cco.name', ['ccoData', 'galleryData'])
                 ->where('pi_cco.value', 'like', $likePattern);
         });
 

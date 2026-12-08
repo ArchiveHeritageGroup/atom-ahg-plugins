@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS `label_template` (
     `show_identifier`  TINYINT(1) NOT NULL DEFAULT 1,
     `show_repository`  TINYINT(1) NOT NULL DEFAULT 0,
     `show_barcode`     TINYINT(1) NOT NULL DEFAULT 1,
-    `barcode_source`   VARCHAR(20) NOT NULL DEFAULT 'identifier' COMMENT 'identifier, accession, call_number, isbn',
+    `barcode_source`   VARCHAR(20) NOT NULL DEFAULT 'identifier' COMMENT 'identifier, accession, call_number, isbn, item_barcode',
     `show_qr`          TINYINT(1) NOT NULL DEFAULT 0,
     `qr_target`        VARCHAR(20) NOT NULL DEFAULT 'url' COMMENT 'url, identifier',
     `is_default`       TINYINT(1) NOT NULL DEFAULT 0,

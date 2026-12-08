@@ -200,6 +200,14 @@ $currentLevels = isset($levelsBySector[$currentType]) && !empty($levelsBySector[
                   <label class="form-label small fw-bold"><?php echo __('Genre'); ?></label>
                   <input type="text" name="genreSearch" class="form-control" value="<?php echo htmlspecialchars($params['genreSearch'] ?? ''); ?>">
                 </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold"><?php echo __('Medium / materials'); ?></label>
+                  <input type="text" name="mediumSearch" class="form-control" value="<?php echo htmlspecialchars($params['mediumSearch'] ?? ''); ?>" placeholder="<?php echo __('e.g. oil, vellum, bronze'); ?>">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold"><?php echo __('Work type'); ?></label>
+                  <input type="text" name="workTypeSearch" class="form-control" value="<?php echo htmlspecialchars($params['workTypeSearch'] ?? ''); ?>" placeholder="<?php echo __('e.g. painting, triptych, print'); ?>">
+                </div>
               </div>
             </div>
             
@@ -245,6 +253,8 @@ $currentLevels = isset($levelsBySector[$currentType]) && !empty($levelsBySector[
                       'subjectSearch' => __('Subject'),
                       'placeSearch' => __('Place'),
                       'genreSearch' => __('Genre'),
+                      'mediumSearch' => __('Medium / materials'),
+                      'workTypeSearch' => __('Work type'),
                   ];
                   // Append searchable custom "Additional Fields", prefixed cf_ so the
                   // submitted param never collides with the browse's own field names.

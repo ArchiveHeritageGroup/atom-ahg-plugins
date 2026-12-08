@@ -203,9 +203,9 @@ class GalleryService
             'actor_id' => $data['actor_id'] ?? null,
             'display_name' => $data['display_name'],
             'sort_name' => $data['sort_name'] ?? $data['display_name'],
-            'birth_date' => $data['birth_date'] ?? null,
+            'birth_date' => self::dateOrNull($data['birth_date'] ?? null),
             'birth_place' => $data['birth_place'] ?? null,
-            'death_date' => $data['death_date'] ?? null,
+            'death_date' => self::dateOrNull($data['death_date'] ?? null),
             'nationality' => $data['nationality'] ?? null,
             'artist_type' => $data['artist_type'] ?? 'individual',
             'medium_specialty' => $data['medium_specialty'] ?? null,
@@ -255,6 +255,337 @@ class GalleryService
             'curator' => $data['curator'] ?? null,
             'created_at' => date('Y-m-d H:i:s'),
         ]);
+    }
+
+    // =========================================================================
+    // VALUE SUMMARY + ITEM EXPORT (read only)
+    // =========================================================================
+
+    /** Loan statuses (ahgLoanPlugin, both workflows) after which a loan is over. */
+    public const LOAN_FINISHED_STATUSES = [
+        'returned', 'return_condition_verified', 'returned_to_lender',
+        'closed', 'cancelled', 'rejected', 'declined_by_lender',
+    ];
+
+    /** Loan statuses before anything has left or arrived (draft, request, preparation). */
+    public const LOAN_PENDING_STATUSES = [
+        'draft', 'submitted', 'request_received', 'under_review', 'request_submitted', 'awaiting_response',
+        'approved', 'approved_by_lender', 'agreement_pending', 'agreement_drafting', 'agreement_review',
+        'agreement_signed', 'insurance_pending', 'insurance_confirmed', 'insurance_arranged',
+        'condition_check', 'condition_complete', 'facilities_report_pending', 'facilities_approved',
+        'preparing', 'packing', 'packed', 'courier_arranged', 'transport_arranged',
+    ];
+
+    private static array $tableCache = [];
+
+    /** True when a table exists (an owning plugin may not be installed). */
+    public static function hasTable(string $table): bool
+    {
+        if (!array_key_exists($table, self::$tableCache)) {
+            try {
+                self::$tableCache[$table] = DB::schema()->hasTable($table);
+            } catch (\Throwable $e) {
+                self::$tableCache[$table] = false;
+            }
+        }
+
+        return self::$tableCache[$table];
+    }
+
+    /**
+     * An artist's life years for display: "1971 - 2020", "1971 -" while living,
+     * "? - 2020" without a birth date, '' with neither. Zero dates count as empty.
+     */
+    public static function lifeYears($birth, $death): string
+    {
+        $b = self::cleanDate($birth);
+        $d = self::cleanDate($death);
+        if ('' === $b && '' === $d) {
+            return '';
+        }
+        $year = fn ($v) => (string) (int) substr($v, 0, 4);
+
+        return ('' === $b ? '?' : $year($b)).' -'.('' === $d ? '' : ' '.$year($d));
+    }
+
+    /** The first non-blank value as a trimmed string, or ''. */
+    public static function firstFilled(array $values): string
+    {
+        foreach ($values as $v) {
+            if ('' !== trim((string) $v)) {
+                return trim((string) $v);
+            }
+        }
+
+        return '';
+    }
+
+    /** A Y-m-d date for display/export, or '' for NULL and zero dates. */
+    public static function cleanDate($value): string
+    {
+        $value = substr(trim((string) $value), 0, 10);
+
+        return ('' === $value || 0 === strpos($value, '0000-00-00')) ? '' : $value;
+    }
+
+    public static function galleryStandardId(): ?int
+    {
+        return \AtomFramework\Helpers\DisplayStandardHelper::getTermIdByCode('gallery');
+    }
+
+    /**
+     * The latest valuation of every object (by valuation date, then id),
+     * keyed by object id. Objects that no longer exist are left out.
+     */
+    public function getLatestValuations(): array
+    {
+        if (!self::hasTable('gallery_valuation')) {
+            return [];
+        }
+
+        return DB::table('gallery_valuation as v')
+            ->join('information_object as io', 'io.id', '=', 'v.object_id')
+            ->whereRaw('v.id = (SELECT v2.id FROM gallery_valuation v2 WHERE v2.object_id = v.object_id ORDER BY v2.valuation_date DESC, v2.id DESC LIMIT 1)')
+            ->select('v.*')
+            ->get()
+            ->keyBy('object_id')
+            ->all();
+    }
+
+    /**
+     * Item count, total current value (latest valuation per object, summed per
+     * currency) and the last valuation date.
+     */
+    public function getValueSummary(): array
+    {
+        $standardId = self::galleryStandardId();
+        $items = $standardId ? DB::table('information_object')->where('display_standard_id', $standardId)->count() : 0;
+
+        $latest = $this->getLatestValuations();
+        $totals = [];
+        $lastDate = '';
+        foreach ($latest as $v) {
+            $cur = $v->currency ?: 'ZAR';
+            $totals[$cur] = ($totals[$cur] ?? 0) + (float) $v->value_amount;
+            $d = self::cleanDate($v->valuation_date);
+            if ($d > $lastDate) {
+                $lastDate = $d;
+            }
+        }
+        ksort($totals);
+
+        return [
+            'items' => $items,
+            'valued' => count($latest),
+            'totals' => $totals,
+            'lastDate' => $lastDate,
+        ];
+    }
+
+    /** "ZAR 227,500.00" (one line per currency), or "-" when nothing is valued. */
+    public static function formatTotals(array $totals): string
+    {
+        if (empty($totals)) {
+            return '-';
+        }
+        $parts = [];
+        foreach ($totals as $cur => $sum) {
+            $parts[] = $cur . ' ' . number_format($sum, 2);
+        }
+
+        return implode(' / ', $parts);
+    }
+
+    /**
+     * Loans from ahgLoanPlugin that belong to the gallery: gallery-sector
+     * loans, or any loan that includes a gallery item.
+     */
+    public function galleryLoansQuery()
+    {
+        $standardId = (int) self::galleryStandardId();
+
+        return DB::table('ahg_loan as l')
+            ->where(function ($q) use ($standardId) {
+                $q->where('l.sector', 'gallery')
+                    ->orWhereExists(function ($sub) use ($standardId) {
+                        $sub->selectRaw('1')->from('ahg_loan_object as lo')
+                            ->join('information_object as gio', 'gio.id', '=', 'lo.information_object_id')
+                            ->whereColumn('lo.loan_id', 'l.id')
+                            ->where('gio.display_standard_id', $standardId);
+                    });
+            });
+    }
+
+    /** Loan counts for the reports dashboard (ahg_loan, gallery scope). */
+    public function getLoanStats(): array
+    {
+        $zero = ['total' => 0, 'active' => 0, 'incoming' => 0, 'outgoing' => 0, 'pending' => 0];
+        if (!self::hasTable('ahg_loan') || !self::hasTable('ahg_loan_object')) {
+            return $zero;
+        }
+        $active = function () {
+            return $this->galleryLoansQuery()
+                ->whereNotIn('l.status', self::LOAN_FINISHED_STATUSES)
+                ->whereNotIn('l.status', self::LOAN_PENDING_STATUSES);
+        };
+
+        return [
+            'total' => $this->galleryLoansQuery()->count(),
+            'active' => $active()->count(),
+            'incoming' => $active()->where('l.loan_type', 'in')->count(),
+            'outgoing' => $active()->where('l.loan_type', 'out')->count(),
+            'pending' => $this->galleryLoansQuery()->whereIn('l.status', self::LOAN_PENDING_STATUSES)->count(),
+        ];
+    }
+
+    /** Column headings of the gallery items export, in order. */
+    public const ITEM_EXPORT_COLUMNS = [
+        'Object number', 'Title', 'Artist', 'Date', 'Work type', 'Medium / materials',
+        'Dimensions', 'Location', 'Current value', 'Currency', 'Last valuation date',
+    ];
+
+    /** One row per gallery item for the Excel export, in ITEM_EXPORT_COLUMNS order. */
+    public function getItemExportRows(): array
+    {
+        $standardId = self::galleryStandardId();
+        if (!$standardId) {
+            return [];
+        }
+        $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+
+        $items = DB::table('information_object as io')
+            ->leftJoin('information_object_i18n as ioi', function ($j) use ($culture) {
+                $j->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', $culture);
+            })
+            ->where('io.display_standard_id', $standardId)
+            ->orderBy('io.identifier')
+            ->orderBy('io.id')
+            ->select('io.id', 'io.identifier', 'ioi.title')
+            ->get();
+        if ($items->isEmpty()) {
+            return [];
+        }
+        $ids = $items->pluck('id')->all();
+
+        $data = [];
+        foreach (DB::table('property as p')
+            ->join('property_i18n as pi', 'p.id', '=', 'pi.id')
+            ->whereIn('p.object_id', $ids)
+            ->where('p.name', 'galleryData')
+            ->orderByRaw('pi.culture = ? DESC', [$culture])
+            ->select('p.object_id', 'pi.value')
+            ->get() as $row) {
+            if (!isset($data[$row->object_id])) {
+                $data[$row->object_id] = json_decode((string) $row->value, true) ?: [];
+            }
+        }
+
+        $creators = [];
+        foreach (DB::table('event as e')
+            ->join('actor_i18n as ai', 'e.actor_id', '=', 'ai.id')
+            ->whereIn('e.object_id', $ids)
+            ->where('e.type_id', 111)
+            ->orderByRaw('ai.culture = ? DESC', [$culture])
+            ->select('e.object_id', 'ai.authorized_form_of_name')
+            ->get() as $row) {
+            if (!isset($creators[$row->object_id]) && '' !== (string) $row->authorized_form_of_name) {
+                $creators[$row->object_id] = $row->authorized_form_of_name;
+            }
+        }
+
+        // Physical storage (base relation "has physical object") as the location fallback.
+        $storage = [];
+        foreach (DB::table('relation as r')
+            ->join('physical_object_i18n as poi', 'poi.id', '=', 'r.subject_id')
+            ->whereIn('r.object_id', $ids)
+            ->where('r.type_id', 147)
+            ->where('poi.culture', $culture)
+            ->select('r.object_id', 'poi.name', 'poi.location')
+            ->get() as $row) {
+            $storage[$row->object_id][] = trim($row->name . ($row->location ? ' (' . $row->location . ')' : ''));
+        }
+
+        // Item physical location (the record's Item Physical Location panel): container, then shelf/row/position/box.
+        $itemLoc = [];
+        if (self::hasTable('information_object_physical_location')) {
+            foreach (DB::table('information_object_physical_location as l')
+                ->leftJoin('physical_object_i18n as lpoi', function ($j) use ($culture) {
+                    $j->on('lpoi.id', '=', 'l.physical_object_id')->where('lpoi.culture', '=', $culture);
+                })
+                ->whereIn('l.information_object_id', $ids)
+                ->select('l.information_object_id', 'l.shelf', 'l.row', 'l.position', 'l.box_number', 'lpoi.name', 'lpoi.location')
+                ->get() as $row) {
+                $parts = [];
+                if ('' !== trim((string) $row->name)) {
+                    $parts[] = trim($row->name . ($row->location ? ' (' . $row->location . ')' : ''));
+                }
+                foreach (['shelf' => 'shelf', 'row' => 'row', 'position' => 'position', 'box_number' => 'box'] as $col => $label) {
+                    if ('' !== trim((string) $row->{$col})) {
+                        $parts[] = $label . ' ' . trim((string) $row->{$col});
+                    }
+                }
+                if ($parts) {
+                    $itemLoc[$row->information_object_id] = implode(', ', $parts);
+                }
+            }
+        }
+
+        // Repository name: the last fallback when no physical location is recorded.
+        $repoNames = [];
+        $repoOf = DB::table('information_object')->whereIn('id', $ids)->whereNotNull('repository_id')->pluck('repository_id', 'id')->all();
+        $repoIds = array_values(array_unique($repoOf));
+        if ($repoIds) {
+            foreach (DB::table('actor_i18n')->whereIn('id', $repoIds)
+                ->orderByRaw('culture = ? DESC', [$culture])
+                ->select('id', 'authorized_form_of_name')->get() as $row) {
+                if (!isset($repoNames[$row->id]) && '' !== (string) $row->authorized_form_of_name) {
+                    $repoNames[$row->id] = $row->authorized_form_of_name;
+                }
+            }
+        }
+
+        $termNames = [];
+        $workTypeIds = [];
+        foreach ($data as $d) {
+            if (isset($d['work_type']) && ctype_digit((string) $d['work_type'])) {
+                $workTypeIds[] = (int) $d['work_type'];
+            }
+        }
+        if ($workTypeIds) {
+            $termNames = DB::table('term_i18n')->whereIn('id', array_unique($workTypeIds))
+                ->where('culture', $culture)->pluck('name', 'id')->all();
+        }
+
+        $latest = $this->getLatestValuations();
+        $rows = [];
+        foreach ($items as $it) {
+            $d = $data[$it->id] ?? [];
+            $workType = (string) ($d['work_type'] ?? '');
+            if (ctype_digit($workType)) {
+                $workType = $termNames[(int) $workType] ?? $workType;
+            }
+            $v = $latest[$it->id] ?? null;
+            $rows[] = [
+                (string) ($it->identifier ?: ($d['object_number'] ?? '')),
+                (string) ($it->title ?: ($d['title'] ?? '')),
+                (string) (!empty($d['creator_display']) ? $d['creator_display'] : ($creators[$it->id] ?? '')),
+                (string) ($d['creation_date_display'] ?? ''),
+                $workType,
+                (string) (!empty($d['materials_display']) ? $d['materials_display'] : ($d['materials'] ?? '')),
+                (string) ($d['dimensions_display'] ?? ''),
+                self::firstFilled([
+                    $d['location_within_repository'] ?? '',
+                    $itemLoc[$it->id] ?? '',
+                    implode('; ', $storage[$it->id] ?? []),
+                    isset($repoOf[$it->id]) ? ($repoNames[$repoOf[$it->id]] ?? '') : '',
+                ]),
+                $v ? (float) $v->value_amount : null,
+                $v ? (string) ($v->currency ?: 'ZAR') : '',
+                $v ? self::cleanDate($v->valuation_date) : '',
+            ];
+        }
+
+        return $rows;
     }
 
     // =========================================================================

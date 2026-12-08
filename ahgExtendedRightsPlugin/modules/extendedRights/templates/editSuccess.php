@@ -73,6 +73,7 @@
       <div class="card mb-4">
         <div class="card-header"><strong>TK Labels</strong></div>
         <div class="card-body">
+          <input type="hidden" name="tk_labels_shown" value="1">
           <?php 
           $selectedTkLabels = $currentRights->tk_labels ?? []; 
           if ($selectedTkLabels instanceof sfOutputEscaperArrayDecorator) { 

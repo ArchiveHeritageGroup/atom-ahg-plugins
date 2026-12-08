@@ -119,6 +119,9 @@ $fp = [
     'museumRepository' => $museumRepositoryFilter,
     'language' => $languageFilter,
 ];
+// Every active search parameter of this request (built once in the action) rides
+// along, so page links and facet links keep the whole advanced search.
+$fp = array_merge($fp, $sf_data->getRaw('searchParams') ?: []);
 
 $typeConfig = [
   'archive' => ['icon' => 'fa-archive', 'color' => 'success', 'label' => 'Archive'],

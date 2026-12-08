@@ -650,7 +650,7 @@ class ingestActions extends sfActions
         $isAccession = (($this->session->entity_type ?? 'description') === 'accession');
         $this->targetFields = $isAccession
             ? \AhgIngestPlugin\Services\IngestService::getAccessionTargetFields()
-            : \AhgIngestPlugin\Services\IngestService::getTargetFields($this->session->standard);
+            : \AhgIngestPlugin\Services\IngestService::getTargetFields($this->session->standard, $this->session->sector ?? null);
         $this->savedProfiles = $svc->getSavedMappingProfiles();
 
         // Get sample data for preview

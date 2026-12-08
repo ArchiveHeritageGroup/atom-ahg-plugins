@@ -5,6 +5,14 @@ require_once sfConfig::get('sf_plugins_dir') . '/ahgUiOverridesPlugin/lib/helper
 require_once sfConfig::get('sf_plugins_dir') . '/ahgUiOverridesPlugin/lib/helper/AhgLaravelHelper.php';
 // Get raw resource for embargo checks
 $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource) : (isset($resource) ? sfOutputEscaper::unescape($resource) : null);
+// Action variables reach the template already escaped by output escaping.
+// Read the ones printed below raw and escape them once with esc_entities(),
+// or "artist's" shows as "artist&#039;s".
+$galleryData = isset($galleryData) ? ($sf_data->getRaw('galleryData') ?: []) : [];
+$rawRecord = isset($resource) ? $sf_data->getRaw('resource') : null;
+$rawDigitalObject = isset($digitalObject) ? $sf_data->getRaw('digitalObject') : null;
+$rawCreatorName = isset($creatorName) ? $sf_data->getRaw('creatorName') : null;
+$repositoryName = isset($repositoryName) ? $sf_data->getRaw('repositoryName') : null;
 ?>
 <?php use_helper('informationobject', 'DigitalObjectViewer'); ?>
 
@@ -22,8 +30,8 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
               ->first();
           $displayPath = $refDerivative
               ? $refDerivative->path . $refDerivative->name
-              : $digitalObject->path . $digitalObject->name;
-          $fullPath = $digitalObject->path . $digitalObject->name;
+              : $rawDigitalObject->path . $rawDigitalObject->name;
+          $fullPath = $rawDigitalObject->path . $rawDigitalObject->name;
           $ext = strtolower(pathinfo($digitalObject->name, PATHINFO_EXTENSION));
           $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'tiff', 'tif']);
           $is3D = in_array($ext, ['obj', 'glb', 'gltf', 'fbx', 'stl', 'ply', 'dae']);
@@ -117,7 +125,7 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
             </button>
           </div>
           <small class="text-muted d-block mt-2">
-            <i class="fas fa-mouse me-1"></i><?php echo __('Drag to rotate'); ?> | <?php echo esc_entities($digitalObject->name); ?>
+            <i class="fas fa-mouse me-1"></i><?php echo __('Drag to rotate'); ?> | <?php echo esc_entities($rawDigitalObject->name); ?>
           </small>
         <?php elseif (function_exists('render_digital_object_viewer')): ?>
           <?php // Use unified viewer dispatch for PSD, CR2, SVG, office docs, text, archives, etc. ?>
@@ -125,7 +133,7 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
         <?php else: ?>
           <div class="p-4">
             <i class="fas fa-file fa-5x text-muted"></i><br>
-            <small class="text-muted"><?php echo esc_entities($digitalObject->name); ?></small>
+            <small class="text-muted"><?php echo esc_entities($rawDigitalObject->name); ?></small>
           </div>
         <?php endif; ?>
       <?php else: ?>
@@ -192,11 +200,11 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
         <table class="table table-sm mb-3" data-ahg-style="table-layout:fixed;width:100%;">
           <tr>
             <td class="text-muted" data-ahg-style="width:100px;"><?php echo __('Filename'); ?></td>
-            <td class="text-break"><?php echo esc_entities($digitalObject->name); ?></td>
+            <td class="text-break"><?php echo esc_entities($rawDigitalObject->name); ?></td>
           </tr>
           <tr>
             <td class="text-muted"><?php echo __('Media type'); ?></td>
-            <td><?php echo esc_entities($digitalObject->mime_type); ?></td>
+            <td><?php echo esc_entities($rawDigitalObject->mime_type); ?></td>
           </tr>
         </table>
         
@@ -221,7 +229,7 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
       <?php if ($resource->identifier): ?>
         <li class="list-group-item d-flex justify-content-between">
           <span class="text-muted"><?php echo __('Object #'); ?></span>
-          <strong><?php echo esc_entities($resource->identifier); ?></strong>
+          <strong><?php echo esc_entities($rawRecord->identifier); ?></strong>
         </li>
       <?php endif; ?>
       <?php if (!empty(($galleryData['work_type_name'] ?? $galleryData['work_type']))): ?>
@@ -264,6 +272,9 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
       <?php if (ahg_is_plugin_enabled('ahgResearchPlugin')): ?>
       <li class="list-group-item"><a href="<?php echo url_for(['module' => 'research', 'action' => 'cite', 'slug' => $resource->slug]); ?>"><i class="fas fa-quote-left me-2"></i><?php echo __('Cite this Record'); ?></a></li>
       <?php endif; ?>
+      <?php if ($sf_user->hasCredential(['editor', 'administrator'], false)): ?>
+      <li class="list-group-item"><a href="<?php echo url_for(['module' => 'gallery', 'action' => 'valuations', 'object_id' => $rawResource->id]); ?>"><i class="fas fa-coins me-2"></i><?php echo __('Valuations'); ?></a></li>
+      <?php endif; ?>
       <li class="list-group-item"><a href="<?php echo url_for(['module' => 'display', 'action' => 'browse']); ?>"><i class="fas fa-th me-2"></i><?php echo __('GLAM browser'); ?></a></li>
     </ul>
   </div>
@@ -282,11 +293,11 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
 <?php end_slot(); ?>
 
 <?php slot('title'); ?>
-  <h1><?php echo esc_entities($resource->identifier); ?> - <?php echo esc_entities($resource->title); ?></h1>
+  <h1><?php echo esc_entities($rawRecord->identifier); ?> - <?php echo esc_entities($rawRecord->title); ?></h1>
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse']); ?>"><?php echo __('Gallery'); ?></a></li>
-      <li class="breadcrumb-item active"><?php echo esc_entities($resource->title); ?></li>
+      <li class="breadcrumb-item active"><?php echo esc_entities($rawRecord->title); ?></li>
     </ol>
   </nav>
 <?php end_slot(); ?>
@@ -355,13 +366,27 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
     <div class="card-body">
       <div class="row mb-3">
         <div class="col-md-3 text-muted"><?php echo __('Title'); ?></div>
-        <div class="col-md-9"><strong><?php echo esc_entities($resource->title); ?></strong></div>
+        <div class="col-md-9"><strong><?php echo esc_entities($rawRecord->title); ?></strong></div>
       </div>
+
+      <?php if (!empty($galleryData['title_language'])): ?>
+        <div class="row mb-3">
+          <div class="col-md-3 text-muted"><?php echo __('Title Language'); ?></div>
+          <div class="col-md-9"><?php echo esc_entities($galleryData['title_language']); ?></div>
+        </div>
+      <?php endif; ?>
+
+      <?php if (!empty($galleryData['alternate_titles'])): ?>
+        <div class="row mb-3">
+          <div class="col-md-3 text-muted"><?php echo __('Alternate Titles'); ?></div>
+          <div class="col-md-9"><?php echo nl2br(esc_entities($galleryData['alternate_titles'])); ?></div>
+        </div>
+      <?php endif; ?>
 
       <?php if ($resource->identifier): ?>
         <div class="row mb-3">
           <div class="col-md-3 text-muted"><?php echo __('Object Number'); ?></div>
-          <div class="col-md-9"><?php echo esc_entities($resource->identifier); ?></div>
+          <div class="col-md-9"><?php echo esc_entities($rawRecord->identifier); ?></div>
         </div>
       <?php endif; ?>
 
@@ -384,7 +409,8 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
         <?php if ($creatorName || !empty($galleryData['creator_display'])): ?>
           <div class="row mb-3">
             <div class="col-md-3 text-muted"><?php echo __('Creator'); ?></div>
-            <div class="col-md-9"><?php echo esc_entities($galleryData['creator_display'] ?? $creatorName); ?></div>
+            <?php // An empty creator text (e.g. after a save that left it blank) falls back to the linked artist. ?>
+            <div class="col-md-9"><?php echo esc_entities(!empty($galleryData['creator_display']) ? $galleryData['creator_display'] : $rawCreatorName); ?></div>
           </div>
         <?php endif; ?>
 
@@ -508,13 +534,21 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
   <?php endif; ?>
 
   <!-- Description -->
-  <?php if ($resource->scope_and_content || !empty($galleryData['description'])): ?>
+  <?php if ($resource->scope_and_content || !empty($galleryData['description']) || !empty($galleryData['physical_description'])): ?>
     <section class="card mb-4">
       <div class="card-header">
         <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i><?php echo __('Description'); ?></h5>
       </div>
       <div class="card-body">
-        <p><?php echo nl2br(esc_entities($galleryData['description'] ?? $resource->scope_and_content)); ?></p>
+        <?php if ($resource->scope_and_content || !empty($galleryData['description'])): ?>
+          <p><?php echo nl2br(esc_entities($galleryData['description'] ?? $rawRecord->scope_and_content)); ?></p>
+        <?php endif; ?>
+        <?php if (!empty($galleryData['physical_description'])): ?>
+          <div class="row">
+            <div class="col-md-3 text-muted"><?php echo __('Physical Description'); ?></div>
+            <div class="col-md-9"><?php echo nl2br(esc_entities($galleryData['physical_description'])); ?></div>
+          </div>
+        <?php endif; ?>
       </div>
     </section>
   <?php endif; ?>
@@ -676,14 +710,226 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
     </section>
   <?php endif; ?>
   
-  <!-- Exhibition History -->
-  <?php if (!empty($galleryData['exhibition_history'])): ?>
-    <section class="card mb-4">
+  <?php
+    // Read-only records from other plugins (see galleryIndexAction::loadRelatedRecords).
+    $gvExhibitions = isset($exhibitions) ? $sf_data->getRaw('exhibitions') : [];
+    $gvLoans = isset($loans) ? $sf_data->getRaw('loans') : [];
+    $gvAccessions = isset($accessions) ? $sf_data->getRaw('accessions') : [];
+    $gvRights = isset($extRights) ? $sf_data->getRaw('extRights') : null;
+    $gvDate = function ($d) {
+        $d = substr((string) $d, 0, 10);
+
+        return ('' === $d || 0 === strpos($d, '0000')) ? '' : date('j M Y', strtotime($d));
+    };
+    $gvRange = function ($from, $to) use ($gvDate) {
+        $f = $gvDate($from);
+        $t = $gvDate($to);
+
+        return ($f || $t) ? trim(($f ?: '?') . ' - ' . ($t ?: '?')) : '';
+    };
+    $gvLabel = function ($v) {
+        return ucfirst(str_replace('_', ' ', (string) $v));
+    };
+  ?>
+
+  <!-- Exhibition History: exhibitions this work is in (ahgExhibitionPlugin), then the catalogued text -->
+  <?php if (!empty($gvExhibitions) || !empty($galleryData['exhibition_history'])): ?>
+    <section class="card mb-4" id="gallery-exhibitions">
       <div class="card-header">
         <h5 class="mb-0"><i class="fas fa-landmark me-2"></i><?php echo __('Exhibition History'); ?></h5>
       </div>
       <div class="card-body">
-        <div><?php echo nl2br(esc_entities($galleryData['exhibition_history'])); ?></div>
+        <?php if (!empty($gvExhibitions)): ?>
+          <div class="row mb-3">
+            <div class="col-md-3 text-muted"><?php echo __('Exhibited in'); ?></div>
+            <div class="col-md-9">
+              <ul class="list-unstyled mb-0">
+                <?php foreach ($gvExhibitions as $ex): ?>
+                  <li class="mb-1">
+                    <?php if (!empty($exhibitionLinks)): ?>
+                      <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'show', 'id' => $ex->id]); ?>"><?php echo esc_specialchars($ex->title); ?></a>
+                    <?php else: ?>
+                      <?php echo esc_specialchars($ex->title); ?>
+                    <?php endif; ?>
+                    <?php $exDates = $gvRange($ex->opening_date, $ex->closing_date); ?>
+                    <?php if ($exDates): ?><span class="text-muted">, <?php echo $exDates; ?></span><?php endif; ?>
+                    <?php if (!empty($ex->venue_name)): ?><span class="text-muted">, <?php echo esc_specialchars($ex->venue_name); ?></span><?php endif; ?>
+                    <?php if ($sf_user->isAuthenticated() && $ex->status): ?>
+                      <span class="badge bg-secondary ms-1"><?php echo esc_specialchars($gvLabel($ex->status)); ?></span>
+                    <?php endif; ?>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          </div>
+        <?php endif; ?>
+        <?php if (!empty($galleryData['exhibition_history'])): ?>
+          <div class="row mb-3">
+            <div class="col-md-3 text-muted"><?php echo __('Exhibition notes'); ?></div>
+            <div class="col-md-9"><?php echo nl2br(esc_entities($galleryData['exhibition_history'])); ?></div>
+          </div>
+        <?php endif; ?>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <!-- Loans (ahgLoanPlugin, staff only) -->
+  <?php if (!empty($gvLoans)): ?>
+    <section class="card mb-4" id="gallery-loans">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-exchange-alt me-2"></i><?php echo $gvLoans[0]->is_current ? __('On loan') : __('Loan history'); ?></h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead>
+              <tr>
+                <th><?php echo __('Loan'); ?></th>
+                <th><?php echo __('Type'); ?></th>
+                <th><?php echo __('Borrower / lender'); ?></th>
+                <th><?php echo __('Dates'); ?></th>
+                <th><?php echo __('Status'); ?></th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($gvLoans as $ln): ?>
+                <tr>
+                  <td>
+                    <?php if (!empty($loanLinks)): ?>
+                      <a href="<?php echo url_for(['module' => 'loan', 'action' => 'show', 'id' => $ln->id]); ?>"><?php echo esc_specialchars($ln->loan_number); ?></a>
+                    <?php else: ?>
+                      <?php echo esc_specialchars($ln->loan_number); ?>
+                    <?php endif; ?>
+                  </td>
+                  <td><?php echo 'in' === $ln->loan_type ? __('Incoming (borrowed)') : __('Outgoing (lent)'); ?></td>
+                  <td>
+                    <?php echo esc_specialchars($ln->partner_institution); ?>
+                    <small class="text-muted d-block"><?php echo 'in' === $ln->loan_type ? __('Lender') : __('Borrower'); ?></small>
+                  </td>
+                  <td>
+                    <?php echo $gvRange($ln->start_date, $ln->end_date); ?>
+                    <?php if ($gvDate($ln->return_date)): ?><small class="text-muted d-block"><?php echo __('Returned %1%', ['%1%' => $gvDate($ln->return_date)]); ?></small><?php endif; ?>
+                  </td>
+                  <td>
+                    <span class="badge bg-<?php echo $ln->is_current ? 'warning text-dark' : 'secondary'; ?>"><?php echo esc_specialchars($gvLabel($ln->status)); ?></span>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <!-- Accession (base accession relation, signed-in users only) -->
+  <?php if (!empty($gvAccessions)): ?>
+    <section class="card mb-4" id="gallery-accessions">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-inbox me-2"></i><?php echo __('Accession'); ?></h5>
+      </div>
+      <div class="card-body">
+        <?php foreach ($gvAccessions as $acc): ?>
+          <div class="row mb-2">
+            <div class="col-md-3 text-muted"><?php echo __('Accession number'); ?></div>
+            <div class="col-md-9">
+              <?php $accText = $acc->identifier . ($acc->title ? ' - ' . $acc->title : ''); ?>
+              <?php if ($acc->slug): ?>
+                <a href="<?php echo url_for(['module' => 'accession', 'slug' => $acc->slug]); ?>"><?php echo esc_specialchars($accText); ?></a>
+              <?php else: ?>
+                <?php echo esc_specialchars($accText); ?>
+              <?php endif; ?>
+              <?php if ($gvDate($acc->date)): ?><span class="text-muted">, <?php echo __('accessioned %1%', ['%1%' => $gvDate($acc->date)]); ?></span><?php endif; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <!-- EXTENDED RIGHTS AREA (RightsStatements.org, Creative Commons, TK Labels from ahgExtendedRightsPlugin) -->
+  <?php if ($gvRights): ?>
+    <?php $erImg = public_path('/plugins/ahgExtendedRightsPlugin/web/images'); ?>
+    <section class="card mb-4" id="gallery-extended-rights">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-copyright me-2"></i><?php echo __('Rights and licence'); ?></h5>
+      </div>
+      <div class="card-body">
+        <?php if ($rs = $gvRights['statement']): ?>
+          <div class="row mb-3">
+            <div class="col-md-3 text-muted"><?php echo __('Rights statement'); ?></div>
+            <div class="col-md-9 d-flex align-items-start">
+              <?php if ($rs->icon_filename && preg_match('/^[A-Za-z0-9._-]+$/', $rs->icon_filename)): ?>
+                <img src="<?php echo $erImg . '/rights-statements/' . $rs->icon_filename; ?>" alt="<?php echo esc_specialchars($rs->name ?: $rs->code); ?>" height="31" class="me-2">
+              <?php endif; ?>
+              <div>
+                <?php $rsName = $rs->name ?: $rs->code; ?>
+                <?php if ($rs->uri): ?>
+                  <a href="<?php echo esc_specialchars($rs->uri); ?>" target="_blank" rel="noopener"><?php echo esc_specialchars($rsName); ?></a>
+                <?php else: ?>
+                  <?php echo esc_specialchars($rsName); ?>
+                <?php endif; ?>
+                <?php if ($rs->definition): ?><div class="small text-muted"><?php echo esc_specialchars($rs->definition); ?></div><?php endif; ?>
+              </div>
+            </div>
+          </div>
+        <?php endif; ?>
+        <?php if ($cc = $gvRights['cc']): ?>
+          <?php
+            $ccCode = strtolower((string) $cc->code);
+            $ccIcons = (false !== strpos($ccCode, 'zero') || false !== strpos($ccCode, 'cc0')) ? ['cc', 'zero'] : array_merge(['cc'], array_values(array_intersect(['by', 'nc', 'nd', 'sa'], explode('-', $ccCode))));
+            $ccIconAlt = [
+                'cc' => __('Creative Commons'),
+                'zero' => __('Public domain dedication (CC0)'),
+                'by' => __('Attribution'),
+                'nc' => __('NonCommercial'),
+                'nd' => __('NoDerivatives'),
+                'sa' => __('ShareAlike'),
+            ];
+          ?>
+          <div class="row mb-3">
+            <div class="col-md-3 text-muted"><?php echo __('Licence'); ?></div>
+            <div class="col-md-9 d-flex align-items-center flex-wrap">
+              <span class="me-2">
+                <?php foreach ($ccIcons as $ic): ?>
+                  <img src="<?php echo $erImg . '/creative-commons/' . $ic . '.png'; ?>" alt="<?php echo esc_specialchars($ccIconAlt[$ic]); ?>" title="<?php echo esc_specialchars($ccIconAlt[$ic]); ?>" height="22">
+                <?php endforeach; ?>
+              </span>
+              <?php $ccName = $cc->name ?: $cc->code; ?>
+              <?php if ($cc->uri): ?>
+                <a href="<?php echo esc_specialchars($cc->uri); ?>" target="_blank" rel="noopener"><?php echo esc_specialchars($ccName); ?></a>
+              <?php else: ?>
+                <?php echo esc_specialchars($ccName); ?>
+              <?php endif; ?>
+              <span class="badge bg-light text-dark border ms-2"><?php echo esc_specialchars($cc->code); ?></span>
+            </div>
+          </div>
+          <?php if ($cc->rights_holder): ?>
+            <div class="row mb-3">
+              <div class="col-md-3 text-muted"><?php echo __('Rights holder'); ?></div>
+              <div class="col-md-9"><?php echo esc_specialchars($cc->rights_holder); ?></div>
+            </div>
+          <?php endif; ?>
+        <?php endif; ?>
+        <?php if (!empty($gvRights['tk'])): ?>
+          <div class="row mb-3">
+            <div class="col-md-3 text-muted"><?php echo __('Traditional Knowledge labels'); ?></div>
+            <div class="col-md-9">
+              <?php foreach ($gvRights['tk'] as $tk): ?>
+                <?php $tkColor = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $tk->color) ? $tk->color : '#6c757d'; ?>
+                <span class="d-inline-flex align-items-center me-3 mb-1">
+                  <span class="badge text-white me-1" data-ahg-style="background-color: <?php echo $tkColor; ?>;"><?php echo esc_specialchars($tk->code); ?></span>
+                  <?php if ($tk->uri): ?>
+                    <a href="<?php echo esc_specialchars($tk->uri); ?>" target="_blank" rel="noopener"><?php echo esc_specialchars($tk->name ?: $tk->code); ?></a>
+                  <?php else: ?>
+                    <?php echo esc_specialchars($tk->name ?: $tk->code); ?>
+                  <?php endif; ?>
+                  <?php if ($tk->community_name): ?><small class="text-muted ms-1">(<?php echo esc_specialchars($tk->community_name); ?>)</small><?php endif; ?>
+                </span>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
     </section>
   <?php endif; ?>
@@ -762,6 +1008,10 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="<?php echo url_for([$qubitResource, 'sf_route' => 'slug/default', 'module' => 'right', 'action' => 'edit']); ?>"><i class="fas fa-balance-scale me-2"></i><?php echo __('Create new rights'); ?></a></li>
             <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'extendedRights', 'action' => 'edit', 'slug' => $resource->slug]); ?>"><i class="fas fa-copyright me-2"></i><?php echo __('Extended Rights'); ?></a></li>
+            <?php if ($sf_user->hasCredential(['editor', 'administrator'], false)): ?>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'gallery', 'action' => 'valuations', 'object_id' => $rawResource->id]); ?>"><i class="fas fa-coins me-2"></i><?php echo __('Valuations'); ?></a></li>
+            <?php endif; ?>
             <?php if (ahg_is_plugin_enabled('ahgHeritageAccountingPlugin')): ?>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'grap', 'action' => 'index', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice-dollar me-2"></i><?php echo __('View GRAP data'); ?></a></li>
@@ -770,7 +1020,7 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
             <?php if (ahg_is_plugin_enabled('ahgSpectrumPlugin')): ?>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'index', 'slug' => $resource->slug]); ?>"><i class="fas fa-layer-group me-2"></i><?php echo __('View Collections Procedures data'); ?></a></li>
-            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'label', 'slug' => $resource->slug]); ?>"><i class="fas fa-barcode me-2"></i><?php echo __('Generate label'); ?></a></li>
+            <li><a class="dropdown-item" href="<?php echo (in_array('ahgLabelPlugin', sfProjectConfiguration::getActive()->getPlugins()) ? url_for('@label_index?slug='.$resource->slug) : url_for(['module' => 'spectrum', 'action' => 'label', 'slug' => $resource->slug])); ?>"><i class="fas fa-barcode me-2"></i><?php echo __('Generate label'); ?></a></li>
             <?php endif; ?>
             <?php if (ahg_is_plugin_enabled('ahgProvenancePlugin')): ?>
             <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'provenance', 'action' => 'view', 'slug' => $resource->slug]); ?>"><i class="fas fa-sitemap me-2"></i><?php echo __('Provenance'); ?></a></li>
@@ -782,7 +1032,6 @@ $rawResource = isset($qubitResource) ? sfOutputEscaper::unescape($qubitResource)
           </ul>
         </li>
       </ul>
-      <!-- EXTENDED RIGHTS AREA -->
     </section>
   <?php endif; ?>
 
@@ -797,8 +1046,8 @@ if ($digitalObject && in_array(strtolower(pathinfo($digitalObject->name, PATHINF
   <!-- Header bar -->
   <div class="position-absolute top-0 start-0 w-100 p-3 d-flex justify-content-between align-items-center" data-ahg-style="z-index: 10001; background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);">
     <div class="text-white">
-      <h5 class="mb-0"><i class="fas fa-cube me-2"></i><?php echo esc_entities($resource->title ?? $digitalObject->name); ?></h5>
-      <small class="text-muted"><?php echo esc_entities($digitalObject->name); ?></small>
+      <h5 class="mb-0"><i class="fas fa-cube me-2"></i><?php echo esc_entities($rawRecord->title ?? $digitalObject->name); ?></h5>
+      <small class="text-muted"><?php echo esc_entities($rawDigitalObject->name); ?></small>
     </div>
     <div>
       <button class="btn btn-outline-light btn-sm me-2" data-ahg-call="reset3DCamera" title="<?php echo __('Reset view'); ?>">

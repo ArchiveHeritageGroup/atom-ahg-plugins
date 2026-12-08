@@ -5,11 +5,10 @@
         <li class="breadcrumb-item active"><?php echo $artist->display_name; ?></li>
     </ol>
 </nav>
-<?php if ($sf_user->hasFlash('success')): ?><div class="alert alert-success"><?php echo $sf_user->getFlash('success'); ?></div><?php endif; ?>
 <div class="d-flex justify-content-between align-items-start mb-4">
     <div>
         <h1 class="h2 mb-1"><?php echo $artist->display_name; ?> <?php if ($artist->represented): ?><span class="badge bg-success">Represented</span><?php endif; ?></h1>
-        <p class="text-muted mb-0"><?php echo $artist->nationality ?: ''; ?><?php if ($artist->birth_date): ?> (<?php echo date('Y', strtotime($artist->birth_date)); ?><?php echo $artist->death_date ? ' - ' . date('Y', strtotime($artist->death_date)) : ''; ?>)<?php endif; ?></p>
+        <p class="text-muted mb-0"><?php echo $artist->nationality ?: ''; ?><?php $life = GalleryService::lifeYears($artist->birth_date, $artist->death_date); ?><?php if ('' !== $life): ?> (<?php echo $life; ?>)<?php endif; ?></p>
     </div>
 </div>
 

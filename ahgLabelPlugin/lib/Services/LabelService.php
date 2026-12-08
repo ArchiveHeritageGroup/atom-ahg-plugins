@@ -11,7 +11,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 class LabelService
 {
     public const PAGE_SIZES = ['A4', 'Letter'];
-    public const BARCODE_SOURCES = ['identifier', 'accession', 'call_number', 'isbn'];
+    public const BARCODE_SOURCES = ['identifier', 'accession', 'call_number', 'isbn', 'item_barcode'];
 
     // ---- template CRUD ----------------------------------------------------
 
@@ -209,6 +209,8 @@ class LabelService
             'accession' => $this->accessionNumber($oid),
             'call_number' => $this->safe('library_item', $oid, 'call_number'),
             'isbn' => $this->safe('library_item', $oid, 'isbn'),
+            // The item barcode recorded with the physical location (gallery and archive items).
+            'item_barcode' => $this->safe('information_object_physical_location', $oid, 'barcode'),
         ];
     }
 

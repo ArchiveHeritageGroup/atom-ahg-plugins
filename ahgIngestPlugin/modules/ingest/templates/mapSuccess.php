@@ -235,7 +235,7 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                                         $confClass = 'bg-success bg-opacity-10';
                                     }
                                     ?>
-                                    <tr class="<?php echo $confClass ?>">
+                                    <tr class="<?php echo $confClass ?> map-row" data-source="<?php echo esc_entities($map->source_column) ?>">
                                         <td>
                                             <code><?php echo esc_entities($map->source_column) ?></code>
                                         </td>
@@ -251,13 +251,13 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                                             </select>
                                         </td>
                                         <td>
-                                            <input type="text" class="form-control form-control-sm"
+                                            <input type="text" class="form-control form-control-sm map-default"
                                                    name="default_value[<?php echo $map->id ?>]"
                                                    value="<?php echo esc_entities($map->default_value ?? '') ?>"
                                                    placeholder="<?php echo __('default') ?>">
                                         </td>
                                         <td>
-                                            <select class="form-select form-select-sm" name="transform[<?php echo $map->id ?>]">
+                                            <select class="form-select form-select-sm map-transform" name="transform[<?php echo $map->id ?>]">
                                                 <option value=""><?php echo __('None') ?></option>
                                                 <?php foreach (['trim', 'uppercase', 'lowercase', 'titlecase', 'date_iso', 'strip_html'] as $t): ?>
                                                     <option value="<?php echo $t ?>"
@@ -288,16 +288,50 @@ $requiredFields = isset($requiredFields) ? $sf_data->getRaw('requiredFields') : 
                 </div>
                 <div class="card-body">
                     <?php if (!empty($sampleRows)): ?>
+                        <?php
+                        // The preview follows the mapping on screen (auto or edited), the
+                        // way enrichRows() will apply it on save: a mapped, not ignored
+                        // column, its default when the cell is empty, then the simple
+                        // transforms. The script below repeats this as the mapping changes.
+                        $previewValue = function (array $data, string $target, $fallback) use ($mappings) {
+                            foreach ($mappings as $m) {
+                                if ($m->target_field !== $target || $m->is_ignored) {
+                                    continue;
+                                }
+                                $val = (string) ($data[$m->source_column] ?? '');
+                                if ('' === trim($val) && !empty($m->default_value)) {
+                                    $val = (string) $m->default_value;
+                                }
+                                switch ($m->transform ?? '') {
+                                    case 'trim': $val = trim($val); break;
+                                    case 'uppercase': $val = strtoupper($val); break;
+                                    case 'lowercase': $val = strtolower($val); break;
+                                    case 'titlecase': $val = ucwords(strtolower($val)); break;
+                                    case 'strip_html': $val = strip_tags($val); break;
+                                }
+
+                                return $val;
+                            }
+
+                            return (string) ($fallback ?? '');
+                        };
+                        ?>
                         <?php foreach ($sampleRows as $i => $sr): ?>
-                            <?php $data = json_decode($sr->data, true) ?: []; ?>
-                            <div class="mb-2 p-2 border rounded <?php echo $i === 0 ? 'border-primary' : '' ?>">
+                            <?php
+                            $data = json_decode($sr->data, true) ?: [];
+                            $pvTitle = $previewValue($data, 'title', $sr->title);
+                            $pvLevel = $previewValue($data, 'levelOfDescription', $sr->level_of_description);
+                            ?>
+                            <div class="mb-2 p-2 border rounded map-preview-row <?php echo $i === 0 ? 'border-primary' : '' ?>"
+                                 data-row="<?php echo esc_entities(json_encode($data)) ?>"
+                                 data-title="<?php echo esc_entities((string) $sr->title) ?>"
+                                 data-level="<?php echo esc_entities((string) $sr->level_of_description) ?>">
                                 <small class="text-muted"><?php echo __('Row') ?> <?php echo $sr->row_number ?></small>
-                                <div><strong><?php echo esc_entities($sr->title ?: '-') ?></strong></div>
-                                <?php if ($sr->level_of_description): ?>
-                                    <small class="badge bg-secondary"><?php echo esc_entities((string) $sr->level_of_description) ?></small>
-                                <?php endif ?>
+                                <div><strong class="map-preview-title"><?php echo esc_entities('' !== trim($pvTitle) ? $pvTitle : '-') ?></strong></div>
+                                <small class="badge bg-secondary map-preview-level"<?php echo '' === trim($pvLevel) ? ' hidden' : '' ?>><?php echo esc_entities($pvLevel) ?></small>
                             </div>
                         <?php endforeach ?>
+                        <p class="text-muted small mb-0"><?php echo __('Title and level as the current mapping reads them.') ?></p>
                     <?php else: ?>
                         <p class="text-muted mb-0"><?php echo __('No data rows found') ?></p>
                     <?php endif ?>
@@ -415,4 +449,55 @@ document.addEventListener('change', function (e) {
     var ignore = row ? row.querySelector('input.map-ignore') : null;
     if (ignore) { ignore.checked = '' === sel.value; }
 });
+
+// Keep the Data Preview in step with the mapping on screen (same rules as the
+// server-side render in this template and IngestService::enrichRows()).
+(function () {
+    var rows = document.querySelectorAll('.map-preview-row');
+    if (!rows.length) { return; }
+    function applyTransform(val, t) {
+        switch (t) {
+            case 'trim': return val.trim();
+            case 'uppercase': return val.toUpperCase();
+            case 'lowercase': return val.toLowerCase();
+            case 'titlecase': return val.toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); });
+            case 'strip_html': var d = document.createElement('div'); d.innerHTML = val; return d.textContent;
+            default: return val;
+        }
+    }
+    function valueFor(data, target, fallback) {
+        var maps = document.querySelectorAll('tr.map-row');
+        for (var i = 0; i < maps.length; i++) {
+            var tr = maps[i];
+            var sel = tr.querySelector('select.map-target');
+            var ign = tr.querySelector('input.map-ignore');
+            if (!sel || sel.value !== target || (ign && ign.checked)) { continue; }
+            var val = data[tr.getAttribute('data-source')];
+            val = (null === val || undefined === val) ? '' : String(val);
+            var def = tr.querySelector('input.map-default');
+            if ('' === val.trim() && def && '' !== def.value) { val = def.value; }
+            var tf = tr.querySelector('select.map-transform');
+            return applyTransform(val, tf ? tf.value : '');
+        }
+        return fallback || '';
+    }
+    function refresh() {
+        rows.forEach(function (box) {
+            var data = {};
+            try { data = JSON.parse(box.getAttribute('data-row')) || {}; } catch (e) {}
+            var title = valueFor(data, 'title', box.getAttribute('data-title'));
+            var level = valueFor(data, 'levelOfDescription', box.getAttribute('data-level'));
+            box.querySelector('.map-preview-title').textContent = '' !== title.trim() ? title : '-';
+            var lv = box.querySelector('.map-preview-level');
+            lv.textContent = level;
+            lv.hidden = '' === level.trim();
+        });
+    }
+    document.addEventListener('change', function (e) {
+        if (e.target.closest && e.target.closest('tr.map-row')) { refresh(); }
+    });
+    document.addEventListener('input', function (e) {
+        if (e.target.classList && e.target.classList.contains('map-default')) { refresh(); }
+    });
+})();
 </script>

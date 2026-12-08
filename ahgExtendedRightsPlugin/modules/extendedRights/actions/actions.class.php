@@ -160,13 +160,33 @@ class extendedRightsActions extends AhgController
                 ['creative_commons_license_id' => $ccId ?: null, 'updated_at' => date('Y-m-d H:i:s')]
             );
 
-            $tkIds = $request->getParameter('tk_label_ids', []);
-            Capsule::table('rights_object_tk_label')->where('object_id', '=', $oid)->delete();
-            if (is_array($tkIds)) {
-                foreach ($tkIds as $tkId) {
+            // Change only the TK labels this form showed. The TK card is hidden
+            // when ahgICIPPlugin is enabled (labels are managed there), and it
+            // lists active labels only, so a blanket delete wiped labels the
+            // user never saw. No card posted - leave every TK label alone.
+            // A label that stays ticked keeps its row, with its community and
+            // verification details.
+            if ($request->getParameter('tk_labels_shown')) {
+                $shownTkIds = array_map('intval', $this->tkLabels->pluck('id')->all());
+                $tkIds = array_values(array_unique(array_intersect(
+                    array_map('intval', (array) $request->getParameter('tk_label_ids', [])),
+                    $shownTkIds
+                )));
+                $untick = array_diff($shownTkIds, $tkIds);
+                if ($untick) {
+                    Capsule::table('rights_object_tk_label')
+                        ->where('object_id', '=', $oid)
+                        ->whereIn('tk_label_id', $untick)
+                        ->delete();
+                }
+                $have = array_map('intval', Capsule::table('rights_object_tk_label')
+                    ->where('object_id', '=', $oid)
+                    ->pluck('tk_label_id')
+                    ->all());
+                foreach (array_diff($tkIds, $have) as $tkId) {
                     Capsule::table('rights_object_tk_label')->insert([
                         'object_id' => $oid,
-                        'tk_label_id' => (int) $tkId,
+                        'tk_label_id' => $tkId,
                         'created_at' => date('Y-m-d H:i:s'),
                     ]);
                 }

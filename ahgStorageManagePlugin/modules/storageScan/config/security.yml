@@ -1,0 +1,18 @@
+# Scan to find, confirm or move. Staff only: it shows where works are stored
+# and its posts change an item's container. Restated per action so no action can
+# fall back to the application default (is_secure: false).
+all:
+  is_secure: true
+  credentials: [[ administrator, editor ]]
+
+index:
+  is_secure: true
+  credentials: [[ administrator, editor ]]
+
+confirm:
+  is_secure: true
+  credentials: [[ administrator, editor ]]
+
+move:
+  is_secure: true
+  credentials: [[ administrator, editor ]]

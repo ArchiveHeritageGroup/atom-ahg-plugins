@@ -152,48 +152,21 @@ class ArtworkRequestService
             throw new \InvalidArgumentException('A request needs at least one work.');
         }
 
-        $requestId = DB::connection()->transaction(static function () use ($data, $objectIds, $submit) {
-            $requestId = DB::table('artwork_request')->insertGetId([
-                'request_number' => self::nextRequestNumber(),
-                'requester_user_id' => $data['requester_user_id'] ?? null,
-                'requester_name' => $data['requester_name'] ?? null,
-                'requester_email' => $data['requester_email'] ?? null,
-                'department' => $data['department'] ?? null,
-                'status' => $submit ? 'submitted' : 'draft',
-                'purpose' => $data['purpose'] ?? null,
-                'justification' => $data['justification'] ?? null,
-                'requested_from' => $data['requested_from'] ?? null,
-                'requested_to' => $data['requested_to'] ?? null,
-                'placement_building' => $data['placement_building'] ?? null,
-                'placement_floor' => $data['placement_floor'] ?? null,
-                'placement_room' => $data['placement_room'] ?? null,
-                'placement_occupant' => $data['placement_occupant'] ?? null,
-                'placement_notes' => $data['placement_notes'] ?? null,
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
+        // The number is the year's highest plus one. Two requests saved at the
+        // same moment can both read the same highest number; the unique key
+        // refuses the second, and it simply tries again with the next number.
+        for ($attempt = 1; ; ++$attempt) {
+            try {
+                $requestId = self::insertRequest($data, $objectIds, $submit);
 
-            foreach ($objectIds as $objectId) {
-                $conflicts = ($data['requested_from'] ?? null) && ($data['requested_to'] ?? null)
-                    ? self::findConflicts($objectId, $data['requested_from'], $data['requested_to'], $requestId)
-                    : [];
-
-                DB::table('artwork_request_object')->insert([
-                    'request_id' => $requestId,
-                    'information_object_id' => $objectId,
-                    'object_title' => self::objectTitle($objectId),
-                    'object_identifier' => self::objectIdentifier($objectId),
-                    'status' => 'requested',
-                    'conflict_note' => $conflicts
-                        ? implode('; ', array_column($conflicts, 'detail'))
-                        : null,
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
+                break;
+            } catch (\Illuminate\Database\QueryException $e) {
+                $duplicate = '23000' === (string) $e->getCode() && false !== stripos($e->getMessage(), 'uq_artwork_request_number');
+                if (!$duplicate || $attempt >= 5) {
+                    throw $e;
+                }
             }
-
-            self::log($requestId, $submit ? 'submitted' : 'created', $data['requester_name'] ?? null, null, $data['requester_user_id'] ?? null);
-
-            return $requestId;
-        });
+        }
 
         if ($submit) {
             self::notifyApprovers($requestId);
@@ -644,12 +617,68 @@ class ArtworkRequestService
         }
     }
 
+    /**
+     * One attempt at writing the request, its works and its log entry, in a
+     * single transaction so a refused number leaves nothing behind.
+     */
+    protected static function insertRequest(array $data, array $objectIds, bool $submit): int
+    {
+        return DB::connection()->transaction(static function () use ($data, $objectIds, $submit) {
+            $requestId = DB::table('artwork_request')->insertGetId([
+                'request_number' => self::nextRequestNumber(),
+                'requester_user_id' => $data['requester_user_id'] ?? null,
+                'requester_name' => $data['requester_name'] ?? null,
+                'requester_email' => $data['requester_email'] ?? null,
+                'department' => $data['department'] ?? null,
+                'status' => $submit ? 'submitted' : 'draft',
+                'purpose' => $data['purpose'] ?? null,
+                'justification' => $data['justification'] ?? null,
+                'requested_from' => $data['requested_from'] ?? null,
+                'requested_to' => $data['requested_to'] ?? null,
+                'placement_building' => $data['placement_building'] ?? null,
+                'placement_floor' => $data['placement_floor'] ?? null,
+                'placement_room' => $data['placement_room'] ?? null,
+                'placement_occupant' => $data['placement_occupant'] ?? null,
+                'placement_notes' => $data['placement_notes'] ?? null,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            foreach ($objectIds as $objectId) {
+                $conflicts = ($data['requested_from'] ?? null) && ($data['requested_to'] ?? null)
+                    ? self::findConflicts($objectId, $data['requested_from'], $data['requested_to'], $requestId)
+                    : [];
+
+                DB::table('artwork_request_object')->insert([
+                    'request_id' => $requestId,
+                    'information_object_id' => $objectId,
+                    'object_title' => self::objectTitle($objectId),
+                    'object_identifier' => self::objectIdentifier($objectId),
+                    'status' => 'requested',
+                    'conflict_note' => $conflicts
+                        ? implode('; ', array_column($conflicts, 'detail'))
+                        : null,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
+
+            self::log($requestId, $submit ? 'submitted' : 'created', $data['requester_name'] ?? null, null, $data['requester_user_id'] ?? null);
+
+            return $requestId;
+        });
+    }
+
     protected static function nextRequestNumber(): string
     {
+        // Highest number used this year, not a count: a count reuses a number
+        // as soon as an older request is removed, and the save then fails.
         $year = date('Y');
-        $count = DB::table('artwork_request')->where('request_number', 'like', "AR-{$year}-%")->count();
+        $prefix = "AR-{$year}-";
+        $highest = (int) DB::table('artwork_request')
+            ->where('request_number', 'like', $prefix.'%')
+            ->selectRaw('MAX(CAST(SUBSTRING(request_number, ?) AS UNSIGNED)) AS n', [strlen($prefix) + 1])
+            ->value('n');
 
-        return sprintf('AR-%s-%04d', $year, $count + 1);
+        return sprintf('%s%04d', $prefix, $highest + 1);
     }
 
     protected static function objectTitle(int $objectId): ?string
@@ -903,17 +932,100 @@ class ArtworkRequestService
      * it is what makes the form completable when that script has not run - so
      * both are read here rather than the form having a hidden dependency on
      * JavaScript to be submittable at all.
+     *
+     * Each entry is a record id, an identifier (e.g. FINAL5-001) or a gallery
+     * object number; see resolveWorkRef(). Entries that match no record, or
+     * more than one, are left out and explained in $errors. The typed field used
+     * to be split on every non-digit, so "FINAL5-001" became ids 5 and 1.
      */
-    public static function objectIdsFromRequest(array $listed, ?string $typed): array
+    public static function objectIdsFromRequest(array $listed, ?string $typed, ?array &$errors = null): array
     {
-        $ids = array_map('intval', $listed);
+        $errors = [];
+        $refs = array_map('strval', $listed);
 
-        foreach (preg_split('/[^0-9]+/', (string) $typed) ?: [] as $part) {
-            if ('' !== $part) {
-                $ids[] = (int) $part;
+        foreach (preg_split('/[,;\r\n]+/', (string) $typed) ?: [] as $part) {
+            $part = trim($part);
+            // "128 254" was accepted before: keep reading space-separated ids.
+            if (preg_match('/^\d+(\s+\d+)+$/', $part)) {
+                array_push($refs, ...preg_split('/\s+/', $part));
+            } else {
+                $refs[] = $part;
             }
         }
 
-        return array_values(array_unique(array_filter($ids)));
+        $ids = [];
+
+        foreach ($refs as $ref) {
+            $ref = trim($ref);
+            if ('' === $ref) {
+                continue;
+            }
+            $found = self::resolveWorkRef($ref);
+            if (isset($found['id'])) {
+                $ids[] = $found['id'];
+            } else {
+                $errors[] = $found['error'];
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * The record a requester means by what they typed.
+     *
+     * Any existing description may be requested, as by record id before: a
+     * number is a record id when such a record exists, otherwise everything is
+     * looked up as an identifier, then as the object number a gallery record
+     * keeps in its galleryData. Returns ['id' => int] or ['error' => string].
+     */
+    public static function resolveWorkRef(string $ref): array
+    {
+        $ref = trim($ref);
+        if ('' === $ref || mb_strlen($ref) > 255) {
+            return ['error' => 'Give an identifier or a record id.'];
+        }
+
+        if (ctype_digit($ref) && (int) $ref > 1
+            && DB::table('information_object')->where('id', (int) $ref)->exists()) {
+            return ['id' => (int) $ref];
+        }
+
+        $ids = DB::table('information_object')
+            ->where('identifier', $ref)
+            ->where('id', '>', 1)
+            ->limit(3)
+            ->pluck('id')
+            ->all();
+
+        if (!$ids) {
+            // Gallery object number, held in the galleryData property as JSON.
+            $needle = substr(json_encode($ref, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 1, -1);
+            $candidates = DB::table('property as p')
+                ->join('property_i18n as pi', 'pi.id', '=', 'p.id')
+                ->where('p.name', 'galleryData')
+                ->where('pi.value', 'like', '%'.addcslashes($needle, '%_\\').'%')
+                ->select('p.object_id', 'pi.value')
+                ->limit(50)
+                ->get();
+            foreach ($candidates as $c) {
+                $data = json_decode((string) $c->value, true);
+                if (is_array($data) && isset($data['object_number'])
+                    && 0 === strcasecmp(trim((string) $data['object_number']), $ref)) {
+                    $ids[] = (int) $c->object_id;
+                }
+            }
+            $ids = array_values(array_unique($ids));
+        }
+
+        if (1 === count($ids)) {
+            return ['id' => (int) $ids[0]];
+        }
+
+        if ($ids) {
+            return ['error' => sprintf('"%s" matches more than one record - add it by record id instead.', $ref)];
+        }
+
+        return ['error' => sprintf('No record has the identifier or record id "%s".', $ref)];
     }
 }

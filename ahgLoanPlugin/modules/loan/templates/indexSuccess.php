@@ -7,14 +7,36 @@
   </ol>
 </nav>
 
+<?php
+  // Lists reached on a sector route (/loan/gallery) keep it through the filter
+  // form, the Clear link and the paging (which reuses this path).
+  $listUrl = $routeSector
+      ? url_for(['module' => 'loan', 'action' => 'index', 'sector' => $routeSector])
+      : url_for(['module' => 'loan', 'action' => 'index']);
+  // New loans from a sector list get that sector's numbering (/loan/gallery/add).
+  $addUrl = function ($type) use ($routeSector) {
+      return url_for(['module' => 'loan', 'action' => 'add', 'type' => $type] + ($routeSector ? ['sector' => $routeSector] : []));
+  };
+?>
 <div class="row">
   <div class="col-md-9">
     <h1><i class="fa-solid fa-exchange-alt me-2"></i>Loan Management</h1>
     <p class="text-muted">Manage incoming and outgoing loans across your GLAM institution</p>
 
+    <?php if ($objectId): ?>
+      <?php $clearParams = array_diff_key($sf_data->getRaw('sf_request')->getGetParameters(), ['object_id' => 1, 'page' => 1]); ?>
+      <div class="alert alert-info d-flex justify-content-between align-items-center" role="status">
+        <span><i class="fa-solid fa-filter me-1"></i><?php echo __('Showing only loans that include %1%', ['%1%' => '<strong>'.htmlspecialchars((string) $sf_data->getRaw('objectLabel')).'</strong>']); ?></span>
+        <a class="btn btn-sm btn-outline-secondary" href="<?php echo $listUrl.($clearParams ? '?'.htmlspecialchars(http_build_query($clearParams)) : ''); ?>"><?php echo __('Show all loans'); ?></a>
+      </div>
+    <?php endif; ?>
+
     <div class="card mb-4">
       <div class="card-header">
-        <form method="get" action="<?php echo url_for(['module' => 'loan', 'action' => 'index']); ?>" class="row g-2 align-items-center">
+        <form method="get" action="<?php echo $listUrl; ?>" class="row g-2 align-items-center">
+          <?php if ($objectId): ?>
+            <input type="hidden" name="object_id" value="<?php echo (int) $objectId; ?>">
+          <?php endif; ?>
           <div class="col-auto">
             <input type="text" name="search" class="form-control form-control-sm" placeholder="Search loans..." value="<?php echo $sf_request->getParameter('search'); ?>">
           </div>
@@ -28,10 +50,14 @@
           <div class="col-auto">
             <select name="status" class="form-select form-select-sm">
               <option value="">All Statuses</option>
-              <option value="pending" <?php echo $sf_request->getParameter('status') == 'pending' ? 'selected' : ''; ?>>Pending</option>
-              <option value="approved" <?php echo $sf_request->getParameter('status') == 'approved' ? 'selected' : ''; ?>>Approved</option>
-              <option value="active" <?php echo $sf_request->getParameter('status') == 'active' ? 'selected' : ''; ?>>Active</option>
-              <option value="returned" <?php echo $sf_request->getParameter('status') == 'returned' ? 'selected' : ''; ?>>Returned</option>
+              <?php $statusParam = (string) $sf_request->getParameter('status'); ?>
+              <?php foreach ($sf_data->getRaw('statusOptions') ?? [] as $groupLabel => $options): ?>
+                <optgroup label="<?php echo htmlspecialchars($groupLabel); ?>">
+                  <?php foreach ($options as $value => $label): ?>
+                    <option value="<?php echo htmlspecialchars($value); ?>" <?php echo $statusParam === $value ? 'selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
+                  <?php endforeach; ?>
+                </optgroup>
+              <?php endforeach; ?>
             </select>
           </div>
           <div class="col-auto">
@@ -42,14 +68,14 @@
           </div>
           <div class="col-auto">
             <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-            <a href="<?php echo url_for(['module' => 'loan', 'action' => 'index']); ?>" class="btn btn-outline-secondary btn-sm">Clear</a>
+            <a href="<?php echo $listUrl.($objectId ? '?object_id='.(int) $objectId : ''); ?>" class="btn btn-outline-secondary btn-sm">Clear</a>
           </div>
           <div class="col-auto ms-auto">
             <div class="btn-group">
-              <a href="<?php echo url_for(['module' => 'loan', 'action' => 'add', 'type' => 'out']); ?>" class="btn btn-success btn-sm">
+              <a href="<?php echo $addUrl('out'); ?>" class="btn btn-success btn-sm">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i> New Loan Out
               </a>
-              <a href="<?php echo url_for(['module' => 'loan', 'action' => 'add', 'type' => 'in']); ?>" class="btn btn-info btn-sm">
+              <a href="<?php echo $addUrl('in'); ?>" class="btn btn-info btn-sm">
                 <i class="fa-solid fa-arrow-right-to-bracket"></i> New Loan In
               </a>
             </div>
@@ -103,19 +129,8 @@
                   <td><?php echo htmlspecialchars($loan['partner_institution'] ?? ''); ?></td>
                   <td><?php echo htmlspecialchars($purposes[$loan['purpose']] ?? $loan['purpose']); ?></td>
                   <td>
-                    <?php
-                      $statusColors = [
-                        'pending' => 'secondary',
-                        'submitted' => 'info',
-                        'approved' => 'primary',
-                        'active' => 'success',
-                        'returned' => 'dark',
-                        'cancelled' => 'danger',
-                      ];
-                      $statusColor = $statusColors[$loan['current_state'] ?? 'pending'] ?? 'secondary';
-                    ?>
-                    <span class="badge bg-<?php echo $statusColor; ?>">
-                      <?php echo ucfirst($loan['current_state'] ?? 'Pending'); ?>
+                    <span class="badge bg-<?php echo htmlspecialchars($loan['state_color'] ?? 'secondary'); ?>">
+                      <?php echo htmlspecialchars($loan['state_label'] ?? ucfirst(str_replace('_', ' ', (string) ($loan['status'] ?? '')))); ?>
                     </span>
                     <?php if ($isOverdue): ?>
                       <span class="badge bg-danger">Overdue</span>
@@ -154,17 +169,17 @@
             <ul class="pagination pagination-sm mb-0 justify-content-center">
               <?php if ($page > 1): ?>
                 <li class="page-item">
-                  <a class="page-link" href="?page=<?php echo $page - 1; ?>">&laquo;</a>
+                  <a class="page-link" href="?<?php echo htmlspecialchars(http_build_query(array_merge($sf_data->getRaw('sf_request')->getGetParameters(), ['page' => $page - 1]))); ?>">&laquo;</a>
                 </li>
               <?php endif; ?>
               <?php for ($i = max(1, $page - 2); $i <= min($pages, $page + 2); $i++): ?>
                 <li class="page-item <?php echo $i == $page ? 'active' : ''; ?>">
-                  <a class="page-link" href="?page=<?php echo $i; ?>"><?php echo $i; ?></a>
+                  <a class="page-link" href="?<?php echo htmlspecialchars(http_build_query(array_merge($sf_data->getRaw('sf_request')->getGetParameters(), ['page' => $i]))); ?>"><?php echo $i; ?></a>
                 </li>
               <?php endfor; ?>
               <?php if ($page < $pages): ?>
                 <li class="page-item">
-                  <a class="page-link" href="?page=<?php echo $page + 1; ?>">&raquo;</a>
+                  <a class="page-link" href="?<?php echo htmlspecialchars(http_build_query(array_merge($sf_data->getRaw('sf_request')->getGetParameters(), ['page' => $page + 1]))); ?>">&raquo;</a>
                 </li>
               <?php endif; ?>
             </ul>
@@ -264,10 +279,10 @@
         <h5 class="mb-0">Quick Actions</h5>
       </div>
       <div class="list-group list-group-flush">
-        <a href="<?php echo url_for(['module' => 'loan', 'action' => 'add', 'type' => 'out']); ?>" class="list-group-item list-group-item-action">
+        <a href="<?php echo $addUrl('out'); ?>" class="list-group-item list-group-item-action">
           <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> New Loan Out
         </a>
-        <a href="<?php echo url_for(['module' => 'loan', 'action' => 'add', 'type' => 'in']); ?>" class="list-group-item list-group-item-action">
+        <a href="<?php echo $addUrl('in'); ?>" class="list-group-item list-group-item-action">
           <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> New Loan In
         </a>
         <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'index']); ?>" class="list-group-item list-group-item-action">

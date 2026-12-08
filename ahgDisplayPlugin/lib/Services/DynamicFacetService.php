@@ -58,6 +58,8 @@ class DynamicFacetService
     private ?string $materialsFilter = null;       // ccoData.materials_display
     private ?string $creationPlaceFilter = null;   // ccoData.creation_place
     private ?string $museumRepositoryFilter = null; // ccoData.repository
+    private ?string $mediumSearchFilter = null;     // free text: artwork medium/materials
+    private ?string $workTypeSearchFilter = null;   // free text: artwork work type
 
     /** @var bool|null Cached fulltext availability */
     private static ?bool $fulltextAvailable = null;
@@ -90,6 +92,8 @@ class DynamicFacetService
         $this->subjectSearchFilter = $filters['subjectSearchFilter'] ?? null;
         $this->placeSearchFilter = $filters['placeSearchFilter'] ?? null;
         $this->genreSearchFilter = $filters['genreSearchFilter'] ?? null;
+        $this->mediumSearchFilter = $filters['mediumSearchFilter'] ?? null;
+        $this->workTypeSearchFilter = $filters['workTypeSearchFilter'] ?? null;
         $this->startDateFilter = $filters['startDateFilter'] ?? null;
         $this->endDateFilter = $filters['endDateFilter'] ?? null;
         $this->rangeTypeFilter = $filters['rangeTypeFilter'] ?? 'inclusive';
@@ -470,18 +474,7 @@ class DynamicFacetService
             });
         }
 
-        if ($this->creatorSearchFilter) {
-            $creatorSearch = $this->creatorSearchFilter;
-            $query->whereExists(function ($sub) use ($creatorSearch) {
-                $sub->select(DB::raw(1))
-                    ->from('event as e')
-                    ->join('actor_i18n as ai', function ($j) {
-                        $j->on('e.actor_id', '=', 'ai.id')->where('ai.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
-                    })
-                    ->whereRaw('e.object_id = io.id')
-                    ->where('ai.authorized_form_of_name', 'like', '%' . $creatorSearch . '%');
-            });
-        }
+        self::applyCreatorSearch($query, (string) $this->creatorSearchFilter);
 
         if ($this->subjectSearchFilter) {
             $subjectSearch = $this->subjectSearchFilter;
@@ -527,6 +520,117 @@ class DynamicFacetService
                     ->where('ti.name', 'like', '%' . $genreSearch . '%');
             });
         }
+
+        self::applyArtworkFieldSearch($query, 'medium', (string) $this->mediumSearchFilter);
+        self::applyArtworkFieldSearch($query, 'workType', (string) $this->workTypeSearchFilter);
+    }
+
+    /**
+     * JSON keys searched per artwork field. Gallery records keep these in the
+     * property row galleryData, museum records in ccoData; both share the CCO keys.
+     */
+    private const ARTWORK_SEARCH_KEYS = [
+        'medium' => ['materials', 'materials_display', 'techniques', 'support'],
+        'workType' => ['work_type'],
+    ];
+
+    /**
+     * Artist search: part of the name of a linked creator authority, or of the
+     * creator typed as text on the gallery / CCO form (creator_display, creator),
+     * so an artwork whose artist was never linked to an authority is still found.
+     * Shared by the browse action so the result list and the facet counts agree.
+     */
+    public static function applyCreatorSearch($query, string $term): void
+    {
+        $term = trim($term);
+        if ('' === $term) {
+            return;
+        }
+        $like = '%'.addcslashes($term, '%_\\').'%';
+        $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+
+        $query->where(function ($w) use ($like, $culture) {
+            $w->whereExists(function ($sub) use ($like, $culture) {
+                $sub->select(DB::raw(1))
+                    ->from('event as e_cs')
+                    ->join('actor_i18n as ai_cs', function ($j) use ($culture) {
+                        $j->on('e_cs.actor_id', '=', 'ai_cs.id')->where('ai_cs.culture', '=', $culture);
+                    })
+                    ->whereRaw('e_cs.object_id = io.id')
+                    ->where('ai_cs.authorized_form_of_name', 'like', $like);
+            })->orWhereExists(function ($sub) use ($like) {
+                $sub->select(DB::raw(1))
+                    ->from('property as p_cs')
+                    ->join('property_i18n as pi_cs', 'pi_cs.id', '=', 'p_cs.id')
+                    ->whereRaw('p_cs.object_id = io.id')
+                    ->whereIn('p_cs.name', ['galleryData', 'ccoData'])
+                    ->where(function ($k) use ($like) {
+                        foreach (['creator_display', 'creator'] as $key) {
+                            // Non-JSON rows fall back to '{}' so JSON_EXTRACT never throws.
+                            // A gallery 'creator' holding an actor id is not text to match.
+                            // JSON_UNQUOTE yields utf8mb4_bin: collate so 'naledi' finds 'Naledi'.
+                            $v = "JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(pi_cs.value), pi_cs.value, '{}'), ?)) COLLATE utf8mb4_unicode_ci";
+                            $k->orWhereRaw("($v LIKE ? AND $v NOT REGEXP '^[0-9]+$')", ['$.'.$key, $like, '$.'.$key]);
+                        }
+                    });
+            });
+        });
+    }
+
+    /** museum_metadata columns searched per artwork field (museum records saved by the museum form). */
+    private const ARTWORK_SEARCH_COLUMNS = [
+        'medium' => ['materials', 'techniques'],
+        'workType' => ['work_type', 'object_type'],
+    ];
+
+    private static ?bool $hasMuseumMetadata = null;
+
+    /**
+     * Free-text search on an artwork field (medium or work type), the same way
+     * creatorSearch matches part of the artist's name. Shared by the browse action
+     * so the result list and the facet counts filter alike.
+     */
+    public static function applyArtworkFieldSearch($query, string $field, string $term): void
+    {
+        $term = trim($term);
+        $keys = self::ARTWORK_SEARCH_KEYS[$field] ?? null;
+        if (!$keys || '' === $term) {
+            return;
+        }
+        $like = '%'.addcslashes($term, '%_\\').'%';
+        if (null === self::$hasMuseumMetadata) {
+            self::$hasMuseumMetadata = DB::schema()->hasTable('museum_metadata');
+        }
+        $cols = self::ARTWORK_SEARCH_COLUMNS[$field];
+
+        $query->where(function ($w) use ($keys, $cols, $like) {
+            $w->whereExists(function ($sub) use ($keys, $like) {
+                $sub->select(DB::raw(1))
+                    ->from('property as p_af')
+                    ->join('property_i18n as pi_af', 'pi_af.id', '=', 'p_af.id')
+                    ->whereRaw('p_af.object_id = io.id')
+                    ->whereIn('p_af.name', ['galleryData', 'ccoData'])
+                    ->where(function ($k) use ($keys, $like) {
+                        foreach ($keys as $key) {
+                            // Non-JSON rows fall back to '{}' so JSON_EXTRACT never throws.
+                            // JSON_UNQUOTE yields utf8mb4_bin: collate so 'oil' finds 'Oil on canvas'.
+                            $k->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(IF(JSON_VALID(pi_af.value), pi_af.value, '{}'), ?)) COLLATE utf8mb4_unicode_ci LIKE ?", ['$.'.$key, $like]);
+                        }
+                    });
+            });
+            if (self::$hasMuseumMetadata) {
+                $w->orWhereExists(function ($sub) use ($cols, $like) {
+                    $sub->select(DB::raw(1))
+                        ->from('museum_metadata as mm_af')
+                        ->whereRaw('mm_af.object_id = io.id')
+                        ->where(function ($k) use ($cols, $like) {
+                            foreach ($cols as $col) {
+                                $k->orWhere('mm_af.'.$col, 'like', $like);
+                            }
+                        });
+                });
+            }
+        });
     }
 
     /**
@@ -663,7 +767,7 @@ class DynamicFacetService
                       ->where('pi_cco.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
                 })
                 ->whereRaw('p_cco.object_id = io.id')
-                ->where('p_cco.name', '=', 'ccoData')
+                ->whereIn('p_cco.name', ['ccoData', 'galleryData'])
                 ->where('pi_cco.value', 'like', $likePattern);
         });
 

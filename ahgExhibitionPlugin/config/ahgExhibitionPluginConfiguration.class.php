@@ -92,6 +92,11 @@ class ahgExhibitionPluginConfiguration extends sfPluginConfiguration
         // Exhibition checklists
         $router->any('exhibition_checklists', '/exhibition/:id/checklists', 'checklists', ['id' => '\d+']);
 
+        // Installation shots (POST only; editor/administrator, see security.yml)
+        $router->any('exhibition_media_upload', '/exhibition/:id/media/upload', 'uploadMedia', ['id' => '\d+']);
+        $router->any('exhibition_media_file', '/exhibition/:id/media/:media_id/:size', 'mediaFile', ['id' => '\d+', 'media_id' => '\d+', 'size' => 'full|thumb']);
+        $router->any('exhibition_media_delete', '/exhibition/:id/media/:media_id/delete', 'deleteMedia', ['id' => '\d+', 'media_id' => '\d+']);
+
         // Object list (for export/print)
         $router->any('exhibition_object_list', '/exhibition/:id/object-list', 'objectList', ['id' => '\d+']);
 

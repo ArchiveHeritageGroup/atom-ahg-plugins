@@ -213,8 +213,11 @@ class KeywordSearchStrategy
         if (!empty($filter)) {
             $bool['filter'] = $filter;
         }
+        // The root node itself, by id. A term on parentId = root dropped every
+        // top-level description (fonds, single items), so a published record
+        // titled exactly as the query never reached the results.
         $bool['must_not'] = [
-            ['term' => ['parentId' => $rootId]],
+            ['ids' => ['values' => [(string) $rootId]]],
         ];
 
         // If no must clauses, use should as must

@@ -5,7 +5,6 @@
         <li class="breadcrumb-item active"><?php echo $loan->loan_number; ?></li>
     </ol>
 </nav>
-<?php if ($sf_user->hasFlash('success')): ?><div class="alert alert-success"><?php echo $sf_user->getFlash('success'); ?></div><?php endif; ?>
 <?php $colors = ['inquiry' => 'secondary', 'requested' => 'info', 'approved' => 'primary', 'agreed' => 'primary', 'on_loan' => 'success', 'in_transit_out' => 'warning', 'in_transit_return' => 'warning', 'returned' => 'secondary', 'cancelled' => 'danger']; ?>
 <div class="d-flex justify-content-between align-items-start mb-4">
     <div>

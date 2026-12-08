@@ -67,7 +67,7 @@
     </div>
   </div>
 
-  <?php if (!empty($stats['errors'])): ?>
+  <?php if (count($stats['errors'] ?? []) > 0): ?>
   <!-- Errors -->
   <div class="card border-danger">
     <div class="card-header bg-danger text-white">
@@ -76,7 +76,7 @@
     <div class="card-body">
       <ul class="list-unstyled mb-0" data-ahg-style="max-height: 300px; overflow-y: auto;">
         <?php foreach ($stats['errors'] as $error): ?>
-          <li class="text-danger small mb-1"><i class="bi bi-x-circle me-1"></i><?php echo esc_specialchars($error) ?></li>
+          <li class="text-danger small mb-1"><i class="bi bi-x-circle me-1"></i><?php echo esc_specialchars(html_entity_decode((string) $error, ENT_QUOTES, 'UTF-8')) ?></li>
         <?php endforeach ?>
       </ul>
     </div>

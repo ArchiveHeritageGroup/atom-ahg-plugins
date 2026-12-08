@@ -15,7 +15,7 @@
   </a>
 </p>
 
-<?php if (!$pending): ?>
+<?php if (0 === count($pending)): ?>
   <div class="alert alert-info"><?php echo __('Nothing waiting.') ?></div>
 <?php endif ?>
 

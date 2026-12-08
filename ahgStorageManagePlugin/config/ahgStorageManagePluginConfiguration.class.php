@@ -30,6 +30,14 @@ class ahgStorageManagePluginConfiguration extends sfPluginConfiguration
                 'credentials' => ['editor', 'administrator'],
                 'weight' => 71,
             ]);
+
+            // Scan an object number or barcode to find, confirm or move an item.
+            AhgNav::register('manage', 'StorageScan', [
+                'url' => '/index.php/storage/scan',
+                'label' => 'Scan to find or move',
+                'credentials' => ['editor', 'administrator'],
+                'weight' => 72,
+            ]);
         }
 
         $this->registerAutoloader();
@@ -42,6 +50,7 @@ class ahgStorageManagePluginConfiguration extends sfPluginConfiguration
         // A plugin module absent from this list throws sfConfigurationException
         // on every request, before the action class is even loaded.
         $enabledModules[] = 'storageLocation';
+        $enabledModules[] = 'storageScan';
         sfConfig::set('sf_enabled_modules', $enabledModules);
     }
 

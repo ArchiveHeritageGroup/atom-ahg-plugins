@@ -12,3 +12,12 @@
 # it themselves. Same pattern as ahgSpectrumPlugin/modules/spectrum.
 all:
   is_secure: true
+
+# Installation shots: only editors and administrators may add or delete them.
+uploadMedia:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+deleteMedia:
+  is_secure: true
+  credentials: [[editor, administrator]]

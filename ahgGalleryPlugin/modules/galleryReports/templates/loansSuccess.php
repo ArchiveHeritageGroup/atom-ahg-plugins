@@ -9,7 +9,7 @@
             <select name="loan_type" class="form-select form-select-sm">
                 <option value=""><?php echo __('All'); ?></option>
                 <?php foreach ($loanTypes as $t): ?>
-                <option value="<?php echo $t; ?>" <?php echo $filters['loanType'] === $t ? 'selected' : ''; ?>><?php echo ucfirst($t); ?></option>
+                <option value="<?php echo $t; ?>" <?php echo $filters['loanType'] === $t ? 'selected' : ''; ?>><?php echo 'in' === $t ? __('Incoming') : __('Outgoing'); ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -57,7 +57,7 @@
 
 <?php slot('content'); ?>
 <div class="alert alert-info">
-    <strong><?php echo count($loans); ?></strong> <?php echo __('loans found'); ?>
+    <strong><?php echo count($loans); ?></strong> <?php echo 1 === count($loans) ? __('loan found') : __('loans found'); ?>
 </div>
 
 <div class="table-responsive">
@@ -75,23 +75,31 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($loans as $l): ?>
-            <tr class="<?php echo ($l->days_remaining < 0 && $l->status === 'on_loan') ? 'table-danger' : ''; ?>">
-                <td><strong><?php echo esc_specialchars($l->loan_number); ?></strong></td>
-                <td><span class="badge bg-<?php echo $l->loan_type === 'incoming' ? 'info' : 'warning'; ?>"><?php echo ucfirst($l->loan_type); ?></span></td>
-                <td><?php echo esc_specialchars($l->institution_name); ?></td>
+            <?php foreach ($sf_data->getRaw('loans') as $l): ?>
+            <?php $isOverdue = $l->is_active && null !== $l->days_remaining && $l->days_remaining < 0; ?>
+            <tr class="<?php echo $isOverdue ? 'table-danger' : ''; ?>">
                 <td>
-                    <?php
-                    $statusColors = ['inquiry' => 'secondary', 'requested' => 'info', 'approved' => 'primary', 'agreed' => 'success', 'in_transit_out' => 'warning', 'on_loan' => 'success', 'in_transit_return' => 'warning', 'returned' => 'secondary', 'cancelled' => 'danger', 'declined' => 'danger'];
-                    $color = $statusColors[$l->status] ?? 'secondary';
-                    ?>
-                    <span class="badge bg-<?php echo $color; ?>"><?php echo ucfirst(str_replace('_', ' ', $l->status)); ?></span>
+                    <?php if (in_array('ahgLoanPlugin', sfProjectConfiguration::getActive()->getPlugins())): ?>
+                        <a href="<?php echo url_for(['module' => 'loan', 'action' => 'show', 'id' => $l->id]); ?>"><strong><?php echo esc_specialchars($l->loan_number); ?></strong></a>
+                    <?php else: ?>
+                        <strong><?php echo esc_specialchars($l->loan_number); ?></strong>
+                    <?php endif; ?>
+                    <?php if ($l->title): ?><br><small class="text-muted"><?php echo esc_specialchars($l->title); ?></small><?php endif; ?>
                 </td>
-                <td><?php echo $l->loan_start_date ? date('d M Y', strtotime($l->loan_start_date)) : '-'; ?> - <?php echo $l->loan_end_date ? date('d M Y', strtotime($l->loan_end_date)) : '-'; ?></td>
+                <td><span class="badge bg-<?php echo 'in' === $l->loan_type ? 'info' : 'warning'; ?>"><?php echo 'in' === $l->loan_type ? __('Incoming') : __('Outgoing'); ?></span></td>
+                <td><?php echo esc_specialchars($l->partner_institution); ?></td>
+                <td>
+                    <span class="badge bg-<?php echo $l->is_active ? 'success' : 'secondary'; ?>"><?php echo esc_specialchars(ucfirst(str_replace('_', ' ', $l->status))); ?></span>
+                </td>
+                <td>
+                    <?php $ls = GalleryService::cleanDate($l->start_date); $le = GalleryService::cleanDate($l->end_date); $lr = GalleryService::cleanDate($l->return_date); ?>
+                    <?php echo $ls ? date('d M Y', strtotime($ls)) : '-'; ?> - <?php echo $le ? date('d M Y', strtotime($le)) : '-'; ?>
+                    <?php if ($lr): ?><br><small class="text-muted"><?php echo __('Returned %1%', ['%1%' => date('d M Y', strtotime($lr))]); ?></small><?php endif; ?>
+                </td>
                 <td class="text-center"><?php echo $l->object_count; ?></td>
-                <td class="text-end">R <?php echo number_format($l->insurance_value ?? 0, 2); ?></td>
+                <td class="text-end"><?php echo esc_specialchars($l->insurance_currency ?: 'ZAR'); ?> <?php echo number_format((float) ($l->insurance_value ?? 0), 2); ?></td>
                 <td class="text-center">
-                    <?php if ($l->status === 'on_loan'): ?>
+                    <?php if ($l->is_active && null !== $l->days_remaining): ?>
                         <?php if ($l->days_remaining < 0): ?>
                             <span class="badge bg-danger"><?php echo abs($l->days_remaining); ?> overdue</span>
                         <?php elseif ($l->days_remaining <= 14): ?>

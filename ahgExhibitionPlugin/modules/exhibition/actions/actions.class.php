@@ -30,6 +30,7 @@ class exhibitionActions extends AhgController
             'addstop', 'updatestop', 'deletestop',
             'addevent', 'updateevent', 'deleteevent',
             'createchecklist', 'addchecklistitem', 'completeitem',
+            'uploadmedia', 'deletemedia',
         ];
 
         if (in_array(strtolower($this->getActionName()), $writeActions, true)) {
@@ -105,6 +106,87 @@ class exhibitionActions extends AhgController
         // Get valid transitions for status buttons
         $this->validTransitions = $service->getValidTransitions($this->exhibition['status']);
         $this->statuses = $service->getStatuses();
+
+        $this->installationShots = $service->getInstallationShots((int) $this->exhibition['id']);
+        $this->canEditMedia = $this->getUser()->isAuthenticated()
+            && $this->getUser()->hasCredential(['editor', 'administrator'], false);
+    }
+
+    /**
+     * Upload one installation shot with its caption (POST, editor/administrator).
+     */
+    public function executeUploadMedia($request)
+    {
+        $this->forward404Unless($request->isMethod('post'));
+        $exhibitionId = (int) $request->getParameter('id');
+        $service = $this->getExhibitionService();
+        $this->forward404Unless($service->get($exhibitionId));
+
+        if (!$this->validCsrf()) {
+            $this->getUser()->setFlash('error', 'Your session expired. Please try the upload again.');
+        } else {
+            try {
+                $service->addInstallationShot($exhibitionId, $request->getFiles('media_file') ?: [], [
+                    'title' => $request->getParameter('media_title'),
+                    'caption' => $request->getParameter('media_caption'),
+                    'credits' => $request->getParameter('media_credits'),
+                ]);
+                $this->getUser()->setFlash('notice', 'Installation shot added');
+            } catch (\RuntimeException $e) {
+                $this->getUser()->setFlash('error', $e->getMessage());
+            }
+        }
+
+        $this->redirect(['module' => 'exhibition', 'action' => 'show', 'id' => $exhibitionId]);
+    }
+
+    /**
+     * Delete one installation shot (POST, editor/administrator).
+     */
+    public function executeDeleteMedia($request)
+    {
+        $this->forward404Unless($request->isMethod('post'));
+        $exhibitionId = (int) $request->getParameter('id');
+
+        if (!$this->validCsrf()) {
+            $this->getUser()->setFlash('error', 'Your session expired. Please try again.');
+        } elseif ($this->getExhibitionService()->deleteInstallationShot($exhibitionId, (int) $request->getParameter('media_id'))) {
+            $this->getUser()->setFlash('notice', 'Installation shot deleted');
+        } else {
+            $this->getUser()->setFlash('error', 'Installation shot not found');
+        }
+
+        $this->redirect(['module' => 'exhibition', 'action' => 'show', 'id' => $exhibitionId]);
+    }
+
+    /**
+     * Stream one installation shot (size=thumb for the thumbnail).
+     */
+    public function executeMediaFile($request)
+    {
+        $file = $this->getExhibitionService()->getInstallationShotFile(
+            (int) $request->getParameter('id'),
+            (int) $request->getParameter('media_id'),
+            'thumb' === $request->getParameter('size')
+        );
+        $this->forward404Unless($file);
+
+        [$path, $mime] = $file;
+        $response = $this->getResponse();
+        $response->setContentType($mime);
+        $response->setHttpHeader('Content-Length', (string) filesize($path));
+        $response->setHttpHeader('Cache-Control', 'private, max-age=86400');
+        $response->setHttpHeader('X-Content-Type-Options', 'nosniff');
+        $response->setContent(file_get_contents($path));
+
+        return sfView::NONE;
+    }
+
+    private function validCsrf(): bool
+    {
+        $token = \AtomFramework\Services\CsrfService::getTokenFromRequest();
+
+        return is_string($token) && \AtomFramework\Services\CsrfService::validateToken($token);
     }
 
     /**
@@ -207,11 +289,20 @@ class exhibitionActions extends AhgController
     }
 
     /**
-     * Change exhibition status (AJAX).
+     * Change exhibition status (AJAX POST with the form token).
      */
     public function executeTransition($request)
     {
         $this->getResponse()->setContentType('application/json');
+
+        if (!$request->isMethod('post') || !$this->validCsrf()) {
+            $this->getResponse()->setStatusCode(403);
+
+            return $this->renderText(json_encode([
+                'success' => false,
+                'error' => 'Your session expired. Reload the page and change the status again.',
+            ]));
+        }
 
         $service = $this->getExhibitionService();
         $exhibitionId = (int) $request->getParameter('id');
@@ -394,6 +485,10 @@ class exhibitionActions extends AhgController
                 'theme' => $request->getParameter('theme'),
                 'color_scheme' => $request->getParameter('color_scheme'),
             ];
+            // The Add Section form's Display Order; left empty, the section goes last.
+            if ('' !== trim((string) $request->getParameter('display_order', ''))) {
+                $data['sequence_order'] = (int) $request->getParameter('display_order');
+            }
 
             try {
                 $service->addSection($this->exhibition['id'], $data);
@@ -1086,22 +1181,13 @@ class exhibitionActions extends AhgController
     }
 
     /**
-     * Thumbnail URL for the object picker. digital_object.path already holds
-     * the full /uploads/r/... folder, so the URL is path + name; prefixing
-     * /uploads/ and dropping the name gave '/uploads//uploads/r/.../' (broken).
-     * Prefer the thumbnail derivative, fall back to an image master.
+     * Thumbnail URL for the object picker - one rule shared with the objects list.
      */
     private function pickerThumbnailUrl($row): ?string
     {
-        if ($row->thumb_path && $row->thumb_name) {
-            return rtrim($row->thumb_path, '/').'/'.ltrim($row->thumb_name, '/');
-        }
-        if ($row->master_path && $row->master_name
-            && preg_match('/\.(jpe?g|png|gif|webp)$/i', $row->master_name)) {
-            return rtrim($row->master_path, '/').'/'.ltrim($row->master_name, '/');
-        }
+        require_once $this->config('sf_plugins_dir').'/ahgExhibitionPlugin/lib/Services/ExhibitionService.php';
 
-        return null;
+        return \ahgExhibitionPlugin\Services\ExhibitionService::thumbnailUrl($row);
     }
 
     /**

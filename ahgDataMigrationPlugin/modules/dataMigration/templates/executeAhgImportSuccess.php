@@ -32,7 +32,23 @@
         </div>
       </div>
 
-      <?php if (!empty($hasAhgFields)): ?>
+      <?php if (count($rowProblems) > 0): ?>
+      <div class="card mb-4 border-warning">
+        <div class="card-header bg-warning">
+          <i class="bi bi-exclamation-triangle me-2"></i><?php echo count($rowProblems) ?> problem(s) found - these rows will be skipped
+        </div>
+        <div class="card-body">
+          <p class="small text-muted mb-2">Nothing is written for a row with a problem. Correct the sheet and upload it again, or start the import to bring in the other rows.</p>
+          <ul class="small mb-0">
+            <?php foreach ($rowProblems as $problem): ?>
+              <li><?php echo esc_specialchars(html_entity_decode((string) $problem, ENT_QUOTES, 'UTF-8')) ?></li>
+            <?php endforeach ?>
+          </ul>
+        </div>
+      </div>
+      <?php endif ?>
+
+      <?php if (count($hasAhgFields) > 0): ?>
       <div class="card mb-4 border-info">
         <div class="card-header bg-info text-white">
           <i class="bi bi-puzzle me-2"></i>AHG Extended Fields Detected

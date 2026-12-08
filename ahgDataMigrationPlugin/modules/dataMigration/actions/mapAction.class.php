@@ -440,7 +440,7 @@ class dataMigrationMapAction extends AhgController
     {
         return [
             // Work Identification
-            'identifier' => 'Accession Number / Work ID',
+            'identifier' => 'Object Number / Accession Number',
             'legacyId' => 'Legacy ID',
             'culture' => 'Culture (language code)',
             'title' => 'Title',
@@ -461,10 +461,13 @@ class dataMigrationMapAction extends AhgController
             'eventStartDates' => 'Date Earliest',
             'eventEndDates' => 'Date Latest',
             'placeAccessPoints' => 'Creation Place',
-            'culturalContext' => 'Style / Period / Movement',
-            
-            // Physical
-            'extentAndMedium' => 'Materials / Medium',
+            'stylePeriod' => 'Style / Period / Movement',
+            'culturalContext' => 'Culture / Cultural Context',
+
+            // Physical (Medium, Support and Dimensions show on the gallery view)
+            'medium' => 'Medium / Materials',
+            'support' => 'Support',
+            'extentAndMedium' => 'Extent and Medium (description)',
             'physicalCharacteristics' => 'Technique',
             'dimensions' => 'Dimensions',
             'dimensionNotes' => 'Dimension Notes (frame, base)',
@@ -491,6 +494,7 @@ class dataMigrationMapAction extends AhgController
             'currentLocation' => 'Current Location',
             'creditLine' => 'Credit Line',
             'accessConditions' => 'Access Status',
+            'publicationStatus' => 'Publication Status (Draft / Published)',
             'reproductionConditions' => 'Copyright / Rights',
             'rightsHolder' => 'Rights Holder',
             
@@ -883,14 +887,32 @@ class dataMigrationMapAction extends AhgController
             'gallery' => [
                 'accessionnumber' => 'identifier',
                 'workid' => 'identifier',
+                'objectnumber' => 'identifier',
+                'objectno' => 'identifier',
+                'worktype' => 'workType',
+                'objecttype' => 'workType',
                 'artist' => 'eventActors',
                 'creator' => 'eventActors',
+                'maker' => 'eventActors',
+                'date' => 'eventDates',
                 'creationdate' => 'eventDates',
                 'datecreated' => 'eventDates',
-                'medium' => 'extentAndMedium',
-                'materials' => 'extentAndMedium',
+                'medium' => 'medium',
+                'material' => 'medium',
+                'materials' => 'medium',
+                'support' => 'support',
                 'dimensions' => 'dimensions',
+                'dimension' => 'dimensions',
                 'measurements' => 'dimensions',
+                'style' => 'stylePeriod',
+                'period' => 'stylePeriod',
+                'styleperiod' => 'stylePeriod',
+                'movement' => 'stylePeriod',
+                'inscription' => 'inscriptions',
+                'inscriptions' => 'inscriptions',
+                'signature' => 'inscriptions',
+                'edition' => 'editionNumber',
+                'publicationstatus' => 'publicationStatus',
                 'provenance' => 'archivalHistory',
                 'exhibitions' => 'exhibitionHistory',
                 'literature' => 'publicationNote',
@@ -944,6 +966,14 @@ class dataMigrationMapAction extends AhgController
         // Check type-specific mappings first
         if (isset($typeMappings[$type][$field])) {
             return $typeMappings[$type][$field];
+        }
+
+        // A column already named after a target field (legacyId, eventDates,
+        // repository, ...) maps to that field.
+        foreach (array_keys($this->getTargetFields($type)) as $target) {
+            if (strtolower($target) === $field) {
+                return $target;
+            }
         }
 
         // Check common mappings

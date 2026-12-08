@@ -46,6 +46,30 @@ class galleryBrowseAction extends AhgController
             });
         }
 
+        // Free-text search: title, object number, artist (linked creator or the
+        // artist display text) and the rest of the gallery fields such as medium.
+        $this->query = trim((string) $request->getParameter('query', ''));
+        if ('' !== $this->query) {
+            $like = '%'.addcslashes($this->query, '%_\\').'%';
+            $query->where(function ($w) use ($like) {
+                $w->where('ioi.title', 'like', $like)
+                    ->orWhere('io.identifier', 'like', $like)
+                    ->orWhereExists(function ($sub) use ($like) {
+                        $sub->selectRaw('1')->from('event as e')
+                            ->join('actor_i18n as ai', 'ai.id', '=', 'e.actor_id')
+                            ->whereColumn('e.object_id', 'io.id')
+                            ->where('ai.authorized_form_of_name', 'like', $like);
+                    })
+                    ->orWhereExists(function ($sub) use ($like) {
+                        $sub->selectRaw('1')->from('property as p')
+                            ->join('property_i18n as pi', 'pi.id', '=', 'p.id')
+                            ->whereColumn('p.object_id', 'io.id')
+                            ->where('p.name', 'galleryData')
+                            ->where('pi.value', 'like', $like);
+                    });
+            });
+        }
+
         $this->total = $query->count();
         $this->totalPages = ceil($this->total / $limit);
         $this->currentPage = $page;

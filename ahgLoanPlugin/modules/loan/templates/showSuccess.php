@@ -140,6 +140,7 @@
                 <th>Title</th>
                 <th>Insurance Value</th>
                 <th>Special Requirements</th>
+                <th>Movement</th>
                 <th></th>
               </tr>
             </thead>
@@ -147,12 +148,15 @@
               <?php foreach ($loan['objects'] as $obj): ?>
                 <tr>
                   <td>
-                    <?php if (!empty($obj['information_object_id'])): ?>
+                    <?php if (!empty($obj['io_id'])): ?>
                       <a href="<?php echo url_for(['module' => 'informationobject', 'action' => 'show', 'id' => $obj['information_object_id']]); ?>">
                         <?php echo htmlspecialchars($obj['identifier'] ?? $obj['object_identifier'] ?? '-'); ?>
                       </a>
                     <?php else: ?>
                       <?php echo htmlspecialchars($obj['object_identifier'] ?? '-'); ?>
+                      <?php if (!empty($obj['information_object_id'])): ?>
+                        <span class="badge bg-secondary"><?php echo __('Record deleted'); ?></span>
+                      <?php endif; ?>
                     <?php endif; ?>
                   </td>
                   <td><?php echo htmlspecialchars($obj['io_title'] ?? $obj['object_title'] ?? '-'); ?></td>
@@ -170,9 +174,24 @@
                       -
                     <?php endif; ?>
                   </td>
+                  <td>
+                    <?php $movement = array_filter([
+                        'Dispatched' => $obj['dispatched_date'] ?? null,
+                        'Received' => $obj['received_date'] ?? null,
+                        'Returned' => $obj['returned_date'] ?? null,
+                    ]); ?>
+                    <?php if ($movement): ?>
+                      <?php foreach ($movement as $what => $when): ?>
+                        <small class="d-block"><?php echo $what; ?>: <?php echo htmlspecialchars(date('Y-m-d', strtotime($when))); ?></small>
+                      <?php endforeach; ?>
+                    <?php else: ?>
+                      -
+                    <?php endif; ?>
+                  </td>
                   <td class="text-end">
+                    <?php /* the loan object row id: removeObject deletes by that, not by the record id */ ?>
                     <form action="<?php echo url_for(['module' => 'loan', 'action' => 'removeObject', 'id' => $loan['id']]); ?>" method="post" data-ahg-style="display: inline;" data-ahg-confirm="Remove this object from the loan?">
-                      <input type="hidden" name="object_id" value="<?php echo $obj['information_object_id']; ?>">
+                      <input type="hidden" name="object_id" value="<?php echo (int) $obj['id']; ?>">
                       <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove">
                         <i class="fa-solid fa-times"></i>
                       </button>
@@ -183,9 +202,21 @@
             </tbody>
             <tfoot>
               <tr class="table-light">
+                <?php
+                  // Objects may carry their own values; a loan created with one
+                  // insurance value keeps it on the loan, so fall back to that.
+                  $objectInsurance = (float) array_sum(array_column(sfOutputEscaper::unescape($loan['objects']), 'insurance_value'));
+                  $loanInsurance = (float) ($loan['insurance_value'] ?? 0);
+                  $totalInsurance = $objectInsurance > 0 ? $objectInsurance : $loanInsurance;
+                ?>
                 <td colspan="2"><strong>Total Insurance Value</strong></td>
-                <td colspan="3">
-                  <strong>R <?php echo number_format(array_sum(array_column(sfOutputEscaper::unescape($loan['objects']), 'insurance_value')), 2); ?></strong>
+                <td colspan="4">
+                  <strong><?php echo htmlspecialchars((string) ($loan['insurance_currency'] ?? '') ?: 'R'); ?> <?php echo number_format($totalInsurance, 2); ?></strong>
+                  <?php if ($objectInsurance <= 0 && $loanInsurance > 0): ?>
+                    <small class="text-muted ms-1">(<?php echo __('value for the whole loan'); ?>)</small>
+                  <?php elseif ($loanInsurance > 0 && abs($loanInsurance - $objectInsurance) > 0.005): ?>
+                    <small class="text-muted ms-1">(<?php echo __('loan value %1%', ['%1%' => number_format($loanInsurance, 2)]); ?>)</small>
+                  <?php endif; ?>
                 </td>
               </tr>
             </tfoot>

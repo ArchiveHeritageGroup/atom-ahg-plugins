@@ -6,6 +6,7 @@
 <?php end_slot(); ?>
 
 <?php slot('before-content'); ?>
+  <a href="<?php echo url_for(['module' => 'storageScan', 'action' => 'index']); ?>" class="btn btn-outline-secondary float-end mb-3"><i class="fas fa-barcode me-1" aria-hidden="true"></i><?php echo __('Scan to find or move'); ?></a>
   <div class="d-inline-block mb-3">
     <?php echo get_component('search', 'inlineSearch', [
         'label' => __('Search %1%', ['%1%' => strtolower(sfConfig::get('app_ui_label_physicalobject'))]),

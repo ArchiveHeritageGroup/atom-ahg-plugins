@@ -147,8 +147,12 @@ class digitalobjectDeleteAction extends AhgController
     {
         $do = DB::table('digital_object')->where('id', $id)->first();
 
-        // Delete physical file
-        if ($do && $do->path && $do->name) {
+        // Delete physical file, unless another digital object holds the same
+        // folder and name (an identical upload attached to several records
+        // shares one file), as base AtoM's own delete checks.
+        $shared = $do && $do->path && $do->name && DB::table('digital_object')
+            ->where('path', $do->path)->where('name', $do->name)->where('id', '<>', $id)->exists();
+        if ($do && $do->path && $do->name && !$shared) {
             $path = $do->path;
             // Handle path that already includes /uploads/
             if (strpos($path, '/uploads/') === 0) {

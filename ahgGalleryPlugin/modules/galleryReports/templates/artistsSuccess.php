@@ -53,7 +53,7 @@
 
 <?php slot('content'); ?>
 <div class="alert alert-info">
-    <strong><?php echo count($artists); ?></strong> <?php echo __('artists found'); ?>
+    <strong><?php echo count($artists); ?></strong> <?php echo 1 === count($artists) ? __('artist found') : __('artists found'); ?>
 </div>
 
 <div class="table-responsive">
@@ -71,7 +71,7 @@
         <tbody>
             <?php foreach ($artists as $a): ?>
             <tr>
-                <td><strong><?php echo esc_specialchars($a->display_name); ?></strong><?php if ($a->birth_date || $a->death_date): ?><br><small class="text-muted"><?php echo $a->birth_date ? date('Y', strtotime($a->birth_date)) : '?'; ?> - <?php echo $a->death_date ? date('Y', strtotime($a->death_date)) : ''; ?></small><?php endif; ?></td>
+                <td><strong><?php echo esc_specialchars($a->display_name); ?></strong><?php $life = GalleryService::lifeYears($a->birth_date, $a->death_date); ?><?php if ('' !== $life): ?><br><small class="text-muted"><?php echo $life; ?></small><?php endif; ?></td>
                 <td><?php echo ucfirst($a->artist_type ?? 'individual'); ?></td>
                 <td><?php echo esc_specialchars($a->nationality ?? '-'); ?></td>
                 <td><?php echo $a->represented ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'; ?></td>

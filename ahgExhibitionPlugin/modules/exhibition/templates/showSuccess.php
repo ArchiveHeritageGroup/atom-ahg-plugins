@@ -146,6 +146,78 @@
       </div>
     <?php endif; ?>
 
+    <!-- Installation shots -->
+    <?php
+      $shotsRaw = $installationShots ?? [];
+      $shots = ($shotsRaw instanceof sfOutputEscaperArrayDecorator) ? $shotsRaw->getRawValue() : (is_array($shotsRaw) ? $shotsRaw : []);
+      $canEditMedia = !empty($canEditMedia);
+    ?>
+    <?php if (!empty($shots) || $canEditMedia): ?>
+      <div class="card mb-4" id="installation-shots">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="fas fa-images me-2"></i>Installation shots<?php echo $shots ? ' ('.count($shots).')' : ''; ?></h5>
+        </div>
+        <div class="card-body">
+          <?php if (empty($shots)): ?>
+            <p class="text-muted">No installation shots yet. Add photographs of the exhibition as installed.</p>
+          <?php else: ?>
+            <div class="row g-3">
+              <?php foreach ($shots as $shot): ?>
+                <?php $shotUrl = '@exhibition_media_file?id='.(int) $exhibition['id'].'&media_id='.(int) $shot['id'].'&size='; ?>
+                <div class="col-6 col-md-4">
+                  <figure class="figure w-100 mb-0">
+                    <a href="<?php echo url_for($shotUrl.'full'); ?>" target="_blank" rel="noopener" class="d-block ratio ratio-4x3 bg-light rounded overflow-hidden">
+                      <img src="<?php echo url_for($shotUrl.'thumb'); ?>" loading="lazy" class="object-fit-cover w-100 h-100"
+                           alt="<?php echo htmlspecialchars($shot['caption'] ?: ($shot['title'] ?: 'Installation shot')); ?>">
+                    </a>
+                    <figcaption class="figure-caption mt-1">
+                      <?php if (!empty($shot['title'])): ?><strong><?php echo htmlspecialchars($shot['title']); ?></strong><br><?php endif; ?>
+                      <?php if (!empty($shot['caption'])): ?><?php echo nl2br(htmlspecialchars($shot['caption'])); ?><?php endif; ?>
+                      <?php if (!empty($shot['credits'])): ?><br><small class="text-muted"><?php echo htmlspecialchars($shot['credits']); ?></small><?php endif; ?>
+                    </figcaption>
+                    <?php if ($canEditMedia): ?>
+                      <form method="post" class="mt-1" action="<?php echo url_for('@exhibition_media_delete?id='.(int) $exhibition['id'].'&media_id='.(int) $shot['id']); ?>">
+                        <?php echo \AtomFramework\Services\CsrfService::renderHiddenField(); ?>
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                      </form>
+                    <?php endif; ?>
+                  </figure>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+
+          <?php if ($canEditMedia): ?>
+            <form method="post" enctype="multipart/form-data" class="border-top pt-3 mt-3" action="<?php echo url_for('@exhibition_media_upload?id='.(int) $exhibition['id']); ?>">
+              <?php echo \AtomFramework\Services\CsrfService::renderHiddenField(); ?>
+              <h6>Add an installation shot</h6>
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <label for="media_file" class="form-label small">Image (JPEG, PNG or WebP, up to 15 MB)</label>
+                  <input type="file" name="media_file" id="media_file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="media_title" class="form-label small">Title (optional)</label>
+                  <input type="text" name="media_title" id="media_title" class="form-control form-control-sm" maxlength="255">
+                </div>
+                <div class="col-12">
+                  <label for="media_caption" class="form-label small">Caption</label>
+                  <textarea name="media_caption" id="media_caption" class="form-control form-control-sm" rows="2"></textarea>
+                </div>
+                <div class="col-md-8">
+                  <label for="media_credits" class="form-label small">Photo credit (optional)</label>
+                  <input type="text" name="media_credits" id="media_credits" class="form-control form-control-sm" maxlength="500">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                  <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fas fa-upload me-1"></i>Upload</button>
+                </div>
+              </div>
+            </form>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+
     <!-- Objects -->
     <?php
       // Handle Symfony output escaper for exhibition and objects
@@ -436,6 +508,7 @@ document.addEventListener('DOMContentLoaded', function() {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: 'status=' + encodeURIComponent(selectedStatus) + '&reason=' + encodeURIComponent(reason)
+        + '&_ahg_csrf_token=' + encodeURIComponent(<?php echo json_encode(\AtomFramework\Services\CsrfService::generateToken()); ?>)
     })
     .then(response => response.json())
     .then(data => {

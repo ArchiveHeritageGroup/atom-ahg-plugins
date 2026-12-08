@@ -48,6 +48,10 @@ class galleryDashboardAction extends AhgController
             ->get()
             ->all();
 
+        // Total current value (latest valuation per object) and last valuation date
+        require_once sfConfig::get('sf_plugins_dir') . '/ahgGalleryPlugin/lib/Services/GalleryService.php';
+        $this->valueSummary = (new GalleryService())->getValueSummary();
+
         // Count items with digital objects
         $this->itemsWithMedia = DB::table('information_object as io')
             ->join('digital_object as do', 'io.id', '=', 'do.object_id')

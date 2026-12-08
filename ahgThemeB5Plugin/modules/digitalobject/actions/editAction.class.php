@@ -391,8 +391,8 @@ class digitalobjectEditAction extends AhgController
         // Read and resize image
         $content = $this->resizeImage($tempPath, $maxWidth, $maxHeight);
 
-        // Create the derivative record
-        $this->saveDerivativeRecord($usageId, $originalName, $content);
+        // Create or repoint the derivative record
+        $this->saveDerivativeRecord($usageId, $content);
     }
 
     protected function generateDerivativeFromMaster(int $usageId, int $maxWidth, ?int $maxHeight): void
@@ -403,17 +403,52 @@ class digitalobjectEditAction extends AhgController
             return;
         }
 
-        // Generate filename based on usage
-        $ext = 'jpg';
-        $baseName = pathinfo($this->resourceData->name, PATHINFO_FILENAME);
-        $suffix = $usageId == self::USAGE_REFERENCE ? '_141' : '_142';
-        $filename = $baseName . $suffix . '.' . $ext;
-
         // Resize image
         $content = $this->resizeImage($masterPath, $maxWidth, $maxHeight);
 
-        // Create the derivative record
-        $this->saveDerivativeRecord($usageId, $filename, $content);
+        // Create or repoint the derivative record
+        $this->saveDerivativeRecord($usageId, $content);
+    }
+
+    /**
+     * A new master gets a new reference and thumbnail, so the record stops
+     * showing the old image. Non-image masters lose the old derivatives instead.
+     */
+    protected function regenerateDerivatives(): void
+    {
+        $masterPath = $this->getMasterFilePath();
+        $isImage = $masterPath && is_file($masterPath) && @getimagesize($masterPath);
+
+        foreach ([self::USAGE_REFERENCE => [480, null], self::USAGE_THUMBNAIL => [100, 100]] as $usageId => $size) {
+            if ($isImage) {
+                $this->generateDerivativeFromMaster($usageId, $size[0], $size[1]);
+                continue;
+            }
+            // ponytail: no PDF/video derivative generation here; base AtoM's
+            // derivative jobs (digitalobject:regen-derivatives) cover those.
+            $old = DB::table('digital_object')
+                ->where('parent_id', $this->resourceData->id)->where('usage_id', $usageId)->get();
+            foreach ($old as $row) {
+                \AtomFramework\Services\Write\WriteServiceFactory::digitalObject()->delete((int) $row->id);
+                $this->removeFileIfUnheld($row->path, $row->name);
+            }
+        }
+    }
+
+    /** Delete a stored file once no digital_object row points at it any more. */
+    protected function removeFileIfUnheld(?string $path, ?string $name): void
+    {
+        if (!$path || !$name || false !== strpos($name, '/')
+            || DB::table('digital_object')->where('path', $path)->where('name', $name)->exists()) {
+            return;
+        }
+        if (0 === strpos($path, '/uploads/')) {
+            $path = substr($path, 9);
+        }
+        $file = $this->uploadDir.'/'.trim($path, '/').'/'.$name;
+        if (is_file($file)) {
+            @unlink($file);
+        }
     }
 
     protected function getMasterFilePath(): ?string
@@ -514,7 +549,7 @@ class digitalobjectEditAction extends AhgController
         return $content;
     }
 
-    protected function saveDerivativeRecord(int $usageId, string $filename, string $content): void
+    protected function saveDerivativeRecord(int $usageId, string $content): void
     {
         // Use same path as master
         $path = $this->resourceData->path;
@@ -530,26 +565,50 @@ class digitalobjectEditAction extends AhgController
             mkdir($fullDir, 0755, true);
         }
 
-        // Generate unique filename
+        // Named after the master, as base AtoM does: <master base>_141.jpg
+        $webPath = '/uploads/' . ltrim($path, '/') . '/';
         $suffix = $usageId == self::USAGE_REFERENCE ? '_141' : '_142';
-        $baseName = pathinfo($filename, PATHINFO_FILENAME);
-        $ext = 'jpg';
-        $newFilename = $baseName . $suffix . '.' . $ext;
+        $baseName = pathinfo($this->resourceData->name, PATHINFO_FILENAME);
+        $newFilename = $baseName . $suffix . '.jpg';
+
+        // One row per usage: the existing one is repointed, extras removed.
+        $existing = DB::table('digital_object')
+            ->where('parent_id', $this->resourceData->id)->where('usage_id', $usageId)
+            ->orderBy('id')->get();
+        $keep = $existing->first();
+
+        // Never overwrite a file another digital object row still holds.
+        $held = DB::table('digital_object')->where('path', $webPath)->where('name', $newFilename)
+            ->when($keep, fn ($q) => $q->where('id', '<>', $keep->id))->exists();
+        if ($held) {
+            $newFilename = $baseName . '-' . substr(sha1(uniqid('', true)), 0, 8) . $suffix . '.jpg';
+        }
 
         file_put_contents($fullDir . '/' . $newFilename, $content);
 
-        // Create derivative record via WriteService (handles object + digital_object rows)
-        \AtomFramework\Services\Write\WriteServiceFactory::digitalObject()
-            ->createDerivative($this->resourceData->id, [
-                'usage_id' => $usageId,
-                'mime_type' => 'image/jpeg',
-                'media_type_id' => self::MEDIA_IMAGE,
-                'name' => $newFilename,
-                'path' => '/uploads/' . ltrim($path, '/') . '/',
-                'byte_size' => strlen($content),
-                'checksum' => md5($content),
-                'checksum_type' => 'md5',
-            ]);
+        $attributes = [
+            'mime_type' => 'image/jpeg',
+            'media_type_id' => self::MEDIA_IMAGE,
+            'name' => $newFilename,
+            'path' => $webPath,
+            'byte_size' => strlen($content),
+            'checksum' => md5($content),
+            'checksum_type' => 'md5',
+        ];
+        $doWriteService = \AtomFramework\Services\Write\WriteServiceFactory::digitalObject();
+        if ($keep) {
+            $doWriteService->updateMetadata((int) $keep->id, $attributes);
+        } else {
+            $doWriteService->createDerivative($this->resourceData->id, ['usage_id' => $usageId] + $attributes);
+        }
+
+        // Old files go only when nothing else holds them (shared uploads stay).
+        foreach ($existing as $old) {
+            if ($keep && $old->id != $keep->id) {
+                $doWriteService->delete((int) $old->id);
+            }
+            $this->removeFileIfUnheld($old->path, $old->name);
+        }
     }
 
     protected function createTrack(int $usageId, $uploadFile, ?string $language = null): void
@@ -614,9 +673,14 @@ class digitalobjectEditAction extends AhgController
             $mediaTypeId = 137; // Text
         }
 
-        // Get or create path
+        // Get or create path. A folder and name another digital object also holds
+        // (an identical upload attached to several records shares one file) gets
+        // a folder of its own, so the other record keeps its file untouched.
         $path = $this->resourceData->path;
-        if (!$path) {
+        $shared = $path && $this->resourceData->name && DB::table('digital_object')
+            ->where('path', $path)->where('name', $this->resourceData->name)
+            ->where('id', '<>', $this->resourceData->id)->exists();
+        if (!$path || $shared) {
             $hash = hash("sha256", $this->resourceData->object_id . time());
             $path = "/uploads/r/" . substr($hash, 0, 2) . "/" . substr($hash, 2, 2) . "/" . substr($hash, 4, 2) . "/" . $hash . "/";
         }
@@ -631,8 +695,8 @@ class digitalobjectEditAction extends AhgController
             mkdir($fullDir, 0755, true);
         }
 
-        // Delete old file if exists
-        if ($this->resourceData->name) {
+        // Delete old file if exists, unless another record still uses it
+        if ($this->resourceData->name && !$shared) {
             $oldPath = $fullDir . $this->resourceData->name;
             if (file_exists($oldPath)) {
                 @unlink($oldPath);
@@ -653,6 +717,12 @@ class digitalobjectEditAction extends AhgController
                 'checksum' => md5($content),
                 'checksum_type' => 'md5',
             ]);
+
+        // Derivatives generated later in this request read the new master.
+        $this->resourceData->path = $path;
+        $this->resourceData->name = $originalName;
+
+        $this->regenerateDerivatives();
     }
 
 }

@@ -42,7 +42,7 @@
 
 <?php slot('content'); ?>
 <div class="alert alert-info">
-    <strong><?php echo count($reports); ?></strong> <?php echo __('facility reports found'); ?>
+    <strong><?php echo count($reports); ?></strong> <?php echo 1 === count($reports) ? __('facility report found') : __('facility reports found'); ?>
 </div>
 
 <div class="table-responsive">

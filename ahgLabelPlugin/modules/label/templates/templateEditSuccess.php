@@ -37,7 +37,7 @@ $postUrl = url_for(['module' => 'label', 'action' => 'templateEdit']);
       <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="show_barcode" value="1" id="sb"<?php echo $ck('show_barcode', true); ?>><label class="form-check-label" for="sb"><?php echo __('Show barcode'); ?></label></div></div>
       <div class="col-md-4"><label class="form-label"><?php echo __('Barcode source'); ?></label>
         <select class="form-select form-select-sm" name="barcode_source">
-          <?php foreach (['identifier', 'accession', 'call_number', 'isbn'] as $o): ?><option value="<?php echo $o; ?>"<?php echo $sel('barcode_source', $o); ?>><?php echo __(ucwords(str_replace('_', ' ', $o))); ?></option><?php endforeach; ?>
+          <?php foreach (\AtomExtensions\Label\LabelService::BARCODE_SOURCES as $o): ?><option value="<?php echo $o; ?>"<?php echo $sel('barcode_source', $o); ?>><?php echo __(ucwords(str_replace('_', ' ', $o))); ?></option><?php endforeach; ?>
         </select></div>
     </div>
     <div class="row mt-2">

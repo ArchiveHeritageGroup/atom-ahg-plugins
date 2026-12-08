@@ -78,10 +78,26 @@ class AhgSettingsGenerateIdentifierAction extends AhgController
                 'identifier' => $identifier,
             ]);
         } catch (\Exception $e) {
+            // Log the database detail; never show SQL or SQLSTATE text in the form.
+            error_log('ahgSettings generate identifier: '.$e->getMessage());
+
             return $this->renderJson([
-                'error' => $e->getMessage(),
+                'error' => self::friendlyError($e),
             ], 500);
         }
     }
 
+    /**
+     * Plain message for the form. A missing numbering_scheme table (SQLSTATE 42S02)
+     * means numbering was never installed on this site.
+     */
+    private static function friendlyError(\Exception $e): string
+    {
+        $msg = $e->getMessage();
+        if (false !== stripos($msg, '42S02') || false !== stripos($msg, 'numbering_scheme')) {
+            return 'Identifier numbering is not set up';
+        }
+
+        return 'Could not generate the identifier - see the server log';
+    }
 }

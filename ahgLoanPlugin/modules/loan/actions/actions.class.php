@@ -28,8 +28,15 @@ class loanActions extends AhgController
     public function executeIndex($request)
     {
         $service = $this->getLoanService();
+        // /loan lists every sector; /loan/gallery (etc.) lists that sector only.
+        // It used to filter on museum always, hiding gallery loans everywhere.
+        $service->setSector($request->getParameter('sector'));
         $sector = $request->getParameter('sector', 'museum');
-        $objectId = $request->getParameter('object_id');
+        $objectId = (int) $request->getParameter('object_id');
+        // The sector the list was reached on (/loan/gallery), so the filter
+        // form and the paging stay on that list.
+        $routeSector = $request->getParameter('sector');
+        $this->routeSector = in_array($routeSector, ['museum', 'gallery', 'archive', 'library', 'dam'], true) ? $routeSector : null;
 
         $filters = ['sector' => $sector];
         if ($objectId) {
@@ -54,18 +61,28 @@ class loanActions extends AhgController
 
         $result = $service->search($filters, $limit, $offset);
 
-        $this->loans = $result['results'];
+        // The status column shows the workflow state, as the loan page does.
+        $this->loans = array_map(function ($loan) use ($service) {
+            $display = $service->getStateDisplay($loan);
+            $loan['current_state'] = $display['state'];
+            $loan['state_label'] = $display['label'];
+            $loan['state_color'] = $display['color'];
+
+            return $loan;
+        }, $result['results']);
         $this->total = $result['total'];
         $this->page = $page;
         $this->pages = ceil($result['total'] / $limit);
         $this->filters = $filters;
         $this->sector = $sector;
         $this->objectId = $objectId;
+        $this->objectLabel = $objectId ? $this->getObjectLabel($objectId) : null;
         $this->sectorName = $this->getSectorName($sector);
 
         $this->stats = $service->getStatistics($sector);
         $this->purposes = $this->getPurposes($sector);
         $this->insuranceTypes = $this->getInsuranceTypes();
+        $this->statusOptions = $service->getStatusFilterOptions();
     }
 
     /**
@@ -97,7 +114,7 @@ class loanActions extends AhgController
         $this->availableTransitions = array_values($workflow->getAvailableTransitions($state));
         $this->isOverdue = !empty($this->loan['end_date'])
             && $this->loan['end_date'] < date('Y-m-d')
-            && !in_array($state, ['returned', 'return_condition_verified', 'closed', 'cancelled'], true);
+            && !in_array($state, \AhgLoan\Services\Loan\LoanService::FINISHED_STATUSES, true);
     }
 
     /**
@@ -354,21 +371,9 @@ class loanActions extends AhgController
             $notes = $request->getParameter('notes');
 
             try {
-                // Through the service, so the return lands in the status history too.
+                // Through the service: it marks the loan's objects returned and
+                // writes the status and loan history.
                 $service->recordReturn($id, $returnDate, $notes ?: null, (int) $this->getUser()->getAttribute('user_id', 1));
-
-                // Log the return
-                $db = $this->getDatabase();
-                $db->table('ahg_loan_history')->insert([
-                    'loan_id' => $id,
-                    'action' => 'returned',
-                    'details' => json_encode([
-                        'return_date' => $returnDate,
-                        'notes' => $notes,
-                    ]),
-                    'user_id' => $this->getUser()->getAttribute('user_id', 1),
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
 
                 $this->getUser()->setFlash('notice', 'Return recorded successfully');
             } catch (\sfStopException $e) {
@@ -601,6 +606,30 @@ class loanActions extends AhgController
     /**
      * Get human-readable sector name.
      */
+    /**
+     * Title and identifier of the record a loan list is limited to.
+     */
+    private function getObjectLabel(int $objectId): string
+    {
+        $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+        $row = \Illuminate\Database\Capsule\Manager::table('information_object as io')
+            ->leftJoin('information_object_i18n as ioi', function ($join) use ($culture) {
+                $join->on('ioi.id', '=', 'io.id')->where('ioi.culture', '=', $culture);
+            })
+            ->where('io.id', $objectId)
+            ->select('io.identifier', 'ioi.title')
+            ->first();
+        if (!$row) {
+            return '#'.$objectId;
+        }
+        $label = trim((string) ($row->title ?? ''));
+        if ('' !== (string) ($row->identifier ?? '')) {
+            $label = '' === $label ? $row->identifier : $label.' ('.$row->identifier.')';
+        }
+
+        return '' === $label ? '#'.$objectId : $label;
+    }
+
     private function getSectorName(string $sector): string
     {
         return [

@@ -136,3 +136,17 @@ $action = $isNew ? '/condition/check/new/edit?object_id=' . (int) $obj->id : '/c
         </div>
     </form>
 </div>
+<script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
+// A field marked wrong by the last save stops being marked once it is changed.
+(function () {
+  var form = document.getElementById('condition-check-form');
+  if (!form) { return; }
+  var clear = function (e) {
+    if (e.target.classList && e.target.classList.contains('is-invalid') && '' !== e.target.value) {
+      e.target.classList.remove('is-invalid');
+    }
+  };
+  form.addEventListener('change', clear);
+  form.addEventListener('input', clear);
+})();
+</script>

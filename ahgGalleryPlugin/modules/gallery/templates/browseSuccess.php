@@ -7,11 +7,37 @@
 <?php slot('content'); ?>
 
 <div class="container-fluid">
+  <form method="get" action="<?php echo url_for(['module' => 'gallery', 'action' => 'browse']); ?>" class="row g-2 mb-3" role="search">
+    <div class="col-sm-8 col-md-6">
+      <label for="gallery-browse-query" class="visually-hidden"><?php echo __('Search gallery objects'); ?></label>
+      <input type="search" id="gallery-browse-query" name="query" class="form-control" value="<?php echo esc_entities($sf_data->getRaw('query')); ?>" placeholder="<?php echo __('Title, object number, artist or medium'); ?>">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1" aria-hidden="true"></i><?php echo __('Search'); ?></button>
+      <?php if ('' !== (string) $sf_data->getRaw('query')): ?>
+        <a href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse']); ?>" class="btn btn-outline-secondary"><?php echo __('Clear'); ?></a>
+      <?php endif; ?>
+    </div>
+    <?php if ($sf_user->hasCredential(['administrator', 'editor'], false)): ?>
+      <div class="col-auto ms-auto">
+        <a href="<?php echo url_for(['module' => 'storageScan', 'action' => 'index']); ?>" class="btn btn-outline-secondary"><i class="fas fa-barcode me-1" aria-hidden="true"></i><?php echo __('Scan to find or move'); ?></a>
+      </div>
+    <?php endif; ?>
+  </form>
+
   <div class="row mb-4">
     <div class="col">
-      <p class="text-muted"><?php echo __('Showing %1% gallery objects', ['%1%' => $total]); ?></p>
+      <?php if ('' !== (string) $sf_data->getRaw('query')): ?>
+        <p class="text-muted"><?php echo __('%1% gallery objects match "%2%"', ['%1%' => $total, '%2%' => esc_entities($sf_data->getRaw('query'))]); ?></p>
+      <?php else: ?>
+        <p class="text-muted"><?php echo __('Showing %1% gallery objects', ['%1%' => $total]); ?></p>
+      <?php endif; ?>
     </div>
   </div>
+
+  <?php if (0 === (int) $total && '' !== (string) $sf_data->getRaw('query')): ?>
+    <div class="alert alert-info"><?php echo __('No gallery objects match your search.'); ?></div>
+  <?php endif; ?>
 
   <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
     <?php foreach ($items as $item): ?>
@@ -70,7 +96,7 @@
       <ul class="pagination justify-content-center">
         <?php if ($currentPage > 1): ?>
           <li class="page-item">
-            <a class="page-link" href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse', 'page' => $currentPage - 1]); ?>">
+            <a class="page-link" href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse', 'page' => $currentPage - 1, 'query' => $sf_data->getRaw('query') ?: null]); ?>">
               <i class="fas fa-chevron-left"></i>
             </a>
           </li>
@@ -78,7 +104,7 @@
         
         <?php for ($i = max(1, $currentPage - 2); $i <= min($totalPages, $currentPage + 2); $i++): ?>
           <li class="page-item <?php echo $i == $currentPage ? 'active' : ''; ?>">
-            <a class="page-link" href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse', 'page' => $i]); ?>">
+            <a class="page-link" href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse', 'page' => $i, 'query' => $sf_data->getRaw('query') ?: null]); ?>">
               <?php echo $i; ?>
             </a>
           </li>
@@ -86,7 +112,7 @@
         
         <?php if ($currentPage < $totalPages): ?>
           <li class="page-item">
-            <a class="page-link" href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse', 'page' => $currentPage + 1]); ?>">
+            <a class="page-link" href="<?php echo url_for(['module' => 'gallery', 'action' => 'browse', 'page' => $currentPage + 1, 'query' => $sf_data->getRaw('query') ?: null]); ?>">
               <i class="fas fa-chevron-right"></i>
             </a>
           </li>

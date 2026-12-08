@@ -68,8 +68,9 @@ class physicalobjectActions extends AhgController
             $this->storageLevels = \AhgStorageManage\Services\StoragePlacementService::prefill((int) $this->resource->id);
         }
 
-        // Load type choices for dropdown
-        $this->typeChoices = QubitTerm::getIndentedChildTree(QubitTerm::CONTAINER_ID, '&nbsp;', ['returnObjectInstances' => true]);
+        // Load type choices for dropdown. Indent with a real U+00A0: the template
+        // escapes the option labels, so the '&nbsp;' entity showed literally.
+        $this->typeChoices = QubitTerm::getIndentedChildTree(QubitTerm::CONTAINER_ID, "\u{00A0}", ['returnObjectInstances' => true]);
 
         // Handle POST
         if ($request->isMethod('post')) {

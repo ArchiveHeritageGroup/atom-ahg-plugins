@@ -138,7 +138,17 @@ class IngestService
     /**
      * Standard columns accepted by AtoM CSV import, per standard.
      */
-    public static function getTargetFields(string $standard = 'isadg'): array
+    /**
+     * Columns a gallery ingest fills on the gallery record (whatever the
+     * standard), besides the common ones. The commit writes them to the
+     * gallery fields the gallery view and edit form read.
+     */
+    public const GALLERY_FIELDS = [
+        'workType', 'measurements', 'materialsTechniques', 'stylePeriod',
+        'culturalContext', 'inscriptions', 'creditLine',
+    ];
+
+    public static function getTargetFields(string $standard = 'isadg', ?string $sector = null): array
     {
         $common = [
             'legacyId', 'parentId', 'qubitParentSlug', 'identifier',
@@ -186,10 +196,7 @@ class IngestService
                 'inscription', 'condition', 'completeness',
             ];
         } elseif ($standard === 'cco') {
-            $extras = [
-                'workType', 'measurements', 'materialsTechniques',
-                'stylePeriod', 'culturalContext',
-            ];
+            $extras = self::GALLERY_FIELDS;
         } elseif ($standard === 'mods') {
             $extras = [
                 'genre', 'typeOfResource', 'abstract', 'tableOfContents',
@@ -198,7 +205,31 @@ class IngestService
             ];
         }
 
+        if ('gallery' === $sector) {
+            $extras = array_values(array_unique(array_merge($extras, self::GALLERY_FIELDS)));
+        }
+
         return array_merge($common, $extras);
+    }
+
+    /**
+     * Column names a gallery sheet commonly uses (lower case, and with spaces,
+     * hyphens and underscores removed). The artist and date go to AtoM's event
+     * columns so they make one creation event together.
+     */
+    protected static function getGalleryAliases(): array
+    {
+        return [
+            'artist' => 'eventActors', 'artists' => 'eventActors', 'creator' => 'eventActors', 'maker' => 'eventActors',
+            'date' => 'eventDates', 'dates' => 'eventDates', 'creationdate' => 'eventDates', 'datecreated' => 'eventDates', 'year' => 'eventDates',
+            'medium' => 'materialsTechniques', 'material' => 'materialsTechniques', 'materials' => 'materialsTechniques',
+            'dimensions' => 'measurements', 'dimension' => 'measurements', 'size' => 'measurements',
+            'objectnumber' => 'identifier', 'objectno' => 'identifier', 'workid' => 'identifier',
+            'worktype' => 'workType', 'objecttype' => 'workType', 'type' => 'workType',
+            'style' => 'stylePeriod', 'period' => 'stylePeriod', 'styleperiod' => 'stylePeriod', 'movement' => 'stylePeriod',
+            'inscription' => 'inscriptions', 'signature' => 'inscriptions',
+            'creditline' => 'creditLine',
+        ];
     }
 
     /**
@@ -1762,7 +1793,8 @@ class IngestService
         $isAccession = ($session && ($session->entity_type ?? 'description') === 'accession');
 
         $sourceHeaders = json_decode($file->headers, true) ?: [];
-        $targetFields = $isAccession ? self::getAccessionTargetFields() : self::getTargetFields($standard);
+        $isGallery = !$isAccession && 'gallery' === ($session->sector ?? null);
+        $targetFields = $isAccession ? self::getAccessionTargetFields() : self::getTargetFields($standard, $session->sector ?? null);
 
         // Clear existing mappings
         DB::table('ingest_mapping')->where('session_id', $sessionId)->delete();
@@ -1817,6 +1849,9 @@ class IngestService
             'reference_code' => 'identifier',
             'ref' => 'identifier',
         ];
+        if ($isGallery) {
+            $aliases = self::getGalleryAliases() + $aliases;
+        }
 
         $mappings = [];
         $order = 0;

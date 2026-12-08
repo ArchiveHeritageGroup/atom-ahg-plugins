@@ -103,6 +103,15 @@ if (!empty($barcode)) {
     ];
 }
 
+// Item barcode recorded with the physical location (gallery and archive items)
+$itemBarcode = safeQuery('information_object_physical_location', $objectId, 'barcode');
+if (!empty($itemBarcode) && $itemBarcode !== $barcode) {
+    $barcodeSources['item_barcode'] = [
+        'label' => __('Item barcode'),
+        'value' => $itemBarcode,
+    ];
+}
+
 // 5. Call Number from library_item
 $callNumber = safeQuery('library_item', $objectId, 'call_number');
 if (!empty($callNumber)) {
@@ -131,7 +140,7 @@ $barcodeSources['title'] = [
 
 // Default: use ISBN if available, then identifier, then title
 $defaultBarcodeData = '';
-$preferredOrder = ['isbn', 'issn', 'barcode', 'accession', 'identifier', 'title'];
+$preferredOrder = ['isbn', 'issn', 'barcode', 'item_barcode', 'accession', 'identifier', 'title'];
 foreach ($preferredOrder as $key) {
     if (!empty($barcodeSources[$key]['value'])) {
         $defaultBarcodeData = $barcodeSources[$key]['value'];

@@ -41,9 +41,9 @@ $sections = ($sectionsRaw instanceof sfOutputEscaperArrayDecorator) ? $sectionsR
               <div class="card-header d-flex justify-content-between align-items-center">
                 <h6 class="mb-0">
                   <i class="fas fa-grip-vertical me-2 text-muted drag-handle" data-ahg-style="cursor: move;"></i>
-                  <?php echo htmlspecialchars($section['name']); ?>
+                  <?php echo htmlspecialchars($section['title']); ?>
                 </h6>
-                <span class="badge bg-primary"><?php echo $section['display_order'] ?? 0; ?></span>
+                <span class="badge bg-primary"><?php echo $section['sequence_order'] ?? 0; ?></span>
               </div>
               <div class="card-body">
                 <?php if (!empty($section['description'])): ?>
@@ -78,15 +78,15 @@ $sections = ($sectionsRaw instanceof sfOutputEscaperArrayDecorator) ? $sectionsR
                   <button type="button" class="btn btn-outline-secondary"
                           data-bs-toggle="modal" data-bs-target="#editSectionModal"
                           data-id="<?php echo $section['id']; ?>"
-                          data-name="<?php echo htmlspecialchars($section['name']); ?>"
+                          data-name="<?php echo htmlspecialchars($section['title']); ?>"
                           data-description="<?php echo htmlspecialchars($section['description'] ?? ''); ?>"
                           data-gallery="<?php echo htmlspecialchars($section['gallery_name'] ?? ''); ?>"
                           data-theme="<?php echo htmlspecialchars($section['theme'] ?? ''); ?>"
-                          data-order="<?php echo $section['display_order'] ?? 0; ?>">
+                          data-order="<?php echo $section['sequence_order'] ?? 0; ?>">
                     <i class="fas fa-edit"></i> Edit
                   </button>
                   <button type="button" class="btn btn-outline-danger"
-                          data-ahg-call="deleteSection" data-ahg-types="x,s" data-ahg-a0="<?php echo $section['id']; ?>" data-ahg-a1="<?php echo htmlspecialchars($section['name']); ?>">
+                          data-ahg-call="deleteSection" data-ahg-types="x,s" data-ahg-a0="<?php echo $section['id']; ?>" data-ahg-a1="<?php echo htmlspecialchars($section['title']); ?>">
                     <i class="fas fa-trash"></i>
                   </button>
                 </div>

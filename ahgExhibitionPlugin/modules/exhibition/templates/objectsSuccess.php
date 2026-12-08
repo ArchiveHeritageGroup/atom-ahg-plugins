@@ -74,12 +74,19 @@ $sections = ($sectionsRaw instanceof sfOutputEscaperArrayDecorator) ? $sectionsR
                     <i class="fas fa-grip-vertical text-muted drag-handle" data-ahg-style="cursor: move;"></i>
                   </td>
                   <td>
-                    <a href="<?php echo url_for(['module' => 'informationobject', 'action' => 'index', 'slug' => $object['object_slug']]); ?>">
-                      <strong><?php echo htmlspecialchars($object['object_title'] ?? $object['identifier']); ?></strong>
-                    </a>
-                    <?php if (!empty($object['identifier'])): ?>
-                      <br><small class="text-muted"><?php echo htmlspecialchars($object['identifier']); ?></small>
-                    <?php endif; ?>
+                    <div class="d-flex align-items-center">
+                      <?php if (!empty($object['thumbnail_url'])): ?>
+                        <img src="<?php echo htmlspecialchars($object['thumbnail_url']); ?>" alt="" width="40" height="40" loading="lazy" class="me-2 rounded flex-shrink-0 object-fit-cover">
+                      <?php endif; ?>
+                      <div>
+                        <a href="<?php echo url_for(['module' => 'informationobject', 'action' => 'index', 'slug' => $object['object_slug']]); ?>">
+                          <strong><?php echo htmlspecialchars($object['object_title'] ?? $object['identifier']); ?></strong>
+                        </a>
+                        <?php if (!empty($object['identifier'])): ?>
+                          <br><small class="text-muted"><?php echo htmlspecialchars($object['identifier']); ?></small>
+                        <?php endif; ?>
+                      </div>
+                    </div>
                   </td>
                   <td>
                     <?php if (!empty($object['section_title'])): ?>

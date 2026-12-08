@@ -71,7 +71,48 @@ class LoanService
     private ConnectionInterface $db;
     private LoggerInterface $logger;
     private ?SectorAdapterInterface $sectorAdapter = null;
-    private string $sector = 'museum';
+    /** Sector for new loans and the filter for listings; null lists every sector. */
+    private ?string $sector = 'museum';
+
+    /** Sectors a loan can belong to; the first three letters prefix its number (GAL-LO-...). */
+    public const SECTORS = ['museum', 'gallery', 'archive', 'library', 'dam'];
+
+    /**
+     * What a loan status means for the objects on it, per loan type:
+     * status => [object status, ahg_loan_object date column].
+     */
+    private const OBJECT_STATUS_SYNC = [
+        self::TYPE_OUT => [
+            'dispatched' => ['dispatched', 'dispatched_date'],
+            'returned' => ['returned', 'returned_date'],
+        ],
+        self::TYPE_IN => [
+            'received' => ['received', 'received_date'],
+            'returned_to_lender' => ['returned', 'returned_date'],
+            'returned' => ['returned', 'returned_date'],
+        ],
+    ];
+
+    /** Statuses after which a loan is over (both workflows). */
+    public const FINISHED_STATUSES = [
+        'returned', 'return_condition_verified', 'returned_to_lender',
+        'closed', 'cancelled', 'rejected', 'declined_by_lender',
+    ];
+
+    /** The status a recorded return writes, per loan type (a workflow state). */
+    private const RETURNED_STATUS = [
+        self::TYPE_OUT => 'returned',
+        self::TYPE_IN => 'returned_to_lender',
+    ];
+
+    /**
+     * Statuses written outside the workflow that mean one of its states.
+     * Incoming loans returned through the form before the fix were saved as
+     * 'returned', which the incoming workflow calls 'returned_to_lender'.
+     */
+    private const STATUS_ALIASES = [
+        self::TYPE_IN => ['returned' => 'returned_to_lender'],
+    ];
     private AhgTaxonomyService $taxonomyService;
 
     public function __construct(
@@ -96,11 +137,21 @@ class LoanService
     }
 
     /**
-     * Get current sector.
+     * Get current sector (null when listing every sector).
      */
-    public function getSector(): string
+    public function getSector(): ?string
     {
         return $this->sector;
+    }
+
+    /**
+     * Limit listings and statistics to one sector, or null for all sectors.
+     */
+    public function setSector(?string $sector): self
+    {
+        $this->sector = in_array($sector, self::SECTORS, true) ? $sector : null;
+
+        return $this;
     }
 
     /**
@@ -116,8 +167,15 @@ class LoanService
     {
         $now = date('Y-m-d H:i:s');
 
+        // The loan belongs to the sector it was raised from (a gallery artwork
+        // gives a gallery loan); without this every loan was numbered and
+        // filed as museum (MUS-LO-...).
+        $sector = $this->sectorAdapter
+            ? $this->sector
+            : (in_array($data['sector'] ?? null, self::SECTORS, true) ? $data['sector'] : ($this->sector ?? 'museum'));
+
         // Generate loan number with sector prefix
-        $loanNumber = $this->generateLoanNumber($type);
+        $loanNumber = $this->generateLoanNumber($type, $sector);
 
         // Apply sector-specific validation
         if ($this->sectorAdapter) {
@@ -127,7 +185,7 @@ class LoanService
         $loanId = $this->db->table('ahg_loan')->insertGetId([
             'loan_number' => $loanNumber,
             'loan_type' => $type,
-            'sector' => $this->sector,
+            'sector' => $sector,
             'purpose' => $data['purpose'] ?? 'exhibition',
             'title' => $data['title'] ?? null,
             'description' => $data['description'] ?? null,
@@ -188,7 +246,7 @@ class LoanService
             'loan_id' => $loanId,
             'loan_number' => $loanNumber,
             'type' => $type,
-            'sector' => $this->sector,
+            'sector' => $sector,
         ]);
 
         return $loanId;
@@ -300,6 +358,28 @@ class LoanService
             ->where('id', $loanId)
             ->update($updateData);
 
+        // Carry the move to the objects on the loan (dispatched, received,
+        // returned), so they do not stay 'pending' once the loan has moved.
+        $sync = self::OBJECT_STATUS_SYNC[$loan['loan_type'] ?? self::TYPE_OUT][$status] ?? null;
+        if ($sync && $status !== $previousStatus) {
+            $date = date('Y-m-d');
+            if ('returned' === $sync[0]) {
+                if (empty($loan['return_date'])) {
+                    $this->db->table('ahg_loan')->where('id', $loanId)->update(['return_date' => $date]);
+                } else {
+                    $date = date('Y-m-d', strtotime($loan['return_date']));
+                }
+            }
+            $objectIds = $this->syncObjects($loanId, $sync[0], $sync[1], $date);
+            if ($objectIds) {
+                $this->logHistory($loanId, $sync[0], [
+                    $sync[1] => $date,
+                    'object_ids' => $objectIds,
+                    'via' => 'status '.$status,
+                ], $userId);
+            }
+        }
+
         // Log status change
         $this->db->table('ahg_loan_status_history')->insert([
             'loan_id' => $loanId,
@@ -342,8 +422,106 @@ class LoanService
     {
         $workflow = $this->getWorkflow($loan);
         $status = (string) ($loan['status'] ?? '');
+        $status = self::STATUS_ALIASES[$loan['loan_type'] ?? self::TYPE_OUT][$status] ?? $status;
 
         return null !== $workflow->getState($status) ? $status : $workflow->getInitialState();
+    }
+
+    /**
+     * Label and badge colour of a loan's workflow state, as the loan page shows it.
+     *
+     * @return array{state: string, label: string, color: string}
+     */
+    public function getStateDisplay(array $loan): array
+    {
+        $workflow = $this->getWorkflow($loan);
+        $state = $this->getWorkflowState($loan);
+        $color = $workflow->getStateColor($state);
+
+        return [
+            'state' => $state,
+            'label' => $workflow->getStateLabel($state),
+            'color' => 'default' === $color ? 'secondary' : $color,
+        ];
+    }
+
+    /** Status filter groups: value => [label, workflow states, or null for every unfinished state]. */
+    public const STATUS_FILTER_GROUPS = [
+        'active' => ['Active (not finished)', null],
+        'returned' => ['Returned', ['returned', 'return_condition_verified', 'returned_to_lender']],
+        'closed' => ['Closed', ['closed']],
+        'cancelled' => ['Cancelled or declined', ['cancelled', 'rejected', 'declined_by_lender']],
+    ];
+
+    /**
+     * Options for the loan list status filter: the groups, then every state of
+     * each workflow ('out:dispatched', 'in:received').
+     *
+     * @return array<string, array<string, string>> optgroup label => [value => label]
+     */
+    public function getStatusFilterOptions(): array
+    {
+        $options = ['Groups' => array_map(fn ($g) => $g[0], self::STATUS_FILTER_GROUPS)];
+        foreach ([self::TYPE_OUT => 'Loans out', self::TYPE_IN => 'Loans in'] as $type => $label) {
+            $workflow = $this->getWorkflow(['loan_type' => $type]);
+            foreach (array_keys($workflow->getStates()) as $state) {
+                $options[$label][$type.':'.$state] = $workflow->getStateLabel($state);
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * Limit a loan query to a status filter value, matching the state each loan
+     * shows (getWorkflowState): aliases count as their state, and statuses the
+     * workflow does not know (new loans are 'draft') count as its first state.
+     * An unknown filter value leaves the query as it is.
+     */
+    private function applyStatusFilter($query, string $filter): void
+    {
+        $wanted = [];
+        foreach ([self::TYPE_OUT, self::TYPE_IN] as $type) {
+            $states = array_keys($this->getWorkflow(['loan_type' => $type])->getStates());
+            if (isset(self::STATUS_FILTER_GROUPS[$filter])) {
+                $group = self::STATUS_FILTER_GROUPS[$filter][1];
+                $wanted[$type] = null === $group
+                    ? array_values(array_diff($states, self::FINISHED_STATUSES))
+                    : array_values(array_intersect($states, $group));
+            } elseif (preg_match('/^(out|in):([a-z_]+)$/', $filter, $m)) {
+                $wanted[$type] = ($m[1] === $type && in_array($m[2], $states, true)) ? [$m[2]] : [];
+            } else {
+                return;
+            }
+        }
+
+        $query->where(function ($q) use ($wanted) {
+            $q->whereRaw('1 = 0');
+            foreach ($wanted as $type => $states) {
+                if (!$states) {
+                    continue;
+                }
+                $workflow = $this->getWorkflow(['loan_type' => $type]);
+                $aliases = self::STATUS_ALIASES[$type] ?? [];
+                $raw = array_merge($states, array_keys(array_intersect($aliases, $states)));
+                $known = array_merge(array_keys($workflow->getStates()), array_keys($aliases));
+                $withUnknown = in_array($workflow->getInitialState(), $states, true);
+
+                $q->orWhere(function ($t) use ($type, $raw, $known, $withUnknown) {
+                    if (self::TYPE_OUT === $type) {
+                        $t->where(fn ($x) => $x->where('l.loan_type', self::TYPE_OUT)->orWhereNull('l.loan_type'));
+                    } else {
+                        $t->whereNotNull('l.loan_type')->where('l.loan_type', '<>', self::TYPE_OUT);
+                    }
+                    $t->where(function ($s) use ($raw, $known, $withUnknown) {
+                        $s->whereIn('l.status', $raw);
+                        if ($withUnknown) {
+                            $s->orWhereNull('l.status')->orWhereNotIn('l.status', $known);
+                        }
+                    });
+                });
+            }
+        });
     }
 
     /**
@@ -371,6 +549,22 @@ class LoanService
      */
     public function addObject(int $loanId, array $object): int
     {
+        // The title and identifier are kept on the row, so the loan still names the
+        // object if its record is later deleted.
+        if (!empty($object['information_object_id']) && (empty($object['object_title']) || empty($object['object_identifier']))) {
+            $io = $this->db->table('information_object as io')
+                ->leftJoin('information_object_i18n as ioi', function ($join) {
+                    $join->on('ioi.id', '=', 'io.id')->whereColumn('ioi.culture', 'io.source_culture');
+                })
+                ->where('io.id', (int) $object['information_object_id'])
+                ->select('io.identifier', 'ioi.title')
+                ->first();
+            if ($io) {
+                $object['object_title'] = ($object['object_title'] ?? '') ?: $io->title;
+                $object['object_identifier'] = ($object['object_identifier'] ?? '') ?: $io->identifier;
+            }
+        }
+
         return $this->db->table('ahg_loan_object')->insertGetId([
             'loan_id' => $loanId,
             'information_object_id' => $object['information_object_id'] ?? null,
@@ -412,6 +606,7 @@ class LoanService
             ->where('lo.loan_id', $loanId)
             ->select(
                 'lo.*',
+                'io.id as io_id', // null once the record is deleted
                 'io.identifier',
                 'ioi.title as io_title'
             )
@@ -448,7 +643,18 @@ class LoanService
         }
 
         if (!empty($filters['status'])) {
-            $query->where('l.status', $filters['status']);
+            $this->applyStatusFilter($query, (string) $filters['status']);
+        }
+
+        // Loans that include a given record (the record page's Manage Loans link).
+        if (!empty($filters['object_id'])) {
+            $objectId = (int) $filters['object_id'];
+            $query->whereExists(function ($q) use ($objectId) {
+                $q->select($this->db->raw(1))
+                    ->from('ahg_loan_object as flo')
+                    ->whereColumn('flo.loan_id', 'l.id')
+                    ->where('flo.information_object_id', $objectId);
+            });
         }
 
         if (!empty($filters['partner'])) {
@@ -466,7 +672,7 @@ class LoanService
         if (!empty($filters['overdue'])) {
             $query->where('l.end_date', '<', date('Y-m-d'))
                 ->whereNull('l.return_date')
-                ->whereNotIn('l.status', ['closed', 'cancelled', 'returned']);
+                ->whereNotIn('l.status', self::FINISHED_STATUSES);
         }
 
         if (!empty($filters['search'])) {
@@ -514,7 +720,7 @@ class LoanService
             ->where('l.end_date', '<=', $futureDate)
             ->where('l.end_date', '>=', date('Y-m-d'))
             ->whereNull('l.return_date')
-            ->whereNotIn('l.status', ['closed', 'cancelled', 'returned']);
+            ->whereNotIn('l.status', self::FINISHED_STATUSES);
 
         if ($this->sector) {
             $query->where('l.sector', $this->sector);
@@ -534,7 +740,7 @@ class LoanService
         $query = $this->db->table('ahg_loan as l')
             ->where('l.end_date', '<', date('Y-m-d'))
             ->whereNull('l.return_date')
-            ->whereNotIn('l.status', ['closed', 'cancelled', 'returned']);
+            ->whereNotIn('l.status', self::FINISHED_STATUSES);
 
         if ($this->sector) {
             $query->where('l.sector', $this->sector);
@@ -610,10 +816,65 @@ class LoanService
         ]);
 
         if ($updated) {
-            $this->updateStatus($loanId, 'returned', $userId, $notes ?? 'Objects returned');
+            // Every object still out comes back with the loan; one already
+            // returned (a partial return) keeps its own date.
+            $objectIds = $this->syncObjects($loanId, 'returned', 'returned_date', $returnDate);
+            // Write the workflow's own returned state, so the loan page shows the
+            // return and offers no earlier steps. A loan already past it (closed,
+            // condition verified) keeps its status.
+            $loan = $this->get($loanId);
+            $returned = self::RETURNED_STATUS[$loan['loan_type'] ?? self::TYPE_OUT] ?? 'returned';
+            if (!in_array($this->getWorkflowState($loan), self::FINISHED_STATUSES, true)) {
+                $this->updateStatus($loanId, $returned, $userId, $notes ?? 'Objects returned');
+            }
+            $this->logHistory($loanId, 'returned', [
+                'return_date' => $returnDate,
+                'notes' => $notes,
+                'object_ids' => $objectIds,
+            ], $userId);
         }
 
         return $updated;
+    }
+
+    /**
+     * Set the objects on a loan to a status and date, skipping any already at
+     * that status (their date stands). Returns the ahg_loan_object ids changed.
+     */
+    private function syncObjects(int $loanId, string $objectStatus, string $dateColumn, string $date): array
+    {
+        $ids = $this->db->table('ahg_loan_object')
+            ->where('loan_id', $loanId)
+            ->where(function ($q) use ($objectStatus) {
+                $q->whereNull('status')->orWhere('status', '<>', $objectStatus);
+            })
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        if ($ids) {
+            $this->db->table('ahg_loan_object')->whereIn('id', $ids)->update([
+                'status' => $objectStatus,
+                $dateColumn => $date,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Add an entry to the loan history (ahg_loan_history).
+     */
+    private function logHistory(int $loanId, string $action, array $details, int $userId): void
+    {
+        $this->db->table('ahg_loan_history')->insert([
+            'loan_id' => $loanId,
+            'action' => $action,
+            'details' => json_encode($details),
+            'user_id' => $userId,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
     }
 
     /**
@@ -640,7 +901,7 @@ class LoanService
 
         // Active by type
         $activeQuery = $this->db->table('ahg_loan')
-            ->whereNotIn('status', ['closed', 'cancelled', 'returned']);
+            ->whereNotIn('status', self::FINISHED_STATUSES);
 
         if ($this->sector) {
             $activeQuery->where('sector', $this->sector);
@@ -667,7 +928,7 @@ class LoanService
             ->where('end_date', '<=', $monthEnd)
             ->where('end_date', '>=', date('Y-m-01'))
             ->whereNull('return_date')
-            ->whereNotIn('status', ['closed', 'cancelled', 'returned']);
+            ->whereNotIn('status', self::FINISHED_STATUSES);
 
         if ($this->sector) {
             $dueSoonQuery->where('sector', $this->sector);
@@ -678,7 +939,7 @@ class LoanService
         // Total insurance value
         $insuranceQuery = $this->db->table('ahg_loan')
             ->where('loan_type', 'out')
-            ->whereNotIn('status', ['closed', 'cancelled', 'returned']);
+            ->whereNotIn('status', self::FINISHED_STATUSES);
 
         if ($this->sector) {
             $insuranceQuery->where('sector', $this->sector);
@@ -706,10 +967,10 @@ class LoanService
     /**
      * Generate unique loan number.
      */
-    private function generateLoanNumber(string $type): string
+    private function generateLoanNumber(string $type, string $sector): string
     {
         $typePrefix = self::TYPE_OUT === $type ? 'LO' : 'LI';
-        $sectorPrefix = strtoupper(substr($this->sector, 0, 3));
+        $sectorPrefix = strtoupper(substr($sector, 0, 3));
         $year = date('Y');
 
         $pattern = "{$sectorPrefix}-{$typePrefix}-{$year}-%";

@@ -9,7 +9,7 @@
   </a>
 </p>
 
-<?php if (!$requests): ?>
+<?php if (0 === count($requests)): ?>
   <div class="alert alert-info"><?php echo __('You have not asked for anything yet.') ?></div>
 <?php else: ?>
   <table class="table table-sm align-middle">

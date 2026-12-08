@@ -7,9 +7,11 @@
  * about 15 ms: 200 when the file belongs to a published description that the
  * shared access filter does not restrict for anonymous visitors, so nginx serves
  * the file itself. Anything else gets 403, which nginx turns into the full AtoM
- * check (error_page 403 = @derivative_full_check). The gate can only grant what
- * an anonymous visitor may already see; it never refuses on its own, so staff
- * still reach drafts and restricted files through AtoM.
+ * check (error_page 403 = @derivative_full_check). When the identical file is
+ * attached to several descriptions it is granted if any one of them is open.
+ * The gate can only grant what an anonymous visitor may already see; it never
+ * refuses on its own, so staff still reach drafts and restricted files through
+ * AtoM.
  *
  * Not reachable from outside: nginx calls it from an internal location with
  * SCRIPT_FILENAME pointing here, and passes the original URI in ORIGINAL_URI.
@@ -33,22 +35,25 @@ try {
     }
 
     require dirname(__DIR__, 4).'/atom-framework/bootstrap.php';
+    require __DIR__.'/derivative-gate-decide.php';
 
-    $file = DB::table('digital_object as d')
+    // Every description holding this folder and file name: an identical
+    // upload attached to several records shares one file, and the first row
+    // found may be a draft while another holder is published.
+    $holders = [];
+    $rows = DB::table('digital_object as d')
         ->leftJoin('digital_object as master', 'master.id', '=', 'd.parent_id')
         ->where('d.path', substr($uri, 0, $slash + 1))
         ->where('d.name', substr($uri, $slash + 1))
-        ->first(['d.object_id', 'd.usage_id', 'master.object_id as master_object_id']);
-    $objectId = (int) ($file->object_id ?? 0) ?: (int) ($file->master_object_id ?? 0);
-    if ($objectId <= 1) {
-        gate(403); // unknown or not a description's file: AtoM decides
+        ->get(['d.object_id', 'd.usage_id', 'master.object_id as master_object_id']);
+    foreach ($rows as $file) {
+        $objectId = (int) ($file->object_id ?? 0) ?: (int) ($file->master_object_id ?? 0);
+        if ($objectId > 1) {
+            $holders[] = ['object_id' => $objectId, 'usage_id' => (int) $file->usage_id];
+        }
     }
-
-    $published = (int) DB::table('status')
-        ->where('object_id', $objectId)->where('type_id', 158) // publication status
-        ->value('status_id');
-    if (160 !== $published) { // not published
-        gate(403);
+    if (!$holders) {
+        gate(403); // unknown or not a description's file: AtoM decides
     }
 
     // The anonymous restriction list is the same for every visitor and costs
@@ -63,13 +68,15 @@ try {
         }
     }
 
-    if (isset($restricted[$objectId])) {
-        gate(403);
-    }
-
-    // Embargo types that leave the record open still withhold its files.
     $filter = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance();
-    gate($filter->isFileEmbargoed($objectId, (int) $file->usage_id) ? 403 : 200);
+    gate(derivative_gate_decide(
+        $holders,
+        fn (int $id): bool => 160 === (int) DB::table('status') // publication status: published
+            ->where('object_id', $id)->where('type_id', 158)->value('status_id'),
+        $restricted,
+        // Embargo types that leave the record open still withhold its files.
+        fn (int $id, int $usage): bool => (bool) $filter->isFileEmbargoed($id, $usage)
+    ));
 } catch (\Throwable $e) {
     error_log('derivative-gate: '.$e->getMessage());
     gate(403); // fail to the full check, never open

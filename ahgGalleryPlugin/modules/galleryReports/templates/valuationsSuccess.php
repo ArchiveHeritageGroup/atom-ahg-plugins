@@ -39,7 +39,10 @@
     <hr>
     <h5><?php echo __('Summary'); ?></h5>
     <ul class="list-unstyled small">
-        <li><strong><?php echo __('Total Current Value:'); ?></strong><br>R <?php echo number_format($summary['totalCurrentValue'] ?? 0, 2); ?></li>
+        <?php $vs = $sf_data->getRaw('valueSummary'); ?>
+        <li><strong><?php echo __('Gallery items:'); ?></strong> <?php echo (int) $vs['items']; ?> (<?php echo __('%1% valued', ['%1%' => $vs['valued']]); ?>)</li>
+        <li><strong><?php echo __('Total Current Value:'); ?></strong><br><?php echo esc_specialchars(GalleryService::formatTotals($vs['totals'])); ?><br><small class="text-muted"><?php echo __('latest valuation of each item'); ?></small></li>
+        <li><strong><?php echo __('Last valuation date:'); ?></strong><br><?php echo $vs['lastDate'] ? date('d M Y', strtotime($vs['lastDate'])) : '-'; ?></li>
         <li><strong><?php echo __('Average Value:'); ?></strong><br>R <?php echo number_format($summary['avgValue'] ?? 0, 2); ?></li>
     </ul>
     <hr>
@@ -54,7 +57,9 @@
 
 <?php slot('content'); ?>
 <div class="alert alert-info">
-    <strong><?php echo count($valuations); ?></strong> <?php echo __('valuations found'); ?>
+    <strong><?php echo count($valuations); ?></strong> <?php echo 1 === count($valuations) ? __('valuation found') : __('valuations found'); ?>
+    <?php if ($vs['lastDate']): ?> - <?php echo __('last valuation %1%', ['%1%' => date('d M Y', strtotime($vs['lastDate']))]); ?><?php endif; ?>
+    <?php $latestIds = $sf_data->getRaw('latestIds'); ?>
 </div>
 
 <div class="table-responsive">
@@ -77,7 +82,11 @@
                 <td><?php echo esc_specialchars($v->object_title ?? 'Object #' . $v->object_id); ?></td>
                 <td><span class="badge bg-secondary"><?php echo ucfirst(str_replace('_', ' ', $v->valuation_type)); ?></span></td>
                 <td class="text-end"><strong><?php echo $v->currency ?? 'ZAR'; ?> <?php echo number_format($v->value_amount, 2); ?></strong></td>
-                <td><?php echo date('d M Y', strtotime($v->valuation_date)); ?></td>
+                <td>
+                    <?php $vd = GalleryService::cleanDate($v->valuation_date); ?>
+                    <?php echo $vd ? date('d M Y', strtotime($vd)) : ''; ?>
+                    <?php if (in_array((int) $v->id, $latestIds, true)): ?><span class="badge bg-success ms-1" title="<?php echo __('Latest valuation of this item'); ?>"><?php echo __('Latest'); ?></span><?php endif; ?>
+                </td>
                 <td>
                     <?php if ($validUntil): ?>
                         <?php if ($validUntil < time()): ?>

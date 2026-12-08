@@ -35,9 +35,23 @@ class LoanCalendarService
 
     private ConnectionInterface $db;
 
-    public function __construct(ConnectionInterface $db)
+    /** Source of a loan's workflow state, the same one the loan list uses. */
+    private LoanService $loans;
+
+    public function __construct(ConnectionInterface $db, ?LoanService $loans = null)
     {
         $this->db = $db;
+        if (null === $loans) {
+            require_once __DIR__.'/LoanService.php';
+            $loans = new LoanService($db);
+        }
+        $this->loans = $loans;
+    }
+
+    /** Whether a loan has reached a finished state (returned, closed, cancelled...). */
+    private function isFinished(object $loan): bool
+    {
+        return in_array($this->loans->getWorkflowState((array) $loan), LoanService::FINISHED_STATUSES, true);
     }
 
     /**
@@ -54,11 +68,7 @@ class LoanCalendarService
         $events = [];
 
         // Get loans in date range
-        $query = $this->db->table('loan as l')
-            ->leftJoin('workflow_instance as wi', function ($join) {
-                $join->on('wi.entity_id', '=', 'l.id')
-                    ->where('wi.entity_type', '=', 'loan');
-            })
+        $query = $this->db->table('ahg_loan as l')
             ->where(function ($q) use ($startDate, $endDate) {
                 // Loan period overlaps with date range
                 $q->where(function ($q2) use ($startDate, $endDate) {
@@ -71,7 +81,7 @@ class LoanCalendarService
             $query->where('l.loan_type', $loanType);
         }
 
-        $loans = $query->select('l.*', 'wi.current_state')
+        $loans = $query->select('l.*')
             ->get();
 
         foreach ($loans as $loan) {
@@ -92,7 +102,8 @@ class LoanCalendarService
                         'loan_number' => $loan->loan_number,
                         'loan_type' => $loan->loan_type,
                         'partner' => $loan->partner_institution,
-                        'status' => $loan->current_state,
+                        'status' => $this->loans->getWorkflowState((array) $loan),
+                        'status_label' => $this->loans->getStateDisplay((array) $loan)['label'],
                         'event_type' => 'loan_period',
                     ],
                     'url' => '/loan/show?id='.$loan->id,
@@ -117,7 +128,7 @@ class LoanCalendarService
 
             // End date marker
             if ($loan->end_date >= $startDate && $loan->end_date <= $endDate) {
-                $isOverdue = !$loan->return_date && strtotime($loan->end_date) < strtotime('today');
+                $isOverdue = !$loan->return_date && !$this->isFinished($loan) && strtotime($loan->end_date) < strtotime('today');
                 $events[] = [
                     'id' => 'end_'.$loan->id,
                     'title' => ($isOverdue ? '⚠️ OVERDUE: ' : '🏁 Due: ').$loan->loan_number,
@@ -135,8 +146,8 @@ class LoanCalendarService
         }
 
         // Add shipment events
-        $shipments = $this->db->table('loan_shipment as s')
-            ->leftJoin('loan as l', 'l.id', '=', 's.loan_id')
+        $shipments = $this->db->table('ahg_loan_shipment as s')
+            ->leftJoin('ahg_loan as l', 'l.id', '=', 's.loan_id')
             ->where(function ($q) use ($startDate, $endDate) {
                 $q->whereBetween('s.scheduled_pickup', [$startDate, $endDate])
                     ->orWhereBetween('s.scheduled_delivery', [$startDate, $endDate]);
@@ -190,11 +201,7 @@ class LoanCalendarService
      */
     public function getTimelineData(string $startDate, string $endDate, ?string $loanType = null): array
     {
-        $query = $this->db->table('loan as l')
-            ->leftJoin('workflow_instance as wi', function ($join) {
-                $join->on('wi.entity_id', '=', 'l.id')
-                    ->where('wi.entity_type', '=', 'loan');
-            })
+        $query = $this->db->table('ahg_loan as l')
             ->whereNotNull('l.start_date')
             ->whereNotNull('l.end_date')
             ->where('l.start_date', '<=', $endDate)
@@ -204,7 +211,7 @@ class LoanCalendarService
             $query->where('l.loan_type', $loanType);
         }
 
-        $loans = $query->select('l.*', 'wi.current_state', 'wi.is_complete')
+        $loans = $query->select('l.*')
             ->orderBy('l.start_date')
             ->get();
 
@@ -214,7 +221,7 @@ class LoanCalendarService
             $startTs = strtotime($loan->start_date);
             $endTs = strtotime($loan->end_date);
             $durationDays = (int) (($endTs - $startTs) / 86400);
-            $isOverdue = !$loan->return_date && $endTs < strtotime('today');
+            $isOverdue = !$loan->return_date && !$this->isFinished($loan) && $endTs < strtotime('today');
 
             $timeline[] = [
                 'id' => $loan->id,
@@ -226,8 +233,9 @@ class LoanCalendarService
                 'end_date' => $loan->end_date,
                 'return_date' => $loan->return_date,
                 'duration_days' => $durationDays,
-                'status' => $loan->current_state,
-                'is_complete' => (bool) $loan->is_complete,
+                'status' => $this->loans->getWorkflowState((array) $loan),
+                'status_label' => $this->loans->getStateDisplay((array) $loan)['label'],
+                'is_complete' => $this->isFinished($loan),
                 'is_overdue' => $isOverdue,
                 'progress' => $this->calculateProgress($loan),
             ];
@@ -255,35 +263,27 @@ class LoanCalendarService
             'month_name' => date('F', strtotime($startDate)),
             'start_date' => $startDate,
             'end_date' => $endDate,
-            'loans_starting' => $this->db->table('loan')
+            'loans_starting' => $this->db->table('ahg_loan')
                 ->whereBetween('start_date', [$startDate, $endDate])
                 ->count(),
-            'loans_ending' => $this->db->table('loan')
+            'loans_ending' => $this->db->table('ahg_loan')
                 ->whereBetween('end_date', [$startDate, $endDate])
                 ->count(),
-            'loans_active' => $this->db->table('loan as l')
-                ->leftJoin('workflow_instance as wi', function ($join) {
-                    $join->on('wi.entity_id', '=', 'l.id')
-                        ->where('wi.entity_type', '=', 'loan');
-                })
+            'loans_active' => $this->db->table('ahg_loan as l')
                 ->where('l.start_date', '<=', $endDate)
                 ->where('l.end_date', '>=', $startDate)
-                ->where('wi.is_complete', false)
+                ->where(fn ($q) => $q->whereNull('l.status')->orWhereNotIn('l.status', LoanService::FINISHED_STATUSES))
                 ->count(),
-            'shipments_scheduled' => $this->db->table('loan_shipment')
+            'shipments_scheduled' => $this->db->table('ahg_loan_shipment')
                 ->where(function ($q) use ($startDate, $endDate) {
                     $q->whereBetween('scheduled_pickup', [$startDate, $endDate])
                         ->orWhereBetween('scheduled_delivery', [$startDate, $endDate]);
                 })
                 ->count(),
-            'overdue_at_month_end' => $this->db->table('loan as l')
-                ->leftJoin('workflow_instance as wi', function ($join) {
-                    $join->on('wi.entity_id', '=', 'l.id')
-                        ->where('wi.entity_type', '=', 'loan');
-                })
+            'overdue_at_month_end' => $this->db->table('ahg_loan as l')
                 ->where('l.end_date', '<', $endDate)
                 ->whereNull('l.return_date')
-                ->where('wi.is_complete', false)
+                ->where(fn ($q) => $q->whereNull('l.status')->orWhereNotIn('l.status', LoanService::FINISHED_STATUSES))
                 ->count(),
         ];
     }
@@ -302,16 +302,12 @@ class LoanCalendarService
     public function getObjectAvailability(int $objectId, string $startDate, string $endDate): array
     {
         // Get loans that include this object
-        $loans = $this->db->table('loan as l')
-            ->join('loan_object as lo', 'lo.loan_id', '=', 'l.id')
-            ->leftJoin('workflow_instance as wi', function ($join) {
-                $join->on('wi.entity_id', '=', 'l.id')
-                    ->where('wi.entity_type', '=', 'loan');
-            })
+        $loans = $this->db->table('ahg_loan as l')
+            ->join('ahg_loan_object as lo', 'lo.loan_id', '=', 'l.id')
             ->where('lo.information_object_id', $objectId)
             ->where('l.start_date', '<=', $endDate)
             ->where('l.end_date', '>=', $startDate)
-            ->whereNotIn('wi.current_state', ['cancelled', 'rejected', 'closed'])
+            ->where(fn ($q) => $q->whereNull('l.status')->orWhereNotIn('l.status', LoanService::FINISHED_STATUSES))
             ->select('l.id', 'l.loan_number', 'l.start_date', 'l.end_date', 'l.partner_institution')
             ->orderBy('l.start_date')
             ->get();
@@ -366,16 +362,12 @@ class LoanCalendarService
     {
         $today = date('Y-m-d');
 
-        return !$this->db->table('loan as l')
-            ->join('loan_object as lo', 'lo.loan_id', '=', 'l.id')
-            ->leftJoin('workflow_instance as wi', function ($join) {
-                $join->on('wi.entity_id', '=', 'l.id')
-                    ->where('wi.entity_type', '=', 'loan');
-            })
+        return !$this->db->table('ahg_loan as l')
+            ->join('ahg_loan_object as lo', 'lo.loan_id', '=', 'l.id')
             ->where('lo.information_object_id', $objectId)
             ->where('l.start_date', '<=', $today)
             ->where('l.end_date', '>=', $today)
-            ->whereNotIn('wi.current_state', ['cancelled', 'rejected', 'closed'])
+            ->where(fn ($q) => $q->whereNull('l.status')->orWhereNotIn('l.status', LoanService::FINISHED_STATUSES))
             ->exists();
     }
 
@@ -425,7 +417,7 @@ class LoanCalendarService
         $events = [];
 
         // Loans starting
-        $starting = $this->db->table('loan')
+        $starting = $this->db->table('ahg_loan')
             ->whereBetween('start_date', [$startDate, $endDate])
             ->orderBy('start_date')
             ->get();
@@ -442,14 +434,10 @@ class LoanCalendarService
         }
 
         // Loans ending
-        $ending = $this->db->table('loan as l')
-            ->leftJoin('workflow_instance as wi', function ($join) {
-                $join->on('wi.entity_id', '=', 'l.id')
-                    ->where('wi.entity_type', '=', 'loan');
-            })
+        $ending = $this->db->table('ahg_loan as l')
             ->whereBetween('l.end_date', [$startDate, $endDate])
             ->whereNull('l.return_date')
-            ->where('wi.is_complete', false)
+            ->where(fn ($q) => $q->whereNull('l.status')->orWhereNotIn('l.status', LoanService::FINISHED_STATUSES))
             ->select('l.*')
             ->orderBy('l.end_date')
             ->get();
@@ -466,8 +454,8 @@ class LoanCalendarService
         }
 
         // Scheduled shipments
-        $shipments = $this->db->table('loan_shipment as s')
-            ->leftJoin('loan as l', 'l.id', '=', 's.loan_id')
+        $shipments = $this->db->table('ahg_loan_shipment as s')
+            ->leftJoin('ahg_loan as l', 'l.id', '=', 's.loan_id')
             ->where(function ($q) use ($startDate, $endDate) {
                 $q->whereBetween('s.scheduled_pickup', [$startDate, $endDate])
                     ->orWhereBetween('s.scheduled_delivery', [$startDate, $endDate]);

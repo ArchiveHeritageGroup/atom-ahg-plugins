@@ -3,10 +3,10 @@
   <h1><?php echo __('Request an artwork') ?></h1>
 <?php end_slot() ?>
 
-<?php if ($errors): ?>
+<?php if (count($errors) > 0): ?>
   <div class="alert alert-danger">
     <ul class="mb-0">
-      <?php foreach ($errors as $e): ?><li><?php echo esc_specialchars($e) ?></li><?php endforeach ?>
+      <?php foreach ($sf_data->getRaw('errors') as $e): ?><li><?php echo esc_specialchars($e) ?></li><?php endforeach ?>
     </ul>
   </div>
 <?php endif ?>
@@ -18,10 +18,10 @@
     <div class="card-header"><?php echo __('Works') ?></div>
     <div class="card-body">
       <p class="text-muted small">
-        <?php echo __('Add works by identifier or record id. Availability is checked as you add them - a clash is a warning, not a refusal.') ?>
+        <?php echo __('Add works by identifier (or gallery object number) or record id. Availability is checked as you add them - a clash is a warning, not a refusal.') ?>
       </p>
       <div class="input-group mb-2" id="work-picker" hidden>
-        <input type="text" class="form-control" id="work-input" placeholder="<?php echo __('Record id') ?>">
+        <input type="text" class="form-control" id="work-input" placeholder="<?php echo __('Identifier or record id') ?>" aria-label="<?php echo __('Identifier or record id') ?>">
         <button class="btn btn-outline-primary" type="button" id="add-work"><?php echo __('Add') ?></button>
       </div>
 
@@ -36,10 +36,10 @@
        */
       ?>
       <div class="mb-2">
-        <label class="form-label" for="object_ids_manual"><?php echo __('Record ids') ?></label>
+        <label class="form-label" for="object_ids_manual"><?php echo __('Identifiers or record ids') ?></label>
         <input type="text" class="form-control" id="object_ids_manual" name="object_ids_manual"
-               placeholder="<?php echo __('e.g. 128, 254') ?>">
-        <div class="form-text"><?php echo __('Separate several ids with commas.') ?></div>
+               placeholder="<?php echo __('e.g. GAL-2026-001, 254') ?>">
+        <div class="form-text"><?php echo __('Separate several with commas.') ?></div>
       </div>
 
       <table class="table table-sm" id="work-table">
@@ -163,9 +163,29 @@ $n = sfConfig::get('csp_nonce', '');
     var to   = document.getElementById('requested_to').value;
     if (!from || !to) { cell.textContent = '<?php echo __('set dates to check') ?>'; return; }
     fetch('<?php echo url_for(['module' => 'artworkRequest', 'action' => 'availability']) ?>?object_id=' +
-          encodeURIComponent(id) + '&from=' + from + '&to=' + to)
+          encodeURIComponent(id) + '&from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to))
       .then(function (r) { return r.json(); })
       .then(function (d) {
+        var tr = cell.closest('tr');
+        if (!d.found) {
+          // Unknown identifier: say so and keep it out of the submission.
+          cell.innerHTML = '<span class="text-danger"></span>';
+          cell.firstChild.textContent = d.error || '<?php echo __('not found') ?>';
+          if (tr) {
+            tr.classList.add('table-danger');
+            var bad = tr.querySelector('input[name="object_ids[]"]');
+            if (bad) { bad.remove(); }
+          }
+          return;
+        }
+        // An identifier resolves to its record: submit the id, show the work.
+        var input = tr && tr.querySelector('input[name="object_ids[]"]');
+        if (input && input.value !== String(d.object_id)) {
+          var label = tr.querySelector('td');
+          label.textContent = (d.title || '#' + d.object_id) + (d.identifier ? ' (' + d.identifier + ')' : '');
+          input.value = d.object_id;
+          label.appendChild(input);
+        }
         if (d.free) { cell.innerHTML = '<span class="text-success"><?php echo __('free') ?></span>'; return; }
         cell.innerHTML = '<span class="text-warning">' +
           d.conflicts.map(function (c) { return c.detail; }).join('; ') + '</span>';
@@ -177,9 +197,14 @@ $n = sfConfig::get('csp_nonce', '');
     if (!id || chosen.indexOf(id) !== -1) return;
     chosen.push(id);
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td>#' + id + '<input type="hidden" name="object_ids[]" value="' + id + '"></td>' +
+    tr.innerHTML = '<td></td>' +
                    '<td class="availability">...</td>' +
                    '<td><button type="button" class="btn btn-sm btn-outline-danger remove">&times;</button></td>';
+    // What was typed goes in as text, never as markup.
+    var hidden = document.createElement('input');
+    hidden.type = 'hidden'; hidden.name = 'object_ids[]'; hidden.value = id;
+    tr.firstChild.textContent = id;
+    tr.firstChild.appendChild(hidden);
     body.appendChild(tr);
     availability(id, tr.querySelector('.availability'));
     tr.querySelector('.remove').addEventListener('click', function () {

@@ -66,6 +66,24 @@ class ioManageActions extends AhgController
         // Check for children
         $this->hasChildren = \AhgCore\Services\NestedSetService::hasChildren($this->io['id']);
 
+        // Loans that hold this record, listed as a warning. The loans keep their
+        // rows (with the title and identifier saved on them), so loan history stays
+        // readable after the record is gone.
+        $this->loans = [];
+        try {
+            $db = \Illuminate\Database\Capsule\Manager::connection();
+            if ($db->getSchemaBuilder()->hasTable('ahg_loan_object') && $db->getSchemaBuilder()->hasTable('ahg_loan')) {
+                $this->loans = $db->table('ahg_loan_object as lo')
+                    ->join('ahg_loan as l', 'l.id', '=', 'lo.loan_id')
+                    ->where('lo.information_object_id', (int) $this->io['id'])
+                    ->orderByDesc('l.id')
+                    ->select('l.id', 'l.loan_number', 'l.loan_type', 'l.title', 'l.status', 'l.return_date')
+                    ->get()->map(fn ($r) => (array) $r)->all();
+            }
+        } catch (\Throwable $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+        }
+
         if ($request->isMethod('delete')) {
             if ($this->hasChildren) {
                 $this->errors = [__('Cannot delete: this description has child records. Delete or move children first.')];

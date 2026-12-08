@@ -478,6 +478,10 @@ class IngestCommitService
             throw new \RuntimeException("Failed to create record for row {$row->row_number}");
         }
 
+        if ('gallery' === ($session->sector ?? null)) {
+            $this->applyGalleryRecord((int) $atomId, $enriched);
+        }
+
         $doId = null;
 
         // Import digital object if present
@@ -792,6 +796,17 @@ class IngestCommitService
             $io->repositoryId = $session->repository_id;
         }
 
+        // A gallery record keeps its dimensions in extent and medium, as the
+        // gallery edit form saves it, and uses the gallery display standard.
+        if ('gallery' === ($session->sector ?? null)) {
+            if (empty($data['extentAndMedium']) && !empty($data['measurements'])) {
+                $data['extentAndMedium'] = $data['measurements'];
+            }
+            if (null !== $galleryStandard = self::galleryStandardId()) {
+                $io->displayStandardId = $galleryStandard;
+            }
+        }
+
         // Map standard columns
         foreach (self::DIRECT_FIELDS as $field) {
             if (!empty($data[$field])) {
@@ -874,6 +889,102 @@ class IngestCommitService
         $this->createEvents($io->id, $data);
 
         return $io->id;
+    }
+
+    /** Gallery column (as mapped) => galleryData key the gallery edit form uses. */
+    private const GALLERY_DATA_MAP = [
+        'workType' => 'work_type',
+        'materialsTechniques' => 'materials_display',
+        'measurements' => 'dimensions_display',
+        'stylePeriod' => 'style',
+        'culturalContext' => 'culture',
+        'inscriptions' => 'inscriptions',
+        'creditLine' => 'credit_line',
+        'identifier' => 'object_number',
+    ];
+
+    public static function galleryStandardId(): ?int
+    {
+        $id = DB::table('term')->where('taxonomy_id', 70)->where('code', 'gallery')->value('id');
+
+        return $id ? (int) $id : null;
+    }
+
+    /**
+     * Make the description a gallery record the way ahgGalleryPlugin's edit form
+     * and Data Migration's gallery import do: gallery display standard, gallery
+     * type for the GLAM facet, and the gallery fields (work type, medium,
+     * dimensions, artist, dates) in the record's galleryData property, which the
+     * gallery view and edit form read. The artist is the actor of the creation
+     * event the commit has just made.
+     *
+     * ponytail: the galleryData storage is duplicated from ahgGalleryPlugin
+     * (editAction saveProperty) and ahgDataMigrationPlugin (GalleryDataStore)
+     * because plugins may not use each other's classes. Upgrade path: one
+     * framework service all three call.
+     */
+    protected function applyGalleryRecord(int $ioId, array $data): void
+    {
+        $culture = $data['culture'] ?? 'en';
+        $now = date('Y-m-d H:i:s');
+
+        if (null !== $standard = self::galleryStandardId()) {
+            DB::table('information_object')->where('id', $ioId)->update(['display_standard_id' => $standard]);
+        }
+        DB::table('display_object_config')->updateOrInsert(['object_id' => $ioId], ['object_type' => 'gallery', 'updated_at' => $now]);
+
+        $fields = [];
+        foreach (self::GALLERY_DATA_MAP as $column => $key) {
+            if (isset($data[$column]) && '' !== trim((string) $data[$column])) {
+                $fields[$key] = trim((string) $data[$column]);
+            }
+        }
+
+        $event = DB::table('event as e')
+            ->leftJoin('event_i18n as ei', 'ei.id', '=', 'e.id')
+            ->leftJoin('actor_i18n as ai', 'ai.id', '=', 'e.actor_id')
+            ->where('e.object_id', $ioId)
+            ->where('e.type_id', \QubitTerm::CREATION_ID ?? 111)
+            ->orderBy('e.id')
+            ->select('e.id', 'e.actor_id', 'e.start_date', 'e.end_date', 'ei.date', 'ai.authorized_form_of_name as actor_name')
+            ->first();
+        if ($event) {
+            // A date like "1984-1986" or "1971" gives the earliest and latest
+            // dates too, as the gallery form and Data Migration store them.
+            $start = $event->start_date;
+            $end = $event->end_date;
+            $text = trim((string) $event->date);
+            if (null === $start && preg_match('/^(\d{4})(?:\s*[-\x{2013}]\s*(\d{4}))?$/u', $text, $m)) {
+                $start = $m[1].'-01-01';
+                $end = $end ?? (($m[2] ?? $m[1]).'-12-31');
+                DB::table('event')->where('id', $event->id)->update(['start_date' => $start, 'end_date' => $end]);
+            } elseif (null === $start && null !== ($iso = self::fullDate($text, false))) {
+                $start = $iso;
+                DB::table('event')->where('id', $event->id)->update(['start_date' => $start]);
+            }
+            $fields += array_filter([
+                'creator' => $event->actor_id ? (int) $event->actor_id : null,
+                'creator_display' => $event->actor_name,
+                'creation_date_display' => '' !== $text ? $text : null,
+                'creation_date_earliest' => $start,
+                'creation_date_latest' => $end,
+            ], fn ($v) => null !== $v && '' !== $v);
+        }
+
+        if (!$fields) {
+            return;
+        }
+
+        $prop = DB::table('property')->where('object_id', $ioId)->where('name', 'galleryData')->first();
+        if ($prop) {
+            $old = DB::table('property_i18n')->where('id', $prop->id)->where('culture', $culture)->value('value');
+            $value = json_encode(array_merge(json_decode((string) $old, true) ?: [], $fields));
+            DB::table('property_i18n')->updateOrInsert(['id' => $prop->id, 'culture' => $culture], ['value' => $value]);
+
+            return;
+        }
+        $propId = DB::table('property')->insertGetId(['object_id' => $ioId, 'name' => 'galleryData', 'source_culture' => $culture]);
+        DB::table('property_i18n')->insert(['id' => $propId, 'culture' => $culture, 'value' => json_encode($fields)]);
     }
 
     protected function createAccessPoints(int $ioId, array $data): void
@@ -1580,6 +1691,10 @@ class IngestCommitService
         if (!$job) {
             return;
         }
+        // Rows written through the query builder after the Propel save (gallery
+        // fields, display standard, event dates) must not be indexed from a
+        // cached object; this clears the one object cache all models share.
+        \QubitInformationObject::clearCache();
 
         $rows = DB::table('ingest_row')
             ->where('session_id', $job->session_id)

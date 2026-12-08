@@ -32,7 +32,7 @@
                 <?php else: ?>
                     <?php foreach ($artists as $a): ?>
                         <tr>
-                            <td><strong><?php echo $a->display_name; ?></strong><?php if ($a->birth_date || $a->death_date): ?><br><small class="text-muted"><?php echo ($a->birth_date ? date('Y', strtotime($a->birth_date)) : '?') . ' - ' . ($a->death_date ? date('Y', strtotime($a->death_date)) : ''); ?></small><?php endif; ?></td>
+                            <td><strong><?php echo $a->display_name; ?></strong><?php $life = GalleryService::lifeYears($a->birth_date, $a->death_date); ?><?php if ('' !== $life): ?><br><small class="text-muted"><?php echo $life; ?></small><?php endif; ?></td>
                             <td><?php echo $a->nationality ?: '-'; ?></td>
                             <td><?php echo $a->medium_specialty ? substr($a->medium_specialty, 0, 50) : '-'; ?></td>
                             <td><?php echo $a->represented ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>'; ?></td>

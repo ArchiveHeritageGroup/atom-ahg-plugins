@@ -68,7 +68,8 @@ class artworkRequestActions extends sfActions
 
             $objectIds = Requests::objectIdsFromRequest(
                 (array) $request->getParameter('object_ids', []),
-                $request->getParameter('object_ids_manual')
+                $request->getParameter('object_ids_manual'),
+                $refErrors
             );
 
             $this->works = Requests::worksByIds($objectIds);
@@ -76,7 +77,11 @@ class artworkRequestActions extends sfActions
             $from = $this->values['requested_from'];
             $to = $this->values['requested_to'];
 
-            if (!$objectIds) {
+            foreach ($refErrors as $refError) {
+                $this->errors[] = $refError;
+            }
+
+            if (!$objectIds && !$refErrors) {
                 $this->errors[] = 'Choose at least one work.';
             }
 
@@ -138,9 +143,27 @@ class artworkRequestActions extends sfActions
      */
     public function executeAvailability($request)
     {
-        $objectId = (int) $request->getParameter('object_id');
+        // The picker sends what was typed: a record id, an identifier or a
+        // gallery object number. It used to be cast to int, so an identifier
+        // became 0 and was reported "free".
+        $found = Requests::resolveWorkRef((string) $request->getParameter('object_id', ''));
         $from = $request->getParameter('from');
         $to = $request->getParameter('to');
+
+        $this->getResponse()->setContentType('application/json');
+
+        if (!isset($found['id'])) {
+            $this->getResponse()->setStatusCode(404);
+
+            return $this->renderText(json_encode([
+                'object_id' => 0,
+                'found' => false,
+                'error' => $found['error'],
+            ]));
+        }
+
+        $objectId = $found['id'];
+        $work = Requests::worksByIds([$objectId])[0];
 
         $conflicts = ($objectId && $from && $to)
             ? Requests::findConflicts($objectId, (string) $from, (string) $to)
@@ -152,10 +175,11 @@ class artworkRequestActions extends sfActions
             $conflicts = Requests::redactConflicts($conflicts);
         }
 
-        $this->getResponse()->setContentType('application/json');
-
         return $this->renderText(json_encode([
             'object_id' => $objectId,
+            'found' => true,
+            'title' => $work->title,
+            'identifier' => $work->identifier,
             'free' => empty($conflicts),
             'conflicts' => $conflicts,
         ]));

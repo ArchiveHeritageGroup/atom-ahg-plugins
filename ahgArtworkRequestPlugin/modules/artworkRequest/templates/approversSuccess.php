@@ -12,7 +12,7 @@
   <div class="alert alert-danger"><?php echo esc_specialchars($e) ?></div>
 <?php endforeach ?>
 
-<?php if (!$approvers): ?>
+<?php if (0 === count($approvers)): ?>
   <div class="alert alert-warning">
     <?php echo __('No approvers are set. Requests will still be submitted and recorded, but nobody is notified by email.') ?>
   </div>

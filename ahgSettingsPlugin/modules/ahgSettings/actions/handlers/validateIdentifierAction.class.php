@@ -65,8 +65,11 @@ class AhgSettingsValidateIdentifierAction extends AhgController
                 'expected_format' => $result['expected_format'] ?? null,
             ]);
         } catch (\Exception $e) {
+            // Log the database detail; never show SQL or SQLSTATE text in the form.
+            error_log('ahgSettings validate identifier: '.$e->getMessage());
+
             return $this->renderJson([
-                'error' => $e->getMessage(),
+                'error' => self::friendlyError($e),
             ], 500);
         }
     }
@@ -78,5 +81,19 @@ class AhgSettingsValidateIdentifierAction extends AhgController
         $this->response->setContent(json_encode($data));
 
         return sfView::NONE;
+    }
+
+    /**
+     * Plain message for the form. A missing numbering_scheme table (SQLSTATE 42S02)
+     * means numbering was never installed on this site.
+     */
+    private static function friendlyError(\Exception $e): string
+    {
+        $msg = $e->getMessage();
+        if (false !== stripos($msg, '42S02') || false !== stripos($msg, 'numbering_scheme')) {
+            return 'Identifier numbering is not set up';
+        }
+
+        return 'Could not validate the identifier - see the server log';
     }
 }

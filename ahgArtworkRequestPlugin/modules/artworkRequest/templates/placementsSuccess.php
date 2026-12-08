@@ -10,7 +10,7 @@
      href="<?php echo url_for(['module' => 'artworkRequest', 'action' => 'placements']).'?overdue=1' ?>"><?php echo __('Overdue') ?></a>
 </p>
 
-<?php if (!$placements): ?>
+<?php if (0 === count($placements)): ?>
   <div class="alert alert-info"><?php echo $overdueOnly ? __('Nothing overdue.') : __('Nothing out at the moment.') ?></div>
 <?php else: ?>
   <table class="table table-sm align-middle">

@@ -62,6 +62,7 @@
 <h1 class="multiline">
   <?php echo __('Gallery Cataloguing'); ?>
   <span class="sub"><?php echo ahgGalleryCCOTemplates::getTemplate($templateId)['label']; ?> Template</span>
+</h1>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>
@@ -79,6 +80,10 @@
 #informationobject_adminInfo select, #informationobject_adminInfo input { font-size: 13px !important; }
 /* Reduce font sizes */
 .cco-field label { font-size: 14px !important; }
+/* Admin-defined custom fields (Additional Fields) match the cataloguing labels */
+.cf-edit-section .form-label { font-size: 14px; font-weight: 500; }
+.cf-edit-section .form-text { font-size: 12px; }
+.cf-edit-section .form-control, .cf-edit-section .form-select { font-size: 13px; }
 .field-input input, .field-input select, .field-input textarea { font-size: 13px !important; }
 .category-description { font-size: 12px !important; }
 .help-text { font-size: 12px !important; }
@@ -498,7 +503,14 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 <?php endif; ?>
 
-<?php echo $form->renderFormTag(url_for(['module' => 'gallery', 'action' => ($resource->slug ?? null) ? 'edit' : 'add', 'slug' => $resource->slug ?? null]), [
+<?php
+// Existing record posts to its own edit route; a new record posts to add. The
+// slug comes from the action ($resourceSlug): reading it off the escaped
+// $resource always gave null, so every edit form posted to /gallery/add.
+$formSlug = $sf_data->getRaw('resourceSlug');
+$formAction = $formSlug ? url_for('@gallery_edit?slug='.$formSlug) : url_for('@gallery_add');
+?>
+<?php echo $form->renderFormTag($formAction, [
   'id' => 'gallery-form',
   'class' => 'gallery-cataloguing-form'
 ]); ?>
@@ -633,7 +645,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <?php if ($resourceId): ?>
   <?php $qubitResource = QubitInformationObject::getById($resourceId); ?>
   <?php echo get_partial('informationobject/adminInfo', ['form' => $form, 'resource' => $qubitResource]); ?>
-<?php endif; ?></h1>
+<?php endif; ?>
 <!-- Item Physical Location -->
 <?php if (file_exists(sfConfig::get('sf_plugins_dir').'/ahgThemeB5Plugin/modules/informationobject/templates/_itemPhysicalLocation.php')) { include_partial('informationobject/itemPhysicalLocation', ['resource' => $resource ?? null, 'itemLocation' => $itemLocation ?? []]); } ?>
 

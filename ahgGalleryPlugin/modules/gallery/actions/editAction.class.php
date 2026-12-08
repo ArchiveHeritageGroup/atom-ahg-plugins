@@ -242,6 +242,25 @@ class galleryEditAction extends AhgController
             $data['description'] = $data['description'] ?? $this->resource->scope_and_content;
         }
 
+        // No stored creator id (imported or catalogued elsewhere): preselect the
+        // artist from the creation event's actor, else from the creator name.
+        if (empty($data['creator'])) {
+            $actorId = DB::table('event')
+                ->where('object_id', $resourceId)
+                ->where('type_id', 111)
+                ->whereNotNull('actor_id')
+                ->orderBy('id')
+                ->value('actor_id');
+            if (!$actorId && !empty($data['creator_display'])) {
+                $actorId = DB::table('actor_i18n')
+                    ->where('authorized_form_of_name', trim((string) $data['creator_display']))
+                    ->value('id');
+            }
+            if ($actorId) {
+                $data['creator'] = (int) $actorId;
+            }
+        }
+
         return $data;
     }
 

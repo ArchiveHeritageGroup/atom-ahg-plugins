@@ -39,6 +39,11 @@ class ahgArtworkRequestPluginConfiguration extends sfPluginConfiguration
             ]);
         }
 
+        // Requesters are any signed-in user, and the Manage entry above is staff
+        // only, so the requester's own links go in the user menu.
+        require_once __DIR__.'/../lib/Listeners/RequesterMenuInjector.php';
+        $this->dispatcher->connect('response.filter_content', ['\AhgArtworkRequest\Listeners\RequesterMenuInjector', 'filter']);
+
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
 
         if (!in_array('artworkRequest', $enabledModules, true)) {

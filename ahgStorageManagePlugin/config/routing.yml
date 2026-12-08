@@ -87,3 +87,18 @@ storagelocation_api_locations:
 storagelocation_api_tree:
   url: /storagelocation/api/tree
   param: { module: storageLocation, action: apiTree }
+
+# ---------------------------------------------------------------------------
+# Scan to find, confirm or move (staff). Literal paths, no patterns.
+# ---------------------------------------------------------------------------
+storage_scan:
+  url: /storage/scan
+  param: { module: storageScan, action: index }
+
+storage_scan_confirm:
+  url: /storage/scan/confirm
+  param: { module: storageScan, action: confirm }
+
+storage_scan_move:
+  url: /storage/scan/move
+  param: { module: storageScan, action: move }

@@ -17,6 +17,13 @@ class galleryReportsActions extends AhgController
         }
     }
 
+    protected function galleryService(): GalleryService
+    {
+        require_once sfConfig::get('sf_plugins_dir') . '/ahgGalleryPlugin/lib/Services/GalleryService.php';
+
+        return new GalleryService();
+    }
+
     public function executeIndex($request)
     {
         $this->checkAccess();
@@ -37,13 +44,8 @@ class galleryReportsActions extends AhgController
                 'represented' => DB::table('gallery_artist')->where('represented', 1)->count(),
                 'active' => DB::table('gallery_artist')->where('is_active', 1)->count(),
             ],
-            'loans' => [
-                'total' => DB::table('gallery_loan')->count(),
-                'active' => DB::table('gallery_loan')->where('status', 'on_loan')->count(),
-                'incoming' => DB::table('gallery_loan')->where('loan_type', 'incoming')->where('status', 'on_loan')->count(),
-                'outgoing' => DB::table('gallery_loan')->where('loan_type', 'outgoing')->where('status', 'on_loan')->count(),
-                'pending' => DB::table('gallery_loan')->whereIn('status', ['inquiry', 'requested', 'approved'])->count(),
-            ],
+            // Real loans live in ahgLoanPlugin (ahg_loan / ahg_loan_object).
+            'loans' => $this->galleryService()->getLoanStats(),
             'valuations' => [
                 'total' => DB::table('gallery_valuation')->count(),
                 'current' => DB::table('gallery_valuation')->where('is_current', 1)->count(),
@@ -55,6 +57,8 @@ class galleryReportsActions extends AhgController
                     ->count(),
             ],
         ];
+        // Item count, total current value (latest valuation per object) and last valuation date
+        $this->valueSummary = $this->galleryService()->getValueSummary();
     }
 
     public function executeExhibitions($request)
@@ -148,19 +152,38 @@ class galleryReportsActions extends AhgController
     public function executeLoans($request)
     {
         $this->checkAccess();
-        
+
         $loanType = $request->getParameter('loan_type');
         $status = $request->getParameter('status');
         $year = $request->getParameter('year');
         $overdue = $request->getParameter('overdue');
-        
-        $query = DB::table('gallery_loan as l')
+
+        $this->loanTypes = ['in', 'out'];
+        $this->statuses = [];
+        $this->years = [];
+        $this->loans = [];
+        $this->summary = ['totalInsuranceValue' => 0, 'totalLoanFees' => 0, 'overdueCount' => 0];
+        $this->filters = compact('loanType', 'status', 'year', 'overdue');
+
+        $service = $this->galleryService();
+        if (!GalleryService::hasTable('ahg_loan') || !GalleryService::hasTable('ahg_loan_object')) {
+            return;
+        }
+        $finished = GalleryService::LOAN_FINISHED_STATUSES;
+        $pending = GalleryService::LOAN_PENDING_STATUSES;
+        $overdueScope = function ($q) use ($finished, $pending) {
+            return $q->where('l.end_date', '<', date('Y-m-d'))
+                ->whereNotIn('l.status', $finished)
+                ->whereNotIn('l.status', $pending);
+        };
+
+        // Loans from ahgLoanPlugin that are gallery-sector or include a gallery item
+        $query = $service->galleryLoansQuery()
             ->select(
                 'l.*',
-                DB::raw('(SELECT COUNT(*) FROM gallery_loan_object WHERE loan_id = l.id) as object_count'),
-                DB::raw('DATEDIFF(l.loan_end_date, CURDATE()) as days_remaining')
+                DB::raw('(SELECT COUNT(*) FROM ahg_loan_object WHERE loan_id = l.id) as object_count'),
+                DB::raw('DATEDIFF(l.end_date, CURDATE()) as days_remaining')
             );
-        
         if ($loanType) {
             $query->where('l.loan_type', $loanType);
         }
@@ -168,33 +191,30 @@ class galleryReportsActions extends AhgController
             $query->where('l.status', $status);
         }
         if ($year) {
-            $query->whereYear('l.loan_start_date', $year);
+            $query->whereYear('l.start_date', (int) $year);
         }
         if ($overdue) {
-            $query->where('l.loan_end_date', '<', date('Y-m-d'))
-                  ->where('l.status', 'on_loan');
+            $overdueScope($query);
         }
-        
-        $this->loans = $query->orderBy('l.loan_start_date', 'desc')->get()->toArray();
-        
-        $this->filters = compact('loanType', 'status', 'year', 'overdue');
-        $this->loanTypes = ['incoming', 'outgoing'];
-        $this->statuses = ['inquiry', 'requested', 'approved', 'agreed', 'in_transit_out', 'on_loan', 'in_transit_return', 'returned', 'cancelled', 'declined'];
-        $this->years = DB::table('gallery_loan')
-            ->selectRaw('DISTINCT YEAR(loan_start_date) as year')
-            ->whereNotNull('loan_start_date')
+
+        $this->loans = array_map(function ($l) use ($finished, $pending) {
+            $l->is_active = !in_array($l->status, $finished, true) && !in_array($l->status, $pending, true);
+
+            return $l;
+        }, $query->orderBy('l.start_date', 'desc')->orderBy('l.id', 'desc')->get()->all());
+
+        $this->statuses = $service->galleryLoansQuery()->distinct()->orderBy('l.status')->pluck('l.status')->all();
+        $this->years = $service->galleryLoansQuery()
+            ->selectRaw('DISTINCT YEAR(l.start_date) as year')
+            ->whereNotNull('l.start_date')
             ->orderBy('year', 'desc')
             ->pluck('year')
-            ->toArray();
-        
-        // Summary stats
+            ->all();
+
         $this->summary = [
-            'totalInsuranceValue' => DB::table('gallery_loan')->sum('insurance_value'),
-            'totalLoanFees' => DB::table('gallery_loan')->sum('loan_fee'),
-            'overdueCount' => DB::table('gallery_loan')
-                ->where('loan_end_date', '<', date('Y-m-d'))
-                ->where('status', 'on_loan')
-                ->count(),
+            'totalInsuranceValue' => $service->galleryLoansQuery()->sum('l.insurance_value'),
+            'totalLoanFees' => $service->galleryLoansQuery()->sum('l.loan_fee'),
+            'overdueCount' => $overdueScope($service->galleryLoansQuery())->count(),
         ];
     }
 
@@ -237,6 +257,13 @@ class galleryReportsActions extends AhgController
         $this->filters = compact('valuationType', 'current', 'expiring', 'minValue', 'maxValue');
         $this->valuationTypes = ['insurance', 'market', 'replacement', 'auction_estimate', 'probate', 'donation'];
         
+        // Latest valuation per object: drives the total current value and the "Latest" marker
+        $service = $this->galleryService();
+        $this->valueSummary = $service->getValueSummary();
+        $this->latestIds = array_map(function ($v) {
+            return (int) $v->id;
+        }, array_values($service->getLatestValuations()));
+
         // Summary
         $this->summary = [
             'totalCurrentValue' => DB::table('gallery_valuation')->where('is_current', 1)->sum('value_amount'),
@@ -321,7 +348,13 @@ class galleryReportsActions extends AhgController
                 $filename = 'gallery_artists_' . date('Y-m-d') . '.csv';
                 break;
             case 'loans':
-                $data = DB::table('gallery_loan')->get()->toArray();
+                // The real loans (ahgLoanPlugin), gallery scope
+                $data = GalleryService::hasTable('ahg_loan') && GalleryService::hasTable('ahg_loan_object')
+                    ? $this->galleryService()->galleryLoansQuery()
+                        ->select('l.*', DB::raw('(SELECT COUNT(*) FROM ahg_loan_object WHERE loan_id = l.id) as object_count'))
+                        ->orderBy('l.start_date', 'desc')->orderBy('l.id', 'desc')
+                        ->get()->toArray()
+                    : [];
                 $filename = 'gallery_loans_' . date('Y-m-d') . '.csv';
                 break;
             case 'valuations':
@@ -340,12 +373,84 @@ class galleryReportsActions extends AhgController
             fputcsv($output, array_keys((array)$data[0]));
             // Data
             foreach ($data as $row) {
-                fputcsv($output, (array)$row);
+                // Zero dates (0000-00-00) are written blank, like NULL
+                $row = array_map(function ($v) {
+                    return (is_string($v) && 0 === strpos($v, '0000-00-00')) ? '' : $v;
+                }, (array) $row);
+                fputcsv($output, $row);
             }
         }
         
         fclose($output);
         
+        return sfView::NONE;
+    }
+
+    /**
+     * Gallery items as an Excel workbook: object number, title, artist, date,
+     * work type, medium, dimensions, location, current value and last valuation date.
+     */
+    public function executeExportItemsXlsx($request)
+    {
+        $this->checkAccess();
+
+        if (!class_exists('PhpOffice\PhpSpreadsheet\Spreadsheet')) {
+            $root = sfConfig::get('sf_root_dir');
+            foreach ([$root . '/atom-framework/vendor/autoload.php', $root . '/vendor/autoload.php'] as $autoload) {
+                if (file_exists($autoload)) {
+                    require_once $autoload;
+                }
+                if (class_exists('PhpOffice\PhpSpreadsheet\Spreadsheet')) {
+                    break;
+                }
+            }
+        }
+        if (!class_exists('PhpOffice\PhpSpreadsheet\Spreadsheet')) {
+            $this->getUser()->setFlash('error', 'Excel export needs the PhpSpreadsheet library.');
+            $this->redirect(['module' => 'galleryReports', 'action' => 'index']);
+        }
+
+        $rows = $this->galleryService()->getItemExportRows();
+
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Gallery items');
+        $sheet->fromArray(GalleryService::ITEM_EXPORT_COLUMNS, null, 'A1');
+        $r = 2;
+        foreach ($rows as $row) {
+            foreach ($row as $c => $value) {
+                $cell = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($c + 1) . $r;
+                if (is_float($value)) {
+                    $sheet->setCellValue($cell, $value);
+                } elseif (null !== $value && '' !== $value) {
+                    // Explicit strings: object numbers and dates stay as typed, and
+                    // text starting with "=" is never read as a formula.
+                    $sheet->setCellValueExplicit($cell, (string) $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                }
+            }
+            ++$r;
+        }
+        $lastCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex(count(GalleryService::ITEM_EXPORT_COLUMNS));
+        $sheet->getStyle('A1:' . $lastCol . '1')->getFont()->setBold(true);
+        $sheet->getStyle('I2:I' . max(2, $r - 1))->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter('A1:' . $lastCol . max(1, $r - 1));
+        foreach (range(1, count(GalleryService::ITEM_EXPORT_COLUMNS)) as $c) {
+            $sheet->getColumnDimension(\PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($c))->setAutoSize(true);
+        }
+
+        $filename = 'gallery_items_' . date('Y-m-d') . '.xlsx';
+        $tmp = tempnam(sys_get_temp_dir(), 'gxl');
+        (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet))->save($tmp);
+        $body = file_get_contents($tmp);
+        @unlink($tmp);
+
+        $response = $this->getResponse();
+        $response->setContentType('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $response->setHttpHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
+        $response->setHttpHeader('Content-Length', (string) strlen($body));
+        $response->setContent($body);
+
         return sfView::NONE;
     }
 }

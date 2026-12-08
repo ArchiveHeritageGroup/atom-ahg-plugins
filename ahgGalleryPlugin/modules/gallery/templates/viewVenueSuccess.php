@@ -5,7 +5,6 @@
         <li class="breadcrumb-item active"><?php echo $venue->name; ?></li>
     </ol>
 </nav>
-<?php if ($sf_user->hasFlash('success')): ?><div class="alert alert-success"><?php echo $sf_user->getFlash('success'); ?></div><?php endif; ?>
 <h1 class="h2 mb-4"><i class="fas fa-building text-primary me-2"></i><?php echo $venue->name; ?> <?php if (!$venue->is_active): ?><span class="badge bg-secondary">Inactive</span><?php endif; ?></h1>
 
 <div class="row">

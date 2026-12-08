@@ -8,7 +8,6 @@
     <h1 class="h2 mb-0"><i class="fas fa-building text-primary me-2"></i>Venues & Spaces</h1>
     <a href="<?php echo url_for(['module' => 'gallery', 'action' => 'createVenue']); ?>" class="btn btn-primary"><i class="fas fa-plus me-1"></i> New Venue</a>
 </div>
-<?php if ($sf_user->hasFlash('success')): ?><div class="alert alert-success"><?php echo $sf_user->getFlash('success'); ?></div><?php endif; ?>
 <div class="row">
     <?php foreach ($venues as $v): ?>
         <div class="col-md-6 mb-4">

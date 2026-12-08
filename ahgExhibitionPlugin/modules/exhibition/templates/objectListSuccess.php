@@ -180,7 +180,7 @@ $sectionsArray = $sections instanceof sfOutputEscaperArrayDecorator ? $sections-
           <div class="card-header">
             <div class="d-flex justify-content-between align-items-center">
               <div>
-                <h5 class="mb-0"><?php echo htmlspecialchars($group['section']['name']); ?></h5>
+                <h5 class="mb-0"><?php echo htmlspecialchars($group['section']['title']); ?></h5>
                 <?php if (!empty($group['section']['gallery_name'])): ?>
                   <small class="text-muted"><?php echo htmlspecialchars($group['section']['gallery_name']); ?></small>
                 <?php endif; ?>
