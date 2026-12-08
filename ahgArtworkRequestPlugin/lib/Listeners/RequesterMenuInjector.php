@@ -11,8 +11,8 @@ namespace AhgArtworkRequest\Listeners;
  * Any signed-in user may ask for a work (the request and index actions are
  * is_secure with no credential), but the only menu entry was the review queue
  * under Manage, which is staff only. A requester had to be sent the URL. The
- * user menu is rendered for every signed-in user and for nobody else, so it is
- * the right home and needs no credential check of its own.
+ * user menu is the right home. Entries are added only for a signed-in user: some
+ * themes give the visitors' log-in dropdown the same "user-menu" label.
  *
  * Same pattern as ahgBackupPlugin's MenuInjector: contributed at runtime, so the
  * entries exist only while this plugin is enabled.
@@ -40,6 +40,12 @@ class RequesterMenuInjector
 
         if (self::$injected || !$response instanceof \sfWebResponse
             || false === stripos((string) $response->getContentType(), 'text/html')) {
+            return $content;
+        }
+
+        // Some themes label the visitors' log-in dropdown "user-menu" too, so the
+        // anchor alone does not prove anyone is signed in.
+        if (!\sfContext::hasInstance() || !\sfContext::getInstance()->getUser()->isAuthenticated()) {
             return $content;
         }
 
