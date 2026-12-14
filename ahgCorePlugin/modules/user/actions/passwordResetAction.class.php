@@ -34,62 +34,73 @@ class UserPasswordResetAction extends AhgController
             if ($this->form->isValid()) {
                 $email = $this->form->getValue('email');
 
-                // Find user by email
-                if (class_exists('Criteria')) {
-                    $criteria = new Criteria();
-                    $criteria->add(QubitUser::EMAIL, $email);
-                    $user = QubitUser::getOne($criteria);
-                } else {
-                    $row = DB::table('user')->where('email', $email)->first();
-                    $user = $row ? QubitUser::getById($row->id) : null;
+                // The answer says nothing about the address. Whether an account exists,
+                // and whether its email went out, goes to the log and not to whoever asks.
+                // What the whole site cannot do is said to everybody.
+                if (!$this->canReset()) {
+                    $this->getUser()->setFlash('error', $this->context->i18n->__('This site cannot send reset emails at the moment. Please contact an administrator.'));
+                    $this->redirect(['module' => 'user', 'action' => 'login']);
                 }
 
-                if ($user) {
-                    // Generate reset token
-                    $token = bin2hex(random_bytes(32));
-                    $expiry = date('Y-m-d H:i:s', strtotime('+1 hour'));
-
-                    // Store token via WriteService. A token that could not be stored
-                    // must not be emailed: the link would only ever fail.
+                // After the page has gone out: sending takes a second or more, and a
+                // slower answer would give the account away just as well.
+                register_shutdown_function(function () use ($email) {
                     try {
-                        WriteServiceFactory::user()->savePasswordResetToken(
-                            (int) $user->id,
-                            $token,
-                            $expiry
-                        );
-                        $stored = true;
+                        if (function_exists('fastcgi_finish_request')) {
+                            session_write_close();
+                            fastcgi_finish_request();
+                        }
+                        $this->resetFor($email);
                     } catch (\Throwable $e) {
-                        error_log('passwordReset: could not store reset token: '.$e->getMessage());
-                        $stored = false;
+                        $this->logFailure('Password reset failed: '.$e->getMessage());
                     }
+                });
 
-                    // Tell the user what actually happened.
-                    //
-                    // The send used to be fire-and-forget, with the success
-                    // message printed unconditionally on the next line. With SMTP
-                    // disabled - which is the shipped default, smtp_enabled 0 and
-                    // no host - the token was stored, nothing was sent, and the
-                    // user was told to go and check their inbox. Nothing appeared
-                    // in the log either.
-                    if (!$stored) {
-                        $this->getUser()->setFlash('error', $this->context->i18n->__('The reset message could not be sent. Please contact an administrator.'));
-                    } elseif ('1' !== (string) $this->getEmailSetting('smtp_enabled', '0')) {
-                        $this->getUser()->setFlash('error', $this->context->i18n->__('Email is not configured on this site, so the reset message could not be sent. Please contact an administrator.'));
-                    } elseif ($this->sendResetEmail($user, $token)) {
-                        $this->getUser()->setFlash('notice', $this->context->i18n->__('Password reset instructions have been sent to your email.'));
-                    } else {
-                        $this->getUser()->setFlash('error', $this->context->i18n->__('The reset message could not be sent. Please contact an administrator.'));
-                    }
-                } else {
-                    // Don't reveal if email exists (security best practice)
-                    $this->getUser()->setFlash('notice', $this->context->i18n->__('If that email exists, reset instructions have been sent.'));
-                }
-
+                $this->getUser()->setFlash('notice', $this->context->i18n->__('If that address has an account, a reset link is on its way. It works for one hour. If nothing arrives, please contact an administrator.'));
                 $this->redirect(['module' => 'user', 'action' => 'login']);
             }
         } else {
             // Bind defaults for GET request
             $this->form->bind($defaults);
+        }
+    }
+
+    /** Email is on and there is a table to keep the link in. */
+    protected function canReset(): bool
+    {
+        try {
+            return '1' === (string) $this->getEmailSetting('smtp_enabled', '0')
+                && \AhgCore\Core\AhgDb::hasOptionalTable('ahg_password_reset');
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    protected function resetFor(string $email): void
+    {
+        $row = DB::table('user')->where('email', $email)->first();
+        if (!$row) {
+            return;
+        }
+
+        // Stored first: a link that was not stored would only ever fail.
+        $token = bin2hex(random_bytes(32));
+        WriteServiceFactory::user()->savePasswordResetToken((int) $row->id, $token, date('Y-m-d H:i:s', strtotime('+1 hour')));
+
+        if (!$this->sendResetEmail($row, $token)) {
+            $this->logFailure('A password reset email could not be sent. Send a test email from AHG Settings > Email to see why.');
+        }
+    }
+
+    /**
+     * To the error log in AHG Settings. Once the page has gone out, PHP drops
+     * error_log() on a server without a PHP log file of its own.
+     */
+    private function logFailure(string $message): void
+    {
+        error_log($message);
+        if (class_exists(\AhgCore\Services\ErrorNotificationService::class)) {
+            \AhgCore\Services\ErrorNotificationService::logToDatabase('error', $message, __FILE__, null, null, null);
         }
     }
 
