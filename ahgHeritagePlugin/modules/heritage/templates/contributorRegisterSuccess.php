@@ -21,8 +21,13 @@ decorate_with('layout_1col');
                     <i class="fas fa-check-circle display-1 text-success"></i>
                     <h2 class="h4 mt-3">Registration Successful!</h2>
                     <p class="text-muted mb-4">
+                        <?php if ($emailSent ?? true): ?>
                         We've sent a verification email to your address.
                         Please check your inbox and click the verification link to activate your account.
+                        <?php else: ?>
+                        Your account was created, but the verification email could not be sent.
+                        Please contact an administrator to activate your account.
+                        <?php endif; ?>
                     </p>
                     <a href="<?php echo url_for(['module' => 'heritage', 'action' => 'contributorLogin']); ?>" class="btn btn-primary">
                         <i class="fas fa-box-arrow-in-right me-2"></i>Go to Login

@@ -133,20 +133,14 @@ EOF;
         }
 
         try {
-            $fromAddress = (string) ($S::get('counter_email_from', '') ?: \sfConfig::get('app_contact_email', 'noreply@psis.theahg.co.za'));
-            $fromName    = (string) $S::get('counter_email_from_name', $institution);
-
-            $message = \Swift_Message::newInstance()
-                ->setFrom([$fromAddress => $fromName])
-                ->setTo($recipients)
-                ->setSubject($subject)
-                ->setBody($body, 'text/plain');
-
-            foreach ($attachments as $a) {
-                $message->attach(\Swift_Attachment::newInstance($a['data'], $a['name'], $a['mime']));
+            $sent = \AhgCore\Services\EmailService::send(implode(',', $recipients), $subject, $body, [
+                'attachments' => $attachments,
+                'reply_to' => (string) $S::get('counter_email_from', ''),
+                'log_as' => 'Library usage reports',
+            ]);
+            if (!$sent) {
+                throw new \RuntimeException('the reason is in the error log in AHG Settings.');
             }
-
-            \sfContext::getInstance()->getMailer()->send($message);
             $this->logSection('library', 'Sent COUNTER reports to: ' . implode(', ', $recipients));
 
             return 0;

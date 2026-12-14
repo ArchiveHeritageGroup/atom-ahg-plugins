@@ -110,6 +110,11 @@ class EmailService
      *
      * True when the mail server took it, or when the server was busy or away and
      * the email now waits in email_queue. False when it can never be sent.
+     *
+     * Options: reply_to; html (the same text as a web page); attachments, each
+     * ['name' => .., 'mime' => .., 'data' => ..] or 'path' instead of 'data' (not
+     * queued: there is nowhere to keep the files); no_queue; and log_as, a name such
+     * as "Backup notice": a failure then goes to the error log in AHG Settings.
      */
     public static function send(string $to, string $subject, string $body, array $options = []): bool
     {
@@ -127,6 +132,7 @@ class EmailService
 
         if (!self::isEnabled()) {
             error_log("Email not sent (disabled): To: {$to}, Subject: {$subject}");
+            self::logFailure($options, 'email is switched off in AHG Settings > Email.');
 
             return false;
         }
@@ -160,16 +166,37 @@ class EmailService
                     'from_email' => $fromEmail,
                     'from_name' => $fromName,
                     'reply_to' => $options['reply_to'] ?? null,
+                    'html' => $options['html'] ?? null,
+                    'attachments' => $options['attachments'] ?? [],
                 ]);
             }
+            if (!empty($options['attachments'])) {
+                throw new \RuntimeException('PHPMailer is not installed, so files cannot be attached.');
+            }
 
-            return self::sendWithMail($to, $subject, $body, $fromEmail, $fromName, $options['reply_to'] ?? null);
+            $sent = self::sendWithMail($to, $subject, $body, $fromEmail, $fromName, $options['reply_to'] ?? null);
+            if (!$sent) {
+                self::logFailure($options, 'the mail program on the server refused it.');
+            }
+
+            return $sent;
         } catch (\Exception $e) {
             $reason = self::reason($e);
-            $wait = empty($options['no_queue']) && self::temporary() && self::enqueue($to, $subject, $body, $options['reply_to'] ?? null, $reason);
+            $wait = empty($options['no_queue']) && empty($options['attachments']) && self::temporary() && self::enqueue($to, $subject, $body, $options['reply_to'] ?? null, $reason);
             error_log('Email send failed: ' . $reason . ($wait ? ' It will be tried again.' : ''));
+            if (!$wait) {
+                self::logFailure($options, $reason);
+            }
 
             return $wait;
+        }
+    }
+
+    /** For administrators: the error log in AHG Settings. Only callers that name the email. */
+    private static function logFailure(array $options, string $reason): void
+    {
+        if (!empty($options['log_as']) && class_exists(ErrorNotificationService::class)) {
+            ErrorNotificationService::logToDatabase('error', $options['log_as'] . ' not sent: ' . $reason, __FILE__, null, null, null);
         }
     }
 
@@ -228,6 +255,9 @@ class EmailService
             if ($ok || null === $next || !self::temporary()) {
                 DB::table('email_queue')->where('id', $m->id)->delete();
                 $ok ? ++$sent : error_log("Email given up after {$m->attempts} retries: To: {$m->recipient}, Subject: {$m->subject}");
+                if (!$ok) {
+                    self::logFailure(['log_as' => 'Waiting email "' . $m->subject . '"'], 'given up after ' . $m->attempts . ' more tries. ' . self::$reply);
+                }
                 if ($ok) {
                     continue;
                 }
@@ -301,13 +331,25 @@ class EmailService
         $mail = self::mailer($config);
         $mail->clearAllRecipients();
         $mail->clearReplyTos();
+        $mail->clearAttachments();
         $mail->setFrom($config['from_email'], $config['from_name']);
         $mail->addAddress($to);
         if (!empty($config['reply_to'])) {
             $mail->addReplyTo($config['reply_to']);
         }
         $mail->Subject = $subject;
-        $mail->Body = $body;
+        // The connection is shared, so set or clear everything for each email
+        $mail->isHTML(!empty($config['html']));
+        $mail->Body = $config['html'] ?: $body;
+        $mail->AltBody = $config['html'] ? $body : '';
+        foreach ($config['attachments'] as $file) {
+            $mail->addStringAttachment(
+                $file['data'] ?? (string) file_get_contents($file['path']),
+                $file['name'] ?? basename($file['path']),
+                \PHPMailer\PHPMailer\PHPMailer::ENCODING_BASE64,
+                $file['mime'] ?? ''
+            );
+        }
 
         try {
             $sent = $mail->send();
@@ -327,7 +369,7 @@ class EmailService
     /** The open connection, or a new one when the settings changed or it sat idle. */
     private static function mailer(array $config): \PHPMailer\PHPMailer\PHPMailer
     {
-        $for = md5(serialize(array_diff_key($config, ['reply_to' => 1])));
+        $for = md5(serialize(array_diff_key($config, ['reply_to' => 1, 'html' => 1, 'attachments' => 1])));
         if (self::$mailer && self::$mailerFor === $for && time() - self::$lastUsed < 20) {
             return self::$mailer;
         }

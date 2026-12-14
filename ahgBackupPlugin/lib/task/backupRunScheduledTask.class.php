@@ -268,6 +268,6 @@ EOF;
                 . "\nPlease check /var/log/atom/backup.log for details.\n";
         }
 
-        @mail($email, $subject, $body, "From: noreply@{$host}\r\nContent-Type: text/plain; charset=utf-8");
+        \AhgCore\Services\EmailService::send($email, $subject, $body, ['log_as' => 'failure' === $type ? 'Backup failed notice' : 'Backup completed notice']);
     }
 }

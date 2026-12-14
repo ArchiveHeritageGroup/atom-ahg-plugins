@@ -337,14 +337,6 @@ class ReportScheduler
             return false;
         }
 
-        // Get SMTP settings
-        $smtpHost = sfConfig::get('app_smtp_host', 'localhost');
-        $smtpPort = sfConfig::get('app_smtp_port', 25);
-        $smtpUser = sfConfig::get('app_smtp_user', '');
-        $smtpPass = sfConfig::get('app_smtp_password', '');
-        $fromEmail = sfConfig::get('app_smtp_from_email', 'noreply@' . ($_SERVER['SERVER_NAME'] ?? 'localhost'));
-        $fromName = sfConfig::get('app_smtp_from_name', 'AtoM Report Builder');
-
         // Build email
         $subject = "Scheduled Report: {$schedule->report_name}";
         $body = "Your scheduled report '{$schedule->report_name}' has been generated.\n\n";
@@ -354,78 +346,10 @@ class ReportScheduler
         $body .= "- Generated: " . date('Y-m-d H:i:s') . "\n\n";
         $body .= "The report is attached to this email.\n";
 
-        try {
-            // Try using PHPMailer if available
-            if (class_exists('PHPMailer\PHPMailer\PHPMailer')) {
-                return $this->sendWithPhpMailer($recipients, $subject, $body, $filePath, $smtpHost, $smtpPort, $smtpUser, $smtpPass, $fromEmail, $fromName);
-            }
-
-            // Fallback to mail() function
-            return $this->sendWithMail($recipients, $subject, $body, $filePath, $fromEmail, $fromName);
-        } catch (Exception $e) {
-            error_log("Failed to send scheduled report email: " . $e->getMessage());
-
-            return false;
-        }
-    }
-
-    /**
-     * Send email using PHPMailer.
-     */
-    private function sendWithPhpMailer(array $recipients, string $subject, string $body, string $filePath, string $smtpHost, int $smtpPort, string $smtpUser, string $smtpPass, string $fromEmail, string $fromName): bool
-    {
-        $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
-
-        $mail->isSMTP();
-        $mail->Host = $smtpHost;
-        $mail->Port = $smtpPort;
-
-        if (!empty($smtpUser)) {
-            $mail->SMTPAuth = true;
-            $mail->Username = $smtpUser;
-            $mail->Password = $smtpPass;
-        }
-
-        $mail->setFrom($fromEmail, $fromName);
-
-        foreach ($recipients as $email) {
-            $mail->addAddress($email);
-        }
-
-        $mail->Subject = $subject;
-        $mail->Body = $body;
-        $mail->addAttachment($filePath);
-
-        return $mail->send();
-    }
-
-    /**
-     * Send email using PHP mail() function (fallback).
-     */
-    private function sendWithMail(array $recipients, string $subject, string $body, string $filePath, string $fromEmail, string $fromName): bool
-    {
-        $filename = basename($filePath);
-        $fileContent = file_get_contents($filePath);
-        $fileEncoded = chunk_split(base64_encode($fileContent));
-        $boundary = md5(uniqid(time()));
-
-        $headers = "From: {$fromName} <{$fromEmail}>\r\n";
-        $headers .= "MIME-Version: 1.0\r\n";
-        $headers .= "Content-Type: multipart/mixed; boundary=\"{$boundary}\"\r\n";
-
-        $message = "--{$boundary}\r\n";
-        $message .= "Content-Type: text/plain; charset=UTF-8\r\n";
-        $message .= "Content-Transfer-Encoding: 7bit\r\n\r\n";
-        $message .= $body . "\r\n\r\n";
-
-        $message .= "--{$boundary}\r\n";
-        $message .= "Content-Type: application/octet-stream; name=\"{$filename}\"\r\n";
-        $message .= "Content-Disposition: attachment; filename=\"{$filename}\"\r\n";
-        $message .= "Content-Transfer-Encoding: base64\r\n\r\n";
-        $message .= $fileEncoded . "\r\n";
-        $message .= "--{$boundary}--";
-
-        return mail(implode(',', $recipients), $subject, $message, $headers);
+        return \AhgCore\Services\EmailService::send(implode(',', $recipients), $subject, $body, [
+            'attachments' => [['path' => $filePath]],
+            'log_as' => 'Scheduled report',
+        ]);
     }
 
     /**

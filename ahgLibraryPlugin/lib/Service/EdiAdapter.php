@@ -477,13 +477,12 @@ class EdiAdapter
         }
 
         try {
-            $from    = $cfg['smtp_from'] ?? ('noreply@' . strtolower($this->senderHost()));
-            $subject = 'EDI ILL Message ' . ($msg['msg_ref'] ?? '');
-            $headers = 'From: ' . $from . "\r\nContent-Type: text/plain; charset=UTF-8";
-            $sent    = @mail($to, $subject, $msg['raw'], $headers);
-
+            $sent = \AhgCore\Services\EmailService::send($to, 'EDI ILL Message ' . ($msg['msg_ref'] ?? ''), $msg['raw'], [
+                'reply_to' => $cfg['smtp_from'] ?? null,
+                'log_as' => 'Inter-library loan message',
+            ]);
             if (!$sent) {
-                throw new \RuntimeException('mail() returned false.');
+                throw new \RuntimeException('not sent. The reason is in the error log in AHG Settings.');
             }
             $this->markOutbound($tp);
 

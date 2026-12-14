@@ -597,7 +597,7 @@ class EcommerceService
                 date('Y-m-d H:i:s')
             );
 
-            @mail($email, $subject, $body, 'From: noreply@' . (gethostname() ?: 'localhost'));
+            \AhgCore\Services\EmailService::send($email, $subject, $body, ['log_as' => 'Order paid notice']);
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
             // Notification is best-effort

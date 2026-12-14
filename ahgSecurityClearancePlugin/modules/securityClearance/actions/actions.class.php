@@ -705,17 +705,15 @@ class securityClearanceActions extends AhgController
 
         $code = \AtomFramework\Core\Security\TotpService::generateEmailCode($userId);
 
-        // Send email via PHP mail()
         $subject = 'AtoM Heratio - Your verification code';
         $body = "Your two-factor verification code is: {$code}\n\nThis code expires in 10 minutes.\n\nIf you did not request this code, please ignore this email.";
-        $headers = "From: noreply@" . ($_SERVER['HTTP_HOST'] ?? 'localhost') . "\r\n"
-                 . "Content-Type: text/plain; charset=UTF-8\r\n";
 
-        $sent = @mail($email, $subject, $body, $headers);
+        // Not queued: the code lives for ten minutes and somebody is waiting for it
+        $sent = \AhgCore\Services\EmailService::send($email, $subject, $body, ['no_queue' => true, 'log_as' => 'Sign-in code']);
 
         return $this->renderJson([
             'success' => $sent,
-            'message' => $sent ? 'Verification code sent to your email.' : 'Failed to send email. Please use your authenticator app.',
+            'message' => $sent ? 'Verification code sent to your email.' : 'The code could not be sent by email. Please use your authenticator app or contact an administrator.',
         ]);
     }
 

@@ -168,7 +168,7 @@ class OverdueNoticeService
     public function getNoticeTemplate(): string
     {
         $libraryName = \sfConfig::get('app_library_name', 'Library');
-        $libraryEmail = \sfConfig::get('app_library_email', 'library@theahg.co.za');
+        $libraryEmail = $this->libraryEmail();
         $libraryAddress = \sfConfig::get('app_library_address', '');
 
         $template = <<<HTML
@@ -261,11 +261,11 @@ HTML;
         $template = $this->getNoticeTemplate();
 
         $today = date('d F Y');
-        $patronName = esc_entities($patron['patron_name'] ?: 'Valued Patron');
-        $patronBarcode = esc_entities($patron['patron_barcode'] ?: '-');
+        $patronName = $this->escHtml($patron['patron_name'] ?: 'Valued Patron');
+        $patronBarcode = $this->escHtml($patron['patron_barcode'] ?: '-');
 
         $libraryName = \sfConfig::get('app_library_name', 'Library');
-        $libraryEmail = \sfConfig::get('app_library_email', 'library@theahg.co.za');
+        $libraryEmail = $this->libraryEmail();
         $libraryPhone = \sfConfig::get('app_library_phone', '');
         $libraryAddress = \sfConfig::get('app_library_address', '');
 
@@ -281,11 +281,11 @@ HTML;
             $badgeLabel = $days . ' day' . ($days !== 1 ? 's' : '') . ' overdue';
 
             $itemsRows .= '<tr>'
-                . '<td>' . esc_entities($item['item_title'] ?: '-') . '</td>'
-                . '<td><code>' . esc_entities($item['item_barcode'] ?: '-') . '</code></td>'
-                . '<td>' . esc_entities($item['call_number'] ?: '-') . '</td>'
-                . '<td>' . esc_entities(substr($item['checkout_date'], 0, 10)) . '</td>'
-                . '<td>' . esc_entities(substr($item['due_date'], 0, 10)) . '</td>'
+                . '<td>' . $this->escHtml($item['item_title'] ?: '-') . '</td>'
+                . '<td><code>' . $this->escHtml($item['item_barcode'] ?: '-') . '</code></td>'
+                . '<td>' . $this->escHtml($item['call_number'] ?: '-') . '</td>'
+                . '<td>' . $this->escHtml(substr($item['checkout_date'], 0, 10)) . '</td>'
+                . '<td>' . $this->escHtml(substr($item['due_date'], 0, 10)) . '</td>'
                 . '<td><span class="overdue-badge ' . $badgeClass . '">' . $badgeLabel . '</span></td>'
                 . '</tr>' . "\n";
         }
@@ -311,10 +311,10 @@ HTML;
         $html = str_replace('{{today}}', $today, $html);
         $html = str_replace('{{items_table}}', $itemsTable, $html);
         $html = str_replace('{{fine_box}}', $fineBox, $html);
-        $html = str_replace('{{library_name}}', esc_entities($libraryName), $html);
-        $html = str_replace('{{library_email}}', esc_entities($libraryEmail), $html);
-        $html = str_replace('{{library_phone}}', esc_entities($libraryPhone), $html);
-        $html = str_replace('{{library_address}}', esc_entities($libraryAddress), $html);
+        $html = str_replace('{{library_name}}', $this->escHtml($libraryName), $html);
+        $html = str_replace('{{library_email}}', $this->escHtml($libraryEmail), $html);
+        $html = str_replace('{{library_phone}}', $this->escHtml($libraryPhone), $html);
+        $html = str_replace('{{library_address}}', $this->escHtml($libraryAddress), $html);
         $html = str_replace('{{circulation_ids}}', implode(', ', $circulationIds), $html);
         $html = str_replace('{{generated_at}}', date('Y-m-d H:i:s'), $html);
 
@@ -427,8 +427,7 @@ HTML;
      *   - dry_run:      bool   If true, returns what would be sent without sending
      *   - min_days:     int    Minimum days overdue (default 1)
      *   - max_recipients: int  Cap on number of emails (default 200)
-     *   - from_email:   string  Sender email address
-     *   - from_name:    string  Sender display name
+     *   - from_email:   string  Address for replies; the sender is the site's own (AHG Settings > Email)
      * @return array{sent: int, skipped: int, errors: array, details: array}
      */
     public function sendBatchNotices(array $options = []): array
@@ -437,9 +436,7 @@ HTML;
         $minDays = (int) ($options['min_days'] ?? 1);
         $maxRecipients = (int) ($options['max_recipients'] ?? 200);
         $fromEmail = $options['from_email']
-            ?? \sfConfig::get('app_library_email', 'library@theahg.co.za');
-        $fromName = $options['from_name']
-            ?? \sfConfig::get('app_library_name', 'Library');
+            ?? $this->libraryEmail();
         $subjectTemplate = $options['subject'] ?? 'Overdue Notice - {{library_name}} ({{today}})';
 
         $result = $this->getOverdueItems(null, null, $minDays);
@@ -454,11 +451,6 @@ HTML;
         if ($totalPatrons === 0) {
             $this->logger->info('No overdue patrons found for notice batch');
             return ['sent' => 0, 'skipped' => 0, 'errors' => [], 'details' => []];
-        }
-
-        $mailer = null;
-        if (!$dryRun && \sfContext::hasInstance()) {
-            $mailer = \sfContext::getInstance()->getMailer();
         }
 
         foreach (array_slice($patrons, 0, $maxRecipients) as $patron) {
@@ -494,24 +486,14 @@ HTML;
                         'subject'     => $subject,
                     ];
                 } else {
-                    $message = \Swift_Message::newInstance()
-                        ->setSubject($subject)
-                        ->setFrom([$fromEmail => $fromName])
-                        ->setTo([$email])
-                        ->setBody($text, 'text/plain')
-                        ->addPart($html, 'text/html');
-
-                    $failedRecipients = [];
-                    $mailer->send($message, $failedRecipients);
-
-                    if (!empty($failedRecipients)) {
+                    if (!\AhgCore\Services\EmailService::send($email, $subject, $text, ['html' => $html, 'reply_to' => $fromEmail, 'log_as' => 'Overdue notice'])) {
                         $skipped++;
-                        $errors[] = "Patron {$patronId}: Failed recipients: " . implode(', ', $failedRecipients);
+                        $errors[] = "Patron {$patronId}: not sent. The reason is in the error log in AHG Settings.";
                         $details[] = [
                             'patron_id'   => $patronId,
                             'email'       => $email,
                             'status'      => 'failed',
-                            'reason'      => 'send failed: ' . implode(', ', $failedRecipients),
+                            'reason'      => 'not sent',
                         ];
                     } else {
                         $sent++;
@@ -593,7 +575,7 @@ HTML;
         $text = $this->generateNoticeText($patron);
 
         $libraryName = \sfConfig::get('app_library_name', 'Library');
-        $fromEmail = \sfConfig::get('app_library_email', 'library@theahg.co.za');
+        $fromEmail = $this->libraryEmail();
         $subject = "Overdue Notice - {$libraryName} (" . date('d M Y') . ")";
 
         if ($dryRun) {
@@ -607,27 +589,11 @@ HTML;
         }
 
         try {
-            if (!\sfContext::hasInstance()) {
-                return ['success' => false, 'message' => 'sfContext not available'];
-            }
-
-            $mailer = \sfContext::getInstance()->getMailer();
-            $message = \Swift_Message::newInstance()
-                ->setSubject($subject)
-                ->setFrom([$fromEmail => $libraryName])
-                ->setTo([$email])
-                ->setBody($text, 'text/plain')
-                ->addPart($html, 'text/html');
-
-            $failedRecipients = [];
-            $mailer->send($message, $failedRecipients);
-
-            if (!empty($failedRecipients)) {
+            if (!\AhgCore\Services\EmailService::send($email, $subject, $text, ['html' => $html, 'reply_to' => $fromEmail, 'log_as' => 'Overdue notice'])) {
                 return [
                     'success' => false,
-                    'message' => 'Send failed',
+                    'message' => 'The notice could not be sent. The reason is in the error log in AHG Settings.',
                     'email'   => $email,
-                    'error'   => implode(', ', $failedRecipients),
                 ];
             }
 
@@ -655,6 +621,12 @@ HTML;
     // Helpers
     // ========================================================================
 
+    /** The library's own address, or else the one this site sends from. */
+    private function libraryEmail(): string
+    {
+        return (string) (\sfConfig::get('app_library_email') ?: \AhgCore\Services\EmailService::getSetting('smtp_from_email', ''));
+    }
+
     /**
      * Escape HTML entities (for use in template merge).
      */
@@ -662,10 +634,4 @@ HTML;
     {
         return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
     }
-}
-
-// Required for Swift_Message (loaded by Symfony autoloader at runtime)
-// @codeCoverageIgnore
-if (!class_exists('\Swift_Message') && class_exists('Swift')) {
-    class_alias('Swift_Message', '\Swift_Message');
 }

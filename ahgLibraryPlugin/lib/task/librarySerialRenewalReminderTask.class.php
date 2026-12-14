@@ -75,13 +75,10 @@ EOF;
         }
 
         try {
-            $from = (string) \sfConfig::get('app_contact_email', 'noreply@psis.theahg.co.za');
-            $message = \Swift_Message::newInstance()
-                ->setFrom([$from => 'AHG Library'])
-                ->setTo($recipients)
-                ->setSubject('[Library] ' . count($due) . ' serial subscription(s) due for renewal')
-                ->setBody($body, 'text/plain');
-            \sfContext::getInstance()->getMailer()->send($message);
+            $subject = '[Library] ' . count($due) . ' serial subscription(s) due for renewal';
+            if (!\AhgCore\Services\EmailService::send(implode(',', $recipients), $subject, $body, ['log_as' => 'Serial renewal reminder'])) {
+                throw new \RuntimeException('the reason is in the error log in AHG Settings.');
+            }
             $this->logSection('serials', 'Sent renewal reminder to ' . implode(', ', $recipients));
         } catch (\Throwable $e) {
             $this->logSection('serials', 'Send failed: ' . $e->getMessage(), null, 'ERROR');

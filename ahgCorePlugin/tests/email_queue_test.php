@@ -19,7 +19,7 @@ if ('server' === ($argv[1] ?? '')) {
         fwrite($c, "220 fake\r\n"); $data = false;
         while (false !== $l = fgets($c)) {
             $l = rtrim($l);
-            if ($data) { if ('.' === $l) { $data = false; fwrite($c, "250 ok\r\n"); } continue; }
+            if ($data) { file_put_contents($log.'.mail', "$l\n", FILE_APPEND); if ('.' === $l) { $data = false; fwrite($c, "250 ok\r\n"); } continue; }
             if (0 === stripos($l, 'RCPT')) {
                 file_put_contents($log, "$l\n", FILE_APPEND);
                 fwrite($c, str_contains($l, 'nobody@') ? "550 5.1.1 No such user\r\n" : "250 ok\r\n"); continue;
@@ -89,5 +89,16 @@ $to($busy); E::send('a@x.org', 'S', 'B');
 for ($i = 0; $i < 12; ++$i) { $due(); $to($busy); E::retryWaiting(); }
 $check('given up in the end', DB::table('email_queue')->count(), 0);
 
+$to('ok'); file_put_contents($log.'.mail', '');
+E::send('a@x.org', 'S', 'plain words', ['html' => '<p>web words</p>', 'attachments' => [['name' => 'r.csv', 'mime' => 'text/csv', 'data' => 'x,y']]]);
+$m = file_get_contents($log.'.mail');
+$check('web page, plain text and file all arrive', [str_contains($m, 'plain words'), str_contains($m, '<p>web words</p>'), str_contains($m, 'r.csv'), str_contains($m, base64_encode('x,y'))], [true, true, true, true]);
+file_put_contents($log.'.mail', ''); E::send('a@x.org', 'S', 'next');
+$m = file_get_contents($log.'.mail');
+$check('the next email is plain, without the file', [str_contains($m, 'text/plain'), str_contains($m, 'html'), str_contains($m, 'r.csv')], [true, false, false]);
+$to($busy);
+$check('an email with a file is not queued', [E::send('a@x.org', 'S', 'B', ['attachments' => [['name' => 'r', 'data' => 'x']]]), DB::table('email_queue')->count()], [false, 0]);
+
+@unlink($log.'.mail');
 proc_terminate($p); unlink($mode); unlink($log);
 exit($bad ? 1 : 0);

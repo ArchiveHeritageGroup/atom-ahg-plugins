@@ -144,8 +144,10 @@ EOF;
                 ->exists();
 
             if (!$recentWarning && $clearance->email) {
-                // Send email (simplified - integrate with your email system)
-                $this->sendExpiryWarningEmail($clearance);
+                // Not sent means not logged, so the next run tries again
+                if (!$this->sendExpiryWarningEmail($clearance)) {
+                    continue;
+                }
 
                 // Log the warning
                 Illuminate\Database\Capsule\Manager::table('security_access_log')->insert([
@@ -166,7 +168,7 @@ EOF;
     /**
      * Send expiry warning email.
      */
-    private function sendExpiryWarningEmail($clearance): void
+    private function sendExpiryWarningEmail($clearance): bool
     {
         $subject = 'Security Clearance Expiry Warning';
         $body = sprintf(
@@ -180,35 +182,14 @@ EOF;
             $clearance->days_remaining
         );
 
-        // Send email using PHP mail or Symfony mailer
-        try {
-            $fromEmail = sfConfig::get('app_mail_from', 'noreply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-            $siteName = sfConfig::get('app_siteTitle', 'AtoM');
+        if (!\AhgCore\Services\EmailService::send($clearance->email, $subject, $body, ['log_as' => 'Clearance expiry warning'])) {
+            $this->logSection('security', 'Expiry warning not sent to: ' . $clearance->email, null, 'ERROR');
 
-            // Try Symfony mailer first if available
-            if (class_exists('sfMail')) {
-                $mail = new sfMail();
-                $mail->initialize();
-                $mail->setFrom($fromEmail, $siteName);
-                $mail->addAddress($clearance->email);
-                $mail->setSubject($subject);
-                $mail->setBody($body);
-                $mail->send();
-            } else {
-                // Fallback to PHP mail
-                $headers = [
-                    'From: ' . $fromEmail,
-                    'Reply-To: ' . $fromEmail,
-                    'X-Mailer: PHP/' . phpversion(),
-                    'Content-Type: text/plain; charset=UTF-8',
-                ];
-                mail($clearance->email, $subject, $body, implode("\r\n", $headers));
-            }
-
-            $this->logSection('security', 'Sent expiry warning to: ' . $clearance->email);
-        } catch (Exception $e) {
-            $this->logSection('security', 'Email failed: ' . $e->getMessage(), null, 'ERROR');
+            return false;
         }
+        $this->logSection('security', 'Sent expiry warning to: ' . $clearance->email);
+
+        return true;
     }
 
     /**

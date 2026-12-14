@@ -1594,7 +1594,7 @@ class heritageActions extends AhgController
                     $this->success = true;
 
                     // Send verification email
-                    $this->sendVerificationEmail(
+                    $this->emailSent = $this->sendVerificationEmail(
                         $response['data']['email'],
                         $response['data']['display_name'],
                         $response['data']['verify_token']
@@ -2395,34 +2395,7 @@ Best regards,
 {$siteName} Team
 EMAIL;
 
-        // Use Symfony mailer if available, otherwise PHP mail
-        try {
-            if (class_exists('sfMail')) {
-                $mail = new sfMail();
-                $mail->initialize();
-                $mail->setFrom($this->config('app_mail_from', 'noreply@' . $_SERVER['HTTP_HOST']));
-                $mail->addAddress($email);
-                $mail->setSubject($subject);
-                $mail->setBody($body);
-
-                return $mail->send();
-            }
-
-            // Fallback to PHP mail
-            $headers = [
-                'From: ' . $this->config('app_mail_from', 'noreply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost')),
-                'Reply-To: ' . $this->config('app_mail_from', 'noreply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost')),
-                'X-Mailer: PHP/' . phpversion(),
-                'Content-Type: text/plain; charset=UTF-8',
-            ];
-
-            return mail($email, $subject, $body, implode("\r\n", $headers));
-        } catch (\Exception $e) {
-            // Log error but don't fail registration
-            error_log('Failed to send verification email: ' . $e->getMessage());
-
-            return false;
-        }
+        return \AhgCore\Services\EmailService::send($email, $subject, $body, ['log_as' => 'Contributor verification email']);
     }
 
     // =========================================================================

@@ -46,8 +46,11 @@ class SettingsServicesAction extends AhgController
 
         // Handle test notification
         if ($request->isMethod('post') && $request->getParameter('test_notification')) {
-            $this->sendTestNotification();
-            $this->getUser()->setFlash('notice', $this->i18n->__('Test notification sent.'));
+            if ($this->sendTestNotification()) {
+                $this->getUser()->setFlash('notice', $this->i18n->__('Test notification sent.'));
+            } else {
+                $this->getUser()->setFlash('error', $this->i18n->__('The test notification was not sent. Check the notification address here and the settings under AHG Settings > Email.'));
+            }
             $this->redirect(['module' => 'ahgSettings', 'action' => 'services']);
         }
 
@@ -914,7 +917,7 @@ class SettingsServicesAction extends AhgController
         }
     }
 
-    protected function sendNotification(string $email, array $changes)
+    protected function sendNotification(string $email, array $changes): bool
     {
         $siteName = sfConfig::get('app_siteTitle', 'AtoM');
         $subject = "[{$siteName}] Service Status Alert";
@@ -922,42 +925,22 @@ class SettingsServicesAction extends AhgController
         $body = "Service status changes detected:\n\n";
 
         foreach ($changes as $change) {
-            $icon = match ($change['type']) {
-                'down' => '🔴',
-                'warning' => '🟡',
-                'recovered' => '🟢',
-                default => '⚪',
-            };
-
-            $body .= "{$icon} {$change['service']}: " . strtoupper($change['type']) . "\n";
+            $body .= "{$change['service']}: " . strtoupper($change['type']) . "\n";
             $body .= "   {$change['message']}\n\n";
         }
 
         $body .= "---\n";
-        $body .= "Check services at: " . sfContext::getInstance()->getRouting()->generate('ahgSettings/services', [], true) . "\n";
+        $body .= "Check services at: " . sfContext::getInstance()->getController()->genUrl(['module' => 'ahgSettings', 'action' => 'services'], true) . "\n";
         $body .= "Time: " . date('Y-m-d H:i:s') . "\n";
 
-        // Use Swift Mailer if available, otherwise mail()
-        try {
-            if (class_exists('Swift_Message')) {
-                $message = new Swift_Message($subject, $body);
-                $message->setFrom(sfConfig::get('app_mail_from', 'noreply@' . $_SERVER['SERVER_NAME'] ?? 'localhost'));
-                $message->setTo($email);
-
-                sfContext::getInstance()->getMailer()->send($message);
-            } else {
-                mail($email, $subject, $body);
-            }
-        } catch (\Exception $e) {
-            error_log('Failed to send service notification: ' . $e->getMessage());
-        }
+        return \AhgCore\Services\EmailService::send($email, $subject, $body, ['log_as' => 'Service status alert']);
     }
 
-    protected function sendTestNotification()
+    protected function sendTestNotification(): bool
     {
         $email = $this->getConfig('services_notification_email', '');
         if (empty($email)) {
-            return;
+            return false;
         }
 
         $changes = [[
@@ -966,7 +949,7 @@ class SettingsServicesAction extends AhgController
             'message' => 'This is a test notification to verify email delivery.',
         ]];
 
-        $this->sendNotification($email, $changes);
+        return $this->sendNotification($email, $changes);
     }
 
     protected function logServiceEvent(string $serviceKey, string $serviceName, string $eventType, string $message)

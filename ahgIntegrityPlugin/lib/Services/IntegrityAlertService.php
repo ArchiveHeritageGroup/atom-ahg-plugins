@@ -171,10 +171,8 @@ class IntegrityAlertService
     public function sendEmailAlert(string $email, string $subject, string $body): void
     {
         try {
-            $mailer = \sfContext::getInstance()->getMailer();
-            $message = $mailer->compose(null, $email, $subject, $body);
-            $mailer->send($message);
-        } catch (\Exception $e) {
+            \AhgCore\Services\EmailService::send($email, $subject, $body, ['log_as' => 'Integrity alert']);
+        } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
             // Email sending failure is non-fatal
         }
