@@ -15,6 +15,18 @@ class EmailService
     private static array $settings = [];
     public static bool $loaded = false;
 
+    /** Minutes to wait after each refusal; after the last one the email is dropped and logged. About a day. */
+    private const RETRY_MINUTES = [5, 10, 20, 40, 60, 120, 240, 480, 480];
+
+    /** One connection for everything a page or job sends: mail servers limit how often a site may connect. */
+    private static ?\PHPMailer\PHPMailer\PHPMailer $mailer = null;
+    private static string $mailerFor = '';
+    private static int $lastUsed = 0;
+    /** Set when the server could not be reached, so the same page does not keep trying. */
+    private static int $downUntil = 0;
+    /** The last refusal in the server's own words. */
+    private static string $reply = '';
+
     /**
      * Load settings from database.
      */
@@ -95,6 +107,9 @@ class EmailService
 
     /**
      * Send email using SMTP.
+     *
+     * True when the mail server took it, or when the server was busy or away and
+     * the email now waits in email_queue. False when it can never be sent.
      */
     public static function send(string $to, string $subject, string $body, array $options = []): bool
     {
@@ -146,14 +161,111 @@ class EmailService
                     'from_name' => $fromName,
                     'reply_to' => $options['reply_to'] ?? null,
                 ]);
-            } else {
-                return self::sendWithMail($to, $subject, $body, $fromEmail, $fromName, $options['reply_to'] ?? null);
             }
-        } catch (\Exception $e) {
-            error_log('Email send failed: ' . $e->getMessage());
 
-            return false;
+            return self::sendWithMail($to, $subject, $body, $fromEmail, $fromName, $options['reply_to'] ?? null);
+        } catch (\Exception $e) {
+            $reason = self::reason($e);
+            $wait = empty($options['no_queue']) && self::temporary() && self::enqueue($to, $subject, $body, $options['reply_to'] ?? null, $reason);
+            error_log('Email send failed: ' . $reason . ($wait ? ' It will be tried again.' : ''));
+
+            return $wait;
         }
+    }
+
+    private static function reason(\Exception $e): string
+    {
+        return trim($e->getMessage() . ('' === self::$reply ? '' : ' Server said: ' . self::$reply));
+    }
+
+    /** A 5xx reply is final and so is an address PHPMailer itself refuses; the rest can pass. */
+    private static function temporary(): bool
+    {
+        return self::$downUntil > time() || '4' === (self::$reply[0] ?? '');
+    }
+
+    private static function enqueue(string $to, string $subject, string $body, ?string $replyTo, string $reason): bool
+    {
+        try {
+            return DB::table('email_queue')->insert([
+                'recipient' => $to,
+                'reply_to' => $replyTo,
+                'subject' => $subject,
+                'body' => $body,
+                'last_error' => mb_substr($reason, 0, 500),
+                'next_try_at' => gmdate('Y-m-d H:i:s', time() + 60 * self::RETRY_MINUTES[0]),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable $e) {
+            return false; // no queue table yet: the email fails as it did before
+        }
+    }
+
+    /**
+     * Try the waiting emails that are due, over one connection. Stops at the first
+     * one the server puts off and leaves the rest for the next round.
+     *
+     * @return int how many were sent
+     */
+    public static function retryWaiting(int $limit = 20): int
+    {
+        $sent = 0;
+        if (!self::isEnabled()) {
+            return $sent;
+        }
+        $now = gmdate('Y-m-d H:i:s');
+        foreach (DB::table('email_queue')->where('next_try_at', '<=', $now)->orderBy('id')->limit($limit)->get() as $m) {
+            $next = self::RETRY_MINUTES[$m->attempts + 1] ?? null;
+            // Claim it first, so two pages at the same moment do not both send it
+            $mine = DB::table('email_queue')->where('id', $m->id)->where('attempts', $m->attempts)->update([
+                'attempts' => $m->attempts + 1,
+                'next_try_at' => gmdate('Y-m-d H:i:s', time() + 60 * ($next ?? 1440)),
+            ]);
+            if (!$mine) {
+                continue;
+            }
+            $ok = self::send($m->recipient, $m->subject, $m->body, ['reply_to' => $m->reply_to, 'no_queue' => true]);
+            if ($ok || null === $next || !self::temporary()) {
+                DB::table('email_queue')->where('id', $m->id)->delete();
+                $ok ? ++$sent : error_log("Email given up after {$m->attempts} retries: To: {$m->recipient}, Subject: {$m->subject}");
+                if ($ok) {
+                    continue;
+                }
+            }
+            if (self::temporary()) {
+                // The others wait as well: one connection per round, or a busy server never lets go
+                DB::table('email_queue')->where('next_try_at', '<=', $now)
+                    ->update(['next_try_at' => gmdate('Y-m-d H:i:s', time() + 60 * ($next ?? 60))]);
+                break;
+            }
+        }
+
+        return $sent;
+    }
+
+    /**
+     * Listener for 'context.load_factories': after the page has gone out, try the
+     * waiting emails. At most once a minute per server where APCu is available.
+     */
+    public static function retryAfterPage(): void
+    {
+        if ('cli' === PHP_SAPI || (function_exists('apcu_enabled') && apcu_enabled() && !apcu_add('ahg_email_retry_'.md5(__DIR__), 1, 60))) {
+            return;
+        }
+        register_shutdown_function(static function () {
+            try {
+                if (!DB::table('email_queue')->where('next_try_at', '<=', gmdate('Y-m-d H:i:s'))->exists()) {
+                    return;
+                }
+                if (function_exists('fastcgi_finish_request')) {
+                    session_write_close();
+                    fastcgi_finish_request();
+                }
+                self::retryWaiting();
+            } catch (\Throwable $e) {
+                // no queue table, or the database is away: nothing to retry
+            }
+        });
     }
 
     /**
@@ -181,9 +293,56 @@ class EmailService
      */
     private static function sendWithPHPMailer(string $to, string $subject, string $body, array $config): bool
     {
+        self::$reply = '';
+        if (self::$downUntil > time()) {
+            throw new \RuntimeException('The mail server did not answer a moment ago.');
+        }
+
+        $mail = self::mailer($config);
+        $mail->clearAllRecipients();
+        $mail->clearReplyTos();
+        $mail->setFrom($config['from_email'], $config['from_name']);
+        $mail->addAddress($to);
+        if (!empty($config['reply_to'])) {
+            $mail->addReplyTo($config['reply_to']);
+        }
+        $mail->Subject = $subject;
+        $mail->Body = $body;
+
+        try {
+            $sent = $mail->send();
+            self::$lastUsed = time();
+
+            return $sent;
+        } catch (\Exception $e) {
+            // Not connected any more: never reached, refused at the door, or dropped
+            if (!$mail->getSMTPInstance()->connected() && '5' !== (self::$reply[0] ?? '')) {
+                self::$downUntil = time() + 60;
+            }
+            self::$mailer = null; // closes the connection
+            throw $e;
+        }
+    }
+
+    /** The open connection, or a new one when the settings changed or it sat idle. */
+    private static function mailer(array $config): \PHPMailer\PHPMailer\PHPMailer
+    {
+        $for = md5(serialize(array_diff_key($config, ['reply_to' => 1])));
+        if (self::$mailer && self::$mailerFor === $for && time() - self::$lastUsed < 20) {
+            return self::$mailer;
+        }
+
         $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
 
         $mail->isSMTP();
+        $mail->SMTPKeepAlive = true;
+        // PHPMailer keeps quiet about why a server refuses a connection
+        $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
+        $mail->Debugoutput = static function ($line) {
+            if (preg_match('/^SERVER -> CLIENT: ([45]\d\d.*)/s', $line, $m)) {
+                self::$reply = trim((string) preg_replace('/\s+/', ' ', $m[1]));
+            }
+        };
         $mail->Host = $config['host'];
         $mail->Timeout = 20; // the default of five minutes would hold up the page
         $mail->Port = $config['port'];
@@ -220,20 +379,14 @@ class EmailService
         // together.
         $mail->CharSet = \PHPMailer\PHPMailer\PHPMailer::CHARSET_UTF8;
 
-        $mail->setFrom($config['from_email'], $config['from_name']);
-        $mail->addAddress($to);
-        if (!empty($config['reply_to'])) {
-            $mail->addReplyTo($config['reply_to']);
-        }
-        $mail->Subject = $subject;
-        $mail->Body = $body;
-
         // Plain text, matching the Content-Type the mail() path sets. Every
         // caller in the suite builds bodies with \n, not markup; sending them
         // as HTML would collapse those line breaks.
         $mail->isHTML(false);
 
-        return $mail->send();
+        self::$mailerFor = $for;
+
+        return self::$mailer = $mail;
     }
 
     /**
@@ -383,8 +536,16 @@ class EmailService
         try {
             // Use PHPMailer if available for proper SMTP
             if (class_exists('PHPMailer\PHPMailer\PHPMailer')) {
+                self::$reply = '';
                 $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
                 $mail->isSMTP();
+                $mail->Timeout = 20;
+                $mail->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_SERVER;
+                $mail->Debugoutput = static function ($line) {
+                    if (preg_match('/^SERVER -> CLIENT: ([45]\d\d.*)/s', $line, $m)) {
+                        self::$reply = trim((string) preg_replace('/\s+/', ' ', $m[1]));
+                    }
+                };
                 $mail->Host = self::getSetting('smtp_host');
                 $mail->Port = (int) self::getSetting('smtp_port', 587);
                 $mail->SMTPAuth = '' !== trim((string) self::getSetting('smtp_username'));
@@ -429,7 +590,7 @@ class EmailService
 
             return ['success' => false, 'message' => 'PHP mail() failed. Check server mail configuration or install PHPMailer for SMTP support.'];
         } catch (\Exception $e) {
-            return ['success' => false, 'message' => 'Email error: ' . $e->getMessage()];
+            return ['success' => false, 'message' => 'Email error: ' . self::reason($e)];
         }
     }
 
@@ -440,5 +601,7 @@ class EmailService
     {
         self::$settings = [];
         self::$loaded = false;
+        self::$mailer = null;
+        self::$downUntil = 0;
     }
 }

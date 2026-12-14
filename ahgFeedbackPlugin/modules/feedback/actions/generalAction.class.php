@@ -147,5 +147,6 @@ class feedbackGeneralAction extends AhgController
         ]);
 
         $this->feedbackId = $objectId;
+        \AhgFeedbackPlugin\Services\FeedbackMailer::submitted((int) $objectId);
     }
 }

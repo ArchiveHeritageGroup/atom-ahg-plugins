@@ -43,6 +43,9 @@ class ahgFeedbackPluginConfiguration extends sfPluginConfiguration
         require_once __DIR__.'/../lib/Listeners/FeedbackLandingLink.php';
         $this->dispatcher->connect('response.filter_content', ['\\AhgFeedbackPlugin\\Listeners\\FeedbackLandingLink', 'filter']);
 
+        require_once __DIR__.'/../lib/Services/FeedbackMailer.php';
+        $this->dispatcher->connect('email_settings.load', ['\\AhgFeedbackPlugin\\Services\\FeedbackMailer', 'addSetting']);
+
         // Enable module
         $enabledModules = sfConfig::get('sf_enabled_modules');
         $enabledModules[] = 'feedback';

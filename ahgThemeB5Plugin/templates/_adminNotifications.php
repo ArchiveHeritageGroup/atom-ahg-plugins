@@ -88,6 +88,26 @@ try {
             ];
         }
     }
+    // Requests to publish still pending (administrators only, like the list itself)
+    if ($isAdmin && $routing->hasRouteName('requesttopublish_browse')) {
+        try {
+            $pendingPublish = (int) \Illuminate\Database\Capsule\Manager::table('request_to_publish_i18n')
+                ->where('status_id', 220)
+                ->distinct()->count('id');
+            if ($pendingPublish > 0) {
+                $notifications[] = [
+                    'type' => 'warning',
+                    'icon' => 'fa-paper-plane',
+                    'text' => sprintf(__('%d request(s) to publish awaiting review'), $pendingPublish),
+                    'url' => url_for(['module' => 'requestToPublish', 'action' => 'browse', 'filter' => 'pending']),
+                    'action' => __('Review')
+                ];
+            }
+        } catch (Exception $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+            // Table may not exist
+        }
+    }
     // Check for account registration requests needing review (admin only)
     if ($isAdmin) {
         try {

@@ -22,8 +22,13 @@
 
                     <hr class="my-4">
 
+                    <?php // Set by the form only when the email was accepted for sending ?>
+                    <?php if ($sf_user->hasFlash('dsar_email')): ?>
                     <p><?php echo __('A confirmation email has been sent to:'); ?></p>
-                    <p><strong><?php echo esc_entities($dsar->requestor_email); ?></strong></p>
+                    <p><strong><?php echo esc_entities($sf_user->getFlash('dsar_email')); ?></strong></p>
+                    <?php else: ?>
+                    <p><?php echo __('Please save this reference number. You will need it to check the status of your request.'); ?></p>
+                    <?php endif; ?>
 
                     <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
                         <a href="<?php echo url_for(['module' => 'privacy', 'action' => 'dsarStatus']); ?>" class="btn btn-outline-primary">

@@ -156,6 +156,9 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
 
         // Make the CSP helpers available to every template. See AhgCspHelper.php.
         $this->dispatcher->connect('context.load_factories', ['ahgCorePluginConfiguration', 'loadCoreHelpers']);
+        // Emails the mail server put off are tried again after a page has gone out.
+        require_once __DIR__.'/../lib/Services/EmailService.php';
+        $this->dispatcher->connect('context.load_factories', ['\\AhgCore\\Services\\EmailService', 'retryAfterPage']);
 
         // Apply data-ahg-style declarations. See injectStyleApplier().
         $this->dispatcher->connect('response.filter_content', ['ahgCorePluginConfiguration', 'injectStyleApplier']);

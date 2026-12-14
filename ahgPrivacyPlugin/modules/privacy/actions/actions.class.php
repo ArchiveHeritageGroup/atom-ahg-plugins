@@ -54,7 +54,12 @@ class privacyActions extends AhgController
                     'received_date' => date('Y-m-d')
                 ]);
 
-                $this->getUser()->setFlash('success', 'Your request has been submitted. Reference: DSAR-' . date('Ym') . '-' . str_pad($id, 4, '0', STR_PAD_LEFT));
+                $dsar = $service->getDsar($id);
+                $this->getUser()->setFlash('success', 'Your request has been submitted. Reference: ' . $dsar->reference_number);
+                // The confirmation page only says an email was sent when one was
+                if ($service->emailDsarReceived($dsar)) {
+                    $this->getUser()->setFlash('dsar_email', $dsar->requestor_email);
+                }
                 $this->redirect(['module' => 'privacy', 'action' => 'dsarConfirmation', 'id' => $id]);
             } catch (\Exception $e) {
                 // redirect() sets the Location header then throws sfStopException;
@@ -140,6 +145,7 @@ class privacyActions extends AhgController
                 ]);
 
                 $this->getUser()->setFlash('success', 'Your complaint has been submitted. Reference: ' . $refNum);
+                $this->getService()->emailComplaintReceived($refNum, $request->getParameter('jurisdiction', 'popia'), (string) $request->getParameter('complainant_email'));
                 $this->redirect(['module' => 'privacy', 'action' => 'complaintConfirmation', 'id' => $id]);
             } catch (\Exception $e) {
                 if ($e instanceof \sfStopException) {

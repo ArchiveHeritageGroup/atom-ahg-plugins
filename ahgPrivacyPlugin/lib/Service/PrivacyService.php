@@ -952,6 +952,70 @@ class PrivacyService
             ->exists();
     }
 
+    /** Through the site's own mail settings (AHG Settings > Email). */
+    private function email(string $to, string $subject, string $body): bool
+    {
+        try {
+            if (!class_exists('AhgCore\\Services\\EmailService')) {
+                require_once \sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+            }
+
+            return '' !== $to && \AhgCore\Services\EmailService::isEnabled()
+                && \AhgCore\Services\EmailService::send($to, $subject, $body);
+        } catch (\Throwable $e) {
+            error_log('Privacy email failed: ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
+    /** The active privacy officers for a jurisdiction, else the data protection address. */
+    private function officerAddresses(string $jurisdiction): string
+    {
+        $to = DB::table('privacy_officer')->where('is_active', 1)
+            ->whereIn('jurisdiction', [$jurisdiction, 'all'])->pluck('email')->all();
+
+        return implode(',', $to ?: array_filter([$this->getConfig($jurisdiction)->data_protection_email ?? null]));
+    }
+
+    /**
+     * Confirmation to the requester and a notice to the privacy officers. Neither
+     * repeats what was asked or who asked: that stays on the site.
+     *
+     * @return bool whether the confirmation was sent
+     */
+    public function emailDsarReceived(object $dsar): bool
+    {
+        $base = rtrim((string) \sfConfig::get('app_siteBaseUrl', ''), '/');
+        $site = \sfConfig::get('app_siteTitle', '');
+
+        $this->email($this->officerAddresses($dsar->jurisdiction), 'New privacy request - ' . $dsar->reference_number,
+            "A new privacy request has been received.\n\nReference: {$dsar->reference_number}\nAnswer due by: {$dsar->due_date}\n\n"
+            . "Open it at:\n{$base}/index.php/privacyAdmin/dsarView?id={$dsar->id}\n\n{$site}");
+
+        $to = filter_var(trim((string) $dsar->requestor_email), FILTER_VALIDATE_EMAIL);
+
+        return $to && $this->email($to, 'We have received your privacy request - ' . $dsar->reference_number,
+            "Good day\n\nWe have received your privacy request.\n\nReference: {$dsar->reference_number}\nWe will answer by: {$dsar->due_date}\n\n"
+            . "Check its status with this reference and your email address at:\n{$base}/index.php/privacy/dsarStatus\n\n"
+            . "If you did not send this request, please ignore this email.\n\nRegards\n{$site}");
+    }
+
+    public function emailComplaintReceived(string $reference, string $jurisdiction, string $complainant): void
+    {
+        $base = rtrim((string) \sfConfig::get('app_siteBaseUrl', ''), '/');
+        $site = \sfConfig::get('app_siteTitle', '');
+
+        $this->email($this->officerAddresses($jurisdiction), 'New privacy complaint - ' . $reference,
+            "A new privacy complaint has been received.\n\nReference: {$reference}\n\nOpen it at:\n{$base}/index.php/privacyAdmin/complaintList\n\n{$site}");
+
+        if ($to = filter_var(trim($complainant), FILTER_VALIDATE_EMAIL)) {
+            $this->email($to, 'We have received your privacy complaint - ' . $reference,
+                "Good day\n\nWe have received your privacy complaint.\n\nReference: {$reference}\n\nOur privacy team will review it and contact you.\n\n"
+                . "If you did not send this complaint, please ignore this email.\n\nRegards\n{$site}");
+        }
+    }
+
     protected function sendApprovalEmail(int $userId, string $action, $activity, ?string $comment = null): void
     {
         $user = DB::table('user')->find($userId);
@@ -973,15 +1037,9 @@ class PrivacyService
 
             $body = $this->buildApprovalEmailBody($action, $activity, $comment, $user, $link);
 
-            $mailer = \sfContext::getInstance()->getMailer();
-            $message = $mailer->compose(
-                \sfConfig::get('app_mail_from', 'noreply@example.com'),
-                $user->email,
-                $subject,
-                $body
-            );
-            $message->setContentType('text/html');
-            $mailer->send($message);
+            if (!$this->email($user->email, $subject, $body)) {
+                return; // leave it marked as not sent
+            }
 
             DB::table('privacy_notification')
                 ->where('user_id', $userId)
@@ -998,36 +1056,19 @@ class PrivacyService
 
     protected function buildApprovalEmailBody(string $action, $activity, ?string $comment, $user, string $link): string
     {
-        $html = '<html><body style="font-family: Arial, sans-serif;">';
-        $html .= '<h2>Processing Activity Update</h2>';
-        $html .= '<p>Dear ' . htmlspecialchars($user->username ?? 'User') . ',</p>';
+        $intro = [
+            'submitted' => 'A processing activity has been submitted for your review:',
+            'approved' => 'Your processing activity has been approved:',
+            'rejected' => 'Your processing activity requires changes:',
+        ];
 
-        switch ($action) {
-            case 'submitted':
-                $html .= '<p>A processing activity has been submitted for your review:</p>';
-                break;
-            case 'approved':
-                $html .= '<p>Your processing activity has been <strong style="color: green;">approved</strong>:</p>';
-                break;
-            case 'rejected':
-                $html .= '<p>Your processing activity requires <strong style="color: red;">changes</strong>:</p>';
-                break;
-        }
-
-        $html .= '<div style="background: #f5f5f5; padding: 15px; margin: 15px 0; border-radius: 5px;">';
-        $html .= '<strong>' . htmlspecialchars($activity->name) . '</strong><br>';
-        $html .= '<small>Purpose: ' . htmlspecialchars(substr($activity->purpose ?? '', 0, 100)) . '...</small>';
-        $html .= '</div>';
-
-        if ($comment) {
-            $html .= '<p><strong>Comment:</strong><br>' . nl2br(htmlspecialchars($comment)) . '</p>';
-        }
-
-        $html .= '<p><a href="' . $link . '" style="display: inline-block; padding: 10px 20px; background: #0d6efd; color: white; text-decoration: none; border-radius: 5px;">View Details</a></p>';
-        $html .= '<p style="color: #666; font-size: 12px;">This is an automated message from the Privacy Management System.</p>';
-        $html .= '</body></html>';
-
-        return $html;
+        return 'Dear ' . ($user->username ?? 'User') . "\n\n"
+            . ($intro[$action] ?? 'A processing activity has been updated:') . "\n\n"
+            . $activity->name . "\n"
+            . 'Purpose: ' . mb_substr($activity->purpose ?? '', 0, 100) . "\n\n"
+            . ($comment ? "Comment:\n" . $comment . "\n\n" : '')
+            . "View the details at:\n" . $link . "\n\n"
+            . 'This is an automated message from the Privacy Management System.';
     }
 
     // =====================

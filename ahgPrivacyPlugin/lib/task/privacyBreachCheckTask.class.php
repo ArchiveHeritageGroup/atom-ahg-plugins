@@ -206,11 +206,10 @@ EOF;
         $body .= "ACTION REQUIRED: Notify the relevant regulator immediately.\n";
         $body .= "Manage breaches: " . sfConfig::get('app_siteBaseUrl', '') . "/privacy/breaches\n";
 
-        $headers = 'From: ' . sfConfig::get('app_mail_from', 'noreply@' . ($_SERVER['SERVER_NAME'] ?? 'localhost')) . "\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-        $headers .= "X-Priority: 1\r\n";
-
-        if (@mail($to, $subject, $body, $headers)) {
+        if (!class_exists('AhgCore\\Services\\EmailService')) {
+            require_once sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+        }
+        if (\AhgCore\Services\EmailService::send($to, $subject, $body)) {
             $this->logSection('email', "Alert sent to {$to}", null, 'INFO');
         } else {
             $this->logSection('email', "Failed to send alert to {$to}", null, 'ERROR');

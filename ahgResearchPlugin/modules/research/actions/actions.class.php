@@ -466,7 +466,7 @@ class researchActions extends AhgController
                     ->value('setting_value');
                 if ($this->loadEmailService() && \AhgCore\Services\EmailService::addresses($notifyEmail)) {
                     $placeholders = [
-                        'researcher_name' => $this->researcher->name ?? '',
+                        'researcher_name' => trim($this->researcher->first_name . ' ' . $this->researcher->last_name),
                         'booking_date' => $request->getParameter('booking_date'),
                         'start_time' => $request->getParameter('start_time'),
                         'end_time' => $request->getParameter('end_time'),
@@ -2020,6 +2020,13 @@ class researchActions extends AhgController
                 'created_at' => date('Y-m-d H:i:s'),
 
             ]);
+
+            $this->emailStaff('notify_new_researcher', 'Researcher renewal request',
+                "A researcher has asked to renew their registration.\n\n"
+                . 'Name: ' . $this->researcher->first_name . ' ' . $this->researcher->last_name . "\n"
+                . 'Email: ' . $this->researcher->email . "\n"
+                . 'Reason: ' . ($reason ?: '-') . "\n\n"
+                . "Review it at:\n" . \sfConfig::get('app_siteBaseUrl', '') . '/index.php/security/request/' . $requestId);
 
             $this->getUser()->setFlash('success', 'Renewal request submitted. You will be notified when reviewed.');
             $this->redirect('research/profile');
@@ -6139,8 +6146,11 @@ class researchActions extends AhgController
                     $this->sendTemplatedEmail($email, 'researcher_pending', $placeholders,
                         'Registration Received',
                         "Dear {name},\n\nThank you for registering as a researcher. Your application is being reviewed.\n\nYou will be notified once approved.\n\nBest regards,\nThe Archive Team");
-                    // Also notify admin
-                    $this->sendTemplatedEmail($this->getAdminNotifyEmail(), 'admin_new_researcher', $placeholders,
+                    // Also notify staff: the New Researcher addresses at AHG Settings > Email
+                    $placeholders['institution'] = ($researcher->institution ?? '') ?: 'Not specified';
+                    $placeholders['review_url'] = $baseUrl . '/index.php/research/' . (empty($researcher->id) ? 'researchers' : 'viewResearcher?id=' . $researcher->id);
+                    $staff = trim((string) \AhgCore\Services\EmailService::getSetting('notify_new_researcher', ''));
+                    $this->sendTemplatedEmail($staff ?: $this->getAdminNotifyEmail(), 'admin_new_researcher', $placeholders,
                         'New Researcher Registration: ' . trim($name),
                         "Dear Admin,\n\nA new researcher has registered:\n\nName: {name}\nEmail: {email}\n\nPlease review and approve/reject.\n\nBest regards,\nThe Archive Team");
                     break;
@@ -6281,14 +6291,34 @@ class researchActions extends AhgController
         }
     }
 
+    /** Plain notice to the staff addresses in an email setting. Never breaks the page. */
+    private function emailStaff(string $setting, string $subject, string $body): void
+    {
+        try {
+            if (!$this->isResearchEmailEnabled() || !$this->loadEmailService()) {
+                return;
+            }
+            $to = (string) \AhgCore\Services\EmailService::getSetting($setting, '');
+            if ('' !== trim($to)) {
+                \AhgCore\Services\EmailService::send($to, $subject, $body . "\n\n" . \sfConfig::get('app_siteTitle', ''));
+            }
+        } catch (\Throwable $e) {
+            error_log('Research staff email failed: ' . $e->getMessage());
+        }
+    }
+
+    /** The admin address in the settings, else the active administrators of this site. */
     protected function getAdminNotifyEmail(): string
     {
         try {
-            return DB::table('email_setting')
-                ->where('setting_key', 'notify_admin_email')
-                ->value('setting_value') ?: \sfConfig::get('app_siteAdminEmail', 'admin@theahg.co.za');
+            return DB::table('email_setting')->where('setting_key', 'notify_admin_email')->value('setting_value')
+                ?: \sfConfig::get('app_siteAdminEmail')
+                ?: DB::table('user as u')->join('acl_user_group as g', 'g.user_id', '=', 'u.id')
+                    ->where('g.group_id', 100)->where('u.active', 1)->pluck('u.email')->implode(',');
         } catch (\Exception $e) {
-            return \sfConfig::get('app_siteAdminEmail', 'admin@theahg.co.za');
+            error_log('Admin notify address: ' . $e->getMessage());
+
+            return '';
         }
     }
 
@@ -9037,6 +9067,15 @@ class researchActions extends AhgController
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
+
+        require_once $this->config('sf_plugins_dir') . '/ahgResearchPlugin/lib/Services/RetrievalService.php';
+        $this->emailStaff('notify_new_booking', 'Reading room item requested',
+            "A researcher has requested an item for their reading room visit.\n\n"
+            . 'Name: ' . $researcher->first_name . ' ' . $researcher->last_name . "\n"
+            . 'Visit: ' . $booking->booking_date . "\n"
+            . 'Item: ' . RetrievalService::itemLabel($objectId) . "\n"
+            . 'Notes: ' . ($notes ?: '-') . "\n\n"
+            . "See the retrieval queue at:\n" . \sfConfig::get('app_siteBaseUrl', '') . '/index.php/research/retrievalQueue');
 
         return $this->renderText(json_encode([
             'success' => true,

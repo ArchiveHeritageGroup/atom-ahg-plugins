@@ -256,15 +256,7 @@ class AlertService
             return \AhgCore\Services\EmailService::send($search->email, $subject, $body);
         }
 
-        // Fallback to basic mail
-        $subject = "New results for your saved search: {$search->name}";
-        $body = "Dear {$search->first_name},\n\nYour saved search \"{$search->name}\" has {$newResultsCount} new result(s).\n\n";
-        $body .= "View your saved searches at: {$siteUrl}/index.php/research/saved-searches\n\nBest regards,\nThe Archive Team";
-
-        $headers = "From: noreply@" . ($_SERVER['HTTP_HOST'] ?? 'archive.local') . "\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-
-        return mail($search->email, $subject, $body, $headers);
+        return false; // emails are switched off
     }
 
     // =========================================================================

@@ -434,6 +434,8 @@ class RetrievalService
         ?string $notes = null
     ): int {
         $updated = 0;
+        $requestIds = array_map('intval', $requestIds);
+        $before = DB::table('research_material_request')->whereIn('id', $requestIds)->pluck('status', 'id');
 
         foreach ($requestIds as $requestId) {
             if ($this->updateRequestStatus($requestId, $newStatus, $userId, $notes)) {
@@ -441,7 +443,60 @@ class RetrievalService
             }
         }
 
+        // The researcher was promised word when the items are ready
+        if (in_array($newStatus, ['delivered', 'unavailable'], true)) {
+            $this->emailResearchers($before->filter(static fn ($old) => $old !== $newStatus)->keys()->all(), 'delivered' === $newStatus);
+        }
+
         return $updated;
+    }
+
+    /** One email per booking, for all of its items that changed. */
+    private function emailResearchers(array $requestIds, bool $ready): void
+    {
+        try {
+            if (!class_exists('AhgCore\\Services\\EmailService')) {
+                require_once \sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+            }
+            $on = DB::table('ahg_settings')->where('setting_key', 'research_email_notifications')->value('setting_value');
+            if (in_array($on, ['false', '0'], true) || !\AhgCore\Services\EmailService::isEnabled()) {
+                return;
+            }
+            $rows = DB::table('research_material_request as q')
+                ->join('research_booking as b', 'b.id', '=', 'q.booking_id')
+                ->join('research_researcher as r', 'r.id', '=', 'b.researcher_id')
+                ->whereIn('q.id', $requestIds)
+                ->get(['q.object_id', 'q.booking_id', 'b.booking_date', 'r.first_name', 'r.last_name', 'r.email']);
+            foreach ($rows->groupBy('booking_id') as $items) {
+                $r = $items[0];
+                $to = filter_var(trim((string) $r->email), FILTER_VALIDATE_EMAIL);
+                if (!$to) {
+                    continue;
+                }
+                \AhgCore\Services\EmailService::send($to,
+                    $ready ? 'Your requested items are ready' : 'Requested items are not available',
+                    "Dear {$r->first_name} {$r->last_name}\n\n"
+                    . ($ready ? 'These items are ready for you in the reading room' : 'We are sorry, these items are not available')
+                    . ", for your visit on {$r->booking_date}:\n"
+                    . $items->map(static fn ($i) => '- ' . self::itemLabel((int) $i->object_id))->implode("\n")
+                    . "\n\nRegards\n" . \sfConfig::get('app_siteTitle', ''));
+            }
+        } catch (\Throwable $e) {
+            error_log('RetrievalService email: ' . $e->getMessage());
+        }
+    }
+
+    /** Reference and title; only the reference where site names are restricted. */
+    public static function itemLabel(int $objectId): string
+    {
+        $restricted = '1' === (string) DB::table('ahg_settings')->where('setting_key', 'site_names_restricted')->value('setting_value');
+        $o = DB::table('information_object as io')
+            ->leftJoin('information_object_i18n as t', function ($j) {
+                $j->on('t.id', '=', 'io.id')->on('t.culture', '=', 'io.source_culture');
+            })
+            ->where('io.id', $objectId)->first(['io.identifier', 't.title']);
+
+        return implode(' - ', array_unique(array_filter([$o->identifier ?? null, $restricted ? null : ($o->title ?? null)]))) ?: 'Item ' . $objectId;
     }
 
     // =========================================================================

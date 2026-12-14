@@ -485,6 +485,12 @@ class SubmissionService
             'created_at'    => date('Y-m-d H:i:s'),
         ]);
 
+        // A workflow tells its own reviewers. Without one nobody would hear of it.
+        if (!$taskId) {
+            $this->email(null, 'Researcher submission for review - '.$sub->title,
+                "A researcher has submitted work for review.\n\nTitle: {$sub->title}\n\nOpen it at:\n".$this->link($id));
+        }
+
         return true;
     }
 
@@ -551,6 +557,33 @@ class SubmissionService
         ]);
     }
 
+    private function link(int $id): string
+    {
+        return rtrim((string) \sfConfig::get('app_siteBaseUrl', ''), '/').'/index.php/researcher/viewSubmission?id='.$id;
+    }
+
+    /**
+     * Respects the Research Notifications switch at AHG Settings > Email.
+     *
+     * @param null|string $to null for the New Researcher staff addresses
+     */
+    private function email(?string $to, string $subject, string $body): void
+    {
+        try {
+            if (!class_exists('AhgCore\\Services\\EmailService')) {
+                require_once \sfConfig::get('sf_plugins_dir').'/ahgCorePlugin/lib/Services/EmailService.php';
+            }
+            $to ??= (string) \AhgCore\Services\EmailService::getSetting('notify_new_researcher', '');
+            $on = DB::table('ahg_settings')->where('setting_key', 'research_email_notifications')->value('setting_value');
+            if ('' === trim($to) || in_array($on, ['false', '0'], true) || !\AhgCore\Services\EmailService::isEnabled()) {
+                return;
+            }
+            \AhgCore\Services\EmailService::send($to, trim((string) preg_replace('/\s+/u', ' ', $subject)), $body."\n\n".\sfConfig::get('app_siteTitle', ''));
+        } catch (\Throwable $e) {
+            error_log('SubmissionService email: '.$e->getMessage());
+        }
+    }
+
     /**
      * Mark submission as published.
      */
@@ -561,6 +594,13 @@ class SubmissionService
             'published_at' => date('Y-m-d H:i:s'),
             'updated_at'   => date('Y-m-d H:i:s'),
         ]);
+
+        $sub = DB::table('researcher_submission as s')->join('user as u', 'u.id', '=', 's.user_id')
+            ->where('s.id', $submissionId)->first(['s.title', 'u.email']);
+        if ($sub) {
+            $this->email((string) $sub->email, 'Your submission has been published - '.$sub->title,
+                "Your submission has been reviewed and published.\n\nTitle: {$sub->title}\n\nSee it at:\n".$this->link($submissionId));
+        }
     }
 
     // ─── DASHBOARD ──────────────────────────────────────────────
