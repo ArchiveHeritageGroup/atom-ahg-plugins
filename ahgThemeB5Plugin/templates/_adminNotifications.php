@@ -108,6 +108,27 @@ try {
             // Table may not exist
         }
     }
+    // Feedback nobody has dealt with yet (counted like the Pending list it opens)
+    if ($isAdmin && $routing->hasRouteName('ahg_feedback_browse')) {
+        try {
+            $pendingFeedback = (int) \Illuminate\Database\Capsule\Manager::table('feedback_i18n')
+                ->where('culture', $sf_user->getCulture())
+                ->where('status', 'pending')
+                ->count();
+            if ($pendingFeedback > 0) {
+                $notifications[] = [
+                    'type' => 'info',
+                    'icon' => 'fa-comments',
+                    'text' => sprintf(__('%d feedback message(s) awaiting action'), $pendingFeedback),
+                    'url' => url_for(['module' => 'feedback', 'action' => 'browse', 'filter' => 'pending']),
+                    'action' => __('Review')
+                ];
+            }
+        } catch (Exception $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+            // Table may not exist
+        }
+    }
     // Check for account registration requests needing review (admin only)
     if ($isAdmin) {
         try {
