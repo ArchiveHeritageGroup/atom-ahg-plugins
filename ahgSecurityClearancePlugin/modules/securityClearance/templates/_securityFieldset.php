@@ -33,7 +33,13 @@ $watermarkEnabled = true;
 $currentPosition = 'center';
 $currentOpacity = 0.40;
 
-if (isset($resource) && $resource->id) {
+// The watermark tables come with ahgDAMPlugin. Without them there is nothing to choose or save.
+$watermarksInstalled = true;
+foreach (['watermark_type', 'custom_watermark', 'object_watermark_setting'] as $table) {
+    $watermarksInstalled = $watermarksInstalled && \AhgCore\Core\AhgDb::hasOptionalTable($table);
+}
+
+if ($watermarksInstalled && isset($resource) && $resource->id) {
     $watermarkSetting = \Illuminate\Database\Capsule\Manager::table('object_watermark_setting')
         ->where('object_id', $resource->id)
         ->first();
@@ -111,6 +117,7 @@ if (isset($resource) && $resource->id) {
   </div>
 </div>
 
+<?php if ($watermarksInstalled): ?>
 <!-- Watermark Settings -->
 <div class="accordion-item">
   <h2 class="accordion-header" id="watermark-heading">
@@ -237,6 +244,7 @@ if (isset($resource) && $resource->id) {
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 document.addEventListener('DOMContentLoaded', function() {

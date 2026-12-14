@@ -127,7 +127,8 @@ class SecurityClassificationSaveListener
     private static function saveWatermark(sfWebRequest $request, int $objectId): void
     {
         $svc = '\\AhgCore\\Services\\WatermarkSettingsService';
-        if (!$request->hasParameter('watermark_type_id') || !class_exists($svc)) {
+        if (!$request->hasParameter('watermark_type_id') || !class_exists($svc)
+            || !\AhgCore\Core\AhgDb::hasOptionalTable('object_watermark_setting')) {
             return;
         }
 

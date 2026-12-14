@@ -4,6 +4,13 @@
  * Uses object_watermark_setting table for all watermark data.
  */
 
+// The tables come with ahgDAMPlugin, which is optional
+foreach (['watermark_type', 'object_watermark_setting'] as $table) {
+    if (!\AhgCore\Core\AhgDb::hasOptionalTable($table)) {
+        return;
+    }
+}
+
 $watermarkTypes = \Illuminate\Database\Capsule\Manager::table('watermark_type')
     ->where('active', 1)
     ->orderBy('sort_order')

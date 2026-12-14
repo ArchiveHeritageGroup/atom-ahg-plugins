@@ -96,10 +96,10 @@ class extendedRightsComponents extends AhgComponents
     public function executeProvenanceDisplay(sfWebRequest $request)
     {
         $objectId = $this->objectId ?? null;
-        if (!$objectId) {
+        // The table comes with ahgReportBuilderPlugin, which is optional
+        if (!$objectId || !\AhgCore\Core\AhgDb::hasOptionalTable('object_provenance')) {
             return sfView::NONE;
         }
-
 
         $this->provenance = Capsule::table('object_provenance')->where('object_id', (int) $objectId)->first();
         $this->donor = null;
