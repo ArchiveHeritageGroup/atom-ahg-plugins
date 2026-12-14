@@ -62,12 +62,11 @@ class LoginRegisterLinkInjector
 
             $context = \sfContext::getInstance();
 
-            // GET only. A failed POST re-renders the login action, and a
-            // registration link beside an "invalid password" message reads as an
-            // instruction to give up rather than try again.
-            if ('GET' !== strtoupper($context->getRequest()->getMethod())) {
-                return $content;
-            }
+            // Registration on GET only. A failed POST re-renders the login action,
+            // and a registration link beside an "invalid password" message reads as
+            // an instruction to give up rather than try again. The password reset
+            // line stays: a failed sign-in is when it is needed.
+            $offerRegistration = 'GET' === strtoupper($context->getRequest()->getMethod());
 
             if (false === stripos((string) $response->getContentType(), 'html')) {
                 return $content;
@@ -93,10 +92,10 @@ class LoginRegisterLinkInjector
             // neither gets no block at all.
             $links = [];
 
-            foreach ([
+            foreach ($offerRegistration ? [
                 ['user_register', 'Create an account'],
                 ['research_public_register', 'Register as a researcher'],
-            ] as [$route, $label]) {
+            ] : [] as [$route, $label]) {
                 if (null !== ($url = self::routeUrl($route))) {
                     $links[] = sprintf(
                         '<a href="%s">%s</a>',
@@ -112,16 +111,20 @@ class LoginRegisterLinkInjector
             // site that wants self-registration enables ahgUserRegistrationPlugin,
             // whose user_register route is picked up above.
 
-            if ([] === $links) {
-                return $content;
+            $block = self::passwordResetLine($html);
+
+            if ([] !== $links) {
+                $block .= sprintf(
+                    '<p class="%s mt-3 mb-0 small">%s %s</p>',
+                    self::MARKER,
+                    htmlspecialchars(self::t('No account?'), ENT_QUOTES),
+                    implode(' &middot; ', $links)
+                );
             }
 
-            $block = sprintf(
-                '<p class="%s mt-3 mb-0 small">%s %s</p>',
-                self::MARKER,
-                htmlspecialchars(self::t('No account?'), ENT_QUOTES),
-                implode(' &middot; ', $links)
-            );
+            if ('' === $block) {
+                return $content;
+            }
 
             return self::appendToLoginForms($html, $block);
         } catch (\Throwable $e) {
@@ -130,6 +133,40 @@ class LoginRegisterLinkInjector
             // page to lose.
             return $content;
         }
+    }
+
+    /**
+     * "Forgot password?", or who to ask when this site cannot send the email.
+     *
+     * Empty when the page already links to the reset page (a theme template that
+     * has its own link) or when the site has no reset route.
+     */
+    private static function passwordResetLine(string $html): string
+    {
+        $url = self::routeUrl('user_password_reset_passthrough');
+
+        if (null === $url || false !== strpos($html, 'user/passwordReset"')) {
+            return '';
+        }
+
+        // The same setting the reset page itself checks before it sends.
+        try {
+            \AhgCore\Core\AhgDb::init();
+
+            // A site updated without the framework's reset table cannot store a link.
+            $canReset = \AhgCore\Core\AhgDb::hasOptionalTable('ahg_password_reset')
+                && '1' === (string) \Illuminate\Database\Capsule\Manager::table('email_setting')
+                ->where('setting_key', 'smtp_enabled')
+                ->value('setting_value');
+        } catch (\Throwable $e) {
+            $canReset = false;
+        }
+
+        $inner = $canReset
+            ? sprintf('<a href="%s">%s</a>', htmlspecialchars($url, ENT_QUOTES), htmlspecialchars(self::t('Forgot password?'), ENT_QUOTES))
+            : htmlspecialchars(self::t('Forgot your password? Contact an administrator.'), ENT_QUOTES);
+
+        return sprintf('<p class="%s mt-3 mb-0 small">%s</p>', self::MARKER, $inner);
     }
 
     /**
