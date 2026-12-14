@@ -221,11 +221,16 @@ class PrivacyService
         $year = date('Y');
         $month = date('m');
         $jurisdictionCode = strtoupper(substr($jurisdiction, 0, 2));
-        $table = $prefix === 'DSAR' ? 'privacy_dsar' : 'privacy_breach';
-        $count = DB::table($table)
-            ->whereYear('created_at', $year)
-            ->where('jurisdiction', $jurisdiction)
-            ->count() + 1;
+        if ('PAIA' === $prefix) {
+            // PAIA requests have their own table, without a jurisdiction. Counting
+            // breaches here gave every request the same number.
+            $count = DB::table('privacy_paia_request')->whereYear('created_at', $year)->count() + 1;
+        } else {
+            $count = DB::table('DSAR' === $prefix ? 'privacy_dsar' : 'privacy_breach')
+                ->whereYear('created_at', $year)
+                ->where('jurisdiction', $jurisdiction)
+                ->count() + 1;
+        }
         return sprintf('%s-%s-%s%s-%04d', $prefix, $jurisdictionCode, $year, $month, $count);
     }
 

@@ -1,4 +1,5 @@
 <?php
+$paia = $sf_data->getRaw('paia'); // escaped once, on output
 $label = static function ($v) { return __(ucfirst(str_replace('_', ' ', $v))); };
 $forms = ['copy' => __('Copy of record'), 'inspect' => __('Inspection of record'), 'both' => __('Copy and Inspection')];
 $rows = [

@@ -1,5 +1,7 @@
 <?php
 decorate_with('layout_2col');
+$job = $sf_data->getRaw('job'); // escaped once, on output
+$items = $sf_data->getRaw('items');
 $rows = [
     'Type' => $job->job_type,
     'Status' => ucfirst((string) $job->status),

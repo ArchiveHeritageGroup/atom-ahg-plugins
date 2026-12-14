@@ -1,4 +1,5 @@
 <?php
+$hia = $sf_data->getRaw('hia'); // escaped once, on output
 $words = static fn ($v) => ucfirst(str_replace('_', ' ', (string) $v));
 $groups = [
     'Project' => [

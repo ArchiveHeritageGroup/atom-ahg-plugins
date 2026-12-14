@@ -980,7 +980,7 @@ $repositoryName = isset($repositoryName) ? $sf_data->getRaw('repositoryName') : 
           </a>
         </li>
         <li class="nav-item">
-          <a class="btn btn-secondary me-2" href="<?php echo url_for([$qubitResource, 'module' => 'informationobject', 'action' => 'copy']); ?>">
+          <a class="btn btn-secondary me-2" href="<?php echo url_for(['module' => 'informationobject', 'action' => 'copy', 'source' => $qubitResource->id]); ?>">
             <i class="fas fa-copy me-1"></i><?php echo __('Duplicate'); ?>
           </a>
         </li>

@@ -684,7 +684,6 @@ $canManage = $isAdmin || $isEditor;
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item"><a href="/marketplace/admin/transactions"><i class="fas fa-exchange-alt me-2 text-muted"></i><?php echo __('All Transactions'); ?></a></li>
                     <li class="list-group-item"><a href="/marketplace/admin/payouts"><i class="fas fa-money-bill-wave me-2 text-muted"></i><?php echo __('Pending Payouts'); ?></a></li>
-                    <li class="list-group-item"><a href="/marketplace/admin/payouts/batch"><i class="fas fa-layer-group me-2 text-muted"></i><?php echo __('Batch Payouts'); ?></a></li>
                     <li class="list-group-item"><a href="/marketplace/admin/reports"><i class="fas fa-chart-bar me-2 text-muted"></i><?php echo __('Revenue Reports'); ?></a></li>
                     <?php if ($hasCart): ?>
                     <li class="list-group-item"><a href="<?php echo url_for(['module' => 'cart', 'action' => 'adminOrders']); ?>"><i class="fas fa-shopping-bag me-2 text-muted"></i><?php echo __('Shop Orders'); ?></a></li>
