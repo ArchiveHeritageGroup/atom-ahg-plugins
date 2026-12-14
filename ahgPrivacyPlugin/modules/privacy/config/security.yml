@@ -20,6 +20,8 @@
 #   complaint          the complaint form.
 #   *Confirmation      the acknowledgement shown after submitting, with the
 #                      reference number just generated for that submission.
+#                      Opens only in the session that sent the form; anyone
+#                      else gets "not found".
 #   dsarStatus         a status lookup that requires the reference number AND
 #                      the requestor's email together, matched as a pair in a
 #                      single query. Neither alone returns anything, so a

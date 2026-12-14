@@ -60,6 +60,7 @@ class privacyActions extends AhgController
                 if ($service->emailDsarReceived($dsar)) {
                     $this->getUser()->setFlash('dsar_email', $dsar->requestor_email);
                 }
+                $this->getUser()->setAttribute('privacy_dsar_id', (int) $id);
                 $this->redirect(['module' => 'privacy', 'action' => 'dsarConfirmation', 'id' => $id]);
             } catch (\Exception $e) {
                 // redirect() sets the Location header then throws sfStopException;
@@ -73,11 +74,21 @@ class privacyActions extends AhgController
         }
     }
 
+    /** A confirmation opens only in the browser session that sent the form. */
+    private function onlyForSender(string $attribute, $request): void
+    {
+        $id = (int) $request->getParameter('id');
+        if (!$id || $id !== (int) $this->getUser()->getAttribute($attribute)) {
+            $this->forward404();
+        }
+    }
+
     /**
      * DSAR Confirmation page
      */
     public function executeDsarConfirmation($request)
     {
+        $this->onlyForSender('privacy_dsar_id', $request);
         $service = $this->getService();
         $this->dsar = $service->getDsar($request->getParameter('id'));
         
@@ -146,6 +157,7 @@ class privacyActions extends AhgController
 
                 $this->getUser()->setFlash('success', 'Your complaint has been submitted. Reference: ' . $refNum);
                 $this->getService()->emailComplaintReceived($refNum, $request->getParameter('jurisdiction', 'popia'), (string) $request->getParameter('complainant_email'));
+                $this->getUser()->setAttribute('privacy_complaint_id', (int) $id);
                 $this->redirect(['module' => 'privacy', 'action' => 'complaintConfirmation', 'id' => $id]);
             } catch (\Exception $e) {
                 if ($e instanceof \sfStopException) {
@@ -161,6 +173,7 @@ class privacyActions extends AhgController
      */
     public function executeComplaintConfirmation($request)
     {
+        $this->onlyForSender('privacy_complaint_id', $request);
 
         $this->complaint = \Illuminate\Database\Capsule\Manager::table('privacy_complaint')
             ->where('id', $request->getParameter('id'))

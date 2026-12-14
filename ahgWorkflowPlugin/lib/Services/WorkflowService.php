@@ -795,6 +795,8 @@ class WorkflowService
             // setting not found - default to enabled
         }
 
+        $this->sendAfterPage();
+
         return DB::table('ahg_workflow_notification')->insertGetId([
             'task_id' => $taskId,
             'user_id' => $userId,
@@ -807,6 +809,57 @@ class WorkflowService
     }
 
     /**
+     * Send the queued notices once this page or job is done. Sites rarely have the
+     * workflow:process cron, and without it nothing would ever leave the queue.
+     */
+    private function sendAfterPage(): void
+    {
+        static $planned = false;
+        if ($planned) {
+            return;
+        }
+        $planned = true;
+        register_shutdown_function(function () {
+            try {
+                if (function_exists('fastcgi_finish_request')) {
+                    session_write_close();
+                    fastcgi_finish_request();
+                }
+                $this->processPendingNotifications();
+            } catch (\Throwable $e) {
+                error_log('WorkflowService notifications: ' . $e->getMessage());
+            }
+        });
+    }
+
+    /**
+     * Who hears about a new task. A step open to everyone would otherwise email every
+     * account on the site, researchers included: then only the administrators are told.
+     */
+    private function usersToNotify(int $stepId): array
+    {
+        $users = $this->getEligibleUsersForStep($stepId);
+        $step = $this->getStep($stepId);
+        if ($step && (json_decode((string) $step->allowed_user_ids, true) || $step->required_role_id || $step->required_clearance_level)) {
+            return $users;
+        }
+        $admins = DB::table('acl_user_group')->where('group_id', 100)->pluck('user_id')->all();
+
+        return array_values(array_filter($users, static fn ($u) => in_array($u->id, $admins)));
+    }
+
+    /** An email cannot be masked, so where site names are restricted it only gives the reference. */
+    private function titleForEmail(string $title, int $objectId, string $objectType): string
+    {
+        if ('information_object' !== $objectType
+            || '1' !== (string) DB::table('ahg_settings')->where('setting_key', 'site_names_restricted')->value('setting_value')) {
+            return $title;
+        }
+
+        return DB::table('information_object')->where('id', $objectId)->value('identifier') ?: 'Item ' . $objectId;
+    }
+
+    /**
      * Send task notification.
      */
     protected function sendTaskNotification(int $taskId, string $type): void
@@ -816,12 +869,11 @@ class WorkflowService
             return;
         }
 
-        $objectTitle = $task->object->title ?? "Object #{$task->object_id}";
+        $objectTitle = $this->titleForEmail($task->object->title ?? "Object #{$task->object_id}", (int) $task->object_id, (string) $task->object_type);
 
         switch ($type) {
             case 'task_assigned':
-                $users = $this->getEligibleUsersForStep($task->workflow_step_id);
-                foreach ($users as $user) {
+                foreach ($this->usersToNotify((int) $task->workflow_step_id) as $user) {
                     $this->queueNotification(
                         $user->id,
                         $type,
@@ -850,7 +902,7 @@ class WorkflowService
      */
     protected function sendCompletionNotification(int $userId, int $objectId, string $objectType): void
     {
-        $objectTitle = $this->getObjectTitle($objectId, $objectType);
+        $objectTitle = $this->titleForEmail((string) $this->getObjectTitle($objectId, $objectType), $objectId, $objectType);
 
         $this->queueNotification(
             $userId,
@@ -866,6 +918,19 @@ class WorkflowService
      */
     public function processPendingNotifications(int $limit = 50): array
     {
+        if (!class_exists('AhgCore\\Services\\EmailService')) {
+            require_once \sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+        }
+
+        // Old news is not sent: notices piled up for as long as email did not work
+        DB::table('ahg_workflow_notification')->where('status', 'pending')
+            ->where('created_at', '<', date('Y-m-d H:i:s', strtotime('-2 days')))
+            ->update(['status' => 'expired', 'error_message' => 'Not sent within two days']);
+
+        if (!\AhgCore\Services\EmailService::isEnabled()) {
+            return ['sent' => 0, 'failed' => 0];
+        }
+
         $notifications = DB::table('ahg_workflow_notification')
             ->where('status', 'pending')
             ->orderBy('created_at')
@@ -876,6 +941,10 @@ class WorkflowService
         $results = ['sent' => 0, 'failed' => 0];
 
         foreach ($notifications as $notification) {
+            // Claim it, so two pages at the same moment do not both send it
+            if (!DB::table('ahg_workflow_notification')->where('id', $notification->id)->where('status', 'pending')->update(['status' => 'sending'])) {
+                continue;
+            }
             $user = DB::table('user')->where('id', $notification->user_id)->first();
             if (!$user || !$user->email) {
                 DB::table('ahg_workflow_notification')
@@ -889,8 +958,9 @@ class WorkflowService
             }
 
             try {
-                // Use AtoM's email service if available
-                $this->sendEmail($user->email, $notification->subject, $notification->body);
+                if (!$this->sendEmail($user->email, $notification->subject, $notification->body)) {
+                    throw new Exception('The mail server did not accept it');
+                }
 
                 DB::table('ahg_workflow_notification')
                     ->where('id', $notification->id)
@@ -914,24 +984,16 @@ class WorkflowService
         return $results;
     }
 
-    /**
-     * Send email using AtoM's mailer.
-     */
+    /** Through the site's own mail settings (AHG Settings > Email). */
     protected function sendEmail(string $to, string $subject, string $body): bool
     {
-        try {
-            $mailer = sfContext::getInstance()->getMailer();
-            $message = $mailer->compose(
-                sfConfig::get('app_mail_from', 'noreply@example.com'),
-                $to,
-                $subject,
-                $body
-            );
-            return $mailer->send($message) > 0;
-        } catch (Exception $e) {
-            error_log("WorkflowService EMAIL ERROR: " . $e->getMessage());
-            return false;
-        }
+        $base = rtrim((string) \sfConfig::get('app_siteBaseUrl', ''), '/');
+
+        return \AhgCore\Services\EmailService::send(
+            $to,
+            trim((string) preg_replace('/\s+/u', ' ', $subject)),
+            $body . "\n\nOpen your workflow tasks at:\n" . $base . "/index.php/workflow\n\n" . \sfConfig::get('app_siteTitle', '')
+        );
     }
 
     // =========================================================================
@@ -1164,7 +1226,7 @@ class WorkflowService
 
                 // Send notification
                 if ($task->notification_enabled) {
-                    $objectTitle = $this->getObjectTitle($task->object_id, $task->object_type);
+                    $objectTitle = $this->titleForEmail((string) $this->getObjectTitle($task->object_id, $task->object_type), (int) $task->object_id, (string) $task->object_type);
                     $this->queueNotification(
                         $escalateToUserId,
                         'task_escalated',
@@ -1397,7 +1459,7 @@ class WorkflowService
         );
 
         // Notify assigned user
-        $objectTitle = $this->getObjectTitle($task->object_id, $task->object_type);
+        $objectTitle = $this->titleForEmail((string) $this->getObjectTitle($task->object_id, $task->object_type), (int) $task->object_id, (string) $task->object_type);
         $this->queueNotification($userId, 'task_assigned', "Task assigned: {$objectTitle}", "You have been assigned a workflow task for '{$objectTitle}'.", $taskId);
     }
 

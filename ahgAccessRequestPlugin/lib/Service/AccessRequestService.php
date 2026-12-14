@@ -890,6 +890,12 @@ class AccessRequestService
                 ->select('u.email', 'u.username')
                 ->get();
 
+            // Nobody set up as approver: administrators can approve, so tell them
+            if ($approvers->isEmpty() && !DB::table('access_request_approver')->where('active', 1)->exists()) {
+                $approvers = DB::table('user as u')->join('acl_user_group as g', 'g.user_id', '=', 'u.id')
+                    ->where('g.group_id', 100)->where('u.active', 1)->get(['u.email', 'u.username']);
+            }
+
             foreach ($approvers as $approver) {
                 self::sendEmail(
                     $approver->email,
@@ -925,33 +931,16 @@ class AccessRequestService
      */
     private static function sendEmail(string $to, string $subject, string $body): bool
     {
-        try {
-            // Use the site's default culture for the sender name; without a culture
-            // filter the query grabbed whatever row came first (e.g. Afrikaans).
-            $defaultCulture = class_exists('\sfConfig') ? \sfConfig::get('sf_default_culture', 'en') : 'en';
-            $siteTitle = DB::table('setting_i18n')
-                ->join('setting', 'setting_i18n.id', '=', 'setting.id')
-                ->where('setting.name', 'siteTitle')
-                ->where('setting_i18n.culture', $defaultCulture)
-                ->value('setting_i18n.value');
-            if (!$siteTitle) {
-                $siteTitle = DB::table('setting_i18n')
-                    ->join('setting', 'setting_i18n.id', '=', 'setting.id')
-                    ->where('setting.name', 'siteTitle')
-                    ->value('setting_i18n.value') ?? 'Archive';
-            }
-
-            $headers = [
-                'MIME-Version: 1.0',
-                'Content-type: text/html; charset=UTF-8',
-                "From: {$siteTitle} <noreply@theahg.co.za>",
-            ];
-
-            return mail($to, $subject, $body, implode("\r\n", $headers));
-        } catch (\Exception $e) {
-            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+        // The site's own mail settings, and its switch for these emails
+        $on = DB::table('ahg_settings')->where('setting_key', 'access_request_email_notifications')->value('setting_value');
+        if (in_array($on, ['false', '0'], true)) {
             return false;
         }
+        if (!class_exists('AhgCore\\Services\\EmailService')) {
+            require_once \sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+        }
+
+        return \AhgCore\Services\EmailService::isEnabled() && \AhgCore\Services\EmailService::send($to, $subject, $body);
     }
 
     /**
@@ -959,38 +948,25 @@ class AccessRequestService
      */
     private static function buildApproverEmailBody(object $request, string $approverName): string
     {
-        $scopeHtml = '';
-        if ($request->request_type !== 'clearance' && !empty($request->scopes)) {
-            $scopeHtml = '<tr><td style="padding: 8px; border: 1px solid #ddd; background: #f5f5f5;"><strong>Requested Access:</strong></td><td style="padding: 8px; border: 1px solid #ddd;">';
-            foreach ($request->scopes as $scope) {
-                $scopeHtml .= htmlspecialchars($scope->object_title ?? 'Unknown') . ' (' . ucfirst($scope->object_type) . ')';
-                if ($scope->include_descendants) {
-                    $scopeHtml .= ' <em>(+ all children)</em>';
-                }
-                $scopeHtml .= '<br>';
-            }
-            $scopeHtml .= '</td></tr>';
+        $scopes = '';
+        // An email cannot be masked, so where site names are restricted it gives no titles
+        $restricted = '1' === (string) DB::table('ahg_settings')->where('setting_key', 'site_names_restricted')->value('setting_value');
+        foreach ('clearance' === $request->request_type ? [] : ($request->scopes ?? []) as $scope) {
+            $title = $restricted
+                ? (DB::table('information_object')->where('id', $scope->object_id)->value('identifier') ?: 'Item ' . $scope->object_id)
+                : ($scope->object_title ?? 'Unknown');
+            $scopes .= '- ' . $title . ' (' . str_replace('_', ' ', $scope->object_type) . ')'
+                . ($scope->include_descendants ? ', with everything below it' : '') . "\n";
         }
+        $base = rtrim((string) \sfConfig::get('app_siteBaseUrl', ''), '/');
 
-        $base = rtrim(\sfConfig::get('app_siteBaseUrl', ''), '/');
-
-        return "
-        <html><body style='font-family: Arial, sans-serif;'>
-            <h2>New Access Request</h2>
-            <p>Dear {$approverName},</p>
-            <p>A new access request requires your attention:</p>
-            <table style='border-collapse: collapse; width: 100%; max-width: 600px;'>
-                <tr><td style='padding: 8px; border: 1px solid #ddd; background: #f5f5f5;'><strong>Requester:</strong></td>
-                    <td style='padding: 8px; border: 1px solid #ddd;'>{$request->username}</td></tr>
-                <tr><td style='padding: 8px; border: 1px solid #ddd; background: #f5f5f5;'><strong>Request Type:</strong></td>
-                    <td style='padding: 8px; border: 1px solid #ddd;'>" . ucfirst($request->request_type) . "</td></tr>
-                {$scopeHtml}
-                <tr><td style='padding: 8px; border: 1px solid #ddd; background: #f5f5f5;'><strong>Reason:</strong></td>
-                    <td style='padding: 8px; border: 1px solid #ddd;'>{$request->reason}</td></tr>
-            </table>
-            <p><a href='{$base}/index.php/security/request/{$request->id}'
-                  style='background: #007bff; color: white; padding: 10px 20px; text-decoration: none;'>Review Request</a></p>
-        </body></html>";
+        return "Dear {$approverName}\n\nA new access request needs your attention.\n\n"
+            . "Requester: {$request->username}\n"
+            . 'Request type: ' . ucfirst($request->request_type) . "\n"
+            . ('' === $scopes ? '' : "Requested access:\n" . $scopes)
+            . "Reason: {$request->reason}\n\n"
+            . "Review it at:\n{$base}/index.php/security/request/{$request->id}\n\n"
+            . \sfConfig::get('app_siteTitle', '');
     }
 
     /**
@@ -998,15 +974,12 @@ class AccessRequestService
      */
     private static function buildUserEmailBody(object $request, string $status): string
     {
-        $statusColor = $status === 'approved' ? '#28a745' : '#dc3545';
-        $base = rtrim(\sfConfig::get('app_siteBaseUrl', ''), '/');
-        return "
-        <html><body style='font-family: Arial, sans-serif;'>
-            <h2>Access Request <span style='color: {$statusColor};'>" . strtoupper($status) . "</span></h2>
-            <p>Your access request has been {$status}.</p>
-            " . ($request->review_notes ? "<p><strong>Notes:</strong> " . htmlspecialchars($request->review_notes) . "</p>" : "") . "
-            <p><a href='{$base}/index.php/security/my-requests'>View My Requests</a></p>
-        </body></html>";
+        $base = rtrim((string) \sfConfig::get('app_siteBaseUrl', ''), '/');
+
+        return "Your access request has been {$status}.\n\n"
+            . ($request->review_notes ? "Notes: {$request->review_notes}\n\n" : '')
+            . "See your requests at:\n{$base}/index.php/security/my-requests\n\n"
+            . \sfConfig::get('app_siteTitle', '');
     }
 
     /**
