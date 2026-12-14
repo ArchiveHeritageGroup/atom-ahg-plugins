@@ -198,7 +198,8 @@ $rooms = isset($rooms) && is_array($rooms) ? $rooms : (isset($rooms) && method_e
 </div>
 <?php endif; ?>
 
-<!-- Activity Log -->
+<?php if (!empty($showActivityLog)): ?>
+<!-- Activity Log (administrators only) -->
 <h2 class="h4 mt-5 mb-3"><i class="fas fa-history text-primary me-2"></i>Activity Log</h2>
 <?php
 $activityLog = isset($activityLog) && is_array($activityLog) ? $activityLog : (isset($activityLog) && method_exists($activityLog, 'getRawValue') ? $activityLog->getRawValue() : []);
@@ -243,4 +244,5 @@ $currentLogType = $_GET['log_type'] ?? '';
         <?php endif; ?>
     </div>
 </div>
+<?php endif; ?>
 <?php end_slot() ?>

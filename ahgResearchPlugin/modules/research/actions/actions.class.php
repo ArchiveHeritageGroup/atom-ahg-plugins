@@ -4432,23 +4432,29 @@ class researchActions extends AhgController
             ->limit(50)
             ->get()->toArray();
 
-        // Activity log (all research actions)
-        $logQuery = DB::table('research_activity_log as al')
-            ->leftJoin('research_researcher as r', 'al.researcher_id', '=', 'r.id');
-        $filterType = $request->getParameter('log_type');
-        if ($filterType) { $logQuery->where('al.activity_type', $filterType); }
-        $this->activityLog = $logQuery
-            ->select('al.*', 'r.first_name', 'r.last_name')
-            ->orderByDesc('al.created_at')
-            ->limit(100)
-            ->get()->toArray();
+        // Activity log (all research actions). It names every researcher and what they
+        // did, so it is for administrators only, like the researchers list.
+        $this->showActivityLog = $this->getUser()->isAdministrator();
+        $this->activityLog = [];
+        $this->logTypes = [];
+        if ($this->showActivityLog) {
+            $logQuery = DB::table('research_activity_log as al')
+                ->leftJoin('research_researcher as r', 'al.researcher_id', '=', 'r.id');
+            $filterType = $request->getParameter('log_type');
+            if ($filterType) { $logQuery->where('al.activity_type', $filterType); }
+            $this->activityLog = $logQuery
+                ->select('al.*', 'r.first_name', 'r.last_name')
+                ->orderByDesc('al.created_at')
+                ->limit(100)
+                ->get()->toArray();
 
-        // Activity types for filter
-        $this->logTypes = DB::table('research_activity_log')
-            ->selectRaw('activity_type, COUNT(*) as cnt')
-            ->groupBy('activity_type')
-            ->orderByDesc('cnt')
-            ->get()->toArray();
+            // Activity types for filter
+            $this->logTypes = DB::table('research_activity_log')
+                ->selectRaw('activity_type, COUNT(*) as cnt')
+                ->groupBy('activity_type')
+                ->orderByDesc('cnt')
+                ->get()->toArray();
+        }
 
         if ($request->isMethod('post') && $request->getParameter('form_action') === 'create') {
             $activityId = DB::table('research_activity')->insertGetId([
@@ -7743,6 +7749,8 @@ class researchActions extends AhgController
                     ->where('ai.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
             ->where('al.entity_id', $this->objectId)
+            // Other researchers' activity is for administrators only
+            ->when(!$this->getUser()->isAdministrator(), fn ($q) => $q->where('al.researcher_id', $this->researcher->id))
             ->orderBy('al.created_at', 'desc')
             ->limit(50)
             ->select('al.*', 'ai.authorized_form_of_name as first_name')
@@ -9703,7 +9711,13 @@ class researchActions extends AhgController
 
         require_once $this->config('sf_plugins_dir') . '/ahgResearchPlugin/lib/Services/ResearchAnalyticsService.php';
         $svc = new ResearchAnalyticsService();
-        $this->dashboard = $svc->dashboard($from, $to);
+        $dashboard = $svc->dashboard($from, $to);
+        // The list that names researchers is for administrators only; the totals are anonymous.
+        $this->showResearchers = $this->getUser()->isAdministrator();
+        if (!$this->showResearchers) {
+            $dashboard['top_researchers'] = [];
+        }
+        $this->dashboard = $dashboard;
     }
 
     // =========================================================================

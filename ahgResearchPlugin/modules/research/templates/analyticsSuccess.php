@@ -92,6 +92,7 @@ $maxDaily = max(array_map(fn ($x) => $x['count'], $d['daily_series'] ?: [['count
 </div>
 
 <div class="row">
+    <?php if (!empty($showResearchers)): ?>
     <div class="col-md-4 mb-4">
         <div class="card">
             <div class="card-header"><h6 class="mb-0">Top researchers</h6></div>
@@ -103,6 +104,7 @@ $maxDaily = max(array_map(fn ($x) => $x['count'], $d['daily_series'] ?: [['count
             </ul>
         </div>
     </div>
+    <?php endif; ?>
     <div class="col-md-4 mb-4">
         <div class="card">
             <div class="card-header"><h6 class="mb-0">Popular descriptions</h6></div>
