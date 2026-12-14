@@ -1,9 +1,12 @@
 <?php
 
+use AhgSiteRecordPlugin\Listeners\LocalityFieldRedactor;
 use AhgSiteRecordPlugin\Listeners\SiteNameGuard;
+use AhgSiteRecordPlugin\Services\LocalityVisibilityService;
 use AhgSiteRecordPlugin\Services\SiteRecordService;
 use AtomExtensions\Services\AhgSettingsService;
 use AtomFramework\Http\Controllers\AhgController;
+use Illuminate\Database\Capsule\Manager as DB;
 
 /**
  * Site record CRUD.
@@ -156,10 +159,23 @@ class siteRecordActions extends AhgController
     public function executeSettings($request)
     {
         if ($request->isMethod('post')) {
-            $names = preg_split('/[;\r\n]+/', (string) $request->getParameter('names_public', '')) ?: [];
-            $names = implode('; ', array_unique(array_filter(array_map('trim', $names))));
-            $ok = SiteNameGuard::save('1' === (string) $request->getParameter('restricted'), $names);
-            $this->redirect('/site-record/settings?saved='.($ok ? 1 : 0));
+            $tick = static fn (string $name) => '1' === (string) $request->getParameter($name) ? '1' : '0';
+            $list = static fn (string $name) => implode('; ', SiteNameGuard::names((string) $request->getParameter($name, '')));
+            $ids = $missing = [];
+            foreach (SiteNameGuard::names(str_replace(',', "\n", (string) $request->getParameter('readers', ''))) as $who) {
+                $id = DB::table('user')->where('email', $who)->orWhere('username', $who)->value('id');
+                $id ? $ids[] = (int) $id : $missing[] = $who;
+            }
+            $ok = SiteNameGuard::save([
+                SiteNameGuard::SETTING => $tick('restricted'),
+                SiteNameGuard::PUBLIC_SETTING => $list('names_public'),
+                SiteNameGuard::SEARCH_SETTING => $tick('searchable'),
+                SiteNameGuard::PLACES_HIDDEN_SETTING => $tick('places_restricted'),
+                SiteNameGuard::PLACES_SETTING => $list('places_public'),
+                LocalityFieldRedactor::SETTING => $tick('directions_hidden'),
+                LocalityVisibilityService::READERS_SETTING => implode(',', array_unique($ids)),
+            ]);
+            $this->redirect('/site-record/settings?saved='.($ok ? 1 : 0).($missing ? '&missing='.urlencode(implode(', ', $missing)) : ''));
 
             return;
         }
@@ -167,6 +183,13 @@ class siteRecordActions extends AhgController
         $this->saved = $request->getParameter('saved');
         $this->restricted = SiteNameGuard::enabled();
         $this->namesPublic = str_replace('; ', "\n", (string) AhgSettingsService::get(SiteNameGuard::PUBLIC_SETTING, ''));
+        $this->missing = (string) $request->getParameter('missing', '');
+        $this->searchable = '1' === SiteNameGuard::setting(SiteNameGuard::SEARCH_SETTING);
+        $this->placesRestricted = '1' === SiteNameGuard::setting(SiteNameGuard::PLACES_HIDDEN_SETTING);
+        $this->directionsHidden = LocalityFieldRedactor::enabled();
+        $this->placesPublic = implode("\n", SiteNameGuard::publicPlaces());
+        $ids = array_filter(explode(',', SiteNameGuard::setting(LocalityVisibilityService::READERS_SETTING)));
+        $this->readers = implode("\n", DB::table('user')->whereIn('id', $ids)->orderBy('email')->selectRaw("COALESCE(NULLIF(email, ''), username) as who")->pluck('who')->all());
         [$this->siteCount, $this->uncoded] = SiteNameGuard::summary();
     }
 

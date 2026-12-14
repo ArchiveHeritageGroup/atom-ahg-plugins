@@ -72,5 +72,44 @@ $is('suggestion list, JSON inside an object', $x->dropEntries('{"total":2,"resul
 $big = str_repeat("<p>Quandaro Rock I</p>\n", 40000);
 $is('long content', substr_count($x->mask($big), 'ZZA QDR1'), 40000);
 
+foreach (['Quandaro Rock I', 'Quandaro', 'Velbrin', 'eland'] as $q) {
+    $is("search by a known name: {$q}", $x->cleanSearch($q, false, true), $q);
+}
+$is('known name, no wildcard', trim($x->cleanSearch('quand*', false, true)), 'quand');
+$is('known name, suggestions stay closed', $x->cleanSearch('quan', true, true), SiteNameIndex::NO_MATCH);
+
+// Places: "Zumbeldorp" has a word of its own, "George" is also a person
+$y = SiteNameIndex::build(
+    [['id' => 1, 'name' => 'Quandaro Rock I', 'code' => 'ZZA QDR1', 'slug' => 'quandaro-rock-i', 'other' => []], ['id' => 2, 'name' => 'Zumbeldorp Shelter', 'code' => 'ZZA ZUM1', 'slug' => 'zumbeldorp-shelter', 'other' => []]],
+    [], ['Western Cape', 'Zumbeldorp', 'George', 'Stow, George'], [],
+    [['id' => 8, 'name' => 'Zumbeldorp', 'slug' => 'zumbeldorp'], ['id' => 9, 'name' => 'George', 'slug' => 'george'], ['id' => 10, 'name' => 'N/A', 'slug' => 'n-a']],
+    ['Western Cape', 'Stow, George']
+);
+$is('place in a sentence', $y->mask('Near Zumbeldorp, Western Cape'), 'Near Location withheld, Western Cape');
+$is('place in the story of an institution', $y->mask('<p>Born in Zumbeldorp</p><b>Zumbeldorp</b>', false), '<p>Born in Zumbeldorp</p><b>Location withheld</b>');
+$is('place that is also a person, in a sentence', $y->mask('<p>Copied by George Stow</p>'), '<p>Copied by George Stow</p>');
+$is('place that is also a person, on its own', $y->mask('"place":"George"'), '"place":"Location withheld"');
+$is('list entry goes', $y->mask('<ul><li>Western Cape</li><li><a href="/george">George</a></li></ul>'), '<ul><li>Western Cape</li></ul>');
+$is('filter with its count goes', $y->mask('<div class="f"><a href="?place=9">George</a> <span>(12)</span></div>'), '');
+$is('entry with more to say stays', $y->mask('<li>George: 3 shelters</li><li>Zumbeldorp farm</li>'), '<li>George: 3 shelters</li><li>Location withheld farm</li>');
+$is('not a place', $y->mask('<td>N/A</td>'), '<td>N/A</td>');
+$is('place address', $y->mask('href="/index.php/george" value="george"'), 'href="/index.php/site-withheld-9-place" value="george"');
+$is('real place address is refused', $y->pathNamesSite('/index.php/zumbeldorp'), true);
+$is('place address back again', $y->decode('/index.php/site-withheld-8-place'), '/index.php/zumbeldorp');
+$z = SiteNameIndex::build([['id' => 1, 'name' => 'Quandaro Rock I', 'code' => 'ZZA QDR1', 'slug' => 'quandaro-rock-i', 'other' => []]], [], [], [],
+    [['id' => 11, 'name' => 'NXSA', 'slug' => 'nxsa-2']], ['NXSA']);
+$is('institution with the name of a place', $z->mask('<a href="/nxsa">NXSA</a>'), '<a href="/nxsa">NXSA</a>');
+$is('the same name used as a place', $z->mask('<a href="/nxsa-2">NXSA</a>'), '<a href="/site-withheld-11-place">Location withheld</a>');
+$is('the same name in a filter', $z->mask('<li><a href="?place=11&x=1">NXSA</a></li>'), '');
+$is('the same name in the field Places', $z->mask('<h3 class="a">Places</h3><div class="b">NXSA</div>'), '<h3 class="a">Places</h3>');
+$is('a filter on something else', $z->mask('<a href="?place=11&creator=5">Stow</a>'), '<a href="?place=11&creator=5">Stow</a>');
+$is('start of a code', [$z->isCode('zza qd'), $z->isCode('Cottages')], [true, false]);
+foreach ([false, true] as $byName) {
+    $is('search for a place', $y->cleanSearch('Zumbeldorp', false, $byName), SiteNameIndex::NO_MATCH);
+    $is('search for a person', $y->cleanSearch('George Stow', false, $byName), 'George Stow');
+}
+$is('site name that contains a place', $y->cleanSearch('Zumbeldorp Shelter', false, true), 'Zumbeldorp Shelter');
+$is('site name and a place', $y->cleanSearch('Quandaro Rock I Zumbeldorp', false, true), SiteNameIndex::NO_MATCH);
+
 echo $bad ? "{$bad} failed\n" : "all passed\n";
 exit($bad ? 1 : 0);

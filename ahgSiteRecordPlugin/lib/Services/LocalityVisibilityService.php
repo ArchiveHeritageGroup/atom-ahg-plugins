@@ -63,6 +63,9 @@ class LocalityVisibilityService
      */
     public const EXACT_CREDENTIALS = ['editor', 'administrator'];
 
+    /** Account numbers, separated by commas. */
+    public const READERS_SETTING = 'site_names_readers';
+
     /**
      * Whether this user may see locality at all, independent of any one record.
      *
@@ -89,7 +92,25 @@ class LocalityVisibilityService
             }
         }
 
-        return false;
+        return self::isApprovedReader($user);
+    }
+
+    /**
+     * People an administrator has approved by name on the Site name settings page.
+     * Kept as account numbers: anyone can change the email address of their own account.
+     */
+    private static function isApprovedReader($user): bool
+    {
+        try {
+            if (!class_exists('\\AtomExtensions\\Services\\AhgSettingsService') || !method_exists($user, 'getAttribute')) {
+                return false;
+            }
+            $id = (string) $user->getAttribute('user_id');
+
+            return ctype_digit($id) && in_array($id, explode(',', (string) \AtomExtensions\Services\AhgSettingsService::get(self::READERS_SETTING, '')), true);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**
@@ -121,21 +142,7 @@ class LocalityVisibilityService
             return true;
         }
 
-        if (null === $user) {
-            $user = self::currentUser();
-        }
-
-        if (!$user || !$user->isAuthenticated()) {
-            return false;
-        }
-
-        foreach (self::EXACT_CREDENTIALS as $credential) {
-            if ($user->hasCredential($credential)) {
-                return true;
-            }
-        }
-
-        return false;
+        return self::userHasClearance($user);
     }
 
     /**

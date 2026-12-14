@@ -33,7 +33,7 @@ class LocalityFieldRedactor
     /** Authority records are served by the standard module, not an 'actor' one. */
     private const VIEW_MODULES = ['actor', 'sfIsaarPlugin'];
 
-    private const SETTING = 'site_record_gate_locality_field';
+    public const SETTING = 'site_record_gate_locality_field';
 
     /** The ISAAR field to withhold. Overridable for a translated interface. */
     private const LABEL_SETTING = 'site_record_locality_field_label';
@@ -54,13 +54,18 @@ class LocalityFieldRedactor
 
     private function redact(\sfEvent $event, $content)
     {
-        if (!$this->enabled()) {
+        if (!self::enabled()) {
             return $content;
         }
 
         // Cleared readers see the field untouched.
         if (LocalityVisibilityService::userHasClearance()) {
             return $content;
+        }
+
+        // The XML download of the same record
+        if (str_contains((string) $content, '<structureOrGenealogy')) {
+            $content = preg_replace('~<structureOrGenealogy\b.*?</structureOrGenealogy>\s*~s', '', (string) $content) ?? '';
         }
 
         $context = \sfContext::getInstance();
@@ -100,19 +105,19 @@ class LocalityFieldRedactor
         return null === $out ? $content : $out;
     }
 
-    private function enabled(): bool
+    public static function enabled(): bool
     {
-        return $this->setting(self::SETTING, '0') === '1';
+        return '1' === self::setting(self::SETTING, '0');
     }
 
     private function label(): string
     {
-        $label = $this->setting(self::LABEL_SETTING, '');
+        $label = self::setting(self::LABEL_SETTING, '');
 
         return '' !== $label ? $label : self::DEFAULT_LABEL;
     }
 
-    private function setting(string $key, string $default): string
+    private static function setting(string $key, string $default): string
     {
         if (class_exists('\AtomExtensions\Services\AhgSettingsService')) {
             try {

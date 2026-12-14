@@ -83,11 +83,16 @@ Verify against whichever list governs, not against the admin screen.
 
 Tick the box at **Manage > Site name settings** (`/site-record/settings`, administrators;
 stored as `site_names_restricted` in `ahg_settings`) and only
-editors and administrators see site names. Everyone else sees the identifier of the
-site's authority record, in pages, web addresses, searches, exports and feeds. It is
+editors, administrators and approved people (`site_names_readers`, account numbers) see
+site names. Everyone else sees the identifier of the
+site's authority record, in pages, web addresses, searches and feeds, and cannot export. It is
 off by default and changes no data. `site_names_public` lists names that stay visible
 and searchable for everyone, separated by semicolons, such as a town that has a site
 record of its own.
+
+The same page has three more options, all off by default: `site_names_searchable` (search by
+a name the reader already knows), `site_places_restricted` with `site_places_public` (show
+only the listed places) and `site_record_gate_locality_field` (hide the field with directions).
 
 A site is an authority record with the entity type "Site", or one with a site record.
 Adding a site in the browser with that type and an identifier is enough to protect it.

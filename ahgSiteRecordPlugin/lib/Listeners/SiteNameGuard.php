@@ -23,17 +23,30 @@ use Illuminate\Database\Capsule\Manager as DB;
  *
  * OFF until an administrator ticks the box at /site-record/settings.
  *
- * ponytail: pages sent with exit/echo past Symfony's response, and files on disk,
- * are not covered; give such an exporter its own call to mask().
+ * Export files are made by a background job or sent past Symfony's response, where
+ * neither step can see them, so these readers cannot export at all.
+ *
+ * ponytail: ready-made files on disk, such as a finding aid, are not covered.
  */
 class SiteNameGuard
 {
     public const SETTING = 'site_names_restricted';
     public const PUBLIC_SETTING = 'site_names_public';
+    /** '1': readers may search by a site name they already know */
+    public const SEARCH_SETTING = 'site_names_searchable';
+    /** '1': only the places in PLACES_SETTING are shown */
+    public const PLACES_HIDDEN_SETTING = 'site_places_restricted';
+    public const PLACES_SETTING = 'site_places_public';
     private const PLACES = 42; // QubitTaxonomy::PLACE_ID
     private const ACTOR_TYPES = 32; // QubitTaxonomy::ACTOR_ENTITY_TYPE_ID
     private const CACHE_SECONDS = 300;
     private const SEARCH_KEYS = '/^(query|q|s|sq\d+|subquery|term|terms|keywords?|search\w*|name|title|prefix|filter)$/i';
+
+    /** authority search fields without directions */
+    private const SAFE_FIELDS = [
+        'authorizedFormOfName', 'parallelNames', 'otherNames', 'datesOfExistence', 'history', 'legalStatus', 'generalContext',
+        'institutionResponsibleIdentifier', 'sources', 'descriptionIdentifier', 'occupation', 'subject', 'maintenanceNotes',
+    ];
 
     private static ?bool $enabled = null;
     private static ?SiteNameIndex $index = null;
@@ -85,7 +98,8 @@ class SiteNameGuard
         $restricted = self::restricted();
         $isGet = $request->isMethod('GET') || $request->isMethod('HEAD');
         $completes = self::suggests();
-        $fix = static function (array $values) use (&$fix, $restricted, $isGet, $completes): array {
+        $byName = '1' === self::setting(self::SEARCH_SETTING);
+        $fix = static function (array $values) use (&$fix, $restricted, $isGet, $completes, $byName): array {
             foreach ($values as $key => $value) {
                 if (is_array($value)) {
                     $values[$key] = $fix($value);
@@ -95,7 +109,7 @@ class SiteNameGuard
                         $value = self::index()->decode($value);
                     }
                     if ($restricted && preg_match($isGet ? self::SEARCH_KEYS : '/^(query|q)$/i', (string) $key)) {
-                        $value = self::index()->cleanSearch($value, $completes);
+                        $value = self::index()->cleanSearch($value, $completes, $byName);
                     }
                     $values[$key] = $value;
                 }
@@ -103,13 +117,16 @@ class SiteNameGuard
 
             return $values;
         };
+        if ($restricted && LocalityFieldRedactor::enabled()) {
+            $fix = self::searchNamesOnly($fix);
+        }
         $_GET = $fix($_GET);
         $_POST = $fix($_POST);
         \Closure::bind(function () use ($fix) {
             $this->getParameters = $fix($this->getParameters ?? []);
             $this->postParameters = $fix($this->postParameters ?? []);
             foreach (array_merge($this->getParameters, $this->postParameters) as $key => $value) {
-                if ($this->parameterHolder->has($key)) {
+                if ($this->parameterHolder->has($key) || preg_match('/^(subqueryField|sf\d+)$/', (string) $key)) {
                     $this->parameterHolder->set($key, $value);
                 }
             }
@@ -127,6 +144,54 @@ class SiteNameGuard
         }
     }
 
+    /**
+     * The authority search also looks inside the field with the directions, and a hit
+     * would tell where a site is. Searching by code stays as it was.
+     */
+    private static function searchNamesOnly(\Closure $fix): \Closure
+    {
+        return static function (array $values) use ($fix): array {
+            $values = $fix($values);
+            foreach ($values as $key => $text) {
+                if (!is_string($text) || '' === trim($text) || !preg_match('/^(subquery|query|sq(\d+))$/', (string) $key, $m) || self::index()->isCode($text)) {
+                    continue;
+                }
+                $field = isset($m[2]) ? 'sf'.$m[2] : 'subqueryField';
+                if (!in_array($values[$field] ?? '', self::SAFE_FIELDS, true)
+                    && preg_match('~/(actor|authority)\w*/browse|/actor\b~i', (string) ($_SERVER['REQUEST_URI'] ?? ''))) {
+                    $values[$field] = 'authorizedFormOfName';
+                }
+            }
+
+            return $values;
+        };
+    }
+
+    private static function refuseExport(\sfEvent $event): void
+    {
+        $action = (string) $event['action'];
+        if ('exportCheck' === $action || !preg_match('/export|offlinepackage/i', $event['module'].' '.$action)) {
+            return;
+        }
+        $text = 'Exports are available only to editors and to people approved to see site names.';
+        http_response_code(403);
+        $request = \sfContext::getInstance()->getRequest();
+        if ($request->isXmlHttpRequest() || ('clipboard' === $event['module'] && $request->isMethod('POST'))) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => $text]);
+        } else {
+            header('Content-Type: text/html; charset=utf-8');
+            echo self::notice('Export is not available', $text);
+        }
+        exit;
+    }
+
+    private static function notice(string $title, string $text): string
+    {
+        return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'.$title.'</title></head><body>'
+            .'<main><h1>'.$title.'</h1><p>'.$text.'</p><p><a href="/">Home</a></p></main></body></html>';
+    }
+
     /** The real address would confirm the name, so it does not exist for these readers. */
     public static function onAction(\sfEvent $event): void
     {
@@ -139,6 +204,7 @@ class SiteNameGuard
 
             throw new \sfError404Exception('Not found');
         }
+        self::refuseExport($event);
     }
 
     public static function onContent(\sfEvent $event, $content)
@@ -154,14 +220,17 @@ class SiteNameGuard
         try {
             $index = self::index();
             if (self::currentUser()?->isAuthenticated() && self::formHoldsName($content, $index)) {
-                return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Protected site names</title></head><body>'
-                    .'<main><h1>This form contains protected site names</h1>'
-                    .'<p>Only editors and administrators can edit it, because saving it here would replace the names with codes.</p>'
-                    .'<p><a href="/">Home</a></p></main></body></html>';
+                return self::notice(
+                    'This form contains protected site names',
+                    'Only editors and administrators can edit it, because saving it here would replace the names with codes.'
+                );
             }
 
             // Even as a code, an entry here would confirm what was typed
-            return $index->mask(self::suggests() ? $index->dropEntries($content) : $content);
+            // The history of an institution or collector may say where someone was born
+            $about = in_array(\sfContext::getInstance()->getModuleName(), ['repository', 'sfIsdiahPlugin'], true);
+
+            return $index->mask(self::suggests() ? $index->dropEntries($content) : $content, !$about);
         } catch (\Throwable $e) {
             // Closed, not open: a fault here must not publish the names
             error_log('Site name guard: '.$e->getMessage());
@@ -252,14 +321,65 @@ class SiteNameGuard
             ->orWhereIn('x.id', DB::table('ahg_site_record')->select('actor_id'));
     }
 
-    /** Saved from the settings page; counts from the next request. */
-    public static function save(bool $restricted, string $publicNames): bool
+    /** Saved from the settings page; counts from the next request. @param array $values setting => value */
+    public static function save(array $values): bool
     {
-        $ok = \AtomExtensions\Services\AhgSettingsService::set(self::SETTING, $restricted ? '1' : '0', 'site_record')
-            && \AtomExtensions\Services\AhgSettingsService::set(self::PUBLIC_SETTING, $publicNames, 'site_record');
+        $ok = true;
+        foreach ($values as $key => $value) {
+            $ok = \AtomExtensions\Services\AhgSettingsService::set($key, (string) $value, 'site_record') && $ok;
+        }
         self::forget();
 
         return $ok;
+    }
+
+    public static function setting(string $key): string
+    {
+        return (string) \AtomExtensions\Services\AhgSettingsService::get($key, '');
+    }
+
+    /** "a; b" or one on each line */
+    public static function names(string $list): array
+    {
+        return array_values(array_unique(array_filter(array_map('trim', preg_split('/[;\r\n]+/', $list) ?: []))));
+    }
+
+    private static function places()
+    {
+        return DB::table('term as t')->join('term_i18n as ti', 'ti.id', '=', 't.id')
+            ->where('t.taxonomy_id', self::PLACES)->whereNotNull('ti.name');
+    }
+
+    /**
+     * The places that stay visible. Until an administrator has saved a list: the top
+     * places that have places below them (countries), and the same one level down
+     * (provinces), without sites.
+     */
+    public static function publicPlaces(): array
+    {
+        $saved = self::setting(self::PLACES_SETTING);
+        if ('' !== trim($saved)) {
+            return self::names($saved);
+        }
+        $all = self::places()->select('t.id', 't.parent_id', 'ti.name')->get();
+        $ids = $parents = [];
+        foreach ($all as $p) {
+            $ids[$p->id] = $p->parent_id;
+            $parents[$p->parent_id] = true;
+        }
+        $sites = array_flip(array_map(static fn ($n) => mb_strtolower(trim((string) $n)), DB::table('actor_i18n')->whereIn('id', self::siteIds())->pluck('authorized_form_of_name')->all()));
+        $names = [];
+        foreach ($all as $p) {
+            $top = !isset($ids[$p->parent_id]);
+            $second = !$top && !isset($ids[$ids[$p->parent_id]]);
+            if (($top || $second) && isset($parents[$p->id]) && !isset($sites[mb_strtolower(trim($p->name))])) {
+                $names[] = trim($p->name);
+            }
+        }
+        $names = array_values(array_unique($names));
+        sort($names);
+
+        return $names;
     }
 
     private static function forget(): void
@@ -329,8 +449,23 @@ class SiteNameGuard
                 ->whereNotNull('ai.authorized_form_of_name')->pluck('ai.authorized_form_of_name'))
             ->all();
 
-        $allowed = array_filter(array_map('trim', preg_split('/[;\r\n]+/', (string) \AtomExtensions\Services\AhgSettingsService::get(self::PUBLIC_SETTING, '')) ?: []));
+        $allowed = self::names(self::setting(self::PUBLIC_SETTING));
+        if ('1' !== self::setting(self::PLACES_HIDDEN_SETTING)) {
+            return SiteNameIndex::build($sites, $terms, $vocabulary, $allowed);
+        }
 
-        return SiteNameIndex::build($sites, $terms, $vocabulary, $allowed);
+        $visible = array_flip(array_map('mb_strtolower', array_merge(self::publicPlaces(), $allowed)));
+        $places = self::places()->leftJoin('slug as sl', 'sl.object_id', '=', 't.id')->select('t.id', 'ti.name', 'sl.slug')->get()
+            ->filter(static fn ($p) => !isset($visible[mb_strtolower(trim($p->name))]))
+            ->map(static fn ($p) => (array) $p)->values()->all();
+        $people = DB::table('term_i18n as ti')->join('term as t', 't.id', '=', 'ti.id')
+            ->where('t.taxonomy_id', '<>', self::PLACES)->whereNotNull('ti.name')->distinct()->pluck('ti.name')
+            ->merge(DB::table('actor_i18n')->whereNotIn('id', self::siteIds())
+                ->whereNotNull('authorized_form_of_name')->pluck('authorized_form_of_name'))
+            ->merge(DB::table('contact_information as c')->join('contact_information_i18n as ci', 'ci.id', '=', 'c.id')
+                ->join('repository as r', 'r.id', '=', 'c.actor_id')->whereNotNull('ci.city')->pluck('ci.city')) // an address is no site
+            ->merge(array_keys($visible))->all();
+
+        return SiteNameIndex::build($sites, $terms, $vocabulary, $allowed, $places, $people);
     }
 }
