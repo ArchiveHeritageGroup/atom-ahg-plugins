@@ -139,13 +139,16 @@ class LoginRegisterLinkInjector
      * "Forgot password?", or who to ask when this site cannot send the email.
      *
      * Empty when the page already links to the reset page (a theme template that
-     * has its own link) or when the site has no reset route.
+     * has its own link).
      */
     private static function passwordResetLine(string $html): string
     {
-        $url = self::routeUrl('user_password_reset_passthrough');
+        // By module and action, not by route name: the named route belongs to
+        // ahgUserManagePlugin, and the page itself is this plugin's, so a site
+        // without that plugin has the page but not the name.
+        $url = \sfContext::getInstance()->getController()->genUrl(['module' => 'user', 'action' => 'passwordReset']);
 
-        if (null === $url || false !== strpos($html, 'user/passwordReset"')) {
+        if (false !== strpos($html, 'user/passwordReset"')) {
             return '';
         }
 
