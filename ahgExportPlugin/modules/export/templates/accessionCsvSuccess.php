@@ -7,7 +7,7 @@ $accessionCount = $sf_data->getRaw('accessionCount') ?? 0;
 
 <?php echo get_partial('default/breadcrumb', [
     'objects' => [
-        ['title' => __('Admin'), 'url' => url_for(['module' => 'admin', 'action' => 'index'])],
+        ['title' => __('Admin'), 'url' => url_for(['module' => 'reports', 'action' => 'index'])],
         ['title' => __('Export'), 'url' => url_for(['module' => 'export', 'action' => 'index'])],
         ['title' => __('Accession CSV')]
     ]

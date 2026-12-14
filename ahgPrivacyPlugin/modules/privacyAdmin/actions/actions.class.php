@@ -393,6 +393,27 @@ class privacyAdminActions extends AhgController
         }
     }
 
+    public const PAIA_STATUSES = ['received', 'processing', 'granted', 'partially_granted', 'refused', 'transferred', 'appealed'];
+
+    public function executePaiaView($request)
+    {
+        $service = $this->getService();
+        $id = (int) $request->getParameter('id');
+        $this->paia = $service->getPaiaRequest($id);
+        $this->forward404Unless($this->paia);
+
+        if ($request->isMethod('post')) {
+            $data = $request->getPostParameters();
+            $this->forward404Unless(in_array($data['status'] ?? '', self::PAIA_STATUSES, true));
+            $service->updatePaiaRequest($id, $data, $this->getUserId());
+            $this->getUser()->setFlash('success', 'PAIA request updated');
+            $this->redirect(['module' => 'privacyAdmin', 'action' => 'paiaView', 'id' => $id]);
+        }
+
+        $this->paiaTypes = \ahgPrivacyPlugin\Service\PrivacyService::getPAIARequestTypes();
+        $this->statuses = self::PAIA_STATUSES;
+    }
+
     // =====================
     // Officers Management
     // =====================

@@ -240,7 +240,8 @@
                       <form method="post" action="<?php echo url_for(['module' => 'circulation', 'action' => 'payFine']); ?>" class="d-inline">
                         <input type="hidden" name="fine_id" value="<?php echo (int) $fine->id; ?>">
                         <input type="hidden" name="patron_id" value="<?php echo $rawPatron->id; ?>">
-                        <button type="submit" class="btn btn-outline-success" title="<?php echo __('Pay'); ?>">
+                        <button type="submit" class="btn btn-outline-success" title="<?php echo __('Pay'); ?>"
+                                data-ahg-confirm="<?php echo __('Record payment of %1%?', ['%1%' => number_format($remaining, 2)]); ?>">
                           <i class="fas fa-money-bill"></i>
                         </button>
                       </form>

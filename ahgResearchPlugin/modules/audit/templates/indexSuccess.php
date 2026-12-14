@@ -171,7 +171,7 @@
 </div>
 
 <div class="mt-3">
-  <a href="<?php echo url_for(['module' => 'settings', 'action' => 'ahgSettings']); ?>" class="btn btn-secondary">
+  <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']); ?>" class="btn btn-secondary">
     <i class="fas fa-arrow-left me-1"></i>Back to Settings
   </a>
 </div>

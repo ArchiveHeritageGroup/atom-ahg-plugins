@@ -5,7 +5,7 @@
     <div class="col-md-4"><div class="card text-white bg-danger"><div class="card-body"><h4><?php echo $stats['critical'] ?? 0; ?></h4><small>Critical</small></div></div></div>
     <div class="col-md-4"><div class="card text-white bg-warning"><div class="card-body"><h4><?php echo $stats['poor'] ?? 0; ?></h4><small>Poor</small></div></div></div>
 </div>
-<div class="mb-3"><a href="/admin/condition/risk" class="btn btn-outline-danger"><?php echo __('Risk Assessment'); ?></a></div>
+<div class="mb-3"><a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'conditionRisk']); ?>" class="btn btn-outline-danger"><?php echo __('Risk Assessment'); ?></a></div>
 <div class="card">
     <div class="card-header"><h5 class="mb-0"><?php echo __('Recent Condition Checks'); ?></h5></div>
     <div class="card-body">

@@ -333,8 +333,10 @@ class ahgSpectrumWorkflowService
 
     /**
      * Update procedure status
+     *
+     * @param array $assignment optional 'dueDate' (Y-m-d or null) and 'assignedTo' (user id or null)
      */
-    public static function updateProcedureStatus($objectId, $procedureId, $status, $notes = null, $userId = null): array
+    public static function updateProcedureStatus($objectId, $procedureId, $status, $notes = null, $userId = null, array $assignment = []): array
     {
         $property = self::getProperty($objectId, self::PROPERTY_NAME);
         $data = $property ? (json_decode($property->value, true) ?: []) : [];
@@ -356,6 +358,13 @@ class ahgSpectrumWorkflowService
         $data[$procedureId]['lastUpdate'] = date('c');
         $data[$procedureId]['notes'] = $notes;
         $data[$procedureId]['events'][] = $event;
+
+        // Due date and assignee, only when the caller sent them.
+        foreach (['dueDate', 'assignedTo'] as $key) {
+            if (array_key_exists($key, $assignment)) {
+                $data[$procedureId][$key] = $assignment[$key];
+            }
+        }
 
         if ($status === self::STATUS_COMPLETED) {
             $data[$procedureId]['completedDate'] = date('c');

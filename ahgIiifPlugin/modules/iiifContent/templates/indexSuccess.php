@@ -11,7 +11,7 @@ $stats = $sf_data->getRaw('stats') ?: [];
 <div class="container-fluid py-4">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'admin', 'action' => 'index']) ?>"><?php echo __('Admin') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'reports', 'action' => 'index']) ?>"><?php echo __('Admin') ?></a></li>
             <li class="breadcrumb-item active"><?php echo __('IIIF Shared Views') ?></li>
         </ol>
     </nav>

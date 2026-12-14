@@ -4,7 +4,7 @@
 <div class="container-fluid py-4">
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="<?php echo url_for('admin/plugins'); ?>">Admin</a></li>
+      <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'reports', 'action' => 'index']); ?>">Admin</a></li>
       <li class="breadcrumb-item active">IIIF Validation</li>
     </ol>
   </nav>

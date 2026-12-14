@@ -208,6 +208,6 @@ class displaySearchActions extends AhgController
             $this->getUser()->setFlash('error', 'Failed to update Elasticsearch mapping');
         }
         
-        $this->redirect('display/reindex');
+        $this->redirect('displaySearch/reindex');
     }
 }

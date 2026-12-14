@@ -114,7 +114,7 @@
           </a>
         </div>
         <div class="col-md-3">
-          <a href="<?php echo url_for(['module' => 'settings', 'action' => 'ahgSettings']); ?>" class="btn btn-outline-secondary w-100 mb-2">
+          <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']); ?>" class="btn btn-outline-secondary w-100 mb-2">
             <i class="fas fa-arrow-left me-1"></i><?php echo __('Back to Settings'); ?>
           </a>
         </div>

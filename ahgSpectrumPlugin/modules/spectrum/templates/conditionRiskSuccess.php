@@ -1,6 +1,6 @@
 <?php use_helper('Text'); ?>
 <h1 class="h3 mb-4"><?php echo __('Risk Assessment'); ?></h1>
-<a href="/admin/condition" class="btn btn-secondary mb-3"><?php echo __('Back'); ?></a>
+<a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'conditionAdmin']); ?>" class="btn btn-secondary mb-3"><?php echo __('Back'); ?></a>
 <div class="card">
     <div class="card-header bg-danger text-white"><h5 class="mb-0"><?php echo __('High Risk Items'); ?></h5></div>
     <div class="card-body">

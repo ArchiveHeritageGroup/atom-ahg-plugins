@@ -108,6 +108,9 @@ class ahgLibraryPluginConfiguration extends sfPluginConfiguration
         $circ->any('circulation_checkout', '/circulation/checkout', 'checkout');
         $circ->any('circulation_checkin', '/circulation/checkin', 'checkin');
         $circ->any('circulation_renew', '/circulation/renew', 'renew');
+        $circ->any('circulation_cancel_hold', '/circulation/cancel-hold', 'cancelHold');
+        $circ->any('circulation_pay_fine', '/circulation/pay-fine', 'payFine');
+        $circ->any('circulation_waive_fine', '/circulation/waive-fine', 'waiveFine');
         $circ->any('circulation_overdue', '/circulation/overdue', 'overdue');
         $circ->any('circulation_loan_rules', '/circulation/loan-rules', 'loanRules');
         $circ->register($routing);

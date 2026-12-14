@@ -77,43 +77,7 @@ class marketplaceBuyAction extends AhgController
             $this->redirect(['module' => 'marketplace', 'action' => 'listing', 'slug' => $slug]);
         }
 
-        // Try to integrate with ahgCartPlugin if available
-        $cartPluginEnabled = DB::table('atom_plugin')
-            ->where('name', 'ahgCartPlugin')
-            ->where('is_enabled', 1)
-            ->exists();
-
-        if ($cartPluginEnabled) {
-            // Add to cart and redirect there
-            try {
-                $cartItemData = [
-                    'user_id' => $userId,
-                    'item_type' => 'marketplace_listing',
-                    'item_id' => $listing->id,
-                    'title' => $listing->title,
-                    'quantity' => 1,
-                    'unit_price' => $result['transaction']->grand_total ?? $listing->price,
-                    'currency' => $listing->currency,
-                    'metadata' => json_encode([
-                        'transaction_id' => $result['transaction_id'],
-                        'listing_slug' => $listing->slug,
-                        'featured_image_path' => $listing->featured_image_path,
-                    ]),
-                    'created_at' => date('Y-m-d H:i:s'),
-                ];
-
-                if (DB::getSchemaBuilder()->hasTable('cart_item')) {
-                    DB::table('cart_item')->insert($cartItemData);
-                    $this->getUser()->setFlash('notice', 'Item added to your cart.');
-                    $this->redirect(['module' => 'cart', 'action' => 'index']);
-                }
-            } catch (\Exception $e) {
-                \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                // Cart integration failed, fall through to default redirect
-            }
-        }
-
-        // Default: redirect to purchases
+        // Payment is handled from My Purchases. (The cart has no place for marketplace items.)
         $this->getUser()->setFlash('notice', 'Purchase initiated. Transaction #' . ($result['transaction']->transaction_number ?? $result['transaction_id']) . ' created.');
         $this->redirect(['module' => 'marketplace', 'action' => 'myPurchases']);
     }

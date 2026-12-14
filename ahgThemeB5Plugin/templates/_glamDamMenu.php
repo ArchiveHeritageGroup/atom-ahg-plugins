@@ -47,7 +47,7 @@ $isAdmin = $sf_user->isAdministrator();
     
     <!-- Digital Assets -->
     <li><span class="dropdown-header"><?php echo __('Digital Assets'); ?></span></li>
-    <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'digitalobject', 'action' => 'browse']); ?>"><i class="fas fa-photo-video fa-fw me-2"></i><?php echo __('Browse Digital Objects'); ?></a></li>
+    <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'display', 'action' => 'browse', 'hasDigital' => 1]); ?>"><i class="fas fa-photo-video fa-fw me-2"></i><?php echo __('Browse Digital Objects'); ?></a></li>
     <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'display', 'action' => 'browse', 'hasDigital' => '1']); ?>"><i class="fas fa-file-image fa-fw me-2"></i><?php echo __('Items with Media'); ?></a></li>
     
     <?php if ($isAdmin): ?>
@@ -72,7 +72,7 @@ $isAdmin = $sf_user->isAdministrator();
     
     <?php if ($isAdmin): ?>
     <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'settings', 'action' => 'damTools']); ?>"><i class="fas fa-tools fa-fw me-2"></i><?php echo __('DAM Tools'); ?></a></li>
+    <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'damTools']); ?>"><i class="fas fa-tools fa-fw me-2"></i><?php echo __('DAM Tools'); ?></a></li>
     <?php endif; ?>
     
   </ul>

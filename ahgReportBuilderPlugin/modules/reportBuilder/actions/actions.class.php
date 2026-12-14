@@ -1112,6 +1112,32 @@ class reportBuilderActions extends AhgController
     }
 
     /**
+     * Create an empty template, then open it for editing.
+     */
+    public function executeCreateTemplate($request)
+    {
+        $this->checkAdminAccess();
+        $this->forward404Unless($request->isMethod('post'));
+
+        $name = trim((string) $request->getParameter('name'));
+        if ('' === $name) {
+            $this->getUser()->setFlash('error', 'A template needs a name');
+            $this->redirect(['module' => 'reportBuilder', 'action' => 'templates']);
+        }
+
+        $this->loadService('TemplateService');
+        $id = (new TemplateService())->create([
+            'name' => $name,
+            'description' => $request->getParameter('description') ?: null,
+            'category' => $request->getParameter('category') ?: 'custom',
+            'scope' => 'institution' === $request->getParameter('scope') ? 'institution' : 'user',
+            'created_by' => $this->getUserId(),
+        ]);
+
+        $this->redirect(['module' => 'reportBuilder', 'action' => 'editTemplate', 'id' => $id]);
+    }
+
+    /**
      * Preview a template (read-only).
      */
     public function executePreviewTemplate($request)
@@ -1460,6 +1486,51 @@ class reportBuilderActions extends AhgController
         $this->loadService('VersionService');
         $versionService = new VersionService();
         $this->versions = $versionService->getVersions($id);
+    }
+
+    /**
+     * Restore an earlier version from the history page.
+     */
+    public function executeRestoreVersion($request)
+    {
+        $this->checkAdminAccess();
+        $this->forward404Unless($request->isMethod('post'));
+
+        [$versionService, $version, $reportId] = $this->loadReportVersion($request, 'report_id');
+
+        // The page promises that the current state is kept first.
+        $versionService->createVersion($reportId, $this->getUserId(), "Before restoring version {$version->version_number}");
+        $versionService->restoreVersion((int) $version->id, $this->getUserId());
+        $this->getUser()->setFlash('notice', "Version {$version->version_number} restored");
+
+        $this->redirect(['module' => 'reportBuilder', 'action' => 'history', 'id' => $reportId]);
+    }
+
+    /**
+     * Compare an earlier version with the latest one.
+     */
+    public function executeCompareVersions($request)
+    {
+        $this->checkAdminAccess();
+
+        [$versionService, $version, $reportId] = $this->loadReportVersion($request, 'id');
+
+        $this->report = $this->service->getReport($reportId);
+        $this->forward404Unless($this->report);
+        $latest = $versionService->getVersions($reportId)[0];
+        $this->diff = $versionService->compareVersions((int) $version->id, (int) $latest->id);
+    }
+
+    /** The requested version, only if it belongs to the requested report. */
+    private function loadReportVersion($request, string $reportParam): array
+    {
+        $this->loadService('VersionService');
+        $versionService = new VersionService();
+        $reportId = (int) $request->getParameter($reportParam);
+        $version = $versionService->getVersion((int) $request->getParameter('version_id'));
+        $this->forward404Unless($version && (int) $version->report_id === $reportId);
+
+        return [$versionService, $version, $reportId];
     }
 
     // ===================

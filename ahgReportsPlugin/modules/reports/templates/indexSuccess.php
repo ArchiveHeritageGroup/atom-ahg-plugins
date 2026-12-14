@@ -91,7 +91,7 @@ $canManage = $isAdmin || $isEditor;
     <?php if ($isAdmin): ?>
     <h4 class="mt-4"><?php echo __('Settings'); ?></h4>
     <ul class="list-unstyled">
-        <li><a href="<?php echo url_for(['module' => 'settings', 'action' => 'index']); ?>"><i class="fas fa-cogs me-2"></i><?php echo __('AHG Settings'); ?></a></li>
+        <li><a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']); ?>"><i class="fas fa-cogs me-2"></i><?php echo __('AHG Settings'); ?></a></li>
         <?php // Levels of Description is an ahgSettingsPlugin action; the settings link
               // above is ahgCorePlugin's and always present. ?>
         <?php if ($hasSettings): ?>
@@ -322,8 +322,6 @@ $canManage = $isAdmin || $isEditor;
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item"><a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'dashboard']); ?>"><i class="fas fa-tachometer-alt me-2 text-muted"></i><?php echo __('Collections Procedures Dashboard'); ?></a></li>
                     <li class="list-group-item"><a href="<?php echo url_for('@spectrum_my_tasks'); ?>"><i class="fas fa-clipboard-list me-2 text-muted"></i><?php echo __('My Collections Procedures Tasks'); ?></a></li>
-                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'workflows']); ?>"><i class="fas fa-sitemap me-2 text-muted"></i><?php echo __('Workflow Configurations'); ?></a></li>
-                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'notifications']); ?>"><i class="fas fa-bell me-2 text-muted"></i><?php echo __('Notifications'); ?></a></li>
                 </ul>
             </div>
         </div>
@@ -757,8 +755,8 @@ $canManage = $isAdmin || $isEditor;
                 </div>
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item"><a href="<?php echo url_for(['module' => 'ricDashboard', 'action' => 'index']); ?>"><i class="fas fa-tachometer-alt me-2 text-muted"></i><?php echo __('RiC Dashboard'); ?></a></li>
-                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'ricDashboard', 'action' => 'explorer']); ?>"><i class="fas fa-sitemap me-2 text-muted"></i><?php echo __('RiC Explorer'); ?></a></li>
-                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'ricDashboard', 'action' => 'sync']); ?>"><i class="fas fa-sync me-2 text-muted"></i><?php echo __('Sync Status'); ?></a></li>
+                    <li class="list-group-item"><a href="/ric/"><i class="fas fa-sitemap me-2 text-muted"></i><?php echo __('RiC Explorer'); ?></a></li>
+                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'ricDashboard', 'action' => 'syncStatus']); ?>"><i class="fas fa-sync me-2 text-muted"></i><?php echo __('Sync Status'); ?></a></li>
                 </ul>
             </div>
         </div>
@@ -779,8 +777,8 @@ $canManage = $isAdmin || $isEditor;
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item"><a href="<?php echo url_for(['module' => 'dataMigration', 'action' => 'index']); ?>"><i class="fas fa-tachometer-alt me-2 text-muted"></i><?php echo __('Migration Dashboard'); ?></a></li>
                     <li class="list-group-item"><a href="<?php echo url_for(['module' => 'dataMigration', 'action' => 'import']); ?>"><i class="fas fa-upload me-2 text-muted"></i><?php echo __('Import Data'); ?></a></li>
-                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'dataMigration', 'action' => 'export']); ?>"><i class="fas fa-download me-2 text-muted"></i><?php echo __('Export Data'); ?></a></li>
-                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'dataMigration', 'action' => 'history']); ?>"><i class="fas fa-history me-2 text-muted"></i><?php echo __('Migration History'); ?></a></li>
+                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'dataMigration', 'action' => 'batchExport']); ?>"><i class="fas fa-download me-2 text-muted"></i><?php echo __('Export Data'); ?></a></li>
+                    <li class="list-group-item"><a href="<?php echo url_for(['module' => 'dataMigration', 'action' => 'jobs']); ?>"><i class="fas fa-history me-2 text-muted"></i><?php echo __('Migration History'); ?></a></li>
                 </ul>
             </div>
         </div>

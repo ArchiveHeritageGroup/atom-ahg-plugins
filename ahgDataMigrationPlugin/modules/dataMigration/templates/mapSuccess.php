@@ -835,6 +835,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  // Include all / none
+  [['selectAllInclude', true], ['deselectAllInclude', false]].forEach(function(b) {
+    document.getElementById(b[0]).addEventListener('click', function() {
+      document.querySelectorAll('.include-check').forEach(function(cb) { cb.checked = b[1]; });
+    });
+  });
+
   // Clear selection button
   document.getElementById("clearSelection").addEventListener("click", function() {
     document.getElementById("selectedMappingId").value = "";

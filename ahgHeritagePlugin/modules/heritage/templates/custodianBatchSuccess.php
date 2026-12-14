@@ -85,7 +85,7 @@ $total = $jobData['total'] ?? 0;
                             <small><?php echo date('M d, H:i', strtotime($job->created_at)); ?></small>
                         </td>
                         <td class="text-end">
-                            <a href="#" class="btn btn-sm btn-outline-primary" title="View Details">
+                            <a href="<?php echo url_for(['module' => 'heritage', 'action' => 'custodianBatchView', 'id' => $job->id]); ?>" class="btn btn-sm btn-outline-primary" title="View Details">
                                 <i class="fas fa-eye"></i>
                             </a>
                         </td>

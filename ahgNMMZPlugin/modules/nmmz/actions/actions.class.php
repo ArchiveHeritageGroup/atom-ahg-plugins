@@ -272,6 +272,15 @@ class nmmzActions extends AhgController
         $this->currentStatus = $request->getParameter('status');
     }
 
+    public function executeHiaView($request)
+    {
+        $this->checkAdmin();
+        $this->hia = $this->getService()->getHIA((int) $request->getParameter('id'));
+        if (!$this->hia) {
+            $this->forward404('Assessment not found');
+        }
+    }
+
     public function executeHiaCreate($request)
     {
         $this->checkAdmin();

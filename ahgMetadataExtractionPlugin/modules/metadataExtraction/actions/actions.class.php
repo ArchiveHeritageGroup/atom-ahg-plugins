@@ -43,6 +43,7 @@ class metadataExtractionActions extends AhgController
                 $join->on('io.id', '=', 'ioi.id')
                     ->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
+            ->leftJoin('slug as sl', 'sl.object_id', '=', 'io.id')
             ->select(
                 'do.id',
                 'do.name',
@@ -50,7 +51,8 @@ class metadataExtractionActions extends AhgController
                 'do.mime_type',
                 'do.byte_size',
                 'do.object_id as information_object_id',
-                'ioi.title as record_title'
+                'ioi.title as record_title',
+                'sl.slug'
             )
             ->whereNotNull('do.path');
 

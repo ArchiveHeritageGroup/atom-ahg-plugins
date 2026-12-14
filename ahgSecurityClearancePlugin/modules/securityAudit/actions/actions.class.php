@@ -242,7 +242,7 @@ class securityAuditActions extends AhgController
         
         if (!$objectId) {
             $this->getUser()->setFlash('error', 'No object specified.');
-            $this->redirect(['module' => 'arSecurityAudit', 'action' => 'dashboard']);
+            $this->redirect(['module' => 'securityAudit', 'action' => 'dashboard']);
         }
         
         $period = $request->getParameter('period', '30 days');
@@ -259,7 +259,7 @@ class securityAuditActions extends AhgController
 
         if (!$this->object) {
             $this->getUser()->setFlash('error', 'Object not found (ID: ' . $objectId . ')');
-            $this->redirect(['module' => 'arSecurityAudit', 'action' => 'dashboard']);
+            $this->redirect(['module' => 'securityAudit', 'action' => 'dashboard']);
         }
 
         $this->accessLogs = $db::table('access_log')

@@ -1,7 +1,7 @@
 <?php use_helper('Text'); ?>
 <h1 class="h3 mb-4"><?php echo __('Data Breach Register'); ?></h1>
 <div class="mb-3">
-    <a href="/admin/privacy" class="btn btn-secondary"><?php echo __('Back'); ?></a>
+    <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyAdmin']); ?>" class="btn btn-secondary"><?php echo __('Back'); ?></a>
     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#reportBreachModal">
         <i class="fas fa-exclamation-triangle me-1"></i><?php echo __('Report Breach'); ?>
     </button>
@@ -67,7 +67,7 @@
 <div class="modal fade" id="reportBreachModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="post" action="/admin/privacy/breaches">
+            <form method="post" action="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyBreaches']); ?>">
 <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
                 <div class="modal-header bg-danger text-white">
                     <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i><?php echo __('Report Data Breach'); ?></h5>
@@ -147,7 +147,7 @@
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 function closeBreach(id) {
     if (confirm('Close this breach incident?')) {
-        fetch('/admin/privacy/breaches/update', {
+        fetch('<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyBreachUpdate']); ?>', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: 'id=' + id + '&status=closed'
@@ -156,7 +156,7 @@ function closeBreach(id) {
 }
 function notifyRegulator(id) {
     if (confirm('Mark as notified to Information Regulator?')) {
-        fetch('/admin/privacy/breaches/update', {
+        fetch('<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyBreachUpdate']); ?>', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: 'id=' + id + '&regulator_notified=1'

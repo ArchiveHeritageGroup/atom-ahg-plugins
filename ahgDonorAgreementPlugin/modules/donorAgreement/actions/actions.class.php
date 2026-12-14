@@ -192,6 +192,43 @@ class donorAgreementActions extends AhgController
     }
 
     /**
+     * Download a document filed with an agreement. Staff only (security.yml).
+     */
+    public function executeDownloadDocument($request)
+    {
+        $doc = DB::table('donor_agreement_document')->where('id', (int) $request->getParameter('id'))->first();
+        $this->forward404Unless($doc);
+
+        // file_path is kept relative to the AtoM root; only files under this
+        // plugin's own upload folder may leave.
+        $root = $this->config('sf_root_dir');
+        $path = \AtomExtensions\Services\PathGuard::within(
+            $root.'/'.ltrim((string) $doc->file_path, '/'),
+            [$root.'/uploads/donor_agreements']
+        );
+        if (null === $path || !is_file($path)) {
+            $this->forward404('The file is missing from storage.');
+        }
+
+        $name = (string) ($doc->original_filename ?: $doc->filename);
+        $response = $this->getResponse();
+        $response->clearHttpHeaders();
+        $response->setContentType($doc->mime_type ?: 'application/octet-stream');
+        $response->setHttpHeader('Content-Disposition', sprintf(
+            'attachment; filename="%s"; filename*=UTF-8\'\'%s',
+            preg_replace('/[^\x20-\x7E]|["\\\\]/', '_', $name),
+            rawurlencode($name)
+        ));
+        $response->setHttpHeader('Content-Length', (string) filesize($path));
+        $response->setHttpHeader('X-Content-Type-Options', 'nosniff');
+        $response->setHttpHeader('Cache-Control', 'private, no-store');
+        $response->sendHttpHeaders();
+        readfile($path);
+
+        return sfView::NONE;
+    }
+
+    /**
      * Reminders list
      */
     public function executeReminders($request)

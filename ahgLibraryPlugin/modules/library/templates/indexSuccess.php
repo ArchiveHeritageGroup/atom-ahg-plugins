@@ -474,10 +474,10 @@ $rawResource = sfOutputEscaper::unescape($resource);
             <?php if (checkPluginEnabled('ahgExtendedRightsPlugin')): ?>
             <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'extendedRights', 'action' => 'edit', 'slug' => $resource->slug]); ?>"><i class="fas fa-balance-scale me-2"></i><?php echo __('Extended Rights'); ?></a></li>
             <?php endif; ?>
-            <?php if (checkPluginEnabled('ahgGrapPlugin')): ?>
+            <?php if (checkPluginEnabled('ahgHeritageAccountingPlugin')): ?>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'grap', 'action' => 'index', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice me-2"></i><?php echo __('View GRAP data'); ?></a></li>
-            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'grap', 'action' => 'edit', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice me-2"></i><?php echo __('Edit GRAP data'); ?></a></li>
+            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'heritageAccounting', 'action' => 'viewByObject', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice me-2"></i><?php echo __('View GRAP data'); ?></a></li>
+            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'heritageAccounting', 'action' => 'editByObject', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice me-2"></i><?php echo __('Edit GRAP data'); ?></a></li>
             <?php endif; ?>
             <?php if (checkPluginEnabled('ahgSpectrumPlugin')): ?>
             <li><hr class="dropdown-divider"></li>

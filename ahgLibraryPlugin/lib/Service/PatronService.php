@@ -321,7 +321,7 @@ class PatronService
     {
         return DB::table('library_fine')
             ->where('patron_id', $patronId)
-            ->where('status', 'outstanding')
+            ->whereIn('status', ['outstanding', 'partial'])
             ->orderBy('created_at', 'desc')
             ->get()
             ->all();

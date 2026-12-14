@@ -20,7 +20,7 @@ foreach ($backups as $backup) {
 
 <?php echo get_partial('default/breadcrumb', [
     'objects' => [
-        ['title' => __('Admin'), 'url' => url_for(['module' => 'admin', 'action' => 'index'])],
+        ['title' => __('Admin'), 'url' => url_for(['module' => 'reports', 'action' => 'index'])],
         ['title' => __('Backup & Restore')]
     ]
 ]) ?>

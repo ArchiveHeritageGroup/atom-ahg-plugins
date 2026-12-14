@@ -19,10 +19,10 @@ $period = $sf_data->getRaw('period');
                 <option value="90 days" <?php echo $period === '90 days' ? 'selected' : '' ?>>Last 90 Days</option>
             </select>
         </form>
-        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'index']) ?>" class="btn btn-sm btn-primary ms-2">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'index']) ?>" class="btn btn-sm btn-primary ms-2">
             <i class="fas fa-list me-1"></i><?php echo __('View All Logs') ?>
         </a>
-        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'export']) ?>" class="btn btn-sm btn-success ms-1">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'export']) ?>" class="btn btn-sm btn-success ms-1">
             <i class="fas fa-download me-1"></i><?php echo __('Export CSV') ?>
         </a>
         <a href="/securityAudit/integrity" class="btn btn-sm btn-outline-primary ms-1">
@@ -103,7 +103,7 @@ $period = $sf_data->getRaw('period');
                         <?php foreach ($stats['by_user'] as $user): ?>
                         <tr>
                             <td>
-                                <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'index', 'user' => $user->user_name]) ?>">
+                                <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'index', 'user' => $user->user_name]) ?>">
                                     <i class="fas fa-user me-1 text-muted"></i>
                                     <?php echo esc_entities($user->user_name) ?>
                                 </a>
@@ -154,7 +154,7 @@ $period = $sf_data->getRaw('period');
                                 <span class="badge bg-info rounded-pill"><?php echo number_format($obj->count) ?></span>
                             </td>
                             <td class="text-end">
-                                <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'objectAccess', 'object_id' => $obj->object_id]) ?>" 
+                                <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'objectAccess', 'object_id' => $obj->object_id]) ?>" 
                                    class="btn btn-sm btn-outline-secondary" title="<?php echo __('View Report') ?>">
                                     <i class="fas fa-chart-line"></i>
                                 </a>
@@ -197,7 +197,7 @@ $period = $sf_data->getRaw('period');
                                 elseif (strpos($action->action, 'delete') !== false) { $badgeClass = 'bg-danger'; $icon = 'fas fa-trash'; }
                                 elseif ($action->action === 'view') { $badgeClass = 'bg-info'; $icon = 'fas fa-eye'; }
                                 ?>
-                                <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'index', 'action' => $action->action]) ?>">
+                                <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'index', 'log_action' => $action->action]) ?>">
                                     <i class="<?php echo $icon ?> me-1 text-muted"></i>
                                     <?php echo esc_entities($action->action) ?>
                                 </a>
@@ -231,7 +231,7 @@ $recentLogs = \Illuminate\Database\Capsule\Manager::table('spectrum_audit_log as
 <div class="card mb-4">
     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
         <h5 class="mb-0"><i class="fas fa-clock me-2"></i><?php echo __('Recent Activity') ?></h5>
-        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'index']) ?>" class="btn btn-sm btn-light">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'index']) ?>" class="btn btn-sm btn-light">
             <?php echo __('View All') ?> <i class="fas fa-arrow-right ms-1"></i>
         </a>
     </div>
@@ -265,7 +265,7 @@ $recentLogs = \Illuminate\Database\Capsule\Manager::table('spectrum_audit_log as
                         </small>
                     </td>
                     <td>
-                        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'index', 'user' => $log->user_name]) ?>">
+                        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'index', 'user' => $log->user_name]) ?>">
                             <?php echo esc_entities($log->user_name ?: 'System') ?>
                         </a>
                     </td>
@@ -307,12 +307,12 @@ $recentLogs = \Illuminate\Database\Capsule\Manager::table('spectrum_audit_log as
     <div class="card-body">
         <div class="row">
             <div class="col-md-3">
-                <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'index']) ?>" class="btn btn-outline-primary w-100 mb-2">
+                <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'index']) ?>" class="btn btn-outline-primary w-100 mb-2">
                     <i class="fas fa-list"></i> <?php echo __('All Audit Logs') ?>
                 </a>
             </div>
             <div class="col-md-3">
-                <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'export']) ?>" class="btn btn-outline-success w-100 mb-2">
+                <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'export']) ?>" class="btn btn-outline-success w-100 mb-2">
                     <i class="fas fa-download"></i> <?php echo __('Export to CSV') ?>
                 </a>
             </div>

@@ -173,14 +173,9 @@
                   </select>
                 </div>
                 <div class="col-md-6 d-none" id="folderSourceGroup">
-                  <label class="form-label">Or Select Server Folder</label>
-                  <div class="input-group">
+                  <label class="form-label">Or Enter Server Folder</label>
                     <input type="text" name="source_folder" id="sourceFolder" class="form-control" 
                            placeholder="<?php echo esc_entities(sfConfig::get('sf_upload_dir')); ?>/preservica_export/">
-                    <button type="button" class="btn btn-outline-secondary" data-ahg-call="browseServerFolder">
-                      <i class="bi bi-folder"></i>
-                    </button>
-                  </div>
                   <small class="text-muted">For Preservica: point to extracted export folder</small>
                 </div>
               </div>
@@ -240,7 +235,7 @@
             
             <!-- Submit -->
             <div class="d-flex justify-content-between">
-              <a href="<?php echo url_for(['module' => 'admin', 'action' => 'index']) ?>" class="btn btn-secondary">
+              <a href="<?php echo url_for(['module' => 'reports', 'action' => 'index']) ?>" class="btn btn-secondary">
                 Cancel
               </a>
               <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
@@ -504,10 +499,5 @@ document.getElementById("digitalObjectFolder")?.addEventListener("change", funct
       folderGroup.classList.add("d-none");
     }
   });
-
-  // Browse server folder (placeholder - would need server-side implementation)
-  function browseServerFolder() {
-    alert("Server folder browser not yet implemented.\nPlease type the full path manually.");
-  }
 
 </script>

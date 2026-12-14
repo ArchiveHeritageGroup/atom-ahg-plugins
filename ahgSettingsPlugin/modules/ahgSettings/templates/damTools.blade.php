@@ -8,7 +8,7 @@ $title = __('Digital Asset Management Tools');
 <div class="ahg-settings-page">
     <!-- Back Link -->
     <div class="mb-3">
-        <a href="{{ url_for(['module' => 'ahgSettings', 'action' => 'settings']) }}" class="btn btn-outline-secondary btn-sm">
+        <a href="{{ url_for(['module' => 'ahgSettings', 'action' => 'index']) }}" class="btn btn-outline-secondary btn-sm">
             <i class="fas fa-arrow-left me-1"></i>{{ __('Back to AHG Settings') }}
         </a>
     </div>
@@ -30,7 +30,7 @@ $title = __('Digital Asset Management Tools');
                     <i class="fas fa-images fa-3x text-success mb-3"></i>
                     <h5>Digital Objects</h5>
                     <p class="text-muted small">Browse and manage all digital objects in the system.</p>
-                    <a href="{{ url_for(['module' => 'digitalobject', 'action' => 'browse']) }}" class="btn btn-outline-success">
+                    <a href="{{ url_for(['module' => 'display', 'action' => 'browse', 'hasDigital' => 1]) }}" class="btn btn-outline-success">
                         <i class="fas fa-search me-1"></i>Browse
                     </a>
                 </div>

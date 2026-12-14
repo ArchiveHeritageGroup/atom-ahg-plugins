@@ -7,7 +7,7 @@
   </h1>
   
   <ol class="breadcrumb mb-4">
-    <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'admin', 'action' => 'index']) ?>">Admin</a></li>
+    <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'reports', 'action' => 'index']) ?>">Admin</a></li>
     <li class="breadcrumb-item active">Data Migration</li>
   </ol>
 

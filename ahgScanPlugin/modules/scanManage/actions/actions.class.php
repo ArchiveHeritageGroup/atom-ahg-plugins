@@ -62,7 +62,7 @@ class scanManageActions extends AhgController
             throw $e;
         } catch (\Throwable $e) {
             $this->getUser()->setFlash('error', 'Could not create folder: ' . $e->getMessage());
-            $this->redirect(['module' => 'scanManage', 'action' => 'new']);
+            $this->redirect(['module' => 'scanManage', 'action' => 'edit']);
         }
     }
 
