@@ -1,6 +1,8 @@
 <?php
 
+use AhgSiteRecordPlugin\Listeners\SiteNameGuard;
 use AhgSiteRecordPlugin\Services\SiteRecordService;
+use AtomExtensions\Services\AhgSettingsService;
 use AtomFramework\Http\Controllers\AhgController;
 
 /**
@@ -148,6 +150,24 @@ class siteRecordActions extends AhgController
         $this->service->repository()->delete($id);
 
         $this->redirect('/site-record?deleted='.$actorId);
+    }
+
+    /** Tick box for showing codes instead of site names, and the names that stay visible. */
+    public function executeSettings($request)
+    {
+        if ($request->isMethod('post')) {
+            $names = preg_split('/[;\r\n]+/', (string) $request->getParameter('names_public', '')) ?: [];
+            $names = implode('; ', array_unique(array_filter(array_map('trim', $names))));
+            $ok = SiteNameGuard::save('1' === (string) $request->getParameter('restricted'), $names);
+            $this->redirect('/site-record/settings?saved='.($ok ? 1 : 0));
+
+            return;
+        }
+
+        $this->saved = $request->getParameter('saved');
+        $this->restricted = SiteNameGuard::enabled();
+        $this->namesPublic = str_replace('; ', "\n", (string) AhgSettingsService::get(SiteNameGuard::PUBLIC_SETTING, ''));
+        [$this->siteCount, $this->uncoded] = SiteNameGuard::summary();
     }
 
     private function getUserId(): ?int

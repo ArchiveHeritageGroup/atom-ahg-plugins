@@ -19,6 +19,11 @@ edit:
   is_secure:   true
   credentials: [[ editor, administrator ]]
 
+# Switches the protection of site names on and off for the whole site.
+settings:
+  is_secure:   true
+  credentials: [[ administrator ]]
+
 # Deleting a site record destroys field observations that cannot be re-collected
 # without revisiting the site.
 delete:

@@ -10,7 +10,8 @@ namespace AhgSiteRecordPlugin\Services;
  * tested on its own (tests/SiteNameIndexTest.php). SiteNameGuard feeds it.
  *
  * The code is the identifier on the site's authority record. A site without one,
- * or a name several sites share, becomes WITHHELD: better no label than a wrong one.
+ * or a name that sites with different codes share, becomes WITHHELD: better no label
+ * than a wrong one. A duplicate record without a code does not count.
  */
 class SiteNameIndex
 {
@@ -56,7 +57,9 @@ class SiteNameIndex
             $k = self::key((string) $s['name']);
             $count[$k][(int) $s['id']] = true; // per site: one row per language
             $raw[$k][] = strtolower(trim((string) $s['name']));
-            $codes[$k] = trim((string) preg_replace('/\s+/', ' ', (string) $s['code']));
+            if ('' !== $code = trim((string) preg_replace('/\s+/', ' ', (string) $s['code']))) {
+                $codes[$k][$code] = true;
+            }
         }
 
         $other = $known = [];
@@ -74,13 +77,13 @@ class SiteNameIndex
             $x->ordinary[trim($w)] = true;
         }
 
-        foreach ($count as $k => $ids) {
+        foreach (array_keys($count) as $k) {
             $k = (string) $k;
             if ('' === $k || in_array($k, self::NOT_A_NAME, true) || isset($public[$k])) {
                 continue;
             }
             $spaced[$k] = $raw[$k];
-            $x->names[$k] = (1 === count($ids) && '' !== $codes[$k]) ? $codes[$k] : self::WITHHELD;
+            $x->names[$k] = 1 === count($codes[$k] ?? []) ? (string) array_key_first($codes[$k]) : self::WITHHELD;
         }
 
         foreach ($sites as $s) {
@@ -102,6 +105,9 @@ class SiteNameIndex
                 if (preg_match('/^\d{4}[a-d]{1,2}\d*$/', $o) || $x->distinct($o, $other)) {
                     $x->names[$o] ??= $label ?? self::WITHHELD;
                 }
+            }
+            if (null === $label) {
+                continue; // a published name may show in its address too
             }
             $x->addSlug((string) $s['slug'], '' !== trim((string) $s['code']) ? (string) $s['code'] : 'withheld-'.$s['id'], (int) $s['id']);
         }
@@ -166,9 +172,22 @@ class SiteNameIndex
         return $result;
     }
 
-    /** List items and table rows that hold a site name, removed. */
+    /** List items, table rows and JSON entries that hold a site name, removed. */
     public function dropEntries(string $html): string
     {
+        if (is_array($data = json_decode($html, true))) {
+            $hit = fn ($v) => $this->mask($j = (string) json_encode($v, JSON_UNESCAPED_UNICODE)) !== $j;
+            $drop = static function (array $a) use (&$drop, $hit): array {
+                if (array_is_list($a)) {
+                    return array_values(array_filter($a, static fn ($v) => !$hit($v)));
+                }
+
+                return array_map(static fn ($v) => is_array($v) ? $drop($v) : $v, $a);
+            };
+
+            return $hit($data) ? (string) json_encode($drop($data)) : $html;
+        }
+
         return (string) preg_replace_callback(
             '~<(li|tr)\b(?:(?!<\1\b).)*?</\1>~is',
             fn ($m) => $this->mask($m[0]) === $m[0] ? $m[0] : '',

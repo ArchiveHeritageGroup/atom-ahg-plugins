@@ -81,12 +81,16 @@ Verify against whichever list governs, not against the admin screen.
 
 ## Site codes instead of site names
 
-Set `site_names_restricted` to `1` (group `site_record` in `ahg_settings`) and only
+Tick the box at **Manage > Site name settings** (`/site-record/settings`, administrators;
+stored as `site_names_restricted` in `ahg_settings`) and only
 editors and administrators see site names. Everyone else sees the identifier of the
 site's authority record, in pages, web addresses, searches, exports and feeds. It is
 off by default and changes no data. `site_names_public` lists names that stay visible
 and searchable for everyone, separated by semicolons, such as a town that has a site
 record of its own.
+
+A site is an authority record with the entity type "Site", or one with a site record.
+Adding a site in the browser with that type and an identifier is enough to protect it.
 
 Not covered: files on disk (PDFs, finding aids, `sitemap.xml`) and spellings that are
 not on the authority record. `php tests/SiteNameIndexTest.php` checks the rules, and

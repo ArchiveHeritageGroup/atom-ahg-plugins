@@ -72,6 +72,13 @@ class ahgSiteRecordPluginConfiguration extends sfPluginConfiguration
                 'icon' => 'fas fa-map-location-dot',
                 'weight' => 45,
             ]);
+            AhgNav::register('manage', 'siteNameSettings', [
+                'url' => '/index.php/site-record/settings',
+                'label' => 'Site name settings',
+                'credentials' => ['administrator'],
+                'icon' => 'fas fa-eye-slash',
+                'weight' => 46,
+            ]);
         }
     }
 
@@ -114,6 +121,7 @@ class ahgSiteRecordPluginConfiguration extends sfPluginConfiguration
         $router = new \AtomFramework\Routing\RouteLoader('siteRecord');
 
         $router->get('site_record_browse', '/site-record', 'browse');
+        $router->any('site_record_settings', '/site-record/settings', 'settings');
         $router->get('site_record_view', '/site-record/:id', 'view', ['id' => '\d+']);
         $router->any('site_record_edit', '/site-record/:id/edit', 'edit', ['id' => '\d+']);
 

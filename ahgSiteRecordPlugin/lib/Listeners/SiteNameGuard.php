@@ -21,7 +21,7 @@ use Illuminate\Database\Capsule\Manager as DB;
  *          real one answers "not found"; a search for a protected name finds nothing
  *   out  - names and addresses in the finished page are replaced by the code
  *
- * OFF unless the instance sets site_names_restricted to 1.
+ * OFF until an administrator ticks the box at /site-record/settings.
  *
  * ponytail: pages sent with exit/echo past Symfony's response, and files on disk,
  * are not covered; give such an exporter its own call to mask().
@@ -29,8 +29,9 @@ use Illuminate\Database\Capsule\Manager as DB;
 class SiteNameGuard
 {
     public const SETTING = 'site_names_restricted';
-    private const PUBLIC_SETTING = 'site_names_public';
+    public const PUBLIC_SETTING = 'site_names_public';
     private const PLACES = 42; // QubitTaxonomy::PLACE_ID
+    private const ACTOR_TYPES = 32; // QubitTaxonomy::ACTOR_ENTITY_TYPE_ID
     private const CACHE_SECONDS = 300;
     private const SEARCH_KEYS = '/^(query|q|s|sq\d+|subquery|term|terms|keywords?|search\w*|name|title|prefix|filter)$/i';
 
@@ -74,6 +75,11 @@ class SiteNameGuard
         $request = $context->getRequest();
         if (!$request instanceof \sfWebRequest) {
             return;
+        }
+
+        // A saved name counts at once, not only when the five minutes are up
+        if (isset($_POST['authorizedFormOfName']) || isset($_POST['name'])) {
+            register_shutdown_function(static fn () => self::forget());
         }
 
         $restricted = self::restricted();
@@ -199,7 +205,7 @@ class SiteNameGuard
         return \sfContext::hasInstance() ? \sfContext::getInstance()->getUser() : null;
     }
 
-    private static function enabled(): bool
+    public static function enabled(): bool
     {
         if (null === self::$enabled) {
             try {
@@ -217,7 +223,7 @@ class SiteNameGuard
         if (null !== self::$index) {
             return self::$index;
         }
-        $key = 'ahg_site_names:'.md5(__FILE__.(string) @filemtime(__DIR__.'/../Services/SiteNameIndex.php'));
+        $key = self::cacheKey();
         $apcu = function_exists('apcu_enabled') && apcu_enabled();
         if ($apcu) {
             $hit = apcu_fetch($key);
@@ -233,18 +239,75 @@ class SiteNameGuard
         return self::$index;
     }
 
+    /**
+     * A site is an authority record of the type "Site", or one with a site record.
+     * The type alone is enough, so a site added in the browser is protected without
+     * anyone having to do more.
+     */
+    private static function siteIds()
+    {
+        return DB::table('actor as x')->select('x.id')
+            ->whereIn('x.entity_type_id', DB::table('term as t')->join('term_i18n as ti', 'ti.id', '=', 't.id')
+                ->where('t.taxonomy_id', self::ACTOR_TYPES)->where('ti.name', 'Site')->select('t.id'))
+            ->orWhereIn('x.id', DB::table('ahg_site_record')->select('actor_id'));
+    }
+
+    /** Saved from the settings page; counts from the next request. */
+    public static function save(bool $restricted, string $publicNames): bool
+    {
+        $ok = \AtomExtensions\Services\AhgSettingsService::set(self::SETTING, $restricted ? '1' : '0', 'site_record')
+            && \AtomExtensions\Services\AhgSettingsService::set(self::PUBLIC_SETTING, $publicNames, 'site_record');
+        self::forget();
+
+        return $ok;
+    }
+
+    private static function forget(): void
+    {
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
+            apcu_delete(self::cacheKey());
+        }
+    }
+
+    /** @return array [number of sites, names of the sites without a code] */
+    public static function summary(): array
+    {
+        $coded = $uncoded = $ids = [];
+        foreach (DB::table('actor as a')->join('actor_i18n as ai', 'ai.id', '=', 'a.id')
+            ->whereIn('a.id', self::siteIds())->whereNotNull('ai.authorized_form_of_name')
+            ->select('a.id', 'ai.authorized_form_of_name as name', 'a.corporate_body_identifiers as code')->get() as $r) {
+            $ids[$r->id] = true;
+            $name = trim((string) preg_replace('/\s+/', ' ', $r->name));
+            if ('' !== trim((string) $r->code)) {
+                $coded[$name] = true;
+            } else {
+                $uncoded[$name] = $name;
+            }
+        }
+        // A duplicate of a coded site shows that site's code
+        $uncoded = array_values(array_diff_key($uncoded, $coded));
+        sort($uncoded);
+
+        return [count($ids), $uncoded];
+    }
+
+    private static function cacheKey(): string
+    {
+        return 'ahg_site_names:'.md5(__FILE__.(string) @filemtime(__DIR__.'/../Services/SiteNameIndex.php'));
+    }
+
     private static function load(): SiteNameIndex
     {
         $other = [];
-        foreach (DB::table('ahg_site_record as s')
-            ->join('other_name as o', 'o.object_id', '=', 's.actor_id')
+        foreach (DB::table('other_name as o')
+            ->whereIn('o.object_id', self::siteIds())
             ->join('other_name_i18n as oi', 'oi.id', '=', 'o.id')
-            ->whereNotNull('oi.name')->select('s.actor_id', 'oi.name')->get() as $row) {
+            ->whereNotNull('oi.name')->select('o.object_id as actor_id', 'oi.name')->get() as $row) {
             $other[(int) $row->actor_id][] = (string) $row->name;
         }
 
-        $sites = DB::table('ahg_site_record as s')
-            ->join('actor as a', 'a.id', '=', 's.actor_id')
+        $sites = DB::table('actor as a')
+            ->whereIn('a.id', self::siteIds())
             ->join('actor_i18n as ai', 'ai.id', '=', 'a.id')
             ->leftJoin('slug as sl', 'sl.object_id', '=', 'a.id')
             ->whereNotNull('ai.authorized_form_of_name')
@@ -258,12 +321,12 @@ class SiteNameGuard
             ->whereNotNull('n.'.$column)->select('n.id', 'n.'.$column.' as name', 'sl.slug');
         $terms = $named('term_i18n', 'name')
             ->join('term as t', 't.id', '=', 'n.id')->orderByRaw('t.taxonomy_id = '.self::PLACES.' desc')->get()
-            ->merge($named('actor_i18n', 'authorized_form_of_name')->whereNotIn('n.id', DB::table('ahg_site_record')->select('actor_id'))->get())
+            ->merge($named('actor_i18n', 'authorized_form_of_name')->whereNotIn('n.id', self::siteIds())->get())
             ->map(fn ($r) => (array) $r)->all();
 
         $vocabulary = DB::table('term_i18n')->whereNotNull('name')->distinct()->pluck('name')
-            ->merge(DB::table('actor_i18n as ai')->leftJoin('ahg_site_record as s', 's.actor_id', '=', 'ai.id')
-                ->whereNull('s.id')->whereNotNull('ai.authorized_form_of_name')->pluck('ai.authorized_form_of_name'))
+            ->merge(DB::table('actor_i18n as ai')->whereNotIn('ai.id', self::siteIds())
+                ->whereNotNull('ai.authorized_form_of_name')->pluck('ai.authorized_form_of_name'))
             ->all();
 
         $allowed = array_filter(array_map('trim', preg_split('/[;\r\n]+/', (string) \AtomExtensions\Services\AhgSettingsService::get(self::PUBLIC_SETTING, '')) ?: []));
