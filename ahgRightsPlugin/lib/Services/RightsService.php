@@ -1111,6 +1111,26 @@ class RightsService
     }
 
     /**
+     * Local copy of a Creative Commons badge. The stored badge_url points at
+     * licensebuttons.net, which the site's Content Security Policy blocks, so
+     * the badge never showed. The badges ship in web/images/cc/ under the same
+     * path names (l/by-sa/4.0 -> by-sa-4.0.png, p/mark/1.0 -> mark-1.0.png).
+     * Returns null when there is no local copy, so nothing external is loaded.
+     */
+    public static function localBadgeUrl(?string $badgeUrl): ?string
+    {
+        if (!$badgeUrl || !preg_match('#/(?:l|p)/([a-z-]+)/(\d+\.\d+)/88x31\.png$#', $badgeUrl, $m)) {
+            return null;
+        }
+        $file = $m[1].'-'.$m[2].'.png';
+        if (!is_file(dirname(__DIR__, 2).'/web/images/cc/'.$file)) {
+            return null;
+        }
+
+        return '/plugins/ahgRightsPlugin/web/images/cc/'.$file;
+    }
+
+    /**
      * Get all CC licenses
      */
     public function getCcLicenses(): Collection

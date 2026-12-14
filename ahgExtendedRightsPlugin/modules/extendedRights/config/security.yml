@@ -16,3 +16,10 @@ all:
 batch:
   is_secure:   true
   credentials: [[ administrator ]]
+
+# The notice shown when an embargo blocks a record. EmbargoAccessFilter and
+# AhgAccessGate forward visitors here, so it must be public: under the module
+# rule above a blocked visitor got the sign-in page instead of the notice.
+# It shows only the embargo type, public message and end date.
+embargoBlocked:
+  is_secure:   false

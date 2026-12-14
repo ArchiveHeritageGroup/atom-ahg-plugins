@@ -63,9 +63,11 @@
                 <a href="<?php echo url_for(['module' => 'display', 'action' => 'fields']); ?>" class="list-group-item list-group-item-action">
                     <i class="fas fa-list me-2"></i>Field Mappings
                 </a>
+                <?php if ($sf_user->hasCredential(['administrator', 'editor'], false)): ?>
                 <a href="<?php echo url_for(['module' => 'display', 'action' => 'bulkSetType']); ?>" class="list-group-item list-group-item-action">
                     <i class="fas fa-tags me-2"></i>Bulk Set Object Types
                 </a>
+                <?php endif; ?>
             </div>
         </div>
         

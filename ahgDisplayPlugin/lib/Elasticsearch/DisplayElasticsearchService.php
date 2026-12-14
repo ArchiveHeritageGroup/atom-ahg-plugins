@@ -428,12 +428,14 @@ class DisplayElasticsearchService
         $filter[] = ['term' => ['publicationStatusId' => QubitTerm::PUBLICATION_STATUS_PUBLISHED_ID]];
         
         // Build sort
+        // unmapped_type: until display:reindex --update-mapping has run on a site, the
+        // display.* fields are not in the index and a plain sort on them is an HTTP 400.
         $sortArray = match($sort) {
-            'title_asc' => [['display.title.keyword' => 'asc']],
-            'title_desc' => [['display.title.keyword' => 'desc']],
-            'date_asc' => [['display.date_start' => 'asc']],
-            'date_desc' => [['display.date_start' => 'desc']],
-            'identifier' => [['display.identifier' => 'asc']],
+            'title_asc' => [['display.title.keyword' => ['order' => 'asc', 'unmapped_type' => 'keyword']]],
+            'title_desc' => [['display.title.keyword' => ['order' => 'desc', 'unmapped_type' => 'keyword']]],
+            'date_asc' => [['display.date_start' => ['order' => 'asc', 'unmapped_type' => 'date']]],
+            'date_desc' => [['display.date_start' => ['order' => 'desc', 'unmapped_type' => 'date']]],
+            'identifier' => [['display.identifier' => ['order' => 'asc', 'unmapped_type' => 'keyword']]],
             'relevance', '_score' => [['_score' => 'desc']],
             default => [['_score' => 'desc']],
         };

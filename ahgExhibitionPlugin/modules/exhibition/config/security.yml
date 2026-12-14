@@ -13,7 +13,94 @@
 all:
   is_secure: true
 
-# Installation shots: only editors and administrators may add or delete them.
+# Creating and changing exhibitions (and their objects, sections, storylines,
+# stops, events, checklists and installation shots) is editor or administrator
+# work, as for any record in AtoM. Signed-in staff without either group may
+# view. This list must match $writeActions in actions.class.php preExecute().
+add:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+edit:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+transition:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+addObject:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+updateObject:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+removeObject:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+reorderObjects:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+updateSection:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+deleteSection:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+addStoryline:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+updateStoryline:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+deleteStoryline:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+addStop:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+updateStop:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+deleteStop:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+addEvent:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+updateEvent:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+deleteEvent:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+createChecklist:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+addChecklistItem:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
+completeItem:
+  is_secure: true
+  credentials: [[editor, administrator]]
+
 uploadMedia:
   is_secure: true
   credentials: [[editor, administrator]]

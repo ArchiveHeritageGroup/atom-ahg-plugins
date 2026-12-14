@@ -292,6 +292,9 @@ class loanActions extends AhgController
                 $this->getResponse()->setContentType('text/html; charset=utf-8');
             }
 
+            // Send the headers before the body: echoing first sent PHP's default
+            // text/html, so the PDF reached the browser labelled as a web page.
+            $this->getResponse()->sendHttpHeaders();
             echo $content;
 
             return sfView::NONE;

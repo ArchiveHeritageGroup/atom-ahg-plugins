@@ -1,0 +1,4 @@
+# Public on purpose: the JSON 404 for an /api address that does not exist.
+# It reads nothing and shows no data. Only this action is declared here.
+endpointNotFound:
+  is_secure: false

@@ -187,8 +187,10 @@
                     No <?php echo strtolower($typeInfo['title']); ?> found. 
                     <?php if ($params['query'] !== '*'): ?>
                     Try a different search term.
-                    <?php else: ?>
+                    <?php elseif ($sf_user->hasCredential(['administrator', 'editor'], false)): ?>
                     Check back later or <a href="<?php echo url_for(['module' => 'display', 'action' => 'bulkSetType']); ?>">configure object types</a>.
+                    <?php else: ?>
+                    Check back later.
                     <?php endif; ?>
                 </div>
             <?php endif; ?>

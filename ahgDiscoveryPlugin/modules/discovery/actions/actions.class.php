@@ -414,6 +414,15 @@ class discoveryActions extends AhgController
      */
     public function executeBuild($request)
     {
+        // Building an index runs the model and the status page shows any record, drafts
+        // included: editors and administrators only (security.yml says the same).
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            if ($request->isMethod('POST') || $request->isMethod('post')) {
+                return $this->renderJsonError('Not allowed', 403);
+            }
+            $this->forward('admin', 'secure');
+        }
+
         $objectId = (int) $request->getParameter('id', 0);
         $objectType = $request->getParameter('type', 'ead');
 

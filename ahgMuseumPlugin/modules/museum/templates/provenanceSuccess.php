@@ -1,4 +1,11 @@
 <?php use_helper('Text') ?>
+<?php
+// Raw values: every one is passed through esc_entities() below, and escaping the
+// already-escaped values showed literal &#039; and &amp; on the page.
+foreach (['resource', 'provenanceEvents', 'custodyHistory', 'archivalHistory', 'custodialHistory', 'immediateSourceOfAcquisition'] as $rawVar) {
+    $$rawVar = $sf_data->getRaw($rawVar);
+}
+?>
 
 <div class="row">
   <div class="col-md-12">
@@ -259,7 +266,8 @@
 <script src="/plugins/ahgThemeB5Plugin/web/js/d3.v7.min.js"></script>
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 document.addEventListener('DOMContentLoaded', function() {
-  const timelineData = <?php echo $timelineData ?>;
+  <?php // Raw JSON: the escaped string is not valid JavaScript. json_encode() already escapes "/". ?>
+  const timelineData = <?php echo $sf_data->getRaw('timelineData') ?: '[]' ?>;
   
   if (timelineData.length === 0) {
     document.getElementById('timeline-container').innerHTML = 
@@ -286,4 +294,54 @@ document.addEventListener('DOMContentLoaded', function() {
   const width = Math.max(800, container.clientWidth) - margin.left - margin.right;
   const height = 350 - margin.top - margin.bottom;
   
-  const svg = d3.select('#prov
+  // The template used to stop here, mid-statement ("Invalid or unexpected token" on
+  // every provenance page). Completed: one bar per event from its start to its end.
+  const colors = {
+    creation: '#0d6efd', accumulation: '#6c757d', collection: '#0dcaf0', contribution: '#6610f2',
+    verified_custody: '#198754', unverified_custody: '#ffc107', custody: '#198754', event: '#adb5bd'
+  };
+  const innerHeight = Math.max(height, validData.length * 34);
+
+  const svg = d3.select('#provenance-timeline')
+    .attr('width', width + margin.left + margin.right)
+    .attr('height', innerHeight + margin.top + margin.bottom);
+
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const minDate = d3.min(validData, d => d.startDateParsed);
+  const maxDate = d3.max(validData, d => d.endDateParsed || d.startDateParsed);
+  const x = d3.scaleTime()
+    .domain([d3.timeYear.offset(minDate, -1), d3.timeYear.offset(maxDate, 1)])
+    .range([0, width]);
+  const y = d3.scaleBand().domain(validData.map((d, i) => i)).range([0, innerHeight]).padding(0.25);
+
+  g.append('g')
+    .attr('transform', `translate(0,${innerHeight})`)
+    .call(d3.axisBottom(x).ticks(10).tickFormat(d3.timeFormat('%Y')));
+
+  g.selectAll('.prov-bar')
+    .data(validData)
+    .enter()
+    .append('rect')
+    .attr('class', 'prov-bar')
+    .attr('x', d => x(d.startDateParsed))
+    .attr('y', (d, i) => y(i))
+    .attr('width', d => Math.max(4, x(d.endDateParsed || d.startDateParsed) - x(d.startDateParsed)))
+    .attr('height', y.bandwidth())
+    .attr('rx', 4)
+    .attr('fill', d => colors[d.category] || colors.event)
+    .append('title')
+    .text(d => [d.type, d.label, d.startDate + (d.endDate ? ' - ' + d.endDate : ''), d.description].filter(Boolean).join('\n'));
+
+  g.selectAll('.prov-label')
+    .data(validData)
+    .enter()
+    .append('text')
+    .attr('class', 'prov-label')
+    .attr('x', -8)
+    .attr('y', (d, i) => y(i) + y.bandwidth() / 2 + 4)
+    .attr('text-anchor', 'end')
+    .attr('font-size', '12px')
+    .text(d => (d.label || d.type || '').substring(0, 18));
+});
+</script>

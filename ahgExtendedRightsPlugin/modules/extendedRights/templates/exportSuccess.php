@@ -19,7 +19,7 @@
                 <?php if (isset($topLevelRecords) && count($topLevelRecords) > 0): ?>
                   <?php foreach ($topLevelRecords as $record): ?>
                     <option value="<?php echo $record->id; ?>">
-                      <?php echo htmlspecialchars($record->title ?? 'Untitled'); ?>
+                      <?php echo $record->title ?? 'Untitled'; ?>
                       <?php if (!empty($record->identifier)): ?> [<?php echo $record->identifier; ?>]<?php endif; ?>
                       <?php if (!empty($record->level)): ?> - <?php echo $record->level; ?><?php endif; ?>
                     </option>
@@ -59,7 +59,7 @@
                 <?php if (isset($topLevelRecords) && count($topLevelRecords) > 0): ?>
                   <?php foreach ($topLevelRecords as $record): ?>
                     <option value="<?php echo $record->id; ?>">
-                      <?php echo htmlspecialchars($record->title ?? 'Untitled'); ?>
+                      <?php echo $record->title ?? 'Untitled'; ?>
                       <?php if (!empty($record->identifier)): ?> [<?php echo $record->identifier; ?>]<?php endif; ?>
                     </option>
                   <?php endforeach; ?>

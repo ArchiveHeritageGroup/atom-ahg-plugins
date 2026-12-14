@@ -20,7 +20,7 @@ class EmbargoService
                     ->where('ei.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
             ->where('e.id', $embargoId)
-            ->select(['e.*', 'ei.reason_note as reason', 'ei.internal_note as notes'])
+            ->select(['e.*', 'ei.reason_note as reason', 'e.reason as reason_code', 'ei.internal_note as notes'])
             ->first();
     }
 
@@ -33,7 +33,7 @@ class EmbargoService
             })
             ->where('e.object_id', $objectId)
             ->orderByDesc('e.created_at')
-            ->select(['e.*', 'ei.reason_note as reason', 'ei.internal_note as notes'])
+            ->select(['e.*', 'ei.reason_note as reason', 'e.reason as reason_code', 'ei.internal_note as notes'])
             ->get();
     }
 
@@ -52,7 +52,7 @@ class EmbargoService
                 $q->whereNull('e.end_date')
                     ->orWhere('e.end_date', '>=', $now);
             })
-            ->select(['e.*', 'ei.reason_note as reason'])
+            ->select(['e.*', 'ei.reason_note as reason', 'e.reason as reason_code'])
             // Several may apply: the strictest one decides.
             ->orderByRaw("FIELD(e.embargo_type, 'full', 'metadata_only', 'digital_only', 'partial')")
             ->first();
@@ -96,7 +96,7 @@ class EmbargoService
                 $q->whereNull('e.end_date')
                     ->orWhere('e.end_date', '>=', $now);
             })
-            ->select(['e.*', 'ei.reason_note as reason', 'ioi.title as object_title', 'slug.slug as object_slug'])
+            ->select(['e.*', 'ei.reason_note as reason', 'e.reason as reason_code', 'ioi.title as object_title', 'slug.slug as object_slug'])
             ->orderByDesc('e.created_at')
             ->get();
     }
@@ -121,7 +121,7 @@ class EmbargoService
             ->where('e.auto_release', true)
             ->whereNotNull('e.end_date')
             ->whereBetween('e.end_date', [$now, $future])
-            ->select(['e.*', 'ei.reason_note as reason', 'ioi.title as object_title', 'slug.slug as object_slug'])
+            ->select(['e.*', 'ei.reason_note as reason', 'e.reason as reason_code', 'ioi.title as object_title', 'slug.slug as object_slug'])
             ->orderBy('e.end_date')
             ->get();
     }

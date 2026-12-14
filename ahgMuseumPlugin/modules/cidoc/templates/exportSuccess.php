@@ -207,7 +207,7 @@
     <?php if (isset($preview)): ?>
     <div class="preview-section section-box">
         <h3><?php echo __('Preview'); ?></h3>
-        <pre class="code-preview"><code><?php echo htmlspecialchars($preview); ?></code></pre>
+        <pre class="code-preview"><code><?php echo esc_entities($sf_data->getRaw('preview')); ?></code></pre>
     </div>
     <?php endif; ?>
 

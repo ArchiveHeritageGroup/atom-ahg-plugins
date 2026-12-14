@@ -44,8 +44,14 @@
     });
   </script>
 
+  <?php
+  // Raw values: the output escaper already escapes, so esc_entities() on escaped
+  // values showed literal &amp; and &#039;. Escape once, here, with esc_entities().
+  $parent = isset($parent) ? $sf_data->getRaw('parent') : null;
+  $objects = $sf_data->getRaw('objects') ?: [];
+  ?>
   <h1>
-    <?php if (isset($parent) && $parent): ?>
+    <?php if ($parent): ?>
       <?php echo esc_entities($parent->title) ?> - Contents
     <?php else: ?>
       GLAM Browse Results
@@ -74,7 +80,7 @@
           <td><?php echo esc_entities($obj->identifier ?: '-') ?></td>
           <td><strong><?php echo esc_entities($obj->title ?: '[Untitled]') ?></strong></td>
           <td><?php echo esc_entities($obj->level_name ?: '-') ?></td>
-          <td class="type-<?php echo $obj->object_type ?>"><?php echo ucfirst($obj->object_type ?: '-') ?></td>
+          <td class="type-<?php echo esc_entities((string) $obj->object_type) ?>"><?php echo esc_entities(ucfirst($obj->object_type ?: '-')) ?></td>
           <td class="scope"><?php echo esc_entities(mb_substr($obj->scope_and_content ?? '', 0, 200)) ?><?php if (strlen($obj->scope_and_content ?? '') > 200): ?>...<?php endif ?></td>
         </tr>
       <?php endforeach ?>

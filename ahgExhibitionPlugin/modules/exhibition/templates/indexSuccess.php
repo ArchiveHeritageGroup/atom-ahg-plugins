@@ -34,11 +34,13 @@
             <button type="submit" class="btn btn-primary btn-sm">Filter</button>
             <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'index']); ?>" class="btn btn-outline-secondary btn-sm">Clear</a>
           </div>
+          <?php if (!empty($canEdit)): ?>
           <div class="col-auto ms-auto">
             <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'add']); ?>" class="btn btn-success btn-sm">
               <i class="fas fa-plus"></i> New Exhibition
             </a>
           </div>
+          <?php endif; ?>
         </form>
       </div>
 
@@ -86,9 +88,11 @@
                       <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'show', 'id' => $exhibition['id']]); ?>" class="btn btn-outline-primary" title="View">
                         <i class="fas fa-eye"></i>
                       </a>
+                      <?php if (!empty($canEdit)): ?>
                       <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'edit', 'id' => $exhibition['id']]); ?>" class="btn btn-outline-secondary" title="Edit">
                         <i class="fas fa-edit"></i>
                       </a>
+                      <?php endif; ?>
                     </div>
                   </td>
                 </tr>
@@ -180,9 +184,11 @@
         <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'dashboard']); ?>" class="list-group-item list-group-item-action">
           <i class="fas fa-dashboard me-2"></i> Exhibition Dashboard
         </a>
+        <?php if (!empty($canEdit)): ?>
         <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'add']); ?>" class="list-group-item list-group-item-action">
           <i class="fas fa-plus me-2"></i> Create Exhibition
         </a>
+        <?php endif; ?>
       </div>
     </div>
   </div>

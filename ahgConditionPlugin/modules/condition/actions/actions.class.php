@@ -660,8 +660,11 @@ class conditionActions extends AhgController
      */
     public function executeAdmin($request)
     {
-        if (!$this->getUser()->isAuthenticated() || !$this->getUser()->isAdministrator()) {
-            $this->redirect('/');
+        // Read-only statistics over condition checks, which editors record; the
+        // Reports page links it for editors. Same rule as the module's security.yml.
+        if (!$this->getUser()->isAuthenticated()
+            || !$this->getUser()->hasCredential(['editor', 'administrator'], false)) {
+            $this->forward('admin', 'secure');
         }
 
         // Summary statistics

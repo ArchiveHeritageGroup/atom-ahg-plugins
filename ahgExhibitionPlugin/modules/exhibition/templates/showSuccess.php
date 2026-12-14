@@ -19,9 +19,11 @@
         <?php endif; ?>
       </div>
       <div class="btn-group">
+        <?php if (!empty($canEdit)): ?>
         <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'edit', 'id' => $exhibition['id']]); ?>" class="btn btn-outline-primary">
           <i class="fas fa-edit"></i> Edit
         </a>
+        <?php endif; ?>
         <button type="button" class="btn btn-outline-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
           <span class="visually-hidden">More</span>
         </button>

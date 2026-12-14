@@ -127,6 +127,10 @@ class LoanAgreementGenerator
             'total_insurance_value' => $this->formatCurrency($totalInsurance, $loan['insurance_currency']),
             'object_count' => count($objects),
             'object_list_html' => $objectListHtml,
+            // The template is a nowdoc, so the CSP nonce goes in as a variable.
+            'csp_nonce_html' => ($n = (string) \sfConfig::get('csp_nonce', ''))
+                ? ' '.preg_replace('/^nonce=/', 'nonce="', htmlspecialchars($n)).'"'
+                : '',
             'objects' => $objects,
         ];
     }
@@ -140,20 +144,22 @@ class LoanAgreementGenerator
             return '<p><em>No objects specified</em></p>';
         }
 
-        $html = '<table class="object-list" style="width:100%; border-collapse:collapse;">';
-        $html .= '<thead><tr style="background:#f0f0f0;">';
-        $html .= '<th style="border:1px solid #ccc; padding:8px;">No.</th>';
-        $html .= '<th style="border:1px solid #ccc; padding:8px;">Identifier</th>';
-        $html .= '<th style="border:1px solid #ccc; padding:8px;">Title/Description</th>';
-        $html .= '<th style="border:1px solid #ccc; padding:8px; text-align:right;">Insurance Value</th>';
+        // Styling comes from the template's <style> block (inline style
+        // attributes are blocked by the site's Content Security Policy).
+        $html = '<table class="object-list">';
+        $html .= '<thead><tr>';
+        $html .= '<th>No.</th>';
+        $html .= '<th>Identifier</th>';
+        $html .= '<th>Title/Description</th>';
+        $html .= '<th class="num">Insurance Value</th>';
         $html .= '</tr></thead><tbody>';
 
         foreach ($objects as $i => $obj) {
             $html .= '<tr>';
-            $html .= '<td style="border:1px solid #ccc; padding:8px;">'.($i + 1).'</td>';
-            $html .= '<td style="border:1px solid #ccc; padding:8px;">'.htmlspecialchars($obj['object_identifier'] ?? $obj['identifier'] ?? '').'</td>';
-            $html .= '<td style="border:1px solid #ccc; padding:8px;">'.htmlspecialchars($obj['object_title'] ?? $obj['io_title'] ?? '').'</td>';
-            $html .= '<td style="border:1px solid #ccc; padding:8px; text-align:right;">'.($obj['insurance_value'] ? number_format((float) $obj['insurance_value'], 2) : '-').'</td>';
+            $html .= '<td>'.($i + 1).'</td>';
+            $html .= '<td>'.htmlspecialchars($obj['object_identifier'] ?? $obj['identifier'] ?? '').'</td>';
+            $html .= '<td>'.htmlspecialchars($obj['object_title'] ?? $obj['io_title'] ?? '').'</td>';
+            $html .= '<td class="num">'.($obj['insurance_value'] ? number_format((float) $obj['insurance_value'], 2) : '-').'</td>';
             $html .= '</tr>';
         }
 
@@ -173,7 +179,7 @@ class LoanAgreementGenerator
 <head>
     <meta charset="UTF-8">
     <title>Loan Agreement - {{loan_number}}</title>
-    <style <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
+    <style{{csp_nonce_html}}>
         body { font-family: 'Times New Roman', serif; font-size: 11pt; line-height: 1.5; margin: 2cm; }
         h1 { text-align: center; font-size: 16pt; margin-bottom: 20px; }
         h2 { font-size: 12pt; margin-top: 20px; border-bottom: 1px solid #000; }
@@ -186,6 +192,7 @@ class LoanAgreementGenerator
         table { width: 100%; border-collapse: collapse; margin: 10px 0; }
         th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
         th { background: #f0f0f0; }
+        .num { text-align: right; }
         .terms { font-size: 10pt; }
         .terms ol { padding-left: 20px; }
         .terms li { margin-bottom: 10px; }
@@ -272,7 +279,13 @@ HTML;
         return preg_replace_callback(
             '/\{\{(\w+)\}\}/',
             function ($matches) use ($variables) {
-                return $variables[$matches[1]] ?? '';
+                $value = $variables[$matches[1]] ?? '';
+                if (!is_scalar($value)) {
+                    return '';
+                }
+
+                // Loan fields are user-entered text; only the *_html values are markup.
+                return '_html' === substr($matches[1], -5) ? (string) $value : htmlspecialchars((string) $value);
             },
             $template
         );

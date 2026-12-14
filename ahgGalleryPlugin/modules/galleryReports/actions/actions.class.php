@@ -76,7 +76,9 @@ class galleryReportsActions extends AhgController
             ->leftJoin('exhibition_venue as v', 'e.venue_id', '=', 'v.id')
             ->select(
                 'e.*',
-                'v.name as venue_name',
+                // Most exhibitions carry a free-text venue_name and no venue_id; selecting
+                // v.name alone overwrote it with NULL and the report showed "-".
+                DB::raw('COALESCE(v.name, e.venue_name) as venue_name'),
                 DB::raw('(SELECT COUNT(*) FROM exhibition_object WHERE exhibition_id = e.id) as object_count')
             );
 

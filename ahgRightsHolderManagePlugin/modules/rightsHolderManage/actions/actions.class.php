@@ -75,7 +75,10 @@ class rightsHolderManageActions extends AhgController
         $user = $this->getUser();
         $isAdmin = $user->isAuthenticated() && ($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID));
 
-        if (!$user->isAuthenticated()) {
+        // Rights holders are editor and administrator records, as in base AtoM
+        // (QubitAcl gives QubitRightsHolder to those two groups only) and as on
+        // the /:slug view. Signed in alone let any account read them here.
+        if (!$isAdmin) {
             \AtomExtensions\Services\AclService::forwardUnauthorized();
         }
 

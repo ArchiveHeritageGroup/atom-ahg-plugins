@@ -291,9 +291,9 @@ class preservicaActions extends AhgController
             $this->redirect('user/login');
         }
 
-        $this->sourceSystems = $this->getSourceSystems();
-        $this->repositories = $this->getRepositories();
-        $this->defaultMappings = $this->getDefaultMappings();
+        // The general import wizard lives in the dataMigration module; this
+        // action had no template of its own.
+        $this->redirect(['module' => 'dataMigration', 'action' => 'index']);
     }
 
     /**
@@ -305,8 +305,9 @@ class preservicaActions extends AhgController
             $this->redirect('user/login');
         }
 
-        $this->exportFormats = $this->getExportFormats();
-        $this->repositories = $this->getRepositories();
+        // The general export page is dataMigration/batchExport; this action
+        // had no template of its own and returned a server error.
+        $this->redirect(['module' => 'dataMigration', 'action' => 'batchExport']);
     }
 
     /**
@@ -314,7 +315,10 @@ class preservicaActions extends AhgController
      */
     public function executeGetMapping($request)
     {
-        $sourceSystem = $request->getParameter('source');
+        $sourceSystem = (string) $request->getParameter('source');
+        if (!preg_match('/^[a-z0-9_]+$/', $sourceSystem)) {
+            return $this->renderText(json_encode(['error' => 'Mapping not found']));
+        }
         
         $mappingFile = $this->config('sf_plugins_dir') 
             . '/ahgDataMigrationPlugin/data/mappings/defaults/' 
@@ -454,24 +458,5 @@ class preservicaActions extends AhgController
         }
 
         return $repos;
-    }
-
-    /**
-     * Get default mappings.
-     */
-    protected function getDefaultMappings(): array
-    {
-        $mappings = [];
-        $mappingDir = $this->config('sf_plugins_dir') . '/ahgDataMigrationPlugin/data/mappings/defaults/';
-        
-        if (is_dir($mappingDir)) {
-            foreach (glob($mappingDir . '*.json') as $file) {
-                $name = basename($file, '.json');
-                $content = json_decode(file_get_contents($file), true);
-                $mappings[$name] = $content['name'] ?? $name;
-            }
-        }
-
-        return $mappings;
     }
 }

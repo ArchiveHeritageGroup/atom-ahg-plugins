@@ -130,7 +130,7 @@
   ); ?>
 
   <?php foreach ($resource->contactInformations as $contactItem) { ?>
-    <?php echo get_partial('contactinformation/contactInformation', ['contactInformation' => $contactItem]); ?>
+    <?php echo get_partial('contactinformation/contactDetails', ['contactInformation' => $contactItem]); ?>
   <?php } ?>
 
 </section>

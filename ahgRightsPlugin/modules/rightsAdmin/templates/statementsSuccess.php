@@ -13,7 +13,7 @@
       <div class="card mb-4">
         <div class="card-header">
           <h5 class="mb-0">
-            <img src="https://rightsstatements.org/files/icons/rightss.logo.svg" alt="Rights Statements" height="24" class="me-2">
+            <i class="fas fa-copyright me-2" aria-hidden="true"></i>
             <?php echo __('Rights Statements'); ?>
           </h5>
         </div>
@@ -62,7 +62,7 @@
       <div class="card mb-4">
         <div class="card-header">
           <h5 class="mb-0">
-            <img src="https://mirrors.creativecommons.org/presskit/logos/cc.logo.svg" alt="Creative Commons" height="24" class="me-2">
+            <i class="fab fa-creative-commons me-2" aria-hidden="true"></i>
             <?php echo __('Creative Commons Licenses'); ?>
           </h5>
         </div>
@@ -79,7 +79,9 @@
               <div class="card h-100">
                 <div class="card-body">
                   <div class="d-flex align-items-start">
-                    <img src="<?php echo esc_entities($license->badge_url); ?>" alt="<?php echo esc_entities($license->code); ?>" height="31" class="me-3">
+                    <?php if ($badge = \Plugins\ahgRightsPlugin\Services\RightsService::localBadgeUrl($license->badge_url)): ?>
+                      <img src="<?php echo $badge; ?>" alt="<?php echo $license->code; ?>" height="31" class="me-3">
+                    <?php endif; ?>
                     <div>
                       <h6 class="card-title mb-1"><?php echo esc_entities($license->name); ?></h6>
                       <p class="card-text small text-muted mb-2"><?php echo esc_entities($license->human_readable); ?></p>

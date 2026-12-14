@@ -1,5 +1,18 @@
 # The AHG settings panel is administrator-only. Defense-in-depth alongside the
 # module-wide requireAdmin() gate in actions.class.php::boot().
+# Exception: the three endpoints the record add and edit forms call change no
+# settings and are needed by everyone who creates or edits records (boot() lists
+# the same three in RECORD_FORM_ACTIONS).
+levelChoices:
+  is_secure:   true
+  credentials: [[administrator, editor, contributor]]
+generateIdentifier:
+  is_secure:   true
+  credentials: [[administrator, editor, contributor]]
+validateIdentifier:
+  is_secure:   true
+  credentials: [[administrator, editor, contributor]]
+
 all:
   is_secure:   true
   credentials: administrator

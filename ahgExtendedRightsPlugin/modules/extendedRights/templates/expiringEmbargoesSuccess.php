@@ -56,8 +56,8 @@ $days = $days ?? 30;
                         ?>
                         <tr class="<?php echo $urgencyClass; ?>">
                             <td>
-                                <a href="<?php echo url_for(['module' => 'informationobject', 'slug' => $embargo->slug ?? $embargo->object_id]); ?>">
-                                    <?php echo htmlspecialchars($embargo->title ?? 'Untitled'); ?>
+                                <a href="<?php echo url_for('@slug?slug='.$embargo->slug); ?>">
+                                    <?php echo $embargo->title ?: __('Untitled'); ?>
                                 </a>
                             </td>
                             <td><?php echo $embargo->end_date; ?></td>
@@ -70,13 +70,13 @@ $days = $days ?? 30;
                                 <span class="badge bg-info"><?php echo $daysRemaining; ?> <?php echo __('days'); ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td><?php echo htmlspecialchars($embargo->embargo_type . " - " . $embargo->reason ?? '-'); ?></td>
+                            <td><?php echo ucfirst(str_replace('_', ' ', $embargo->embargo_type)); ?><?php if ($embargo->reason): ?> - <?php echo ucfirst(str_replace('_', ' ', $embargo->reason)); ?><?php endif; ?></td>
                             <td>
-                                <a href="<?php echo url_for(['module' => 'extendedRights', 'action' => 'edit', 'id' => $embargo->id]); ?>" 
+                                <a href="<?php echo url_for(['module' => 'embargo', 'action' => 'edit', 'id' => $embargo->id]); ?>" 
                                    class="btn btn-sm btn-outline-primary" title="<?php echo __('Edit'); ?>">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <a href="<?php echo url_for(['module' => 'extendedRights', 'action' => 'liftEmbargo', 'id' => $embargo->id]); ?>" 
+                                <a href="<?php echo url_for('@ahg_rights_embargo_lift?id='.$embargo->id); ?>" 
                                    class="btn btn-sm btn-outline-success" title="<?php echo __('Lift Embargo'); ?>">
                                     <i class="fas fa-unlock"></i>
                                 </a>

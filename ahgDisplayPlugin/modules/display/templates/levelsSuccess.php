@@ -42,23 +42,26 @@
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($levels as $l): ?>
+                <?php
+// Raw rows: escaped JSON in valid_parent_codes / valid_child_codes made json_decode()
+// fail, so every row showed "-". Values are escaped where they are echoed.
+foreach ($sf_data->getRaw('levels') ?: [] as $l): ?>
                 <tr>
                     <td class="text-center">
-                        <i class="fas <?php echo $l->icon ?: 'fa-file'; ?> text-muted"></i>
+                        <i class="fas <?php echo esc_entities($l->icon ?: 'fa-file'); ?> text-muted"></i>
                     </td>
-                    <td><strong><?php echo $l->name; ?></strong></td>
-                    <td><code><?php echo $l->code; ?></code></td>
+                    <td><strong><?php echo esc_entities($l->name); ?></strong></td>
+                    <td><code><?php echo esc_entities($l->code); ?></code></td>
                     <td>
-                        <span class="badge bg-<?php echo get_type_color($l->domain); ?>">
-                            <?php echo ucfirst($l->domain); ?>
+                        <span class="badge bg-<?php echo esc_entities(get_type_color($l->domain)); ?>">
+                            <?php echo esc_entities(ucfirst((string) $l->domain)); ?>
                         </span>
                     </td>
                     <td>
                         <?php 
                         $parents = json_decode($l->valid_parent_codes ?? '[]', true);
                         if (!empty($parents)): ?>
-                            <small><?php echo implode(', ', $parents); ?></small>
+                            <small><?php echo esc_entities(implode(', ', $parents)); ?></small>
                         <?php else: ?>
                             <small class="text-muted">-</small>
                         <?php endif; ?>
@@ -67,7 +70,7 @@
                         <?php 
                         $children = json_decode($l->valid_child_codes ?? '[]', true);
                         if (!empty($children)): ?>
-                            <small><?php echo implode(', ', $children); ?></small>
+                            <small><?php echo esc_entities(implode(', ', $children)); ?></small>
                         <?php else: ?>
                             <small class="text-muted">-</small>
                         <?php endif; ?>

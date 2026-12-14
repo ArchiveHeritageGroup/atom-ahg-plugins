@@ -84,7 +84,7 @@
     <?php echo render_show(__('Related donor'), link_to(esc_specialchars(render_title($item->object)), [$item->object, 'module' => 'donor'])); ?>
 
     <?php foreach ($item->object->contactInformations as $contactItem) { ?>
-      <?php echo get_partial('contactinformation/contactInformation', ['contactInformation' => $contactItem]); ?>
+      <?php echo get_partial('contactinformation/contactDetails', ['contactInformation' => $contactItem]); ?>
     <?php } ?>
 
   <?php } ?>

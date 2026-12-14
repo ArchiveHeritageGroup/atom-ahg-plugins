@@ -33,11 +33,12 @@ class exhibitionActions extends AhgController
             'uploadmedia', 'deletemedia',
         ];
 
-        if (in_array(strtolower($this->getActionName()), $writeActions, true)) {
-            if (!$this->getUser()->isAuthenticated()
-                || !$this->getUser()->hasCredential(['editor', 'administrator'], false)) {
-                $this->forward('admin', 'secure');
-            }
+        // Templates hide add and edit controls from users who cannot use them.
+        $this->canEdit = $this->getUser()->isAuthenticated()
+            && $this->getUser()->hasCredential(['editor', 'administrator'], false);
+
+        if (!$this->canEdit && in_array(strtolower($this->getActionName()), $writeActions, true)) {
+            $this->forward('admin', 'secure');
         }
     }
 
@@ -177,7 +178,13 @@ class exhibitionActions extends AhgController
         $response->setHttpHeader('Content-Length', (string) filesize($path));
         $response->setHttpHeader('Cache-Control', 'private, max-age=86400');
         $response->setHttpHeader('X-Content-Type-Options', 'nosniff');
-        $response->setContent(file_get_contents($path));
+        // An image opened on its own is shown by the browser's built-in image
+        // page, whose inline styles the site-wide page policy blocks. Send a
+        // policy that fits an image (no scripts) and send the headers now, so
+        // the page policy added after the action does not replace it.
+        $response->setHttpHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
+        $response->sendHttpHeaders();
+        readfile($path);
 
         return sfView::NONE;
     }

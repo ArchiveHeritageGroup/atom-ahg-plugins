@@ -95,6 +95,11 @@ class UserPasswordEditAction extends DefaultEditAction
         $this->resource = new QubitUser();
         if (isset($this->getRoute()->resource)) {
             $this->resource = $this->getRoute()->resource;
+        } elseif (null !== $own = QubitUser::getById($this->context->user->getAttribute('user_id'))) {
+            // The user menu links to /user/passwordEdit with no slug: that means
+            // the signed-in user's own password. Without this every non-administrator
+            // was refused, and an administrator got a form for a new, empty user.
+            $this->resource = $own;
         }
 
         // Except for administrators, only allow users to reset their own password

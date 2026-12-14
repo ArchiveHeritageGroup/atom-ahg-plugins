@@ -1,10 +1,15 @@
 <?php decorate_with('layout_2col'); ?>
+<?php
+  $status = (string) $embargo->status;
+  $typeCode = (string) $embargo->embargo_type;
+  $reasonCode = (string) $embargo->reason_code;
+?>
 
 <?php slot('sidebar'); ?>
   <div class="sidebar-widget">
     <h3><?php echo __('Actions'); ?></h3>
     <ul class="nav nav-pills nav-stacked">
-      <?php if ($embargo['status'] === 'active'): ?>
+      <?php if ('active' === $status): ?>
         <li>
           <a href="#" data-bs-toggle="modal" data-bs-target="#liftEmbargoModal" class="text-success">
             <i class="fas fa-unlock"></i> <?php echo __('Lift Embargo'); ?>
@@ -12,7 +17,7 @@
         </li>
       <?php endif; ?>
       <li>
-        <a href="<?php echo url_for(['module' => 'embargo', 'action' => 'edit', 'id' => $embargo['id']]); ?>">
+        <a href="<?php echo url_for(['module' => 'embargo', 'action' => 'edit', 'id' => $embargo->id]); ?>">
           <i class="fas fa-edit"></i> <?php echo __('Edit'); ?>
         </a>
       </li>
@@ -21,12 +26,9 @@
 
   <div class="sidebar-widget">
     <h3><?php echo __('Status'); ?></h3>
-    <?php 
-    $statusColors = ['active' => 'danger', 'expired' => 'secondary', 'lifted' => 'success', 'pending' => 'warning'];
-    $status = $embargo['status'];
-    ?>
+    <?php $statusColors = ['active' => 'danger', 'expired' => 'secondary', 'lifted' => 'success', 'pending' => 'warning', 'extended' => 'info']; ?>
     <span class="badge bg-<?php echo $statusColors[$status] ?? 'secondary'; ?> fs-6">
-      <?php echo ucfirst($status); ?>
+      <?php echo __(ucfirst($status)); ?>
     </span>
   </div>
 <?php end_slot(); ?>
@@ -43,55 +45,68 @@
     <div class="row">
       <div class="col-md-6">
         <dl>
-          <dt><?php echo __('Object'); ?></dt>
-          <dd><a href="<?php echo url_for(['module' => 'informationobject', 'action' => 'browse', 'id' => $embargo['object_id']]); ?>">#<?php echo $embargo['object_id']; ?></a></dd>
-          
-          <dt><?php echo __('Type'); ?></dt>
-          <dd><?php echo ucfirst(str_replace('_', ' ', $embargo['embargo_type'])); ?></dd>
-          
-          <dt><?php echo __('Start Date'); ?></dt>
-          <dd><?php echo $embargo['start_date']; ?></dd>
-          
-          <dt><?php echo __('End Date'); ?></dt>
+          <dt><?php echo __('Record'); ?></dt>
           <dd>
-            <?php if ($embargo['is_perpetual']): ?>
-              <span class="text-danger"><?php echo __('Perpetual'); ?></span>
-            <?php elseif ($embargo['end_date']): ?>
-              <?php echo $embargo['end_date']; ?>
+            <?php if (!empty($resource) && $resource->slug): ?>
+              <a href="<?php echo url_for('@slug?slug='.$resource->slug); ?>"><?php echo $resource->title ?: $resource->slug; ?></a>
             <?php else: ?>
-              -
+              #<?php echo $embargo->object_id; ?>
             <?php endif; ?>
           </dd>
+
+          <dt><?php echo __('Type'); ?></dt>
+          <dd><?php echo __($typeLabels[$typeCode] ?? ucfirst(str_replace('_', ' ', $typeCode))); ?></dd>
+
+          <dt><?php echo __('Start Date'); ?></dt>
+          <dd><?php echo substr((string) $embargo->start_date, 0, 10); ?></dd>
+
+          <dt><?php echo __('End Date'); ?></dt>
+          <dd>
+            <?php if ($embargo->end_date): ?>
+              <?php echo substr((string) $embargo->end_date, 0, 10); ?>
+              <?php if (!$embargo->auto_release): ?>
+                <span class="text-muted">(<?php echo __('not lifted automatically'); ?>)</span>
+              <?php endif; ?>
+            <?php else: ?>
+              <span class="text-danger"><?php echo __('Indefinite'); ?></span>
+            <?php endif; ?>
+          </dd>
+
+          <?php if ($embargo->review_date): ?>
+            <dt><?php echo __('Review Date'); ?></dt>
+            <dd><?php echo substr((string) $embargo->review_date, 0, 10); ?></dd>
+          <?php endif; ?>
         </dl>
       </div>
       <div class="col-md-6">
         <dl>
-          <?php if (!empty($embargo['translations'][0]['reason'])): ?>
-            <dt><?php echo __('Reason'); ?></dt>
-            <dd><?php echo esc_entities($embargo['translations'][0]['reason']); ?></dd>
+          <dt><?php echo __('Reason'); ?></dt>
+          <dd><?php echo $reasonCode ? __($reasonLabels[$reasonCode] ?? ucfirst(str_replace('_', ' ', $reasonCode))) : __('Not given'); ?></dd>
+
+          <?php if ($embargo->reason && $embargo->reason !== $reasonCode): ?>
+            <dt><?php echo __('Reason note'); ?></dt>
+            <dd><?php echo $embargo->reason; ?></dd>
           <?php endif; ?>
-          
-          <?php if (!empty($embargo['translations'][0]['public_message'])): ?>
-            <dt><?php echo __('Public Message'); ?></dt>
-            <dd><?php echo esc_entities($embargo['translations'][0]['public_message']); ?></dd>
-          <?php endif; ?>
-          
-          <?php if (!empty($embargo['translations'][0]['notes'])): ?>
+
+          <?php if ($embargo->notes): ?>
             <dt><?php echo __('Internal Notes'); ?></dt>
-            <dd><?php echo nl2br(esc_entities($embargo['translations'][0]['notes'])); ?></dd>
+            <dd><?php echo nl2br($embargo->notes); ?></dd>
           <?php endif; ?>
+
+          <dt><?php echo __('Created'); ?></dt>
+          <dd><?php echo $embargo->created_at ? date('Y-m-d H:i', strtotime($embargo->created_at)) : __('Unknown'); ?></dd>
         </dl>
       </div>
     </div>
-    
-    <?php if ($embargo['status'] === 'lifted'): ?>
+
+    <?php if ('lifted' === $status): ?>
       <div class="alert alert-success">
         <strong><?php echo __('This embargo was lifted'); ?></strong>
-        <?php if ($embargo['lifted_at']): ?>
-          <?php echo __('on %1%', ['%1%' => date('Y-m-d H:i', strtotime($embargo['lifted_at']))]); ?>
+        <?php if ($embargo->lifted_at): ?>
+          <?php echo __('on %1%', ['%1%' => date('Y-m-d H:i', strtotime($embargo->lifted_at))]); ?>
         <?php endif; ?>
-        <?php if ($embargo['lift_reason']): ?>
-          <br><?php echo __('Reason: %1%', ['%1%' => esc_entities($embargo['lift_reason'])]); ?>
+        <?php if ($embargo->lift_reason): ?>
+          <br><?php echo __('Reason: %1%', ['%1%' => $embargo->lift_reason]); ?>
         <?php endif; ?>
       </div>
     <?php endif; ?>
@@ -107,7 +122,7 @@
     </button>
   </div>
   <div class="card-body">
-    <?php if (!empty($embargo['exceptions'])): ?>
+    <?php if (count($exceptions) > 0): ?>
       <table class="table table-sm">
         <thead>
           <tr>
@@ -118,27 +133,27 @@
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($embargo['exceptions'] as $exception): ?>
+          <?php foreach ($exceptions as $exception): ?>
             <tr>
-              <td><?php echo ucfirst($exception['exception_type']); ?></td>
+              <td><?php echo __(ucfirst(str_replace('_', ' ', $exception->exception_type))); ?></td>
               <td>
-                <?php if ($exception['exception_type'] === 'ip_range'): ?>
-                  <?php echo esc_entities($exception['ip_range_start']); ?> - <?php echo esc_entities($exception['ip_range_end']); ?>
-                <?php elseif ($exception['exception_id']): ?>
-                  #<?php echo $exception['exception_id']; ?>
+                <?php if ('ip_range' === $exception->exception_type): ?>
+                  <?php echo $exception->ip_range_start; ?> - <?php echo $exception->ip_range_end; ?>
+                <?php elseif ($exception->exception_id): ?>
+                  #<?php echo $exception->exception_id; ?>
                 <?php endif; ?>
               </td>
               <td>
-                <?php if ($exception['valid_from'] || $exception['valid_until']): ?>
-                  <?php echo $exception['valid_from'] ?? '...'; ?> - <?php echo $exception['valid_until'] ?? '...'; ?>
+                <?php if ($exception->valid_from || $exception->valid_until): ?>
+                  <?php echo $exception->valid_from ?: '...'; ?> - <?php echo $exception->valid_until ?: '...'; ?>
                 <?php else: ?>
                   <?php echo __('Always'); ?>
                 <?php endif; ?>
               </td>
               <td>
-                <form method="post" action="<?php echo url_for(['module' => 'embargo', 'action' => 'removeException', 'id' => $exception['id'], 'embargo_id' => $embargo['id']]); ?>" data-ahg-style="display:inline;">
-                  <button type="submit" class="btn btn-sm btn-outline-danger" data-ahg-confirm="<?php echo __('Are you sure?'); ?>">
-                    <i class="fas fa-trash"></i>
+                <form method="post" action="<?php echo url_for(['module' => 'embargo', 'action' => 'removeException', 'id' => $exception->id, 'embargo_id' => $embargo->id]); ?>" data-ahg-style="display:inline;">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" data-ahg-confirm="<?php echo __('Are you sure?'); ?>" aria-label="<?php echo __('Remove exception'); ?>">
+                    <i class="fas fa-trash" aria-hidden="true"></i>
                   </button>
                 </form>
               </td>
@@ -158,23 +173,23 @@
     <h4 class="mb-0"><?php echo __('Audit Log'); ?></h4>
   </div>
   <div class="card-body">
-    <?php if (!empty($embargo['audit_log'])): ?>
+    <?php if (count($auditLog) > 0): ?>
       <table class="table table-sm">
         <thead>
           <tr>
             <th><?php echo __('Date'); ?></th>
             <th><?php echo __('Action'); ?></th>
             <th><?php echo __('User'); ?></th>
-            <th><?php echo __('IP Address'); ?></th>
+            <th><?php echo __('Notes'); ?></th>
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($embargo['audit_log'] as $log): ?>
+          <?php foreach ($auditLog as $log): ?>
             <tr>
-              <td><?php echo date('Y-m-d H:i', strtotime($log['created_at'])); ?></td>
-              <td><?php echo ucfirst(str_replace('_', ' ', $log['action'])); ?></td>
-              <td><?php echo $log['user_id'] ? '#' . $log['user_id'] : '-'; ?></td>
-              <td><?php echo $log['ip_address'] ?? '-'; ?></td>
+              <td><?php echo $log->performed_at ? date('Y-m-d H:i', strtotime($log->performed_at)) : ''; ?></td>
+              <td><?php echo __(ucfirst(str_replace('_', ' ', $log->action))); ?></td>
+              <td><?php echo $log->username ?: ($log->performed_by ? '#'.$log->performed_by : __('System')); ?></td>
+              <td><?php echo $log->notes; ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>
@@ -189,7 +204,7 @@
 <div class="modal fade" id="liftEmbargoModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
-      <form method="post" action="<?php echo url_for(['module' => 'embargo', 'action' => 'lift', 'id' => $embargo['id']]); ?>">
+      <form method="post" action="<?php echo url_for(['module' => 'embargo', 'action' => 'lift', 'id' => $embargo->id]); ?>">
         <div class="modal-header">
           <h5 class="modal-title"><?php echo __('Lift Embargo'); ?></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -214,7 +229,7 @@
 <div class="modal fade" id="addExceptionModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
-      <form method="post" action="<?php echo url_for(['module' => 'embargo', 'action' => 'addException', 'embargo_id' => $embargo['id']]); ?>">
+      <form method="post" action="<?php echo url_for(['module' => 'embargo', 'action' => 'addException', 'embargo_id' => $embargo->id]); ?>">
         <div class="modal-header">
           <h5 class="modal-title"><?php echo __('Add Exception'); ?></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

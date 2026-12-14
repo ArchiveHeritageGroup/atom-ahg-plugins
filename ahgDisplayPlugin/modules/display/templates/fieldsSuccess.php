@@ -10,9 +10,14 @@
 
 <p class="text-muted">These fields map display elements to existing AtoM database tables and columns.</p>
 
+<?php
+// Raw rows: the output escaper wraps the array, and array_filter() refuses the wrapper.
+// Every value below is escaped where it is echoed.
+$rawFields = $sf_data->getRaw('fields') ?: [];
+?>
 <?php foreach ($fieldGroups as $group): ?>
 <?php 
-$groupFields = array_filter($fields, fn($f) => $f->field_group === $group);
+$groupFields = array_filter($rawFields, fn($f) => $f->field_group === $group);
 if (empty($groupFields)) continue;
 ?>
 <div class="card mb-4">
@@ -47,14 +52,14 @@ if (empty($groupFields)) continue;
             <tbody>
                 <?php foreach ($groupFields as $f): ?>
                 <tr>
-                    <td><strong><?php echo $f->name; ?></strong></td>
-                    <td><code><?php echo $f->code; ?></code></td>
-                    <td><span class="badge bg-secondary"><?php echo $f->data_type; ?></span></td>
-                    <td><code class="small"><?php echo $f->source_table ?: '-'; ?></code></td>
-                    <td><code class="small"><?php echo $f->source_column ?: '-'; ?></code></td>
-                    <td><small><?php echo $f->isad_element ?: '-'; ?></small></td>
-                    <td><small><?php echo $f->spectrum_unit ?: '-'; ?></small></td>
-                    <td><small><?php echo $f->dc_element ?: '-'; ?></small></td>
+                    <td><strong><?php echo esc_entities($f->name); ?></strong></td>
+                    <td><code><?php echo esc_entities($f->code); ?></code></td>
+                    <td><span class="badge bg-secondary"><?php echo esc_entities($f->data_type); ?></span></td>
+                    <td><code class="small"><?php echo esc_entities($f->source_table ?: '-'); ?></code></td>
+                    <td><code class="small"><?php echo esc_entities($f->source_column ?: '-'); ?></code></td>
+                    <td><small><?php echo esc_entities($f->isad_element ?: '-'); ?></small></td>
+                    <td><small><?php echo esc_entities($f->spectrum_unit ?: '-'); ?></small></td>
+                    <td><small><?php echo esc_entities($f->dc_element ?: '-'); ?></small></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

@@ -1,2 +1,32 @@
+# Browse is public. The admin pages need sign-in, and the actions that change an
+# object's type or profile need an editor or administrator. The action code checks
+# the same rules; keep the two in step.
+index:
+  is_secure: true
+print:
+  is_secure: true
+exportCsv:
+  is_secure: true
+profiles:
+  is_secure: true
+levels:
+  is_secure: true
+fields:
+  is_secure: true
+browseSettings:
+  is_secure: true
+bulkSetType:
+  is_secure: true
+  credentials: [[administrator, editor]]
+setType:
+  is_secure: true
+  credentials: [[administrator, editor]]
+assignProfile:
+  is_secure: true
+  credentials: [[administrator, editor]]
+changeType:
+  is_secure: true
+  credentials: [[administrator, editor]]
+
 all:
   is_secure: false

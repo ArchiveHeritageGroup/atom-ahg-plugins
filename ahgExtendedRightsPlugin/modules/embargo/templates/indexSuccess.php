@@ -1,4 +1,10 @@
 <?php decorate_with('layout_2col'); ?>
+<?php
+  // The service does not return a day count; work it out from the end date.
+  $daysLeft = function ($endDate) {
+      return (int) floor((strtotime(substr((string) $endDate, 0, 10)) - strtotime(date('Y-m-d'))) / 86400);
+  };
+?>
 
 <?php slot('sidebar'); ?>
   <div class="sidebar-widget">
@@ -32,7 +38,7 @@
           <?php echo __('Object #%1%', ['%1%' => $embargo->object_id]); ?>
         </a>
         - <?php echo __('Expires: %1%', ['%1%' => substr((string) $embargo->end_date, 0, 10)]); ?>
-        (<?php echo $embargo->days_remaining; ?> <?php echo __('days'); ?>)
+        (<?php echo $daysLeft($embargo->end_date); ?> <?php echo __('days'); ?>)
       </li>
     <?php endforeach; ?>
   </ul>
@@ -61,9 +67,11 @@
           <?php foreach ($activeEmbargoes as $embargo): ?>
             <tr>
               <td>
-                <a href="<?php echo url_for(['module' => 'informationobject', 'action' => 'browse', 'id' => $embargo->object_id]); ?>">
+                <?php if ($embargo->object_slug): ?>
+                  <a href="<?php echo url_for('@slug?slug='.$embargo->object_slug); ?>"><?php echo $embargo->object_title ?: $embargo->object_slug; ?></a>
+                <?php else: ?>
                   #<?php echo $embargo->object_id; ?>
-                </a>
+                <?php endif; ?>
               </td>
               <td>
                 <span class="badge bg-<?php echo $embargo->embargo_type === 'full' ? 'danger' : 'warning'; ?>">
@@ -72,18 +80,16 @@
               </td>
               <td><?php echo substr((string) $embargo->start_date, 0, 10); ?></td>
               <td>
-                <?php if ($embargo->is_perpetual): ?>
-                  <span class="text-danger"><?php echo __('Perpetual'); ?></span>
-                <?php elseif ($embargo->end_date): ?>
+                <?php if ($embargo->end_date): ?>
                   <?php echo substr((string) $embargo->end_date, 0, 10); ?>
-                  <?php if ($embargo->days_remaining <= 30): ?>
-                    <span class="badge bg-warning"><?php echo $embargo->days_remaining; ?>d</span>
+                  <?php if ($daysLeft($embargo->end_date) <= 30): ?>
+                    <span class="badge bg-warning"><?php echo $daysLeft($embargo->end_date); ?>d</span>
                   <?php endif; ?>
                 <?php else: ?>
-                  -
+                  <span class="text-danger"><?php echo __('Indefinite'); ?></span>
                 <?php endif; ?>
               </td>
-              <td><?php echo esc_entities($embargo->reason ?? '-'); ?></td>
+              <td><?php echo $embargo->reason_code ? __($reasonLabels[(string) $embargo->reason_code] ?? ucfirst(str_replace('_', ' ', $embargo->reason_code))) : __('Not given'); ?></td>
               <td>
                 <a href="<?php echo url_for(['module' => 'embargo', 'action' => 'view', 'id' => $embargo->id]); ?>" class="btn btn-sm btn-outline-primary">
                   <?php echo __('View'); ?>

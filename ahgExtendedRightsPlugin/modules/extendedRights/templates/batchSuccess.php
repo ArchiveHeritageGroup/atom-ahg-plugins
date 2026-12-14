@@ -60,7 +60,7 @@
             <?php if (isset($topLevelRecords) && count($topLevelRecords) > 0): ?>
               <?php foreach ($topLevelRecords as $record): ?>
                 <option value="<?php echo $record->id; ?>">
-                  <?php echo htmlspecialchars($record->title ?? 'Untitled'); ?>
+                  <?php echo $record->title ?? 'Untitled'; ?>
                   <?php if (!empty($record->identifier)): ?> [<?php echo $record->identifier; ?>]<?php endif; ?>
                   <?php if (!empty($record->level)): ?> - <?php echo $record->level; ?><?php endif; ?>
                 </option>
@@ -109,7 +109,7 @@
               <option value=""><?php echo __('-- Select --'); ?></option>
               <?php if (isset($donors) && count($donors) > 0): ?>
                 <?php foreach ($donors as $donor): ?>
-                  <option value="<?php echo $donor->id; ?>"><?php echo htmlspecialchars($donor->name ?? 'Unknown'); ?></option>
+                  <option value="<?php echo $donor->id; ?>"><?php echo $donor->name ?? 'Unknown'; ?></option>
                 <?php endforeach; ?>
               <?php endif; ?>
             </select>

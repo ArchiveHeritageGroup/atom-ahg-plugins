@@ -180,6 +180,24 @@ class apiActions extends AhgController
     }
 
     /**
+     * JSON 404 for any /api/* address with no endpoint.
+     *
+     * Base arRestApiPlugin routes every unmatched /api/* request to
+     * api/endpointNotFound. This module is also called "api" and has an
+     * actions.class.php, so Symfony looks for that action here, finds no method
+     * and stops before it reaches base's endpointNotFoundAction.class.php: the
+     * caller got an HTML "page not found" and the log an "Action does not exist"
+     * line. Same answer base gives: HTTP 404 with id "not-found".
+     */
+    public function executeEndpointNotFound($request)
+    {
+        $this->getResponse()->setStatusCode(404);
+        $this->getResponse()->setContentType('application/json; charset=utf-8');
+
+        return $this->renderText(json_encode(['id' => 'not-found', 'message' => 'Endpoint not found']));
+    }
+
+    /**
      * Plugin protection status API.
      *
      * Returns protection info for all plugins (record counts, lock status).

@@ -450,7 +450,8 @@
 <!-- Select2 for autocomplete -->
 <link href="/plugins/ahgCorePlugin/web/css/vendor/select2.min.css" rel="stylesheet" />
 <link href="/plugins/ahgCorePlugin/web/css/vendor/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
-<script src="/plugins/ahgCorePlugin/web/js/vendor/select2.min.js"></script>
+<?php // defer: the theme loads jQuery deferred, and select2 needs it first. ?>
+<script defer src="/plugins/ahgCorePlugin/web/js/vendor/select2.min.js"></script>
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 document.addEventListener("DOMContentLoaded", function() {
   $(".select2-actor").select2({

@@ -274,4 +274,150 @@ $categoryLabels = $sf_data->getRaw('categoryLabels') ?? [];
     </div>
     <div class="stat-box">
         <div class="value" data-ahg-style="color:#2ecc71;"><?php echo $gradeDistribution['B'] ?? 0; ?></div>
-        <div class="label"><?php
+        <div class="label"><?php echo __('Grade B (Good)'); ?></div>
+    </div>
+    <div class="stat-box">
+        <div class="value" data-ahg-style="color:#f39c12;"><?php echo $gradeDistribution['C'] ?? 0; ?></div>
+        <div class="label"><?php echo __('Grade C (Fair)'); ?></div>
+    </div>
+    <div class="stat-box">
+        <div class="value" data-ahg-style="color:#e67e22;"><?php echo $gradeDistribution['D'] ?? 0; ?></div>
+        <div class="label"><?php echo __('Grade D (Poor)'); ?></div>
+    </div>
+    <div class="stat-box">
+        <div class="value" data-ahg-style="color:#e74c3c;"><?php echo $gradeDistribution['F'] ?? 0; ?></div>
+        <div class="label"><?php echo __('Grade F (Incomplete)'); ?></div>
+    </div>
+</div>
+
+<?php
+// The template used to stop here, half-way through a tag; the sections below
+// complete it from the analysis the action already computes.
+// missingField lists records by a field's column, so only those fields get a link.
+$fieldDefs = $sf_data->getRaw('fieldDefinitions') ?? [];
+$linkable = [];
+foreach ($fieldCompleteness as $key => $fc) {
+    if (!empty($fieldDefs[$key]['column'])) {
+        $linkable[$fc['label']] = $key;
+    }
+}
+$fillClass = function ($pct) {
+    return $pct >= 90 ? 'excellent' : ($pct >= 75 ? 'good' : ($pct >= 50 ? 'fair' : ($pct >= 25 ? 'poor' : 'bad')));
+};
+?>
+
+<div class="two-column">
+    <div class="panel">
+        <div class="panel-header"><?php echo __('Completeness by Category'); ?></div>
+        <div class="panel-body">
+            <?php if (empty($categoryAverages)): ?>
+                <p><?php echo __('No records analyzed.'); ?></p>
+            <?php else: ?>
+            <table class="data-table">
+                <thead><tr><th><?php echo __('Category'); ?></th><th><?php echo __('Average'); ?></th></tr></thead>
+                <tbody>
+                <?php foreach ($categoryAverages as $cat => $pct): ?>
+                    <tr>
+                        <td><?php echo esc_entities($categoryLabels[$cat] ?? ucfirst((string) $cat)); ?></td>
+                        <td>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar"><div class="fill <?php echo $fillClass($pct); ?>" data-ahg-style="width:<?php echo (int) $pct; ?>%"></div></div>
+                                <span class="progress-value"><?php echo (int) $pct; ?>%</span>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header"><?php echo __('Most Often Missing'); ?></div>
+        <div class="panel-body">
+            <?php if (empty($missingFieldCounts)): ?>
+                <p><?php echo __('No missing fields.'); ?></p>
+            <?php else: ?>
+            <table class="data-table">
+                <thead><tr><th><?php echo __('Field'); ?></th><th><?php echo __('Records missing it'); ?></th></tr></thead>
+                <tbody>
+                <?php foreach (array_slice($missingFieldCounts, 0, 15, true) as $label => $count): ?>
+                    <tr>
+                        <td>
+                            <?php if (isset($linkable[$label])): ?>
+                                <a class="record-link" href="<?php echo url_for(['module' => 'dashboard', 'action' => 'missingField', 'field' => $linkable[$label], 'repository' => $repositoryId]); ?>"><?php echo esc_entities($label); ?></a>
+                            <?php else: ?>
+                                <?php echo esc_entities($label); ?>
+                            <?php endif; ?>
+                        </td>
+                        <td><?php echo (int) $count; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header"><?php echo __('Field Completeness'); ?></div>
+    <div class="panel-body">
+        <?php if (empty($fieldCompleteness)): ?>
+            <p><?php echo __('No records analyzed.'); ?></p>
+        <?php else: ?>
+        <table class="data-table">
+            <thead><tr><th><?php echo __('Field'); ?></th><th><?php echo __('Filled'); ?></th><th><?php echo __('Completeness'); ?></th></tr></thead>
+            <tbody>
+            <?php foreach ($fieldCompleteness as $field => $fc): ?>
+                <tr>
+                    <td>
+                        <?php if ($fc['filled'] < $fc['total'] && !empty($fieldDefs[$field]['column'])): ?>
+                            <a class="record-link" href="<?php echo url_for(['module' => 'dashboard', 'action' => 'missingField', 'field' => $field, 'repository' => $repositoryId]); ?>"><?php echo esc_entities($fc['label']); ?></a>
+                        <?php else: ?>
+                            <?php echo esc_entities($fc['label']); ?>
+                        <?php endif; ?>
+                    </td>
+                    <td><?php echo (int) $fc['filled']; ?> / <?php echo (int) $fc['total']; ?></td>
+                    <td>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar"><div class="fill <?php echo $fillClass($fc['percentage']); ?>" data-ahg-style="width:<?php echo (int) $fc['percentage']; ?>%"></div></div>
+                            <span class="progress-value"><?php echo (int) $fc['percentage']; ?>%</span>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header"><?php echo __('Records Needing the Most Work'); ?></div>
+    <div class="panel-body">
+        <?php if (empty($worstRecords)): ?>
+            <p><?php echo __('No records analyzed.'); ?></p>
+        <?php else: ?>
+        <table class="data-table">
+            <thead><tr><th><?php echo __('Record'); ?></th><th><?php echo __('Score'); ?></th><th><?php echo __('Grade'); ?></th></tr></thead>
+            <tbody>
+            <?php foreach ($worstRecords as $rec): ?>
+                <tr>
+                    <td>
+                        <?php if (!empty($rec['slug'])): ?>
+                            <a class="record-link" href="<?php echo url_for(['module' => 'informationobject', 'slug' => $rec['slug']]); ?>"><?php echo esc_entities($rec['title'] ?: $rec['slug']); ?></a>
+                        <?php else: ?>
+                            <?php echo esc_entities($rec['title'] ?: ('#' . $rec['id'])); ?>
+                        <?php endif; ?>
+                    </td>
+                    <td><?php echo (int) $rec['percentage']; ?>%</td>
+                    <td><span class="grade-badge" data-ahg-style="background:<?php echo esc_entities($rec['grade']['color']); ?>"><?php echo esc_entities($rec['grade']['grade']); ?></span></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php endif; ?>
+    </div>
+</div>

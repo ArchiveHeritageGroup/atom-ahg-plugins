@@ -44,8 +44,11 @@ class StrongroomService
 
     /**
      * Browse rows with a per-room utilisation summary (used_units, occupant_count).
+     *
+     * Paged by hand: the query builder's paginate() needs illuminate/pagination,
+     * which the framework does not ship ("Class Paginator not found").
      */
-    public function browse(string $search = '', int $perPage = 25)
+    public function browse(string $search = '', int $perPage = 25, int $page = 1): \AhgStorageManage\SimplePager
     {
         $query = DB::table('ahg_strongroom as sr')
             ->leftJoin('ahg_physical_object_storage as ps', 'ps.strongroom_id', '=', 'sr.id')
@@ -75,7 +78,19 @@ class StrongroomService
             });
         }
 
-        return $query->orderBy('sr.name')->paginate($perPage);
+        $total = DB::table('ahg_strongroom as sr')
+            ->when('' !== $search, function ($q) use ($search) {
+                $q->where(function ($w) use ($search) {
+                    $w->where('sr.name', 'LIKE', "%{$search}%")
+                        ->orWhere('sr.location_description', 'LIKE', "%{$search}%");
+                });
+            })
+            ->count();
+        $perPage = max(1, $perPage);
+        $page = max(1, min($page, (int) ceil(max(1, $total) / $perPage)));
+        $rows = $query->orderBy('sr.name')->skip(($page - 1) * $perPage)->take($perPage)->get()->all();
+
+        return new \AhgStorageManage\SimplePager($rows, $total, $page, $perPage);
     }
 
     /**

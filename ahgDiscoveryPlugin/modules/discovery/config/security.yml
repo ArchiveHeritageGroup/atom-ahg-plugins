@@ -1,3 +1,9 @@
+# Discovery search is public. Building a page index is editor or administrator work;
+# executeBuild checks the same rule.
+build:
+  is_secure: true
+  credentials: [[administrator, editor]]
+
 all:
   is_secure: false
   credentials: []

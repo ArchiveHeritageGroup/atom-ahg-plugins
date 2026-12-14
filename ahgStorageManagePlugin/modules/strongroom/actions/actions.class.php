@@ -30,7 +30,8 @@ class strongroomActions extends AhgController
     public function executeBrowse($request)
     {
         $this->search = trim((string) $request->getParameter('q', ''));
-        $this->rooms = $this->service->browse($this->search, 25);
+        $this->pager = $this->service->browse($this->search, 25, (int) $request->getParameter('page', 1));
+        $this->rooms = $this->pager->getResults();
         $this->capacityUnits = StrongroomService::CAPACITY_UNITS;
     }
 

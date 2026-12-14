@@ -228,7 +228,106 @@ function iiif_image_server_responds(string $baseUrl, float $timeout = 1.5): bool
         return $seen[$key];
     }
 
-    $seen[$key] = false;
+    // The answer is also kept across requests, for iiif_probe_cache_ttl() seconds.
+    // Without it every record view paid for an HTTP request to the image server
+    // - for a relative URL, to this site itself - before the page could render.
+    $cached = iiif_probe_cache_get($key);
+    if (null !== $cached) {
+        return $seen[$key] = $cached;
+    }
+
+    $seen[$key] = iiif_image_server_probe($key, $timeout);
+    iiif_probe_cache_set($key, $seen[$key]);
+
+    return $seen[$key];
+}
+
+/**
+ * Seconds a probe result is kept across requests.
+ */
+function iiif_probe_cache_ttl(): int
+{
+    return 300;
+}
+
+/**
+ * Cache key for a probe result: the site host plus the probed URL, so sites
+ * sharing one APCu pool or cache directory never read each other's answer.
+ */
+function iiif_probe_cache_key(string $url): string
+{
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? (string) sfConfig::get('sf_environment', 'cli'));
+
+    return 'ahg_iiif_probe_'.md5(strtolower($host).'|'.$url);
+}
+
+/**
+ * The cached probe result, or null when there is none or it is older than
+ * iiif_probe_cache_ttl(). APCu where the extension is enabled, otherwise a small
+ * file in the Symfony cache directory.
+ */
+function iiif_probe_cache_get(string $url): ?bool
+{
+    $key = iiif_probe_cache_key($url);
+
+    if (function_exists('apcu_enabled') && apcu_enabled()) {
+        $ok = false;
+        $value = apcu_fetch($key, $ok);
+
+        return $ok ? (bool) $value : null;
+    }
+
+    $file = iiif_probe_cache_file($key);
+    if (null === $file || !is_file($file) || (time() - (int) @filemtime($file)) > iiif_probe_cache_ttl()) {
+        return null;
+    }
+    $value = @file_get_contents($file);
+    if ('1' === $value || '0' === $value) {
+        return '1' === $value;
+    }
+
+    return null;
+}
+
+function iiif_probe_cache_set(string $url, bool $value): void
+{
+    $key = iiif_probe_cache_key($url);
+
+    if (function_exists('apcu_enabled') && apcu_enabled()) {
+        apcu_store($key, $value, iiif_probe_cache_ttl());
+
+        return;
+    }
+
+    $file = iiif_probe_cache_file($key);
+    if (null === $file) {
+        return;
+    }
+    // Write then rename, so a parallel request never reads a half-written file.
+    // A failure here only means the next request probes again.
+    $tmp = $file.'.'.getmypid().'.tmp';
+    if (false !== @file_put_contents($tmp, $value ? '1' : '0')) {
+        @rename($tmp, $file);
+    }
+}
+
+function iiif_probe_cache_file(string $key): ?string
+{
+    $dir = (string) sfConfig::get('sf_cache_dir', '');
+    if ('' === $dir || !is_dir($dir) || !is_writable($dir)) {
+        return null;
+    }
+
+    return rtrim($dir, '/').'/'.$key.'.txt';
+}
+
+/**
+ * One uncached probe of the image server at $key (a base URL without a
+ * trailing slash). See iiif_image_server_responds() for what counts as up.
+ */
+function iiif_image_server_probe(string $key, float $timeout): bool
+{
+    $seen = [$key => false];
 
     if (!function_exists('curl_init')) {
         // Without curl, assume configured means available rather than disabling

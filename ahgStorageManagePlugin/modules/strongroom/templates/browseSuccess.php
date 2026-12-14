@@ -40,7 +40,7 @@ $capacityUnits = $sf_data->getRaw('capacityUnits');
     </div>
   </form>
 
-  <?php if ($rooms->total() > 0) { ?>
+  <?php if ($pager->getNbResults() > 0) { ?>
     <div class="table-responsive mb-3">
       <table class="table table-bordered align-middle mb-0">
         <thead>
@@ -99,7 +99,7 @@ $capacityUnits = $sf_data->getRaw('capacityUnits');
       </table>
     </div>
 
-    <?php if (method_exists($rooms, 'links')) { echo $rooms->links(); } ?>
+    <?php echo get_partial('default/pager', ['pager' => $pager]); ?>
   <?php } else { ?>
     <p class="text-muted">
       <?php if ('' !== $search) {

@@ -62,7 +62,11 @@
     <div class="mt-2">
       <strong><?php echo __('License'); ?>:</strong>
       <a href="<?php echo $accessCheck['cc_license']['uri']; ?>" target="_blank" class="ms-2">
-        <img src="<?php echo $accessCheck['cc_license']['badge_url']; ?>" alt="<?php echo $accessCheck['cc_license']['name']; ?>" height="31">
+        <?php if ($badge = \Plugins\ahgRightsPlugin\Services\RightsService::localBadgeUrl($accessCheck['cc_license']['badge_url'])): ?>
+          <img src="<?php echo $badge; ?>" alt="<?php echo $accessCheck['cc_license']['name']; ?>" height="31">
+        <?php else: ?>
+          <?php echo $accessCheck['cc_license']['name']; ?>
+        <?php endif; ?>
       </a>
     </div>
     <?php endif; ?>
@@ -192,7 +196,11 @@
                 </a>
               <?php elseif ($right->cc_license_name): ?>
                 <a href="<?php echo $right->cc_license_uri; ?>" target="_blank">
-                  <img src="<?php echo $right->cc_badge_url; ?>" alt="<?php echo $right->cc_license_name; ?>" height="20">
+                  <?php if ($badge = \Plugins\ahgRightsPlugin\Services\RightsService::localBadgeUrl($right->cc_badge_url)): ?>
+                    <img src="<?php echo $badge; ?>" alt="<?php echo $right->cc_license_name; ?>" height="20">
+                  <?php else: ?>
+                    <?php echo $right->cc_license_name; ?>
+                  <?php endif; ?>
                 </a>
               <?php else: ?>
                 -

@@ -18,8 +18,25 @@ class ahgSettingsActions extends AhgController
      * allowlist or rewrite site permissions. boot() runs in preExecute() before
      * any action, and requireAdmin() forwards non-admins to admin/secure.
      */
+    /**
+     * Endpoints the record add and edit forms call (level-of-description filter,
+     * identifier preview and reservation). They change no settings, and every user
+     * who may create or edit records needs them, so they are open to administrators,
+     * editors and contributors (security.yml says the same). Everything else stays
+     * administrator-only.
+     */
+    private const RECORD_FORM_ACTIONS = ['levelChoices', 'generateIdentifier', 'validateIdentifier'];
+
     public function boot(): void
     {
+        if (in_array($this->getActionName(), self::RECORD_FORM_ACTIONS, true)) {
+            if (!$this->getUser()->hasCredential(['administrator', 'editor', 'contributor'], false)) {
+                $this->forward('admin', 'secure');
+            }
+
+            return;
+        }
+
         $this->requireAdmin();
     }
 

@@ -1,4 +1,12 @@
 <?php use_helper('Text'); ?>
+<?php
+// Raw rows: each value is passed through esc_entities() below (escaping the
+// escaped values showed literal entities).
+$recentItems = $sf_data->getRaw('recentItems') ?: [];
+$workTypeStats = $sf_data->getRaw('workTypeStats') ?: [];
+// Editing a museum record needs update rights (editAction::checkAcl); do not offer it to others.
+$canEdit = $sf_user->hasCredential(['administrator', 'editor', 'contributor'], false);
+?>
 <?php slot('title'); ?><?php echo __('Museum Dashboard'); ?><?php end_slot(); ?>
 
 <div class="container-fluid py-4">
@@ -141,9 +149,11 @@
                     <?php endif; ?>
                   </td>
                   <td>
+                    <?php if ($canEdit): ?>
                     <a href="<?php echo url_for(['module' => 'museum', 'action' => 'edit', 'slug' => $item->slug]); ?>" class="btn btn-sm btn-outline-primary">
                       <i class="fas fa-edit"></i>
                     </a>
+                    <?php endif; ?>
                   </td>
                 </tr>
                 <?php endforeach; ?>

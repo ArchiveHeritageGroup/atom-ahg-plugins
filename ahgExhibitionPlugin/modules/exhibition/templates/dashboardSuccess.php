@@ -157,9 +157,11 @@
         <h5 class="mb-0">Quick Actions</h5>
       </div>
       <div class="list-group list-group-flush">
+        <?php if (!empty($canEdit)): ?>
         <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'add']); ?>" class="list-group-item list-group-item-action">
           <i class="fas fa-plus me-2 text-success"></i> Create New Exhibition
         </a>
+        <?php endif; ?>
         <a href="<?php echo url_for(['module' => 'exhibition', 'action' => 'index']); ?>" class="list-group-item list-group-item-action">
           <i class="fas fa-list me-2 text-primary"></i> View All Exhibitions
         </a>

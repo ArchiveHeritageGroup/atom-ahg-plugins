@@ -5,6 +5,13 @@
 
 use AtomFramework\Extensions\Contact\Repositories\ContactInformationRepository;
 
+// Contact details are provided by ahgContactPlugin. If that plugin is not
+// enabled its repository class is not autoloaded - skip the section instead of
+// fataling the whole authority record page.
+if (!class_exists(ContactInformationRepository::class)) {
+    return;
+}
+
 // A person's or family's contact details are personal information (POPIA):
 // only editors and administrators see them. Organisations keep showing their
 // public contact details to everyone. A record with no entity type set is

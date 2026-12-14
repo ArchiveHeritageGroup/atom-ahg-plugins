@@ -32,6 +32,7 @@ class embargoActions extends AhgController
         $service = $this->getService();
         $this->activeEmbargoes = $service->getActiveEmbargoes();
         $this->expiringEmbargoes = $service->getExpiringEmbargoes(30);
+        $this->reasonLabels = (new \ahgCorePlugin\Services\AhgTaxonomyService())->getEmbargoReasons(false);
     }
 
     public function executeView($request)
@@ -42,6 +43,39 @@ class embargoActions extends AhgController
         if (!$this->embargo) {
             $this->forward404();
         }
+
+        // The template read the old `embargo` table shape (an array with
+        // translations, exceptions and audit_log) and crashed on the object
+        // the service returns; give it the record, its exceptions and its log.
+        $this->resource = $this->getResource((int) $this->embargo->object_id);
+        $this->exceptions = DB::table('embargo_exception')
+            ->where('embargo_id', (int) $embargoId)
+            ->orderBy('id')
+            ->get();
+        $this->auditLog = DB::table('rights_embargo_log as l')
+            ->leftJoin('user as u', 'u.id', '=', 'l.performed_by')
+            ->where('l.embargo_id', (int) $embargoId)
+            ->orderByDesc('l.performed_at')
+            ->select(['l.*', 'u.username'])
+            ->get();
+        $taxonomy = new \ahgCorePlugin\Services\AhgTaxonomyService();
+        $this->typeLabels = $taxonomy->getEmbargoTypes(false);
+        $this->reasonLabels = $taxonomy->getEmbargoReasons(false);
+    }
+
+    /** Remove one access exception from an embargo (the bin button on the embargo page). */
+    public function executeRemoveException($request)
+    {
+        if (!$request->isMethod('post')) {
+            $this->forward404();
+        }
+        $embargoId = (int) $request->getParameter('embargo_id');
+        DB::table('embargo_exception')
+            ->where('id', (int) $request->getParameter('id'))
+            ->where('embargo_id', $embargoId)
+            ->delete();
+
+        $this->redirect(['module' => 'embargo', 'action' => 'view', 'id' => $embargoId]);
     }
 
     public function executeAdd($request)
