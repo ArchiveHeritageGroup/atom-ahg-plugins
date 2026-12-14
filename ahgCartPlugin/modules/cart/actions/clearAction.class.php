@@ -27,9 +27,9 @@ class cartClearAction extends AhgController
         $userId = $this->getUser()->getAttribute('user_id');
         $service = new CartService();
 
-        $result = $service->clearAll($userId);
+        $removed = $service->clearAll($userId);
 
-        $this->getUser()->setFlash('notice', $result['message']);
+        $this->getUser()->setFlash('notice', $removed > 0 ? 'Cart cleared.' : 'Your cart is already empty.');
         $this->redirect(['module' => 'cart', 'action' => 'browse']);
     }
 }

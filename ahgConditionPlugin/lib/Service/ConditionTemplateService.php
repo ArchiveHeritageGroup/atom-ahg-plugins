@@ -7,6 +7,7 @@ namespace ahgConditionPlugin\Service;
 use Illuminate\Database\Capsule\Manager as DB;
 use Monolog\Logger;
 use Monolog\Handler\RotatingFileHandler;
+use Monolog\Handler\WhatFailureGroupHandler;
 
 /**
  * Service for managing condition assessment templates.
@@ -19,9 +20,10 @@ class ConditionTemplateService
     public function __construct()
     {
         $this->logger = new Logger('condition-template');
-        $this->logger->pushHandler(
-            new RotatingFileHandler('/var/log/atom/condition.log', 30, Logger::DEBUG)
-        );
+        // A log that cannot be written must not break the page.
+        $this->logger->pushHandler(new WhatFailureGroupHandler([
+            new RotatingFileHandler(\AtomFramework\Helpers\PathResolver::getLogDir() . '/condition.log', 30, Logger::DEBUG),
+        ]));
     }
 
     /**

@@ -20,19 +20,17 @@ class cartRemoveAction extends AhgController
         }
 
         $id = $request->getParameter('id');
-        $returnUrl = $request->getReferer();
 
         $userId = $this->getUser()->getAttribute('user_id');
         $service = new CartService();
 
-        $result = $service->removeFromCart($userId, (int) $id);
-
-        $this->getUser()->setFlash($result['success'] ? 'notice' : 'error', $result['message']);
-
-        if ($returnUrl) {
-            $this->redirect($returnUrl);
+        if ($service->removeItem((int) $id, $userId)) {
+            $this->getUser()->setFlash('notice', 'Item removed from cart.');
         } else {
-            $this->redirect(['module' => 'cart', 'action' => 'browse']);
+            $this->getUser()->setFlash('error', 'This item is not in your cart.');
         }
+
+        // Not the referer: after a confirmation page that is this same address.
+        $this->redirect(['module' => 'cart', 'action' => 'browse']);
     }
 }

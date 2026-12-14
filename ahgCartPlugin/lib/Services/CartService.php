@@ -80,14 +80,16 @@ class CartService
      */
     public function removeItem($cartId, $userId = null, $sessionId = null): bool
     {
-        $query = DB::table('cart')->where('id', $cartId);
-        
+        $query = DB::table('cart')->where('id', $cartId)->whereNull('completed_at');
+
         if ($userId) {
             $query->where('user_id', $userId);
         } elseif ($sessionId) {
             $query->where('session_id', $sessionId);
+        } else {
+            return false; // no owner given: never touch another person's cart
         }
-        
+
         return $query->delete() > 0;
     }
     
@@ -102,8 +104,10 @@ class CartService
             $query->where('user_id', $userId);
         } elseif ($sessionId) {
             $query->where('session_id', $sessionId);
+        } else {
+            return 0; // no owner given: never touch another person's cart
         }
-        
+
         return $query->delete();
     }
     

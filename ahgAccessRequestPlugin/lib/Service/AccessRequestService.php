@@ -9,6 +9,7 @@ use AtomExtensions\Helpers\CultureHelper;
 use Illuminate\Database\Capsule\Manager as DB;
 use Monolog\Logger;
 use Monolog\Handler\RotatingFileHandler;
+use Monolog\Handler\WhatFailureGroupHandler;
 
 class AccessRequestService
 {
@@ -18,9 +19,11 @@ class AccessRequestService
     {
         if (self::$logger === null) {
             self::$logger = new Logger('access_request');
-            self::$logger->pushHandler(
-                new RotatingFileHandler('/var/log/atom/access_request.log', 30, Logger::INFO)
-            );
+            // The log is written after the request is saved, so a log that cannot be
+            // written must not turn a saved request into an error page.
+            self::$logger->pushHandler(new WhatFailureGroupHandler([
+                new RotatingFileHandler(\AtomFramework\Helpers\PathResolver::getLogDir() . '/access_request.log', 30, Logger::INFO),
+            ]));
         }
         return self::$logger;
     }
@@ -894,7 +897,7 @@ class AccessRequestService
                     self::buildApproverEmailBody($request, $approver->username)
                 );
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             self::getLogger()->error('Failed to notify approvers', ['error' => $e->getMessage()]);
         }
     }
@@ -912,7 +915,7 @@ class AccessRequestService
 
             $subject = $status === 'approved' ? "Access Request Approved" : "Access Request Denied";
             self::sendEmail($user->email, $subject, self::buildUserEmailBody($request, $status));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             self::getLogger()->error('Failed to notify user', ['error' => $e->getMessage()]);
         }
     }
