@@ -3,36 +3,6 @@ use AtomFramework\Http\Controllers\AhgController;
 use AtomFramework\Services\Write\WriteServiceFactory;
 use Illuminate\Database\Capsule\Manager as DB;
 
-// PHPMailer is normally already available: the framework bootstrap loads its own
-// composer autoloader, and PHPMailer is one of its dependencies. So ask before
-// requiring anything.
-//
-// This used to require atom-framework/vendor/autoload.php outright and, failing
-// that, three files from <root>/vendor/phpmailer/phpmailer/src. On an install
-// from a plugin bundle the framework lives at plugins/ahgRuntimePlugin, so the
-// first path does not exist and the fallback requires files that are not there
-// either - a fatal on a page any signed-out user can reach, which is how password
-// reset was failing.
-if (!class_exists(\PHPMailer\PHPMailer\PHPMailer::class, true)) {
-    $root = sfConfig::get('sf_root_dir');
-
-    foreach ([
-        $root.'/plugins/ahgRuntimePlugin/vendor/autoload.php',
-        $root.'/atom-framework/vendor/autoload.php',
-        $root.'/vendor/autoload.php',
-    ] as $autoload) {
-        if (is_file($autoload)) {
-            require_once $autoload;
-
-            break;
-        }
-    }
-}
-
-use PHPMailer\PHPMailer\Exception;
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\SMTP;
-
 class UserPasswordResetAction extends AhgController
 {
     public static $NAMES = [
@@ -154,18 +124,7 @@ class UserPasswordResetAction extends AhgController
      */
     protected function sendResetEmail($user, $token): bool
     {
-        $mail = new PHPMailer(true);
-
         try {
-            // Get email settings from email_setting table
-            $host = $this->getEmailSetting('smtp_host', 'localhost');
-            $port = $this->getEmailSetting('smtp_port', 587);
-            $smtp_secure = $this->getEmailSetting('smtp_encryption', 'tls');
-            $username = $this->getEmailSetting('smtp_username', '');
-            $password = $this->getEmailSetting('smtp_password', '');
-            $from_email = $this->getEmailSetting('smtp_from_email', '');
-            $from_name = $this->getEmailSetting('smtp_from_name', 'AtoM Archive');
-
             // Generate reset URL
             $resetUrl = $this->getController()->genUrl([
                 'module' => 'user',
@@ -182,38 +141,17 @@ class UserPasswordResetAction extends AhgController
             $body .= "If you did not request this reset, please ignore this email.\n\n";
             $body .= "Username: " . $user->username . "\n";
 
-            // SMTP Configuration
-            $mail->isSMTP();
-            $mail->Host = $host;
-            // Same rules as EmailService: log in only with a username, and with no
-            // encryption chosen do not let PHPMailer upgrade to STARTTLS on its own.
-            $mail->SMTPAuth = '' !== trim((string) $username);
-            $mail->Username = $username;
-            $mail->Password = $password;
-            $mail->SMTPSecure = trim(strval($smtp_secure));
-            if ('' === $mail->SMTPSecure) {
-                $mail->SMTPAutoTLS = false;
+            // Through the shared email code: it decrypts the stored mail password.
+            // This page used to read the setting itself and sign in with the
+            // encrypted text, so every reset failed where the password is encrypted.
+            // Never queued: a waiting email would keep the reset link in plain text.
+            if (!class_exists(\AhgCore\Services\EmailService::class)) {
+                require_once dirname(__DIR__, 3).'/lib/Services/EmailService.php';
             }
-            $mail->Port = intval($port);
 
-            $mail->setFrom(trim($from_email), $from_name);
-            $mail->addAddress($user->email, $user->username);
-
-            $mail->isHTML(false);
-            $mail->Subject = 'Password Reset Request';
-            $mail->Body = $body;
-
-            $mail->send();
-
-            return true;
+            return \AhgCore\Services\EmailService::send($user->email, 'Password Reset Request', $body, ['no_queue' => true]);
         } catch (\Throwable $e) {
-            // Reported, not swallowed. This used to catch and log, and the caller
-            // ignored the return value and told the user the mail was on its way
-            // regardless - so a misconfigured or unreachable SMTP server was
-            // indistinguishable from success, for the user and for us. Throwable
-            // rather than Exception because a PHP 8 Error escaped the old catch
-            // entirely.
-            error_log('Password reset email could not be sent: '.($mail->ErrorInfo ?: $e->getMessage()));
+            error_log('Password reset email could not be sent: '.$e->getMessage());
 
             return false;
         }
