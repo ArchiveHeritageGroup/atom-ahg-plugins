@@ -610,6 +610,12 @@ function getItemUrl($obj) {
       </a>
     <?php endif ?>
   </div>
+  <?php if (!empty($lowerLevelCount)): ?>
+    <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status">
+      <span><?php echo __('%1% result(s) at lower levels.', ['%1%' => number_format($lowerLevelCount)]); ?></span>
+      <a class="btn btn-sm btn-primary" href="<?php echo buildUrl($fp, ['topLevel' => '0'], []) ?>"><?php echo __('Show all levels'); ?></a>
+    </div>
+  <?php endif ?>
 
   <?php // Fuzzy search alerts ?>
   <?php if ($correctedQuery && $originalQuery !== $correctedQuery): ?>
