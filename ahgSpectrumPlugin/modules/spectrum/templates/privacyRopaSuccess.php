@@ -1,7 +1,7 @@
 <?php use_helper('Text'); ?>
 <h1 class="h3 mb-4"><?php echo __('Record of Processing Activities (ROPA)'); ?></h1>
 <div class="mb-3">
-    <a href="/admin/privacy" class="btn btn-secondary"><?php echo __('Back'); ?></a>
+    <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyAdmin']); ?>" class="btn btn-secondary"><?php echo __('Back'); ?></a>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRopaModal">
         <i class="fas fa-plus me-1"></i><?php echo __('Add Processing Activity'); ?>
     </button>
@@ -46,7 +46,7 @@
 <div class="modal fade" id="addRopaModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="post" action="/admin/privacy/ropa">
+            <form method="post" action="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyRopa']); ?>">
 <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
                 <div class="modal-header">
                     <h5 class="modal-title"><i class="fas fa-clipboard-list me-2"></i><?php echo __('Add Processing Activity'); ?></h5>

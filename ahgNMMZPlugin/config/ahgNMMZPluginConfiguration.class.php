@@ -94,6 +94,7 @@ class ahgNMMZPluginConfiguration extends sfPluginConfiguration
 
         // Heritage Impact Assessments
         $nmmz->any('nmmz_hia', '/admin/nmmz/hia', 'hia');
+        $nmmz->any('nmmz_hia_view', '/admin/nmmz/hia/:id', 'hiaView', ['id' => '\d+']);
         $nmmz->any('nmmz_hia_create', '/admin/nmmz/hia/create', 'hiaCreate');
 
         // Reports

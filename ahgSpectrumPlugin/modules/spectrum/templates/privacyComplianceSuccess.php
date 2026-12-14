@@ -49,9 +49,9 @@
 <div class="row">
     <div class="col-md-12">
         <div class="btn-group mb-4">
-            <a href="/admin/privacy/ropa" class="btn btn-outline-primary"><?php echo __('ROPA'); ?></a>
-            <a href="/admin/privacy/dsar" class="btn btn-outline-warning"><?php echo __('DSARs'); ?></a>
-            <a href="/admin/privacy/breaches" class="btn btn-outline-danger"><?php echo __('Breaches'); ?></a>
+            <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyRopa']); ?>" class="btn btn-outline-primary"><?php echo __('ROPA'); ?></a>
+            <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyDsar']); ?>" class="btn btn-outline-warning"><?php echo __('DSARs'); ?></a>
+            <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyBreaches']); ?>" class="btn btn-outline-danger"><?php echo __('Breaches'); ?></a>
         </div>
     </div>
 </div>

@@ -102,9 +102,9 @@
                                 </td>
                                 <td><?php echo $hia->created_at ? date('Y-m-d', strtotime($hia->created_at)) : '-'; ?></td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary" disabled>
-                                        <i class="fas fa-eye"></i>
-                                    </button>
+                                    <a class="btn btn-sm btn-outline-primary" href="<?php echo url_for(['module' => 'nmmz', 'action' => 'hiaView', 'id' => $hia->id]); ?>" title="View" aria-label="View">
+                                        <i class="fas fa-eye" aria-hidden="true"></i>
+                                    </a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

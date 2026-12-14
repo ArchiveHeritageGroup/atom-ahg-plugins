@@ -10,7 +10,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="mb-0"><?php echo __('Media Processing Settings') ?></h1>
-  <a href="<?php echo url_for(['module' => 'settings', 'action' => 'index']) ?>" class="btn btn-outline-secondary">
+  <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']) ?>" class="btn btn-outline-secondary">
     <i class="fas fa-arrow-left me-1"></i><?php echo __('Back to AHG Settings') ?>
   </a>
 </div>

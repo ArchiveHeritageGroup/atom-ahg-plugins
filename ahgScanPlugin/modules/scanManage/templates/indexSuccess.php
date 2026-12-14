@@ -5,7 +5,7 @@
             <p class="text-muted">Streaming ingest: drop files into a watched folder and they are detected, deduplicated and ingested automatically.</p>
         </div>
         <div class="col-auto">
-            <a href="<?php echo url_for(['module' => 'scanManage', 'action' => 'new']) ?>" class="btn btn-primary">
+            <a href="<?php echo url_for(['module' => 'scanManage', 'action' => 'edit']) ?>" class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> New Folder
             </a>
         </div>

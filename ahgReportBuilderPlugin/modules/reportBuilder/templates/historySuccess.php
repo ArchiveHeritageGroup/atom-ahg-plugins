@@ -51,11 +51,11 @@ $rawVersions = $sf_data->getRaw('versions');
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <?php if (!empty($currentVersion->summary)): ?>
-                <p class="mb-1"><?php echo htmlspecialchars($currentVersion->summary); ?></p>
+                <?php if (!empty($currentVersion->change_summary)): ?>
+                <p class="mb-1"><?php echo htmlspecialchars($currentVersion->change_summary); ?></p>
                 <?php endif; ?>
                 <small class="text-muted">
-                    <i class="bi bi-person me-1"></i><?php echo htmlspecialchars($currentVersion->user_name ?? __('Unknown')); ?>
+                    <i class="bi bi-person me-1"></i><?php echo htmlspecialchars($currentVersion->creator_name ?? __('Unknown')); ?>
                     <span class="mx-2">|</span>
                     <i class="bi bi-calendar me-1"></i><?php echo date('Y-m-d H:i', strtotime($currentVersion->created_at)); ?>
                 </small>
@@ -97,11 +97,11 @@ $rawVersions = $sf_data->getRaw('versions');
                                     <span class="badge bg-primary ms-1"><?php echo __('Current'); ?></span>
                                     <?php endif; ?>
                                 </strong>
-                                <?php if (!empty($version->summary)): ?>
-                                <p class="mb-1 small"><?php echo htmlspecialchars($version->summary); ?></p>
+                                <?php if (!empty($version->change_summary)): ?>
+                                <p class="mb-1 small"><?php echo htmlspecialchars($version->change_summary); ?></p>
                                 <?php endif; ?>
                                 <small class="text-muted">
-                                    <i class="bi bi-person me-1"></i><?php echo htmlspecialchars($version->user_name ?? __('Unknown')); ?>
+                                    <i class="bi bi-person me-1"></i><?php echo htmlspecialchars($version->creator_name ?? __('Unknown')); ?>
                                     <span class="mx-1">-</span>
                                     <i class="bi bi-calendar me-1"></i><?php echo date('Y-m-d H:i', strtotime($version->created_at)); ?>
                                 </small>

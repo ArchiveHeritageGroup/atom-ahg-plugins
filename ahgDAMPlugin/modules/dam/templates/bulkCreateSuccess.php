@@ -37,6 +37,7 @@
       </div>
     </div>
 
+    <?php if (in_array('ahgIngestPlugin', sfProjectConfiguration::getActive()->getPlugins(), true)) { ?>
     <div class="col-md-6">
       <div class="card mb-3">
         <div class="card-header bg-success text-white">
@@ -44,12 +45,13 @@
         </div>
         <div class="card-body">
           <p><?php echo __('Import digital objects from a directory.'); ?></p>
-          <a href="<?php echo url_for(['module' => 'digitalobject', 'action' => 'importSelect']); ?>" class="btn btn-success">
+          <a href="<?php echo url_for(['module' => 'ingest', 'action' => 'configure']); ?>" class="btn btn-success">
             <i class="fas fa-folder-open"></i> <?php echo __('Import Digital Objects'); ?>
           </a>
         </div>
       </div>
     </div>
+    <?php } ?>
   </div>
 
   <div class="card">

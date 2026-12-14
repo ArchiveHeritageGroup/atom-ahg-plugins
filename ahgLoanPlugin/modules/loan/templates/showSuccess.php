@@ -148,8 +148,8 @@
               <?php foreach ($loan['objects'] as $obj): ?>
                 <tr>
                   <td>
-                    <?php if (!empty($obj['io_id'])): ?>
-                      <a href="<?php echo url_for(['module' => 'informationobject', 'action' => 'show', 'id' => $obj['information_object_id']]); ?>">
+                    <?php if (!empty($obj['io_slug'])): ?>
+                      <a href="<?php echo url_for(['module' => 'informationobject', 'slug' => $obj['io_slug']]); ?>">
                         <?php echo htmlspecialchars($obj['identifier'] ?? $obj['object_identifier'] ?? '-'); ?>
                       </a>
                     <?php else: ?>

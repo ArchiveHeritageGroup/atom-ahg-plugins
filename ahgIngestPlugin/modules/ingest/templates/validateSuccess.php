@@ -9,7 +9,7 @@ $rowCount = $sf_data->getRaw('rowCount') ?? 0;
 
 <?php echo get_partial('default/breadcrumb', [
     'objects' => [
-        ['title' => __('Admin'), 'url' => url_for(['module' => 'admin', 'action' => 'index'])],
+        ['title' => __('Admin'), 'url' => url_for(['module' => 'reports', 'action' => 'index'])],
         ['title' => __('Ingestion Manager'), 'url' => url_for(['module' => 'ingest', 'action' => 'index'])],
         ['title' => esc_entities($session->title ?: __('Session #' . $session->id))],
         ['title' => __('Validate')]

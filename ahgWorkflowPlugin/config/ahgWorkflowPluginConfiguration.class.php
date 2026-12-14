@@ -83,6 +83,7 @@ class ahgWorkflowPluginConfiguration extends sfPluginConfiguration
         $router->any('workflow_release_task', '/workflow/task/:id/release', 'releaseTask', ['id' => '\d+']);
         $router->any('workflow_approve_task', '/workflow/task/:id/approve', 'approveTask', ['id' => '\d+']);
         $router->any('workflow_reject_task', '/workflow/task/:id/reject', 'rejectTask', ['id' => '\d+']);
+        $router->any('workflow_resubmit_task', '/workflow/task/:id/resubmit', 'resubmitTask', ['id' => '\d+']);
         $router->any('workflow_view_task', '/workflow/task/:id', 'viewTask', ['id' => '\d+']);
 
         // History

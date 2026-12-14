@@ -1,7 +1,7 @@
 <?php use_helper('Display'); ?>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'admin', 'action' => 'index']); ?>">Admin</a></li>
+        <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'reports', 'action' => 'index']); ?>">Admin</a></li>
         <li class="breadcrumb-item active">Display Configuration</li>
     </ol>
 </nav>

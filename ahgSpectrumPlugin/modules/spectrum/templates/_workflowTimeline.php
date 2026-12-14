@@ -16,6 +16,14 @@ $statuses = ahgSpectrumWorkflowService::getObjectProcedureStatus($objectId);
 $progress = ahgSpectrumWorkflowService::calculateWorkflowProgress($objectId);
 $timeline = ahgSpectrumWorkflowService::getObjectTimeline($objectId);
 $statusColors = ahgSpectrumWorkflowService::$statusColors;
+$panelUser = sfContext::getInstance()->getUser();
+$panelSlug = $resource->slug ?? null;
+// The save action and the procedure page both require sign-in; only staff can edit.
+$panelCanView = $panelSlug && $panelUser->isAuthenticated();
+$panelCanEdit = $panelCanView && ($panelUser->isAdministrator() || $panelUser->hasCredential('editor'));
+$panelUsers = $panelCanEdit
+    ? \Illuminate\Database\Capsule\Manager::table('user')->where('active', 1)->whereNotNull('username')->orderBy('username')->pluck('username', 'id')
+    : [];
 
 // Group procedures by category
 $categories = [
@@ -95,7 +103,9 @@ foreach ($statuses as $procId => $procStatus) {
                     <?php foreach ($proceduresByCategory[$catId] as $procId => $procStatus): ?>
                         <div class="procedure-item status-<?php echo $procStatus['status']; ?>" 
                              data-procedure="<?php echo $procId; ?>"
-                             data-status="<?php echo $procStatus['status']; ?>">
+                             data-status="<?php echo $procStatus['status']; ?>"
+                             data-due="<?php echo esc_specialchars((string) $procStatus['dueDate']); ?>"
+                             data-assigned="<?php echo (int) $procStatus['assignedTo'] ?: ''; ?>">
                             
                             <div class="procedure-status-indicator" 
                                  data-ahg-style="background-color: <?php echo $statusColors[$procStatus['status']]; ?>"></div>
@@ -120,16 +130,20 @@ foreach ($statuses as $procId => $procStatus) {
                             </div>
                             
                             <div class="procedure-actions">
+                                <?php if ($panelCanEdit): ?>
                                 <button type="button" class="btn-procedure-action" 
                                         data-action="update" data-procedure="<?php echo $procId; ?>"
                                         title="<?php echo __('Update status'); ?>">
                                     <i class="fa fa-pencil"></i>
                                 </button>
-                                <button type="button" class="btn-procedure-action" 
-                                        data-action="view" data-procedure="<?php echo $procId; ?>"
-                                        title="<?php echo __('View details'); ?>">
-                                    <i class="fa fa-eye"></i>
-                                </button>
+                                <?php endif; ?>
+                                <?php if ($panelCanView): ?>
+                                <a class="btn-procedure-action"
+                                   href="<?php echo url_for(['module' => 'spectrum', 'action' => 'workflow', 'slug' => $panelSlug, 'procedure_type' => $procId]); ?>"
+                                   title="<?php echo __('View details'); ?>">
+                                    <i class="fa fa-eye" aria-hidden="true"></i>
+                                </a>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -146,12 +160,12 @@ foreach ($statuses as $procId => $procStatus) {
             <p class="no-activity"><?php echo __('No procedure activity recorded yet.'); ?></p>
         <?php else: ?>
             <ul class="timeline-list">
-                <?php foreach (array_slice($timeline, 0, 10) as $event): ?>
-                    <li class="timeline-event">
+                <?php foreach ($timeline as $n => $event): ?>
+                    <li class="timeline-event<?php echo $n >= 10 ? ' d-none' : ''; ?>">
                         <span class="event-time"><?php echo date('d M H:i', strtotime($event['timestamp'])); ?></span>
                         <span class="event-procedure"><?php echo $event['procedureLabel']; ?></span>
-                        <span class="event-status" data-ahg-style="color: <?php echo $statusColors[$event['newStatus']]; ?>">
-                            <?php echo ucfirst(str_replace('_', ' ', $event['newStatus'])); ?>
+                        <span class="event-status" data-ahg-style="color: <?php echo $statusColors[$event['newStatus']] ?? 'inherit'; ?>">
+                            <?php echo ucfirst(str_replace('_', ' ', (string) $event['newStatus'])); ?>
                         </span>
                         <?php if ($event['notes']): ?>
                             <span class="event-notes"><?php echo $event['notes']; ?></span>
@@ -161,13 +175,14 @@ foreach ($statuses as $procId => $procStatus) {
             </ul>
             
             <?php if (count($timeline) > 10): ?>
-                <a href="#" class="view-all-timeline"><?php echo __('View all activity (%1%)', ['%1%' => count($timeline)]); ?></a>
+                <button type="button" class="btn btn-link p-0 view-all-timeline"><?php echo __('View all activity (%1%)', ['%1%' => count($timeline)]); ?></button>
             <?php endif; ?>
         <?php endif; ?>
     </div>
 
 </div>
 
+<?php if ($panelCanEdit): ?>
 <!-- Procedure Update Modal -->
 <div class="modal fade" id="procedureUpdateModal" tabindex="-1">
     <div class="modal-dialog">
@@ -178,8 +193,7 @@ foreach ($statuses as $procId => $procStatus) {
             </div>
             <div class="modal-body">
                 <form id="procedureUpdateForm">
-                    <input type="hidden" name="objectId" value="<?php echo $objectId; ?>">
-                    <input type="hidden" name="procedureId" id="updateProcedureId">
+                    <input type="hidden" name="procedure_type" id="updateProcedureId">
                     
                     <div class="form-group">
                         <label><?php echo __('Status'); ?></label>
@@ -194,12 +208,17 @@ foreach ($statuses as $procId => $procStatus) {
                     
                     <div class="form-group">
                         <label><?php echo __('Due Date'); ?></label>
-                        <input type="date" name="dueDate" class="form-control" id="updateDueDate">
+                        <input type="date" name="due_date" class="form-control" id="updateDueDate">
                     </div>
                     
                     <div class="form-group">
                         <label><?php echo __('Assigned To'); ?></label>
-                        <input type="text" name="assignedTo" class="form-control" id="updateAssignedTo">
+                        <select name="assigned_to" class="form-control" id="updateAssignedTo">
+                            <option value=""><?php echo __('Nobody'); ?></option>
+                            <?php foreach ($panelUsers as $uid => $uname): ?>
+                            <option value="<?php echo (int) $uid; ?>"><?php echo esc_specialchars($uname); ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                     
                     <div class="form-group">
@@ -215,6 +234,8 @@ foreach ($statuses as $procId => $procStatus) {
         </div>
     </div>
 </div>
+
+<?php endif; ?>
 
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 (function() {
@@ -233,7 +254,10 @@ foreach ($statuses as $procId => $procStatus) {
                 var currentStatus = item.dataset.status;
                 
                 document.getElementById('updateProcedureId').value = procedureId;
-                document.getElementById('updateStatus').value = currentStatus;
+                // Overdue is worked out from the due date, so it is not a choice.
+                document.getElementById('updateStatus').value = currentStatus === 'overdue' ? 'in_progress' : currentStatus;
+                document.getElementById('updateDueDate').value = item.dataset.due.substring(0, 10);
+                document.getElementById('updateAssignedTo').value = item.dataset.assigned;
                 
                 // Show modal
                 new bootstrap.Modal(document.getElementById('procedureUpdateModal')).show();
@@ -241,12 +265,14 @@ foreach ($statuses as $procId => $procStatus) {
         });
 
         // Save procedure update
-        document.getElementById('saveProcedureUpdate').addEventListener('click', function() {
+        var saveBtn = document.getElementById('saveProcedureUpdate');
+        if (saveBtn) saveBtn.addEventListener('click', function() {
             var form = document.getElementById('procedureUpdateForm');
             var data = new FormData(form);
 
-            fetch('/api/spectrum/updateProcedure', {
+            fetch(<?php echo json_encode($panelCanEdit ? url_for(['module' => 'spectrum', 'action' => 'workflowUpdate', 'slug' => $panelSlug]) : ''); ?>, {
                 method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
                 body: data
             })
             .then(function(response) { return response.json(); })
@@ -260,6 +286,13 @@ foreach ($statuses as $procId => $procStatus) {
             .catch(function(err) {
                 alert('Error: ' + err.message);
             });
+        });
+
+        // Show the older activity
+        var allBtn = document.querySelector('.view-all-timeline');
+        if (allBtn) allBtn.addEventListener('click', function() {
+            document.querySelectorAll('.timeline-event.d-none').forEach(function(li) { li.classList.remove('d-none'); });
+            this.remove();
         });
 
         // Category collapse

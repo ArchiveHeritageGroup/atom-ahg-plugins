@@ -221,11 +221,16 @@ class PrivacyService
         $year = date('Y');
         $month = date('m');
         $jurisdictionCode = strtoupper(substr($jurisdiction, 0, 2));
-        $table = $prefix === 'DSAR' ? 'privacy_dsar' : 'privacy_breach';
-        $count = DB::table($table)
-            ->whereYear('created_at', $year)
-            ->where('jurisdiction', $jurisdiction)
-            ->count() + 1;
+        if ('PAIA' === $prefix) {
+            // PAIA requests have their own table, without a jurisdiction. Counting
+            // breaches here gave every request the same number.
+            $count = DB::table('privacy_paia_request')->whereYear('created_at', $year)->count() + 1;
+        } else {
+            $count = DB::table('DSAR' === $prefix ? 'privacy_dsar' : 'privacy_breach')
+                ->whereYear('created_at', $year)
+                ->where('jurisdiction', $jurisdiction)
+                ->count() + 1;
+        }
         return sprintf('%s-%s-%s%s-%04d', $prefix, $jurisdictionCode, $year, $month, $count);
     }
 
@@ -601,8 +606,34 @@ class PrivacyService
         return $query->orderByDesc('created_at')->get();
     }
 
+    public function getPaiaRequest(int $id): ?object
+    {
+        return DB::table('privacy_paia_request')->where('id', $id)->first();
+    }
+
+    /** Record progress on a PAIA request: status, outcome and fees. */
+    public function updatePaiaRequest(int $id, array $data, ?int $userId = null): void
+    {
+        $old = (array) $this->getPaiaRequest($id);
+        $closed = ['granted', 'partially_granted', 'refused', 'transferred'];
+        $updates = [
+            'status' => $data['status'],
+            'outcome_reason' => ($data['outcome_reason'] ?? '') ?: null,
+            'refusal_grounds' => 'refused' === $data['status'] ? (($data['refusal_grounds'] ?? '') ?: null) : null,
+            'fee_deposit' => is_numeric($data['fee_deposit'] ?? null) ? $data['fee_deposit'] : null,
+            'fee_access' => is_numeric($data['fee_access'] ?? null) ? $data['fee_access'] : null,
+            'fee_paid' => empty($data['fee_paid']) ? 0 : 1,
+            'completed_date' => in_array($data['status'], $closed, true) ? ($old['completed_date'] ?? null) ?: date('Y-m-d') : null,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+        DB::table('privacy_paia_request')->where('id', $id)->update($updates);
+        $this->logAudit('update', 'PrivacyPaiaRequest', $id, $old, $updates, $old['reference_number'] ?? null);
+    }
+
     public function createPaiaRequest(array $data, ?int $userId = null): int
     {
+        $receivedDate = ($data['received_date'] ?? '') ?: date('Y-m-d');
+
         return DB::table('privacy_paia_request')->insertGetId([
             'reference_number' => $this->generateReference('PAIA', 'popia'),
             'paia_section' => $data['paia_section'],
@@ -613,9 +644,10 @@ class PrivacyService
             'requestor_address' => $data['requestor_address'] ?? null,
             'record_description' => $data['record_description'] ?? null,
             'access_form' => $data['access_form'] ?? 'copy',
+            'fee_paid' => 'paid' === ($data['fee_status'] ?? '') ? 1 : 0,
             'status' => 'received',
-            'received_date' => $data['received_date'] ?? date('Y-m-d'),
-            'due_date' => date('Y-m-d', strtotime('+30 days')),
+            'received_date' => $receivedDate,
+            'due_date' => date('Y-m-d', strtotime($receivedDate.' +30 days')),
             'created_by' => $userId,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s')

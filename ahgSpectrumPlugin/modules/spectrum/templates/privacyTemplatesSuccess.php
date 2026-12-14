@@ -2,7 +2,7 @@
 <h1 class="h3 mb-4"><i class="fas fa-file-alt me-2"></i><?php echo __('Privacy Template Library'); ?></h1>
 
 <div class="mb-3">
-    <a href="/admin/privacy/manage" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i><?php echo __('Back'); ?></a>
+    <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyAdmin']); ?>" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i><?php echo __('Back'); ?></a>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadTemplateModal">
         <i class="fas fa-upload me-1"></i><?php echo __('Upload Template'); ?>
     </button>
@@ -71,7 +71,7 @@ $categories = [
                         </div>
                         <div class="btn-group btn-group-sm">
                             <?php if ($t->file_path): ?>
-                                <a href="/admin/privacy/templates/download?id=<?php echo $t->id; ?>" class="btn btn-outline-success" title="Download">
+                                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyTemplateDownload']); ?>?id=<?php echo $t->id; ?>" class="btn btn-outline-success" title="Download">
                                     <i class="fas fa-download"></i>
                                 </a>
                             <?php endif; ?>
@@ -98,7 +98,7 @@ $categories = [
 <div class="modal fade" id="uploadTemplateModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="post" action="/admin/privacy/templates" enctype="multipart/form-data">
+            <form method="post" action="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyTemplates']); ?>" enctype="multipart/form-data">
 <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
                 <input type="hidden" name="form_action" value="upload">
                 <div class="modal-header" data-ahg-style="background-color: #1a5f2a;">
@@ -141,7 +141,7 @@ $categories = [
 <div class="modal fade" id="replaceTemplateModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="post" action="/admin/privacy/templates" enctype="multipart/form-data">
+            <form method="post" action="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyTemplates']); ?>" enctype="multipart/form-data">
 <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
                 <input type="hidden" name="form_action" value="replace">
                 <input type="hidden" name="id" id="replace_id">
@@ -174,7 +174,11 @@ function replaceTemplate(id, name) {
 
 function deleteTemplate(id) {
     if (confirm('Delete this template?')) {
-        window.location.href = '/admin/privacy/templates/delete?id=' + id;
+        fetch('<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyTemplateDelete']); ?>', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'id=' + id
+        }).then(() => location.reload());
     }
 }
 </script>

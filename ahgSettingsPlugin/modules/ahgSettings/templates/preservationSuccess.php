@@ -11,7 +11,7 @@ slot('title', $title);
 <div class="ahg-settings-page">
     <!-- Back Link -->
     <div class="mb-3">
-        <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'settings']); ?>" class="btn btn-outline-secondary btn-sm">
+        <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']); ?>" class="btn btn-outline-secondary btn-sm">
             <i class="fas fa-arrow-left me-1"></i><?php echo __('Back to AHG Settings'); ?>
         </a>
         <a href="<?php echo url_for(['module' => 'preservation', 'action' => 'index']); ?>" class="btn btn-outline-primary btn-sm ms-2">

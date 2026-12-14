@@ -14,10 +14,10 @@ $totalPages = $sf_data->getRaw('totalPages');
         <p class="text-muted mb-0">Showing <?php echo count($logs); ?> of <?php echo number_format($total); ?> records</p>
     </div>
     <div>
-        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'dashboard']) ?>" class="btn btn-primary">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'dashboard']) ?>" class="btn btn-primary">
             <i class="fas fa-chart-line me-1"></i>Dashboard
         </a>
-        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'export']) ?>" class="btn btn-success ms-1">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'export']) ?>" class="btn btn-success ms-1">
             <i class="fas fa-download me-1"></i>Export
         </a>
     </div>
@@ -29,7 +29,7 @@ $totalPages = $sf_data->getRaw('totalPages');
         <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
     </div>
     <div class="card-body">
-        <form method="get" action="/index.php/arSecurityAudit/index" class="row g-3">
+        <form method="get" action="/index.php/securityAudit/index" class="row g-3">
             <div class="col-md-2">
                 <label class="form-label small">User</label>
                 <input type="text" name="user" class="form-control form-control-sm" 
@@ -63,7 +63,7 @@ $totalPages = $sf_data->getRaw('totalPages');
             </div>
             <div class="col-md-2 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary btn-sm me-2"><i class="fas fa-search me-1"></i>Filter</button>
-                <a href="/index.php/arSecurityAudit/index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
+                <a href="/index.php/securityAudit/index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
             </div>
         </form>
     </div>
@@ -92,7 +92,7 @@ $totalPages = $sf_data->getRaw('totalPages');
                     <td><small><?php echo date('M j, Y H:i', strtotime($log->created_at)) ?></small></td>
                     <td>
                         <?php if ($log->user_name): ?>
-                        <a href="/index.php/arSecurityAudit/index?user=<?php echo urlencode($log->user_name) ?>"><?php echo esc_entities($log->user_name) ?></a>
+                        <a href="/index.php/securityAudit/index?user=<?php echo urlencode($log->user_name) ?>"><?php echo esc_entities($log->user_name) ?></a>
                         <?php else: ?>
                         <span class="text-muted">-</span>
                         <?php endif ?>
@@ -127,13 +127,13 @@ $totalPages = $sf_data->getRaw('totalPages');
 <nav class="mt-3">
     <ul class="pagination justify-content-center">
         <?php if ($page > 1): ?>
-        <li class="page-item"><a class="page-link" href="/index.php/arSecurityAudit/index?page=<?php echo $page - 1 ?>&user=<?php echo urlencode($filters['user_name'] ?? '') ?>&log_action=<?php echo urlencode($filters['log_action'] ?? '') ?>&category=<?php echo urlencode($filters['category'] ?? '') ?>&date_from=<?php echo $filters['date_from'] ?? '' ?>&date_to=<?php echo $filters['date_to'] ?? '' ?>">&laquo;</a></li>
+        <li class="page-item"><a class="page-link" href="/index.php/securityAudit/index?page=<?php echo $page - 1 ?>&user=<?php echo urlencode($filters['user_name'] ?? '') ?>&log_action=<?php echo urlencode($filters['log_action'] ?? '') ?>&category=<?php echo urlencode($filters['category'] ?? '') ?>&date_from=<?php echo $filters['date_from'] ?? '' ?>&date_to=<?php echo $filters['date_to'] ?? '' ?>">&laquo;</a></li>
         <?php endif ?>
         <?php for ($i = max(1, $page - 2); $i <= min($totalPages, $page + 2); $i++): ?>
-        <li class="page-item <?php echo $i === $page ? 'active' : '' ?>"><a class="page-link" href="/index.php/arSecurityAudit/index?page=<?php echo $i ?>&user=<?php echo urlencode($filters['user_name'] ?? '') ?>&log_action=<?php echo urlencode($filters['log_action'] ?? '') ?>&category=<?php echo urlencode($filters['category'] ?? '') ?>&date_from=<?php echo $filters['date_from'] ?? '' ?>&date_to=<?php echo $filters['date_to'] ?? '' ?>"><?php echo $i ?></a></li>
+        <li class="page-item <?php echo $i === $page ? 'active' : '' ?>"><a class="page-link" href="/index.php/securityAudit/index?page=<?php echo $i ?>&user=<?php echo urlencode($filters['user_name'] ?? '') ?>&log_action=<?php echo urlencode($filters['log_action'] ?? '') ?>&category=<?php echo urlencode($filters['category'] ?? '') ?>&date_from=<?php echo $filters['date_from'] ?? '' ?>&date_to=<?php echo $filters['date_to'] ?? '' ?>"><?php echo $i ?></a></li>
         <?php endfor ?>
         <?php if ($page < $totalPages): ?>
-        <li class="page-item"><a class="page-link" href="/index.php/arSecurityAudit/index?page=<?php echo $page + 1 ?>&user=<?php echo urlencode($filters['user_name'] ?? '') ?>&log_action=<?php echo urlencode($filters['log_action'] ?? '') ?>&category=<?php echo urlencode($filters['category'] ?? '') ?>&date_from=<?php echo $filters['date_from'] ?? '' ?>&date_to=<?php echo $filters['date_to'] ?? '' ?>">&raquo;</a></li>
+        <li class="page-item"><a class="page-link" href="/index.php/securityAudit/index?page=<?php echo $page + 1 ?>&user=<?php echo urlencode($filters['user_name'] ?? '') ?>&log_action=<?php echo urlencode($filters['log_action'] ?? '') ?>&category=<?php echo urlencode($filters['category'] ?? '') ?>&date_from=<?php echo $filters['date_from'] ?? '' ?>&date_to=<?php echo $filters['date_to'] ?? '' ?>">&raquo;</a></li>
         <?php endif ?>
     </ul>
 </nav>

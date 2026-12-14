@@ -256,7 +256,7 @@
         </a>
       </div>
       <div class="col-md-3">
-        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'dashboard']) ?>" class="btn btn-outline-info btn-block mb-2 w-100">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'dashboard']) ?>" class="btn btn-outline-info btn-block mb-2 w-100">
           <i class="fas fa-history"></i> <?php echo __('Audit Log') ?>
         </a>
       </div>

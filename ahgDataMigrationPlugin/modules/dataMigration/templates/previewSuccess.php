@@ -18,7 +18,7 @@ $mappedFields = array_keys($mappedFields);
     <div class="col">
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'admin', 'action' => 'index']) ?>">Admin</a></li>
+          <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'reports', 'action' => 'index']) ?>">Admin</a></li>
           <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'dataMigration', 'action' => 'index']) ?>">Data Migration</a></li>
           <li class="breadcrumb-item active">Preview</li>
         </ol>

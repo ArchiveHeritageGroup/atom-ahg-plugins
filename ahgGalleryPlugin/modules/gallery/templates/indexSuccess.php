@@ -264,10 +264,10 @@ $repositoryName = isset($repositoryName) ? $sf_data->getRaw('repositoryName') : 
       <li class="list-group-item"><a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'index', 'slug' => $resource->slug]); ?>"><i class="fas fa-layer-group me-2"></i><?php echo __('Collections Procedures data'); ?></a></li>
       <?php endif; ?>
       <?php if (ahg_is_plugin_enabled('ahgHeritageAccountingPlugin')): ?>
-      <li class="list-group-item"><a href="<?php echo url_for(['module' => 'grap', 'action' => 'index', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice-dollar me-2"></i><?php echo __('GRAP data'); ?></a></li>
+      <li class="list-group-item"><a href="<?php echo url_for(['module' => 'heritageAccounting', 'action' => 'viewByObject', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice-dollar me-2"></i><?php echo __('GRAP data'); ?></a></li>
       <?php endif; ?>
       <?php if (ahg_is_plugin_enabled('ahgPreservationPlugin')): ?>
-      <li class="list-group-item"><a href="<?php echo url_for(['module' => 'oais', 'action' => 'createSip', 'slug' => $resource->slug]); ?>"><i class="fas fa-archive me-2"></i><?php echo __('Digital Preservation (OAIS)'); ?></a></li>
+      <li class="list-group-item"><a href="<?php echo url_for('@preservation_by_slug?slug='.$resource->slug); ?>"><i class="fas fa-archive me-2"></i><?php echo __('Digital Preservation (OAIS)'); ?></a></li>
       <?php endif; ?>
       <?php if (ahg_is_plugin_enabled('ahgResearchPlugin')): ?>
       <li class="list-group-item"><a href="<?php echo url_for(['module' => 'research', 'action' => 'cite', 'slug' => $resource->slug]); ?>"><i class="fas fa-quote-left me-2"></i><?php echo __('Cite this Record'); ?></a></li>
@@ -980,7 +980,7 @@ $repositoryName = isset($repositoryName) ? $sf_data->getRaw('repositoryName') : 
           </a>
         </li>
         <li class="nav-item">
-          <a class="btn btn-secondary me-2" href="<?php echo url_for(['module' => 'object', 'action' => 'copy', 'slug' => $resource->slug]); ?>">
+          <a class="btn btn-secondary me-2" href="<?php echo url_for(['module' => 'informationobject', 'action' => 'copy', 'source' => $qubitResource->id]); ?>">
             <i class="fas fa-copy me-1"></i><?php echo __('Duplicate'); ?>
           </a>
         </li>
@@ -997,7 +997,7 @@ $repositoryName = isset($repositoryName) ? $sf_data->getRaw('repositoryName') : 
             <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'informationobject', 'action' => 'rename', 'slug' => $resource->slug]); ?>"><i class="fas fa-i-cursor me-2"></i><?php echo __('Rename'); ?></a></li>
             <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'informationobject', 'action' => 'updatePublicationStatus', 'slug' => $resource->slug]); ?>"><i class="fas fa-globe me-2"></i><?php echo __('Update publication status'); ?></a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'physicalobject', 'action' => 'link', 'slug' => $resource->slug]); ?>"><i class="fas fa-box me-2"></i><?php echo __('Link physical storage'); ?></a></li>
+            <li><a class="dropdown-item" href="<?php echo url_for([$qubitResource, 'module' => 'object', 'action' => 'editPhysicalObjects']); ?>"><i class="fas fa-box me-2"></i><?php echo __('Link physical storage'); ?></a></li>
             <li><hr class="dropdown-divider"></li>
             <?php if ($digitalObject): ?>
               <li><a class="dropdown-item" href="<?php echo url_for([$qubitResource->digitalObjectsRelatedByobjectId[0], 'module' => 'digitalobject', 'action' => 'edit']); ?>"><i class="fas fa-edit me-2"></i><?php echo __('Edit digital object'); ?></a></li>
@@ -1014,8 +1014,8 @@ $repositoryName = isset($repositoryName) ? $sf_data->getRaw('repositoryName') : 
             <?php endif; ?>
             <?php if (ahg_is_plugin_enabled('ahgHeritageAccountingPlugin')): ?>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'grap', 'action' => 'index', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice-dollar me-2"></i><?php echo __('View GRAP data'); ?></a></li>
-            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'grap', 'action' => 'edit', 'slug' => $resource->slug]); ?>"><i class="fas fa-edit me-2"></i><?php echo __('Edit GRAP data'); ?></a></li>
+            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'heritageAccounting', 'action' => 'viewByObject', 'slug' => $resource->slug]); ?>"><i class="fas fa-file-invoice-dollar me-2"></i><?php echo __('View GRAP data'); ?></a></li>
+            <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'heritageAccounting', 'action' => 'editByObject', 'slug' => $resource->slug]); ?>"><i class="fas fa-edit me-2"></i><?php echo __('Edit GRAP data'); ?></a></li>
             <?php endif; ?>
             <?php if (ahg_is_plugin_enabled('ahgSpectrumPlugin')): ?>
             <li><hr class="dropdown-divider"></li>

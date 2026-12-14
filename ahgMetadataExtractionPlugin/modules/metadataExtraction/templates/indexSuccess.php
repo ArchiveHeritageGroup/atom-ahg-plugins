@@ -96,8 +96,8 @@
                 <td><code class="small"><?php echo htmlspecialchars($obj->mime_type ?? 'unknown') ?></code></td>
                 <td><?php echo $obj->byte_size ? number_format($obj->byte_size / 1024, 1) . ' KB' : '-' ?></td>
                 <td>
-                  <?php if ($obj->information_object_id): ?>
-                    <a href="<?php echo url_for(['module' => 'informationobject', 'action' => 'show', 'slug' => $obj->information_object_id]) ?>">
+                  <?php if ($obj->slug): ?>
+                    <a href="<?php echo url_for(['module' => 'informationobject', 'slug' => $obj->slug]) ?>">
                       <?php echo htmlspecialchars(mb_substr($obj->record_title ?? 'Untitled', 0, 40)) ?>
                     </a>
                   <?php else: ?>

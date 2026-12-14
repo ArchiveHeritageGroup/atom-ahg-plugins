@@ -447,6 +447,11 @@ class NMMZService
         return $query->orderBy('created_at', 'desc')->get();
     }
 
+    public function getHIA(int $id): ?object
+    {
+        return DB::table('nmmz_heritage_impact_assessment')->where('id', $id)->first();
+    }
+
     public function createHIA(array $data): int
     {
         $year = date('Y');

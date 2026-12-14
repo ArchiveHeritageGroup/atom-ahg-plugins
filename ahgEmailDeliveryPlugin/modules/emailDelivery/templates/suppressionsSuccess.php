@@ -2,7 +2,7 @@
 <div class="container-fluid px-4 py-3 email-suppressions">
   <div class="d-flex flex-wrap align-items-baseline mb-3 gap-2">
     <h1 class="mb-0 flex-grow-1"><i class="fas fa-envelope-circle-check me-2"></i><?php echo __('Email suppression list') ?></h1>
-    <a href="<?php echo url_for(['module' => 'settings', 'action' => 'list']) ?>" class="btn btn-outline-secondary btn-sm"><?php echo __('Settings') ?></a>
+    <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']) ?>" class="btn btn-outline-secondary btn-sm"><?php echo __('Settings') ?></a>
   </div>
 
   <?php if ($sf_user->hasFlash('notice')): ?><div class="alert alert-success alert-dismissible fade show"><?php echo $sf_user->getFlash('notice') ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif ?>

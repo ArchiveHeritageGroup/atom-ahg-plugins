@@ -1358,6 +1358,38 @@ class heritageActions extends AhgController
     }
 
     /**
+     * One batch job and the records it touched.
+     */
+    public function executeCustodianBatchView($request)
+    {
+        if (!$this->getUser()->isAdministrator()) {
+            $this->forward('admin', 'secure');
+        }
+
+        $id = (int) $request->getParameter('id');
+        $controller = new \AtomFramework\Heritage\Controllers\Api\CustodianController($this->culture());
+        $this->job = $controller->getBatchJob($id)['data'] ?? null;
+        $this->forward404Unless($this->job);
+
+        $culture = $this->culture();
+        $this->perPage = 100;
+        $this->page = max(1, (int) $request->getParameter('page', 1));
+        $query = \Illuminate\Database\Capsule\Manager::table('heritage_batch_item as i')->where('i.job_id', $id);
+        $this->itemTotal = (clone $query)->count();
+        $this->items = $query
+            ->leftJoin('slug as s', 's.object_id', '=', 'i.object_id')
+            ->leftJoin('information_object_i18n as t', function ($join) use ($culture) {
+                $join->on('t.id', '=', 'i.object_id')->where('t.culture', '=', $culture);
+            })
+            ->orderBy('i.id')
+            ->forPage($this->page, $this->perPage)
+            ->get(['i.object_id', 'i.status', 'i.error_message', 'i.processed_at', 's.slug', 't.title'])
+            ->all();
+
+        return sfView::SUCCESS;
+    }
+
+    /**
      * Custodian audit history.
      */
     public function executeCustodianHistory($request)

@@ -23,10 +23,6 @@
                         <a href="<?php echo display_e($digitalObject->path); ?>" 
                            class="btn btn-light" data-lightbox="grid" title="Zoom"><i class="fas fa-search-plus"></i></a>
                         <?php endif; ?>
-                        <?php if (in_array('add_to_lightbox', $data['actions'])): ?>
-                        <a href="<?php echo url_for(['module' => 'dam', 'action' => 'addToLightbox', 'digital_object_id' => $digitalObject->id]); ?>" 
-                           class="btn btn-light" title="Add to Lightbox"><i class="fas fa-plus"></i></a>
-                        <?php endif; ?>
                         <?php if (in_array('select', $data['actions'])): ?>
                         <button type="button" class="btn btn-light select-toggle" data-id="<?php echo display_e($object->id); ?>" title="Select">
                             <i class="fas fa-check"></i>

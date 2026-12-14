@@ -247,7 +247,7 @@ class DisplaySearchResultAdapter
                 'layout_mode' => 'grid',
                 'thumbnail_size' => 'medium',
                 'thumbnail_position' => 'top',
-                'actions' => ['view', 'select', 'add_to_lightbox'],
+                'actions' => ['view', 'select'],
             ],
             'isad_list' => [
                 'layout_mode' => 'list',

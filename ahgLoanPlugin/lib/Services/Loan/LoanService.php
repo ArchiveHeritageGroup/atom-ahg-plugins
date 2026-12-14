@@ -603,12 +603,14 @@ class LoanService
                 $join->on('ioi.id', '=', 'io.id')
                     ->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
+            ->leftJoin('slug as sl', 'sl.object_id', '=', 'io.id')
             ->where('lo.loan_id', $loanId)
             ->select(
                 'lo.*',
                 'io.id as io_id', // null once the record is deleted
                 'io.identifier',
-                'ioi.title as io_title'
+                'ioi.title as io_title',
+                'sl.slug as io_slug'
             )
             ->get()
             ->map(fn ($r) => (array) $r)

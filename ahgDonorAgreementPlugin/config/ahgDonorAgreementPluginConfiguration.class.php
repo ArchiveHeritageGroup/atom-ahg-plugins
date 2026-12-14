@@ -27,6 +27,7 @@ class ahgDonorAgreementPluginConfiguration extends sfPluginConfiguration
         $router->get('donor_agreement_browse', '/donor/agreement/browse', 'browse');
         $router->any('donor_agreement_add', '/donor/agreement/add', 'add');
         $router->get('donor_agreement_view', '/donor/agreement/:id', 'view', ['id' => '\d+']);
+        $router->get('donor_agreement_document', '/donor/agreement/document/:id/download', 'downloadDocument', ['id' => '\d+']);
         $router->any('donor_agreement_edit', '/donor/agreement/:id/edit', 'edit', ['id' => '\d+']);
         $router->any('donor_agreement_delete', '/donor/agreement/:id/delete', 'delete', ['id' => '\d+']);
 

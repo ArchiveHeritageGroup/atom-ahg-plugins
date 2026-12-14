@@ -269,7 +269,7 @@
   </div>
 
   <div class="mt-4">
-    <a href="<?php echo url_for(['module' => 'settings', 'action' => 'index']); ?>" class="btn btn-outline-secondary">
+    <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']); ?>" class="btn btn-outline-secondary">
       <i class="fas fa-arrow-left me-2"></i><?php echo __('Back to Admin'); ?>
     </a>
     <a href="<?php echo url_for(['module' => 'cart', 'action' => 'adminOrders']); ?>" class="btn btn-outline-primary ms-2">

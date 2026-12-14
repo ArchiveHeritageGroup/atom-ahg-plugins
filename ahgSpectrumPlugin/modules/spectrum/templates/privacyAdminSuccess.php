@@ -18,7 +18,7 @@
                 <small class="text-muted"><?php echo __('Processing Activities'); ?></small>
             </div>
             <div class="card-footer">
-                <a href="/admin/privacy/ropa" class="btn btn-primary w-100"><?php echo __('Manage'); ?></a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyRopa']); ?>" class="btn btn-primary w-100"><?php echo __('Manage'); ?></a>
             </div>
         </div>
     </div>
@@ -42,7 +42,7 @@
                 </div>
             </div>
             <div class="card-footer">
-                <a href="/admin/privacy/dsar" class="btn btn-warning w-100"><?php echo __('Manage'); ?></a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyDsar']); ?>" class="btn btn-warning w-100"><?php echo __('Manage'); ?></a>
             </div>
         </div>
     </div>
@@ -66,7 +66,7 @@
                 </div>
             </div>
             <div class="card-footer">
-                <a href="/admin/privacy/breaches" class="btn btn-danger w-100"><?php echo __('Register'); ?></a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyBreaches']); ?>" class="btn btn-danger w-100"><?php echo __('Register'); ?></a>
             </div>
         </div>
     </div>
@@ -82,7 +82,7 @@
                 <p class="text-muted mb-0">PAIA manuals, notices, forms</p>
             </div>
             <div class="card-footer">
-                <a href="/admin/privacy/templates" class="btn btn-info w-100"><?php echo __('Library'); ?></a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'privacyTemplates']); ?>" class="btn btn-info w-100"><?php echo __('Library'); ?></a>
             </div>
         </div>
     </div>

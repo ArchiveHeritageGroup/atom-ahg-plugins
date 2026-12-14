@@ -191,6 +191,21 @@ class workflowActions extends AhgController
         $this->forward404();
     }
 
+    /**
+     * Send a returned task back for review (the person who submitted it only).
+     */
+    public function executeResubmitTask($request)
+    {
+        $this->requireAuth();
+        $this->forward404Unless($request->isMethod('post'));
+
+        $taskId = (int) $request->getParameter('id');
+        $done = $this->getService()->resubmitTask($taskId, $this->getCurrentUserId(), $request->getParameter('comment') ?: null);
+        $this->getUser()->setFlash($done ? 'notice' : 'error', $done ? 'Task sent back for review' : 'This task cannot be resubmitted');
+
+        $this->redirect('@workflow_view_task?id=' . $taskId);
+    }
+
     // =========================================================================
     // HISTORY
     // =========================================================================

@@ -35,7 +35,7 @@
 
                         <div class="mb-3">
                             <label class="form-label"><?php echo __('Description of Records Requested'); ?> <span class="text-danger">*</span></label>
-                            <textarea name="description" class="form-control" rows="4" required placeholder="<?php echo __('Describe the records being requested...'); ?>"></textarea>
+                            <textarea name="record_description" class="form-control" rows="4" required placeholder="<?php echo __('Describe the records being requested...'); ?>"></textarea>
                         </div>
                     </div>
                 </div>
@@ -63,7 +63,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?php echo __('ID Number'); ?></label>
-                                <input type="text" name="requestor_id" class="form-control" placeholder="<?php echo __('SA ID or Passport'); ?>">
+                                <input type="text" name="requestor_id_number" class="form-control" placeholder="<?php echo __('SA ID or Passport'); ?>">
                             </div>
                         </div>
 
@@ -82,9 +82,9 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label class="form-label"><?php echo __('Preferred Format'); ?></label>
-                                <select name="preferred_format" class="form-select">
+                                <select name="access_form" class="form-select">
                                     <option value="copy"><?php echo __('Copy of record'); ?></option>
-                                    <option value="inspection"><?php echo __('Inspection of record'); ?></option>
+                                    <option value="inspect"><?php echo __('Inspection of record'); ?></option>
                                     <option value="both"><?php echo __('Copy and Inspection'); ?></option>
                                 </select>
                             </div>

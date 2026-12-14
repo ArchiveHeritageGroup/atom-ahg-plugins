@@ -508,16 +508,47 @@ class spectrumActions extends AhgController
         $newStatus = $request->getParameter('status');
         $notes = $request->getParameter('notes');
         $userId = $this->getUser()->getAttribute('user_id');
-        
+
+        // Only known procedures and the statuses the form offers. 'overdue' is
+        // worked out from the due date and is never stored.
+        $settable = [
+            ahgSpectrumWorkflowService::STATUS_NOT_STARTED,
+            ahgSpectrumWorkflowService::STATUS_IN_PROGRESS,
+            ahgSpectrumWorkflowService::STATUS_PENDING_REVIEW,
+            ahgSpectrumWorkflowService::STATUS_COMPLETED,
+            ahgSpectrumWorkflowService::STATUS_ON_HOLD,
+        ];
+        if (!isset(ahgSpectrumWorkflowService::getProcedures()[$procedureType]) || !in_array($newStatus, $settable, true)) {
+            $this->forward404();
+        }
+
+        $assignment = [];
+        if ($request->hasParameter('due_date')) {
+            $due = (string) $request->getParameter('due_date');
+            $assignment['dueDate'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $due) ? $due : null;
+        }
+        if ($request->hasParameter('assigned_to')) {
+            $assignee = (int) $request->getParameter('assigned_to');
+            $assignment['assignedTo'] = $assignee && DB::table('user')->where('id', $assignee)->exists() ? $assignee : null;
+        }
+
         // Update the procedure status
         ahgSpectrumWorkflowService::updateProcedureStatus(
             $resource->id,
             $procedureType,
             $newStatus,
             $notes,
-            $userId
+            $userId,
+            $assignment
         );
-        
+
+        // The panel on the record page saves in place and reloads itself.
+        if ($request->isXmlHttpRequest()) {
+            $this->getResponse()->setContentType('application/json');
+
+            return $this->renderText(json_encode(['success' => true]));
+        }
+
         // Redirect back to workflow page
         $this->redirect(['module' => 'spectrum', 'action' => 'workflow', 'slug' => $slug, 'procedure_type' => $procedureType]);
     }
@@ -2562,10 +2593,26 @@ class spectrumActions extends AhgController
     }
 
     /**
+     * Privacy requests, breaches and templates hold personal information:
+     * administrators only. Pass the request for actions that change data.
+     */
+    private function requirePrivacyAdmin($postRequest = null): void
+    {
+        if (!$this->getUser()->isAdministrator()) {
+            $this->forward('admin', 'secure');
+        }
+        if ($postRequest && !$postRequest->isMethod('post')) {
+            $this->forward404();
+        }
+    }
+
+    /**
      * Privacy Compliance Dashboard
      */
     public function executePrivacyCompliance($request)
     {
+        $this->requirePrivacyAdmin();
+
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
@@ -2598,6 +2645,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyRopa($request)
     {
+        $this->requirePrivacyAdmin();
+
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
@@ -2618,7 +2667,7 @@ class spectrumActions extends AhgController
                 'created_by' => $this->getUser()->getAttribute('user_id'),
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
-            $this->redirect('/admin/privacy/ropa');
+            $this->redirect(['module' => 'spectrum', 'action' => 'privacyRopa']);
         }
         
         $this->activities = DB::table('privacy_processing_activity')->orderBy('created_at', 'desc')->get()->toArray();
@@ -2629,6 +2678,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyDsar($request)
     {
+        $this->requirePrivacyAdmin();
+
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
@@ -2652,7 +2703,7 @@ class spectrumActions extends AhgController
                 'created_by' => $this->getUser()->getAttribute('user_id'),
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
-            $this->redirect('/admin/privacy/dsar');
+            $this->redirect(['module' => 'spectrum', 'action' => 'privacyDsar']);
         }
         
         $this->requests = DB::table('privacy_dsar_request')->orderBy('created_at', 'desc')->get()->toArray();
@@ -2671,6 +2722,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyBreaches($request)
     {
+        $this->requirePrivacyAdmin();
+
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
@@ -2694,7 +2747,7 @@ class spectrumActions extends AhgController
                 'created_by' => $this->getUser()->getAttribute('user_id'),
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
-            $this->redirect('/admin/privacy/breaches');
+            $this->redirect(['module' => 'spectrum', 'action' => 'privacyBreaches']);
         }
         
         $this->breaches = DB::table('privacy_breach_incident')->orderBy('created_at', 'desc')->get()->toArray();
@@ -2741,6 +2794,7 @@ class spectrumActions extends AhgController
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
+        $culture = $this->culture();
         $this->riskItems = DB::table('spectrum_condition_check as c')
             ->leftJoin('information_object_i18n as i18n', function($j) use ($culture) {
                 $j->on('c.object_id', '=', 'i18n.id')->where('i18n.culture', '=', $culture);
@@ -2759,6 +2813,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyDsarUpdate($request)
     {
+        $this->requirePrivacyAdmin($request);
+
         if (!$this->getUser()->isAuthenticated()) {
             return $this->renderText(json_encode(['error' => 'Not authenticated']));
         }
@@ -2782,6 +2838,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyBreachUpdate($request)
     {
+        $this->requirePrivacyAdmin($request);
+
         if (!$this->getUser()->isAuthenticated()) {
             return $this->renderText(json_encode(['error' => 'Not authenticated']));
         }
@@ -2809,6 +2867,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyAdmin($request)
     {
+        $this->requirePrivacyAdmin();
+
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
@@ -2835,6 +2895,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyTemplates($request)
     {
+        $this->requirePrivacyAdmin();
+
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
@@ -2853,7 +2915,7 @@ class spectrumActions extends AhgController
                 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
                 if (!in_array($ext, ['docx', 'doc'])) {
                     $this->getUser()->setFlash('error', 'Only .docx files are allowed');
-                    $this->redirect('/admin/privacy/templates');
+                    $this->redirect(['module' => 'spectrum', 'action' => 'privacyTemplates']);
                 }
                 
                 $filename = uniqid('tpl_') . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file['name']);
@@ -2889,7 +2951,7 @@ class spectrumActions extends AhgController
                     }
                 }
             }
-            $this->redirect('/admin/privacy/templates');
+            $this->redirect(['module' => 'spectrum', 'action' => 'privacyTemplates']);
         }
         
         $this->templates = DB::table('privacy_template')
@@ -2904,6 +2966,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyTemplateDownload($request)
     {
+        $this->requirePrivacyAdmin();
+
         $id = $request->getParameter('id');
         $template = DB::table('privacy_template')->where('id', $id)->first();
         
@@ -2925,6 +2989,8 @@ class spectrumActions extends AhgController
      */
     public function executePrivacyTemplateDelete($request)
     {
+        $this->requirePrivacyAdmin($request);
+
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect('/user/login');
         }
@@ -2939,7 +3005,7 @@ class spectrumActions extends AhgController
             DB::table('privacy_template')->where('id', $id)->delete();
         }
         
-        $this->redirect('/admin/privacy/templates');
+        $this->redirect(['module' => 'spectrum', 'action' => 'privacyTemplates']);
     }
 
     /**

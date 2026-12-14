@@ -6,7 +6,7 @@
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?php echo url_for(['module' => 'default', 'action' => 'index']) ?>"><?php echo __('Home') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?php echo url_for('@homepage') ?>"><?php echo __('Home') ?></a></li>
             <li class="breadcrumb-item"><?php echo __('Import') ?></li>
             <li class="breadcrumb-item active"><?php echo __('FTP Upload') ?></li>
         </ol>

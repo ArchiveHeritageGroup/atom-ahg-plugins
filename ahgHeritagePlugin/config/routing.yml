@@ -134,6 +134,11 @@ heritage_custodian_batch:
   url: /heritage/custodian/batch
   param: { module: heritage, action: custodianBatch }
 
+heritage_custodian_batch_view:
+  url: /heritage/custodian/batch/:id
+  param: { module: heritage, action: custodianBatchView }
+  requirements: { id: \d+ }
+
 heritage_custodian_history:
   url: /heritage/custodian/history
   param: { module: heritage, action: custodianHistory }

@@ -27,7 +27,7 @@ $dailyAccess = $sf_data->getRaw('dailyAccess');
         <a href="/index.php/<?php echo $object->slug ?>" class="btn btn-sm btn-outline-primary ms-2">
             <i class="fas fa-external-link-alt me-1"></i><?php echo __('View Object') ?>
         </a>
-        <a href="<?php echo url_for(['module' => 'arSecurityAudit', 'action' => 'dashboard']) ?>" class="btn btn-sm btn-primary ms-1">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'dashboard']) ?>" class="btn btn-sm btn-primary ms-1">
             <i class="fas fa-arrow-left me-1"></i><?php echo __('Back') ?>
         </a>
     </div>
