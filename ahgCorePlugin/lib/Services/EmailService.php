@@ -144,9 +144,10 @@ class EmailService
                     'password' => $password,
                     'from_email' => $fromEmail,
                     'from_name' => $fromName,
+                    'reply_to' => $options['reply_to'] ?? null,
                 ]);
             } else {
-                return self::sendWithMail($to, $subject, $body, $fromEmail, $fromName);
+                return self::sendWithMail($to, $subject, $body, $fromEmail, $fromName, $options['reply_to'] ?? null);
             }
         } catch (\Exception $e) {
             error_log('Email send failed: ' . $e->getMessage());
@@ -158,11 +159,11 @@ class EmailService
     /**
      * Send using PHP mail().
      */
-    private static function sendWithMail(string $to, string $subject, string $body, string $fromEmail, string $fromName): bool
+    private static function sendWithMail(string $to, string $subject, string $body, string $fromEmail, string $fromName, ?string $replyTo = null): bool
     {
         $headers = [
             'From' => "{$fromName} <{$fromEmail}>",
-            'Reply-To' => $fromEmail,
+            'Reply-To' => filter_var($replyTo, FILTER_VALIDATE_EMAIL) ?: $fromEmail,
             'X-Mailer' => 'PHP/' . phpversion(),
             'Content-Type' => 'text/plain; charset=UTF-8',
         ];
@@ -184,6 +185,7 @@ class EmailService
 
         $mail->isSMTP();
         $mail->Host = $config['host'];
+        $mail->Timeout = 20; // the default of five minutes would hold up the page
         $mail->Port = $config['port'];
         // Log in only when a username is set: an open relay (e.g. a campus relay on
         // port 25 with no authentication) refuses AUTH, which failed every message.
@@ -220,6 +222,9 @@ class EmailService
 
         $mail->setFrom($config['from_email'], $config['from_name']);
         $mail->addAddress($to);
+        if (!empty($config['reply_to'])) {
+            $mail->addReplyTo($config['reply_to']);
+        }
         $mail->Subject = $subject;
         $mail->Body = $body;
 

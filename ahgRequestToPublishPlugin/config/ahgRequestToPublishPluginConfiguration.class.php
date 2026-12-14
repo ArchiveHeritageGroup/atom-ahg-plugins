@@ -21,6 +21,16 @@ class ahgRequestToPublishPluginConfiguration extends sfPluginConfiguration
         sfConfig::set('sf_enabled_modules', $enabledModules);
 
         $this->dispatcher->connect('routing.load_configuration', [$this, 'loadRoutes']);
+
+        // Sent by every form that creates requests: this plugin's own and the cart's
+        $this->dispatcher->connect('publish_request.submitted', static function (sfEvent $event) {
+            require_once __DIR__.'/../lib/Services/PublishRequestMailer.php';
+            \ahgRequestToPublishPlugin\Services\PublishRequestMailer::onSubmitted($event);
+        });
+        $this->dispatcher->connect('email_settings.load', static function () {
+            require_once __DIR__.'/../lib/Services/PublishRequestMailer.php';
+            \ahgRequestToPublishPlugin\Services\PublishRequestMailer::addSetting();
+        });
     }
 
     public function loadRoutes(sfEvent $event)

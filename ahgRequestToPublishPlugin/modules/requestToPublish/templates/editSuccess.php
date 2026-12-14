@@ -148,7 +148,7 @@
         <div class="mb-3">
           <label for="rtp_admin_notes" class="form-label fw-semibold"><?php echo __('Admin Notes') ?></label>
           <textarea name="rtp_admin_notes" id="rtp_admin_notes" class="form-control" rows="4" 
-                    placeholder="<?php echo __('Add notes for internal reference or to communicate with the requester...') ?>"><?php echo esc_entities($resource->rtp_admin_notes ?? '') ?></textarea>
+                    placeholder="<?php echo __('For internal reference. The requester does not see these notes.') ?>"><?php echo esc_entities($resource->rtp_admin_notes ?? '') ?></textarea>
         </div>
       </div>
     </div>
@@ -171,6 +171,32 @@
         <!-- Pending - Show action buttons -->
         <hr>
         <p class="text-muted small mb-3"><?php echo __('Take action on this request:') ?></p>
+        <div class="text-start">
+          <?php if (count($together)): ?>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="whole_submission" value="1" id="whole_submission" aria-describedby="whole_submission_items">
+            <label class="form-check-label" for="whole_submission">
+              <?php echo __('Decide on all %1% items of this submission together', ['%1%' => count($together) + 1]) ?>
+            </label>
+            <div class="form-text" id="whole_submission_items">
+              <?php echo __('Also waiting from the same submission') ?>:
+              <?php echo esc_entities(implode(', ', array_map(function ($t) { return $t->label; }, $sf_data->getRaw('together')))) ?>
+            </div>
+          </div>
+          <?php endif; ?>
+          <?php if ($emailsOn): ?>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="email_requester" value="1" id="email_requester" checked>
+            <label class="form-check-label" for="email_requester"><?php echo __('Email the decision to the requester') ?></label>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="requester_message"><?php echo __('Message to the requester (optional)') ?></label>
+            <textarea class="form-control" name="requester_message" id="requester_message" rows="3"></textarea>
+          </div>
+          <?php else: ?>
+          <p class="small"><?php echo __('Emails are switched off. Please tell the requester about the decision yourself.') ?></p>
+          <?php endif; ?>
+        </div>
         <div class="d-grid gap-2">
           <button type="submit" name="action_type" value="approve" class="btn btn-success">
             <i class="fas fa-check me-1"></i><?php echo __('Approve Request') ?>

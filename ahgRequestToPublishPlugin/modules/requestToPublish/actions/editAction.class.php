@@ -43,18 +43,43 @@ class requestToPublishEditAction extends AhgController
         // Get related information object
         $this->resource = $service->getRequestWithObject($this->resource->id);
 
+        require_once $this->config('sf_plugins_dir') . '/ahgRequestToPublishPlugin/lib/Services/PublishRequestMailer.php';
+        $mailer = \ahgRequestToPublishPlugin\Services\PublishRequestMailer::class;
+        $this->emailsOn = $mailer::enabled();
+        $this->together = 220 === (int) $this->resource->status_id ? $repository->pendingTogetherWith($this->resource) : [];
+
         // Handle form submission
         if ($request->isMethod('post')) {
             $action = $request->getParameter('action_type');
             $adminNotes = $request->getParameter('rtp_admin_notes');
 
             try {
-                if ($action === 'approve') {
-                    $service->approveRequest($this->resource->id, $adminNotes);
-                    $this->getUser()->setFlash('notice', 'Request has been approved.');
-                } elseif ($action === 'reject') {
-                    $service->rejectRequest($this->resource->id, $adminNotes);
-                    $this->getUser()->setFlash('notice', 'Request has been rejected.');
+                if (in_array($action, ['approve', 'reject'], true)) {
+                    if (220 !== (int) $this->resource->status_id) {
+                        throw new \RuntimeException('This request has already been decided.');
+                    }
+
+                    $ids = [(int) $this->resource->id];
+                    if ($request->getParameter('whole_submission')) {
+                        foreach ($this->together as $other) {
+                            $ids[] = (int) $other->id;
+                        }
+                    }
+                    foreach ($ids as $id) {
+                        'approve' === $action ? $service->approveRequest($id, $adminNotes) : $service->rejectRequest($id, $adminNotes);
+                    }
+
+                    $done = (1 === count($ids) ? 'Request has been ' : count($ids).' requests have been ')
+                        .('approve' === $action ? 'approved.' : 'rejected.');
+                    if ($request->getParameter('email_requester')) {
+                        $sent = $mailer::decided($ids, 'approve' === $action, (string) $request->getParameter('requester_message', ''));
+                        $done .= $sent
+                            ? ' The requester has been emailed.'
+                            : ' The email to the requester could not be sent. Please contact them yourself.';
+                    } else {
+                        $done .= ' The requester has not been emailed.';
+                    }
+                    $this->getUser()->setFlash('notice', $done);
                 } else {
                     // Just update admin notes
                     $repository->update($this->resource->id, ['rtp_admin_notes' => $adminNotes]);

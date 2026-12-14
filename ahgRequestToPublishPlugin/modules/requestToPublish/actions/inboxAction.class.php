@@ -39,6 +39,7 @@ class requestToPublishInboxAction extends AhgController
             return;
         }
 
+        $svc->adoptMissing();
         $this->filters = [
             'triage_status' => $request->getParameter('triage_status'),
             'priority' => $request->getParameter('priority'),

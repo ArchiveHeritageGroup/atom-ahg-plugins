@@ -8,7 +8,7 @@
           <i class="fas fa-check-circle text-success fa-5x mb-4"></i>
           <h1 class="h2 mb-3"><?php echo __('Thank You!'); ?></h1>
           <p class="lead text-muted mb-4">
-            <?php echo __('Your request has been submitted successfully.'); ?>
+            <?php echo $sf_user->getFlash('notice') ?: __('Your request has been submitted successfully.'); ?>
           </p>
           <p class="mb-4">
             <?php echo __('We will review your request and contact you via email with further information.'); ?>

@@ -252,6 +252,16 @@
           <label class="form-check-label" for="workflow_email_notifications">{{ __('Enabled') }}</label>
         </div>
       </li>
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <i class="fas fa-paper-plane me-2 text-muted"></i>{{ __('Request to Publish Notifications') }}
+          <br><small class="text-muted">{{ __('New requests to staff, confirmation and decision to the requester') }}</small>
+        </div>
+        <div class="form-check form-switch">
+          <input type="checkbox" class="form-check-input" id="publish_request_email_notifications" name="notif_toggles[publish_request_email_notifications]" value="1" {{ (isset($notifToggles) && (($notifToggles['publish_request_email_notifications'] ?? 'true') === 'true' || ($notifToggles['publish_request_email_notifications'] ?? '1') === '1')) || !isset($notifToggles) ? 'checked' : '' }}>
+          <label class="form-check-label" for="publish_request_email_notifications">{{ __('Enabled') }}</label>
+        </div>
+      </li>
     </ul>
   </div>
 

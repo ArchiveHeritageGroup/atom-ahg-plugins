@@ -27,6 +27,13 @@
   </div>
 <?php endif; ?>
 
+<?php if ($emailWarning): ?>
+  <div class="alert alert-warning" role="alert">
+    <?php echo __($emailWarning) ?>
+    <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'email']) ?>"><?php echo __('Email settings') ?></a>
+  </div>
+<?php endif; ?>
+
 <!-- Status Tabs -->
 <div class="card shadow-sm mb-4">
   <div class="card-header bg-white p-0">

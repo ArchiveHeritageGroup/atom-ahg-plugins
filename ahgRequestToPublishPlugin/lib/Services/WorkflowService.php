@@ -70,6 +70,20 @@ class WorkflowService
         return DB::table('rtp_workflow')->where('request_id', $requestId)->first();
     }
 
+    /** Requests from the cart were saved without a workflow row, so the inbox missed them. */
+    public function adoptMissing(): void
+    {
+        $ids = DB::table('request_to_publish_i18n as r')
+            ->leftJoin('rtp_workflow as w', 'w.request_id', '=', 'r.id')
+            ->whereNull('w.id')->distinct()->pluck('r.status_id', 'r.id');
+        foreach ($ids as $id => $status) {
+            $this->ensureWorkflow((int) $id);
+            if (220 !== (int) $status) {
+                $this->setTriage((int) $id, 'decided');
+            }
+        }
+    }
+
     /** Curator inbox: workflow rows joined to request + object title/slug. */
     public function inbox(array $filters = []): array
     {

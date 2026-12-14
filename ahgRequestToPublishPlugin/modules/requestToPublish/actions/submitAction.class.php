@@ -73,6 +73,8 @@ class requestToPublishSubmitAction extends AhgController
                 $token = (new \ahgRequestToPublishPlugin\Services\WorkflowService())
                     ->ensureWorkflow($requestId, !$this->getUser()->isAuthenticated());
 
+                $this->dispatcher->notify(new \sfEvent($this, 'publish_request.submitted', ['ids' => [$requestId]]));
+
                 $this->getUser()->setFlash('notice', 'Your request has been submitted. Keep this receipt code to track it: ' . $token);
                 $this->redirect(['module' => 'requestToPublish', 'action' => 'receipt', 'token' => $token]);
             } catch (\sfStopException $e) {

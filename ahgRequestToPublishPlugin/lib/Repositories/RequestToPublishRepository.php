@@ -24,6 +24,38 @@ class RequestToPublishRepository
     protected string $culture = 'en';
 
     /**
+     * What goes in the address of a request. The cart saves requests without a slug,
+     * and without one a request could not be opened, so its number stands in.
+     */
+    private function address()
+    {
+        return DB::raw('COALESCE(s.slug, rtp.id) as slug');
+    }
+
+    /**
+     * The pending requests that came in with this one: a cart with twenty images makes
+     * twenty requests, saved within the same moment and with the same answers.
+     *
+     * @return object[] id and label, this request excluded
+     */
+    public function pendingTogetherWith(object $request): array
+    {
+        $at = strtotime((string) $request->created_at);
+
+        return DB::table($this->i18nTable.' as r')
+            ->leftJoin('information_object as io', 'io.id', '=', 'r.object_id')
+            ->where('r.culture', $this->culture)
+            ->where('r.id', '<>', $request->id)
+            ->where('r.status_id', 220)
+            ->where('r.rtp_email', $request->rtp_email)
+            ->where('r.rtp_planned_use', $request->rtp_planned_use)
+            ->whereBetween('r.created_at', [date('Y-m-d H:i:s', $at - 60), date('Y-m-d H:i:s', $at + 60)])
+            ->orderBy('r.id')
+            ->select('r.id', DB::raw("COALESCE(NULLIF(io.identifier, ''), r.object_id) as label"))
+            ->get()->all();
+    }
+
+    /**
      * Find request by ID
      */
     public function findById(int $id): ?object
@@ -35,7 +67,7 @@ class RequestToPublishRepository
             })
             ->leftJoin('slug as s', 'rtp.id', '=', 's.object_id')
             ->where('rtp.id', $id)
-            ->select('rtp.*', 'i18n.*', 's.slug')
+            ->select('rtp.*', 'i18n.*', $this->address())
             ->first();
     }
 
@@ -45,13 +77,18 @@ class RequestToPublishRepository
     public function findBySlug(string $slug): ?object
     {
         return DB::table($this->table . ' as rtp')
-            ->join('slug as s', 'rtp.id', '=', 's.object_id')
+            ->leftJoin('slug as s', 'rtp.id', '=', 's.object_id')
             ->leftJoin($this->i18nTable . ' as i18n', function ($join) {
                 $join->on('rtp.id', '=', 'i18n.id')
                     ->where('i18n.culture', '=', $this->culture);
             })
-            ->where('s.slug', $slug)
-            ->select('rtp.*', 'i18n.*', 's.slug')
+            ->where(function ($q) use ($slug) {
+                $q->where('s.slug', $slug);
+                if (ctype_digit($slug)) {
+                    $q->orWhere(fn ($n) => $n->whereNull('s.slug')->where('rtp.id', (int) $slug));
+                }
+            })
+            ->select('rtp.*', 'i18n.*', $this->address())
             ->first();
     }
 
@@ -76,7 +113,7 @@ class RequestToPublishRepository
                 'rtp.id',
                 'rtp.source_culture',
                 'i18n.*',
-                's.slug',
+                $this->address(),
                 'ioi.title as object_title',
                 'io.identifier as object_identifier',
                 'ios.slug as object_slug'

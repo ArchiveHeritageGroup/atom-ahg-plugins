@@ -47,6 +47,7 @@ class AhgSettingsEmailAction extends AhgController
                 'research_email_notifications',
                 'access_request_email_notifications',
                 'workflow_email_notifications',
+                'publish_request_email_notifications',
             ];
             $notifToggles = $request->getParameter('notif_toggles', []);
             foreach ($notifKeys as $nk) {
@@ -65,6 +66,9 @@ class AhgSettingsEmailAction extends AhgController
             $this->getUser()->setFlash('success', 'Email settings saved successfully');
             $this->redirect(['module' => 'ahgSettings', 'action' => 'email']);
         }
+
+        // Plugins add the settings they need here
+        $this->dispatcher->notify(new sfEvent($this, 'email_settings.load'));
 
         // Load settings grouped
         $this->smtpSettings = DB::table('email_setting')
@@ -115,6 +119,7 @@ class AhgSettingsEmailAction extends AhgController
                     'research_email_notifications',
                     'access_request_email_notifications',
                     'workflow_email_notifications',
+                    'publish_request_email_notifications',
                 ])
                 ->get(['setting_key', 'setting_value']);
             foreach ($rows as $row) {

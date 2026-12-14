@@ -220,7 +220,8 @@ class cartCheckoutAction extends AhgController
                 'rtp_need_image_by' => $rtp_need_image_by ? $rtp_need_image_by . ' 00:00:00' : null,
                 'status_id' => 220,
                 'created_at' => date('Y-m-d H:i:s'),
-                'culture' => \AtomExtensions\Helpers\CultureHelper::getCulture(),
+                // The request pages read the English row, whatever language the visitor used
+                'culture' => 'en',
             ]);
 
             $createdIds[] = $objectId;
@@ -233,10 +234,18 @@ class cartCheckoutAction extends AhgController
             $cartService->clearAllBySession($sessionId);
         }
 
-        $this->context->user->setFlash('notice', sprintf('Your request to publish has been submitted for %d item(s). A confirmation will be sent to %s.', count($createdIds), $rtp_email));
+        // Whoever handles publication requests sends the emails, and says if it will
+        $event = new sfEvent($this, 'publish_request.submitted', ['ids' => $createdIds]);
+        $this->dispatcher->notify($event);
+
+        $notice = sprintf('Your request to publish has been submitted for %d item(s).', count($createdIds));
+        if ($event->getReturnValue()) {
+            $notice .= sprintf(' A confirmation will be sent to %s.', $rtp_email);
+        }
+        $this->context->user->setFlash('notice', $notice);
         
-        // Guests go to a thank you page, logged in users go to browse
-        if ($userId) {
+        // The list of requests is for administrators; anyone else was shown "no permission"
+        if ($this->context->user->hasCredential('administrator')) {
             $this->redirect(['module' => 'requestToPublish', 'action' => 'browse']);
         } else {
             $this->redirect(['module' => 'cart', 'action' => 'thankYou']);

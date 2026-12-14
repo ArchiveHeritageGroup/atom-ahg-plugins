@@ -52,6 +52,13 @@ class requestToPublishBrowseAction extends AhgController
         // Get status counts for tabs
         $this->statusCounts = $repository->getStatusCounts();
 
+        // Say so when new requests reach nobody by email
+        require_once $this->config('sf_plugins_dir') . '/ahgRequestToPublishPlugin/lib/Services/PublishRequestMailer.php';
+        $mailer = \ahgRequestToPublishPlugin\Services\PublishRequestMailer::class;
+        $this->emailWarning = !$mailer::enabled()
+            ? 'Emails about requests to publish are switched off, so nobody is told about new requests or decisions.'
+            : (!$mailer::recipients() ? 'No staff address is set for new requests to publish.' : null);
+
         // Repository reference for templates
         $this->repository = $repository;
     }
