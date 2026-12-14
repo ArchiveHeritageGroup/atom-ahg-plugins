@@ -79,6 +79,19 @@ grep -c 'loadPluginsFromDatabase' <atom-root>/config/ProjectConfiguration.class.
 
 Verify against whichever list governs, not against the admin screen.
 
+## Site codes instead of site names
+
+Set `site_names_restricted` to `1` (group `site_record` in `ahg_settings`) and only
+editors and administrators see site names. Everyone else sees the identifier of the
+site's authority record, in pages, web addresses, searches, exports and feeds. It is
+off by default and changes no data. `site_names_public` lists names that stay visible
+and searchable for everyone, separated by semicolons, such as a town that has a site
+record of its own.
+
+Not covered: files on disk (PDFs, finding aids, `sitemap.xml`) and spellings that are
+not on the authority record. `php tests/SiteNameIndexTest.php` checks the rules, and
+`data/english-words.txt` carries its own licence notice.
+
 ## Licence
 
 AGPL-3.0-or-later. Copyright The Archive and Heritage Digital Commons Group (Pty) Ltd.

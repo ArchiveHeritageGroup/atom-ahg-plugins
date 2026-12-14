@@ -56,6 +56,11 @@ class ahgSiteRecordPluginConfiguration extends sfPluginConfiguration
             ['\AhgSiteRecordPlugin\Listeners\LocalityFieldRedactor', 'filter']
         );
 
+        // Site codes instead of site names for everyone but editors and
+        // administrators. OFF unless the instance sets site_names_restricted.
+        // Connected last, so it also sees what the listeners above add.
+        \AhgSiteRecordPlugin\Listeners\SiteNameGuard::connect($this->dispatcher);
+
         // Only 'manage' and 'browse' are rendered without ahgThemeB5Plugin, so a
         // staff-facing entry has to go in 'manage' - anything else silently
         // renders nowhere.
