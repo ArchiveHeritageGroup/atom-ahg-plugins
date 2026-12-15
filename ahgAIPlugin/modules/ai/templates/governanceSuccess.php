@@ -50,12 +50,12 @@ if (!function_exists('ahg_gov_dt')) {
           <tr>
             <th>Provider</th><th>Name</th><th>Model</th>
             <th class="text-end">Max tokens</th><th class="text-end">Temp</th>
-            <th class="text-end">Inferences</th><th>Last used</th><th>Manifest</th>
+            <th class="text-end">Inferences</th><th>Last used</th>
           </tr>
         </thead>
         <tbody>
         <?php if (empty($models)): ?>
-          <tr><td colspan="8" class="text-center text-muted py-3">No LLM configurations.</td></tr>
+          <tr><td colspan="7" class="text-center text-muted py-3">No LLM configurations.</td></tr>
         <?php else: foreach ($models as $m): ?>
           <tr>
             <td><?php echo htmlspecialchars((string) $m->provider); ?></td>
@@ -70,7 +70,6 @@ if (!function_exists('ahg_gov_dt')) {
             <td class="text-end"><?php echo htmlspecialchars((string) $m->temperature); ?></td>
             <td class="text-end"><?php echo (int) $m->inference_count; ?></td>
             <td class="small"><?php echo ahg_gov_dt($m->last_used); ?></td>
-            <td class="small"><?php if (is_array($m->model_manifest) && $m->model_manifest): ?><span class="badge bg-success" title="<?php echo htmlspecialchars(implode(', ', array_keys($m->model_manifest))); ?>"><?php echo count($m->model_manifest); ?> keys</span><?php else: ?><span class="text-muted">-</span><?php endif; ?></td>
           </tr>
         <?php endforeach; endif; ?>
         </tbody>
@@ -113,7 +112,7 @@ if (!function_exists('ahg_gov_dt')) {
               <?php if ($i->signed): ?>
                 <span class="badge bg-success">signed</span>
               <?php else: ?>
-                <span class="badge bg-light text-muted border" title="Pending heratio#136">unsigned</span>
+                <span class="badge bg-light text-muted border">unsigned</span>
               <?php endif; ?>
             </td>
           </tr>
@@ -124,7 +123,7 @@ if (!function_exists('ahg_gov_dt')) {
   </div>
 
   <p class="text-muted small">
-    <i class="fas fa-info-circle me-1"></i>Model manifests (heratio#135) and Ed25519 inference signing (heratio#136) are not yet wired - those columns show a placeholder until then.
+    <i class="fas fa-info-circle me-1"></i>An inference is signed when the provenance plugin has a signing key; without one it is recorded unsigned.
   </p>
 
 </div>

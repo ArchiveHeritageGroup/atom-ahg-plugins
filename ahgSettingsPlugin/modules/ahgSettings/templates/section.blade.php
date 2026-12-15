@@ -1029,15 +1029,6 @@
                                     <legend>{{ __('Metadata Extraction') }}</legend>
                                     <div class="alert alert-info"><i class="fas fa-info-circle"></i> {{ __('Configure automatic metadata extraction.') }}</div>
                                     <div class="form-group row">
-                                        <label class="col-sm-3 col-form-label">{{ __('Extract on Upload') }}</label>
-                                        <div class="col-sm-9">
-                                            <div class="custom-control custom-switch">
-                                                <input type="checkbox" class="custom-control-input" id="meta_extract_on_upload" name="settings[meta_extract_on_upload]" value="true" {{ ($settings['meta_extract_on_upload'] ?? 'true') === 'true' ? 'checked' : '' }}>
-                                                <label class="custom-control-label" for="meta_extract_on_upload">{{ __('Auto-extract metadata') }}</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
                                         <label class="col-sm-3 col-form-label">{{ __('Auto-Populate') }}</label>
                                         <div class="col-sm-9">
                                             <div class="custom-control custom-switch">

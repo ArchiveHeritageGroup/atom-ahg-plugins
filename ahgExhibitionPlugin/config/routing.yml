@@ -121,6 +121,10 @@ exhibition_space_builder_wall:
   url: /exhibition-space/:slug/builder/wall
   param: { module: exhibitionSpace, action: builderWall }
 
+exhibition_space_builder_wall_pos:
+  url: /exhibition-space/:slug/builder/wall-pos
+  param: { module: exhibitionSpace, action: builderWallPos }
+
 exhibition_space_room_dims:
   url: /exhibition-space/:slug/room-dims
   param: { module: exhibitionSpace, action: roomDims }

@@ -45,7 +45,6 @@ class AhgSettingsResetAction extends AhgController
                 'ahg_body_text' => '#212529',
             ],
             'metadata' => [
-                'meta_extract_on_upload' => 'true',
                 'meta_extract_images' => 'true',
                 'meta_extract_pdf' => 'true',
                 'meta_extract_office' => 'true',

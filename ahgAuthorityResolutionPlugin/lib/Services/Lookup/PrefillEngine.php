@@ -300,6 +300,6 @@ class PrefillEngine
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
             // fall through
         }
-        return ['viaf', 'wikidata', 'geonames', 'tgn', 'gnd', 'isni', 'sagnc'];
+        return ['viaf', 'wikidata', 'geonames'];
     }
 }

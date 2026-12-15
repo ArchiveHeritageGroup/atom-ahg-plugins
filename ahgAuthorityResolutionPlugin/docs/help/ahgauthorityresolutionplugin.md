@@ -1,6 +1,6 @@
 # ahgAuthorityResolutionPlugin - Technical Documentation
 
-Symfony 1.4 plugin that implements the AHG Authority Resolution Engine on the AtoM side. Mirror of the Laravel `packages/ahg-authority-resolution/` package: same MySQL tables, same five decision outcomes, same ten evidence evaluators, same RDF-Star provenance shape (isolated by named-graph URI), same seven external authority adapters.
+Symfony 1.4 plugin that implements the AHG Authority Resolution Engine on the AtoM side. Mirror of the Laravel `packages/ahg-authority-resolution/` package: same MySQL tables, same five decision outcomes, same ten evidence evaluators, same RDF-Star provenance shape (isolated by named-graph URI), same live external authority adapters (VIAF, Wikidata, GeoNames).
 
 - Plugin root: `atom-ahg-plugins/ahgAuthorityResolutionPlugin/`
 - Database: `archive`
@@ -175,20 +175,16 @@ composite = clamp(composite, 0.0, 1.0)
 
 See `authority-resolution-evidence-scoring` for the per-evaluator detail.
 
-## The 7 external lookup adapters
+## The 3 external lookup adapters
 
 ```
 lib/Services/Lookup/Adapters/
   ViafAdapter.php               # CC0-1.0 - live
   WikidataAdapter.php           # CC0-1.0 - live
   GeoNamesAdapter.php           # CC BY 4.0 - live (requires username)
-  TgnAdapter.php                # ODbL 1.0 - stub
-  GndAdapter.php                # CC0-1.0 - stub
-  IsniAdapter.php               # ISNI ToU - stub
-  SagncAdapter.php              # TBD - stub
 ```
 
-All disabled by default. 37 settings keys in `ahg_settings` (seeded by `database/seed_lookup_settings.sql`) drive enable/rate-limit/cache-TTL/licence per source, plus precedence ordering and the GeoNames username.
+All disabled by default. Getty TGN, GND, ISNI and SAGNC were listed as placeholders that never returned results and were removed on 15 December 2026. 37 settings keys in `ahg_settings` (seeded by `database/seed_lookup_settings.sql`) drive enable/rate-limit/cache-TTL/licence per source, plus precedence ordering and the GeoNames username.
 
 ## Two Fuseki named graphs
 
@@ -213,7 +209,7 @@ Both codebases write to the same `ahg_*` tables (when both are pointed at the sa
 - Same MySQL schema (per-file `install.sql` is byte-identical except for trailing engine/charset comments).
 - Same five decision outcomes; same VARCHAR enum values.
 - Same ten evaluators; same signal vocabulary; same composite formula.
-- Same seven external adapters; same 37 settings keys.
+- Same live external adapters (VIAF, Wikidata, GeoNames).
 - Same JSONL line shape for NER feedback export.
 - Same CLI surface (eleven tasks on AtoM, eleven artisan commands on Laravel; one extra `auth-res:write-provenance` on AtoM because Laravel writes provenance synchronously inside the recorder).
 

@@ -643,6 +643,20 @@ class ExhibitionSpaceService
             ->update(['wall_or_zone' => ($wall !== null && $wall !== '') ? $wall : null, 'updated_at' => $this->nowTs()]) > 0;
     }
 
+    /** Store where a placement hangs on its wall (u across, v up; both 0-1). */
+    public function updatePlacementWallPos(int $exhibitionSpaceId, int $placementId, float $u, float $v): bool
+    {
+        $q = DB::table('ahg_exhibition_placement')
+            ->where('id', $placementId)
+            ->where('exhibition_space_id', $exhibitionSpaceId);
+        if (!$q->exists()) {
+            return false;
+        }
+        $q->update(['wall_u' => max(0, min(1, $u)), 'wall_v' => max(0, min(1, $v)), 'updated_at' => $this->nowTs()]);
+
+        return true;
+    }
+
     // -------- Interior walls (normalized 0-1 floorplan coords) --------
 
     /** @return array<int,array<string,mixed>> */

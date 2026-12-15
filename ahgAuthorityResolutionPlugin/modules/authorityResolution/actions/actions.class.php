@@ -117,20 +117,12 @@ class authorityResolutionActions extends sfActions
         require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/Adapters/ViafAdapter.php';
         require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/Adapters/WikidataAdapter.php';
         require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/Adapters/GeoNamesAdapter.php';
-        require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/Adapters/TgnAdapter.php';
-        require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/Adapters/GndAdapter.php';
-        require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/Adapters/IsniAdapter.php';
-        require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/Adapters/SagncAdapter.php';
         require_once dirname(__FILE__) . '/../../../lib/Services/Lookup/PrefillEngine.php';
 
         $adapters = [
             new \AtomFramework\Services\AuthorityResolution\Lookup\Adapters\ViafAdapter(),
             new \AtomFramework\Services\AuthorityResolution\Lookup\Adapters\WikidataAdapter(),
             new \AtomFramework\Services\AuthorityResolution\Lookup\Adapters\GeoNamesAdapter(),
-            new \AtomFramework\Services\AuthorityResolution\Lookup\Adapters\TgnAdapter(),
-            new \AtomFramework\Services\AuthorityResolution\Lookup\Adapters\GndAdapter(),
-            new \AtomFramework\Services\AuthorityResolution\Lookup\Adapters\IsniAdapter(),
-            new \AtomFramework\Services\AuthorityResolution\Lookup\Adapters\SagncAdapter(),
         ];
         return new \AtomFramework\Services\AuthorityResolution\Lookup\PrefillEngine($adapters);
     }
@@ -616,7 +608,7 @@ class authorityResolutionActions extends sfActions
             $this->forward('admin', 'secure');
         }
 
-        $this->sources = ['viaf', 'wikidata', 'geonames', 'tgn', 'gnd', 'isni', 'sagnc'];
+        $this->sources = ['viaf', 'wikidata', 'geonames'];
         $this->settings = $this->loadLookupSettings($this->sources);
         $this->precedence = $this->loadPrecedenceRaw();
         $this->geonamesUsername = (string) (DB::table('ahg_settings')
@@ -625,7 +617,7 @@ class authorityResolutionActions extends sfActions
     }
 
     /**
-     * Task 6: POST settings save handler. Iterates the seven sources and
+     * Task 6: POST settings save handler. Iterates the three sources and
      * upserts enabled / rate_limit / cache_ttl / license_note / license_url
      * plus the global precedence array (JSON) and GeoNames username.
      */
@@ -640,7 +632,7 @@ class authorityResolutionActions extends sfActions
             $this->forward404('POST required');
         }
 
-        $sources = ['viaf', 'wikidata', 'geonames', 'tgn', 'gnd', 'isni', 'sagnc'];
+        $sources = ['viaf', 'wikidata', 'geonames'];
         $updated = 0;
         foreach ($sources as $src) {
             $enabled = $request->getParameter("sources[{$src}][enabled]") ? '1' : '0';

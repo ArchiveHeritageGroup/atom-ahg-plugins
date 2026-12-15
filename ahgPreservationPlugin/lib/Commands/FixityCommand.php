@@ -342,7 +342,7 @@ EOF;
         } else {
             $this->newline();
             $this->warning('No backup targets configured for self-healing.');
-            $this->info('Use preservation:replicate --add-target to configure backups.');
+            $this->info('Backup targets are rows in the preservation_replication_target table.');
         }
     }
 

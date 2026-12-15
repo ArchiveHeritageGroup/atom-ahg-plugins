@@ -2,7 +2,7 @@
 /**
  * Authority Resolution - external lookup adapter settings (Task 6).
  *
- * One row per source (VIAF, Wikidata, GeoNames, TGN, GND, ISNI, SAGNC).
+ * One row per source (VIAF, Wikidata, GeoNames).
  * Admin can toggle enabled, tune rate_limit / cache_ttl, and edit the
  * license_note + license_url written into per-field provenance triples.
  * Also exposes the global precedence (comma-separated source list) and
@@ -24,10 +24,6 @@
     'viaf'     => ['label' => 'VIAF',     'desc' => 'Virtual International Authority File. No key; CC0.'],
     'wikidata' => ['label' => 'Wikidata', 'desc' => 'Wikidata wbsearchentities. No key; CC0.'],
     'geonames' => ['label' => 'GeoNames', 'desc' => 'GeoNames searchJSON. Free username required (see below); CC BY 4.0.'],
-    'tgn'      => ['label' => 'Getty TGN','desc' => 'Getty Thesaurus of Geographic Names SPARQL. No key; ODbL 1.0. (stub)'],
-    'gnd'      => ['label' => 'GND',      'desc' => 'Deutsche Nationalbibliothek Integrated Authority File (lobid). No key; CC0. (stub)'],
-    'isni'     => ['label' => 'ISNI',     'desc' => 'International Standard Name Identifier SRU. Institutional creds required. (stub)'],
-    'sagnc'    => ['label' => 'SAGNC',    'desc' => 'South African Geographical Names Council. (stub)'],
   ];
 ?>
 
@@ -127,7 +123,7 @@
         <label class="form-label fw-bold"><?php echo __('Source precedence'); ?></label>
         <input type="text" name="precedence" class="form-control"
                value="<?php echo htmlspecialchars($precedence); ?>"
-               placeholder="viaf,wikidata,geonames,tgn,gnd,isni,sagnc">
+               placeholder="viaf,wikidata,geonames">
         <div class="form-text">
           <?php echo __('Comma-separated source list. First source wins when two adapters disagree on a field.'); ?>
         </div>

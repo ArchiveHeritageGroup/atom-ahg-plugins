@@ -12,7 +12,7 @@
  * Object search uses the existing JSON endpoint /api/autocomplete/glam (ahgAPIPlugin),
  * which returns [{id,label,value,...}] - not part of the builder contract but already shipped.
  *
- * Phase-2 stubs (no CONTRACT endpoint): wall-view per-item u/v persistence + wall-place,
+ * Phase-2 stubs (no CONTRACT endpoint):
  * floorplan/ceiling/wall-paint/floor-image/scan-shell uploads, furniture library, AI recs,
  * live-data sim, guided-tour audio upload. Their UI is rendered but clearly marked TODO.
  */
@@ -48,6 +48,7 @@ $urls = [
     'viewSpot' => url_for(['module' => 'exhibitionSpace', 'action' => 'builderView', 'slug' => $space->slug]),
     'zorder' => url_for(['module' => 'exhibitionSpace', 'action' => 'builderZOrder', 'slug' => $space->slug]),
     'wall' => url_for(['module' => 'exhibitionSpace', 'action' => 'builderWall', 'slug' => $space->slug]),
+    'wallPos' => url_for(['module' => 'exhibitionSpace', 'action' => 'builderWallPos', 'slug' => $space->slug]),
     'placements' => url_for(['module' => 'exhibitionSpace', 'action' => 'builderPlacements', 'slug' => $space->slug]),
     'roomDims' => url_for(['module' => 'exhibitionSpace', 'action' => 'roomDims', 'slug' => $space->slug]),
     'planWalls' => url_for(['module' => 'exhibitionSpace', 'action' => 'planWalls', 'slug' => $space->slug]),
@@ -386,7 +387,7 @@ $bootData = [
       return { id: g.getAttr('placementId'), pos_x: g.x() / W, pos_y: g.y() / H, rotation_deg: g.rotation(), scale: g.scaleX(), z_order: g.zIndex() };
     });
     postJSON(URLS.layout, { positions: positions })
-      .then(function () { dirty = false; setState('<?php echo __('All changes saved') ?>', true); })
+      .then(function (d) { if (!d || !d.ok) throw new Error('save'); dirty = false; setState('<?php echo __('All changes saved') ?>', true); })
       .catch(function () { setState('<?php echo __('Save failed - retrying') ?>', false); setTimeout(saveLayout, 2000); });
   }
 
@@ -805,21 +806,25 @@ $bootData = [
         if (!val) return;
         var self = this;
         var done = function () { self.clear(true); self.clearOptions(); };
-        if (mode === 'wall') {
-          // TODO(parity-phase-2): wall-view placement (wallPlace/wallPos) is not in the
-          // builder CONTRACT. Fall back to a floor placement so the object is still added.
-        }
+        var onWall = (mode === 'wall'), wall = wvWall;
         postJSON(URLS.place, { information_object_id: val, pos_x: 0.5, pos_y: 0.5, size_units: parseFloat(document.getElementById('initialSize').value) || 0 })
-          .then(function (d) { if (d.ok) { var g = addNode(d.placement); layer.draw(); selectNode(g); renderObjList(); } done(); })
+          .then(function (d) {
+            if (!d.ok) { done(); return; }
+            var g = addNode(d.placement); renderObjList();
+            if (!onWall) { layer.draw(); selectNode(g); done(); return; }
+            // Added in the wall view: hang it on the wall shown, in the middle at eye level.
+            return postJSON(URLS.wall, { id: d.placement.id, wall: wall })
+              .then(function () { return postJSON(URLS.wallPos, { id: d.placement.id, wall_u: 0.5, wall_v: 0.55 }); })
+              .then(function () { done(); buildWallView(); });
+          })
           .catch(done);
       }
     });
   }
 
   // ---- Wall view (elevation editor) ----
-  // Faithful elevation editor. Object u/v persistence + wall-place are NOT in the builder
-  // CONTRACT, so dragging items here is local-only (TODO parity-phase-2). Windows DO persist
-  // via the CONTRACT planWindows action.
+  // Elevation editor. Dragging an object stores its wall position (wallPos); searching
+  // here hangs the new object on the wall shown. Windows persist via planWindows.
   var mode = 'floor', WV_NODE = 70;
   var wvWall = (SHAPE && SHAPE.length >= 3) ? 'edge:0' : 'north';
   (function () {
@@ -1000,8 +1005,7 @@ $bootData = [
         if (p.wall_u === null || p.wall_u === undefined) {
           p.wall_u = 0.12 + (fresh % 6) * 0.15;
           p.wall_v = (p.wall_v === null || p.wall_v === undefined) ? 0.55 : p.wall_v;
-          fresh++;
-          // TODO(parity-phase-2): no wallPos CONTRACT action - keep the layout local-only.
+          fresh++;  // a default spot only; stored once the object is dragged
         }
       });
       if (!items.length) { loadingTxt.text('<?php echo __('No objects on this wall yet - assign one via "Hang on wall".') ?>'); wvLayer.draw(); return; }
@@ -1031,7 +1035,11 @@ $bootData = [
       g.x(Math.max(wvOX, Math.min(wvOX + wvEW, x)));
       g.y(Math.max(wvOY, Math.min(wvOY + wvEH, y)));
     });
-    // TODO(parity-phase-2): no wallPos CONTRACT action - wall-view drags are local-only.
+    g.on('dragend', function () {
+      postJSON(URLS.wallPos, { id: p.id, wall_u: (g.x() - wvOX) / wvEW, wall_v: 1 - (g.y() - wvOY) / wvEH })
+        .then(function (d) { setState(d && d.ok ? '<?php echo __('All changes saved') ?>' : '<?php echo __('Save failed') ?>', !!(d && d.ok)); })
+        .catch(function () { setState('<?php echo __('Save failed') ?>', false); });
+    });
     wvLayer.add(g); wvLayer.draw();
   }
 

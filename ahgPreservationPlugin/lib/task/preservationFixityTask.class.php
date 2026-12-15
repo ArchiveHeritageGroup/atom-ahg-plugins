@@ -411,7 +411,7 @@ EOF;
         } else {
             $this->logSection('fixity', '');
             $this->logSection('fixity', 'No backup targets configured for self-healing.', null, 'ERROR');
-            $this->logSection('fixity', 'Use preservation:replicate --add-target to configure backups.');
+            $this->logSection('fixity', 'Backup targets are rows in the preservation_replication_target table.');
         }
     }
 

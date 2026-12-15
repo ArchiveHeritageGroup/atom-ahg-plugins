@@ -29,6 +29,20 @@ class exhibitionSpaceActions extends AhgController
         }
     }
 
+    /** Builder pages and saves: editors and administrators only. */
+    protected function requireEditor(): void
+    {
+        $this->requireAuth();
+        if (!$this->canEdit()) {
+            $this->forward('admin', 'secure');
+        }
+    }
+
+    protected function canEdit(): bool
+    {
+        return $this->getUser()->hasCredential(['administrator', 'editor'], false);
+    }
+
     protected function requireAdmin(): void
     {
         $this->requireAuth();
@@ -189,7 +203,7 @@ class exhibitionSpaceActions extends AhgController
     /** Drag-and-drop builder canvas. */
     public function executeBuilder($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         $space = $this->getService()->getBySlug($request->getParameter('slug'));
         if (!$space) {
             $this->forward404('Exhibition space not found');
@@ -208,10 +222,10 @@ class exhibitionSpaceActions extends AhgController
         $this->tourObjects = [];
     }
 
-    /** AJAX: bulk-save the builder layout (JSON `items`). */
+    /** AJAX: bulk-save the builder layout (JSON body `positions`). */
     public function executeSaveLayout($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         if (!$request->isMethod('post')) {
             return $this->renderJsonError('POST required', 405);
         }
@@ -219,7 +233,10 @@ class exhibitionSpaceActions extends AhgController
         if (!$space) {
             return $this->renderJsonError('Exhibition space not found', 404);
         }
-        $items = json_decode((string) $request->getParameter('items', '[]'), true);
+        // The builder posts a JSON body { positions: [...] }; the old form field `items`
+        // was read before, so every autosave stored nothing.
+        $b = $this->jsonBody($request);
+        $items = $b['positions'] ?? json_decode((string) ($b['items'] ?? '[]'), true);
         if (!is_array($items)) {
             $items = [];
         }
@@ -311,6 +328,11 @@ class exhibitionSpaceActions extends AhgController
     {
         if ($needAuth && !$this->getUser()->isAuthenticated()) {
             $this->jsonErr('Authentication required');
+
+            return null;
+        }
+        if ($needAuth && !$this->canEdit()) {
+            $this->jsonErr('Editor access required');
 
             return null;
         }
@@ -501,6 +523,22 @@ class exhibitionSpaceActions extends AhgController
         $this->getService()->updatePlacementWall((int) $space->id, (int) ($b['id'] ?? 0), $wall);
 
         return $this->jsonOk();
+    }
+
+    /** POST: an object's position on its wall in the wall view (u across, v up; 0-1). */
+    public function executeBuilderWallPos($request)
+    {
+        $space = $this->ajaxSpace($request);
+        if (!$space) {
+            return sfView::NONE;
+        }
+        $b = $this->jsonBody($request);
+        if (!isset($b['wall_u'], $b['wall_v'])) {
+            return $this->jsonErr('wall_u and wall_v are required');
+        }
+        $ok = $this->getService()->updatePlacementWallPos((int) $space->id, (int) ($b['id'] ?? 0), (float) $b['wall_u'], (float) $b['wall_v']);
+
+        return $ok ? $this->jsonOk() : $this->jsonErr('Placement not found');
     }
 
     /** POST: room dimensions (metres). */

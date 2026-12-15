@@ -17,7 +17,6 @@ class preservationReplicateTask extends arBaseTask
             new sfCommandOption('dry-run', null, sfCommandOption::PARAMETER_NONE, 'Show what would be synced without syncing'),
             new sfCommandOption('full', null, sfCommandOption::PARAMETER_NONE, 'Force full sync instead of incremental'),
             new sfCommandOption('list', null, sfCommandOption::PARAMETER_NONE, 'List configured replication targets'),
-            new sfCommandOption('add-target', null, sfCommandOption::PARAMETER_NONE, 'Add a new replication target (interactive)'),
         ]);
 
         $this->namespace = 'preservation';
@@ -57,13 +56,6 @@ EOF;
             return;
         }
 
-        // Add new target (interactive)
-        if ($options['add-target']) {
-            $this->addTarget();
-
-            return;
-        }
-
         $dryRun = !empty($options['dry-run']);
         $fullSync = !empty($options['full']);
 
@@ -81,7 +73,7 @@ EOF;
 
         if ($targets->isEmpty()) {
             $this->logSection('replicate', 'No active replication targets found');
-            $this->logSection('replicate', 'Use --add-target to configure a backup destination');
+            $this->logSection('replicate', 'Targets are rows in the preservation_replication_target table; this command cannot add one.');
 
             return;
         }
@@ -97,7 +89,7 @@ EOF;
 
         if ($targets->isEmpty()) {
             $this->logSection('replicate', 'No replication targets configured');
-            $this->logSection('replicate', 'Use --add-target to add a backup destination');
+            $this->logSection('replicate', 'Targets are rows in the preservation_replication_target table; this command cannot add one.');
 
             return;
         }
@@ -393,16 +385,5 @@ EOF;
             'bytes' => 0, // S3 sync doesn't report bytes easily
             'error' => 0 !== $returnCode ? implode("\n", $output) : null,
         ];
-    }
-
-    protected function addTarget()
-    {
-        $this->logSection('replicate', 'Adding a new replication target is not yet supported via CLI');
-        $this->logSection('replicate', 'Please add targets via SQL:');
-        $this->logSection('replicate', '');
-        $this->logSection('replicate', "INSERT INTO preservation_replication_target");
-        $this->logSection('replicate', "  (name, target_type, target_path, is_active)");
-        $this->logSection('replicate', "VALUES");
-        $this->logSection('replicate', "  ('offsite-backup', 'local', '/mnt/backup/atom', 1);");
     }
 }

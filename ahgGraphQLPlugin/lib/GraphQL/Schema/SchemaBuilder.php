@@ -26,12 +26,10 @@ class SchemaBuilder
 
     public function build(): Schema
     {
-        $queryType = $this->buildQueryType();
-        $mutationType = $this->buildMutationType();
-
+        // Read-only API: no Mutation type, so a mutation request is refused with a
+        // clear "schema is not configured for mutations" error.
         $config = SchemaConfig::create()
-            ->setQuery($queryType)
-            ->setMutation($mutationType);
+            ->setQuery($this->buildQueryType());
 
         return new Schema($config);
     }
@@ -360,21 +358,6 @@ class SchemaBuilder
 
                         return null;
                     },
-                ],
-            ],
-        ]);
-    }
-
-    private function buildMutationType(): ?ObjectType
-    {
-        return new ObjectType([
-            'name' => 'Mutation',
-            'fields' => [
-                // Placeholder for future mutations
-                '_empty' => [
-                    'type' => Type::string(),
-                    'description' => 'Placeholder - mutations coming soon',
-                    'resolve' => fn() => null,
                 ],
             ],
         ]);

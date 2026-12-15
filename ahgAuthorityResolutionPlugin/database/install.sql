@@ -253,10 +253,10 @@ INSERT IGNORE INTO ahg_settings (
 --   viaf       - VIAF AutoSuggest         (no key, CC0)
 --   wikidata   - Wikidata wbsearchentities (no key, CC0)
 --   geonames   - GeoNames searchJSON       (free key, CC BY)
---   tgn        - Getty TGN SPARQL          (no key, ODbL)              [stub]
---   gnd        - DNB GND lobid             (no key, CC0)               [stub]
---   isni       - ISNI                      (key required, restrictive) [stub]
---   sagnc      - South African Geographical Names Council              [stub]
+--   tgn        - Getty TGN SPARQL          (no key, ODbL)              [not built - removed from settings 15 Dec 2026]
+--   gnd        - DNB GND lobid             (no key, CC0)               [not built - removed from settings 15 Dec 2026]
+--   isni       - ISNI                      (key required, restrictive) [not built - removed from settings 15 Dec 2026]
+--   sagnc      - South African Geographical Names Council              [not built - removed from settings 15 Dec 2026]
 --
 -- Plus precedence array for merging conflicting pre-fill values.
 --

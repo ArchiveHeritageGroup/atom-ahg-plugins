@@ -33,7 +33,6 @@ EOF;
         $this->addOption('dry-run', null, 'Show what would be synced without syncing');
         $this->addOption('full', null, 'Force full sync instead of incremental');
         $this->addOption('list', null, 'List configured replication targets');
-        $this->addOption('add-target', null, 'Add a new replication target');
     }
 
     protected function handle(): int
@@ -41,13 +40,6 @@ EOF;
         // List targets
         if ($this->hasOption('list')) {
             $this->listTargets();
-
-            return 0;
-        }
-
-        // Add new target
-        if ($this->hasOption('add-target')) {
-            $this->addTarget();
 
             return 0;
         }
@@ -69,7 +61,7 @@ EOF;
 
         if ($targets->isEmpty()) {
             $this->info('No active replication targets found');
-            $this->line('Use --add-target to configure a backup destination');
+            $this->line('Targets are rows in the preservation_replication_target table; this command cannot add one.');
 
             return 0;
         }
@@ -87,7 +79,7 @@ EOF;
 
         if ($targets->isEmpty()) {
             $this->info('No replication targets configured');
-            $this->line('Use --add-target to add a backup destination');
+            $this->line('Targets are rows in the preservation_replication_target table; this command cannot add one.');
 
             return;
         }
@@ -394,16 +386,5 @@ EOF;
             'bytes' => 0, // S3 sync doesn't report bytes easily
             'error' => 0 !== $returnCode ? implode("\n", $output) : null,
         ];
-    }
-
-    private function addTarget(): void
-    {
-        $this->info('Adding a new replication target is not yet supported via CLI');
-        $this->line('Please add targets via SQL:');
-        $this->newline();
-        $this->line('INSERT INTO preservation_replication_target');
-        $this->line("  (name, target_type, target_path, is_active)");
-        $this->line('VALUES');
-        $this->line("  ('offsite-backup', 'local', '/mnt/backup/atom', 1);");
     }
 }
