@@ -8,6 +8,11 @@
         <span class="badge bg-success ms-2"><?php echo __('E-Commerce'); ?></span>
       <?php endif; ?>
     </h1>
+    <?php if ($sf_user->isAuthenticated()): ?>
+      <a href="<?php echo url_for('@ahg_cart_orders'); ?>" class="btn btn-outline-secondary btn-sm ms-auto me-2">
+        <i class="fas fa-receipt me-1"></i><?php echo __('My orders'); ?>
+      </a>
+    <?php endif; ?>
     <?php if ($count > 0): ?>
       <form action="<?php echo url_for(['module' => 'cart', 'action' => 'clear']); ?>" method="post" data-ahg-style="display: inline;">
         <button type="submit" class="btn btn-outline-danger btn-sm"

@@ -10,6 +10,11 @@
     <?php endif ?>
     <a href="<?php echo url_for(['module' => 'exhibitionSpace', 'action' => 'walkthrough', 'slug' => $space->slug]) ?>" class="btn btn-outline-info"><i class="fas fa-walking me-1"></i><?php echo __('Walkthrough') ?></a>
     <?php if ($sf_user->isAuthenticated()): ?>
+      <a href="<?php echo url_for(['module' => 'exhibitionSpace', 'action' => 'plan', 'slug' => $space->slug]) ?>" class="btn btn-outline-primary"><i class="fas fa-drafting-compass me-1"></i><?php echo __('Floor plan') ?></a>
+    <?php endif ?>
+    <a href="<?php echo url_for(['module' => 'exhibitionSpace', 'action' => 'analytics', 'slug' => $space->slug]) ?>" class="btn btn-outline-secondary"><i class="fas fa-chart-line me-1"></i><?php echo __('Analytics') ?></a>
+    <a href="<?php echo url_for(['module' => 'exhibitionSpace', 'action' => 'forecast', 'slug' => $space->slug]) ?>" class="btn btn-outline-secondary"><i class="fas fa-sun me-1"></i><?php echo __('Conservation forecast') ?></a>
+    <?php if ($sf_user->isAuthenticated()): ?>
       <a href="<?php echo url_for(['module' => 'exhibitionSpace', 'action' => 'edit', 'slug' => $space->slug]) ?>" class="btn btn-outline-primary"><i class="fas fa-edit me-1"></i><?php echo __('Edit') ?></a>
       <?php if ($sf_user->hasCredential('administrator')): ?>
       <a href="<?php echo url_for(['module' => 'exhibitionSpace', 'action' => 'confirmDelete', 'slug' => $space->slug]) ?>" class="btn btn-outline-danger"><i class="fas fa-trash me-1"></i><?php echo __('Delete') ?></a>

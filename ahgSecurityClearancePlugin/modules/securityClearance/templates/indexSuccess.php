@@ -9,6 +9,12 @@
         </ol>
       </nav>
 
+      <div class="d-flex justify-content-end mb-3">
+        <a href="<?php echo url_for(['module' => 'securityAudit', 'action' => 'dashboard']); ?>" class="btn btn-sm btn-outline-dark">
+          <i class="fas fa-clipboard-list me-1"></i><?php echo __('Security audit'); ?>
+        </a>
+      </div>
+
       <?php if ($sf_user->hasFlash('success')): ?>
         <div class="alert alert-success alert-dismissible fade show">
           <?php echo $sf_user->getFlash('success'); ?>

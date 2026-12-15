@@ -4,6 +4,21 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><i class="fas fa-chart-bar me-2"></i>Usage Statistics</h1>
         <div class="d-flex gap-2">
+            <?php $statRepos = $sf_data->getRaw('repositories'); if (count($statRepos)): ?>
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-university me-1"></i>By institution
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <?php foreach ($statRepos as $r): ?>
+                    <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'statistics', 'action' => 'repository', 'id' => $r->id]) ?>?start=<?php echo urlencode($startDate) ?>&amp;end=<?php echo urlencode($endDate) ?>"><?php echo esc_entities($r->name) ?></a></li>
+                    <?php endforeach ?>
+                </ul>
+            </div>
+            <?php endif ?>
+            <a href="<?php echo url_for(['module' => 'statistics', 'action' => 'downloads']) ?>?start=<?php echo urlencode($startDate) ?>&amp;end=<?php echo urlencode($endDate) ?>" class="btn btn-outline-secondary">
+                <i class="fas fa-file-download me-1"></i>Downloads
+            </a>
             <a href="<?php echo url_for("statistics/export?type=views&start={$startDate}&end={$endDate}") ?>" class="btn btn-outline-secondary">
                 <i class="fas fa-download me-1"></i>Export CSV
             </a>

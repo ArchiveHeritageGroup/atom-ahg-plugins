@@ -48,9 +48,13 @@ if (isset($resource)) {
   $hasOais = isPluginActive('ahgPreservationPlugin');
   $hasResearch = isPluginActive('ahgResearchPlugin');
   $hasDisplay = isPluginActive('ahgDisplayPlugin');
+  $hasHeritage = isPluginActive('ahgHeritagePlugin');
+  $hasAudit = isPluginActive('ahgAuditTrailPlugin');
+  $hasAiCondition = isPluginActive('ahgAiConditionPlugin');
+  $isAdminUser = $sf_user->hasCredential('administrator');
 
   // Only show section if user is authenticated and at least one plugin is enabled
-  if ($sf_user->isAuthenticated() && $resourceSlug && ($hasCco || $hasCondition || $hasSpectrum || $hasGrap || $hasOais || $hasResearch || $hasDisplay)) {
+  if ($sf_user->isAuthenticated() && $resourceSlug && ($hasCco || $hasCondition || $hasSpectrum || $hasGrap || $hasOais || $hasResearch || $hasDisplay || $hasHeritage || $hasAudit || $hasAiCondition)) {
 ?>
 <?php // The marker class is what stops ahgProvenancePlugin's injector adding a
       // SECOND Collections Management block. Its guard looks for
@@ -66,8 +70,32 @@ if (isset($resource)) {
     <?php if ($hasCondition): ?>
     <li><a href="<?php echo url_for('@condition_check_by_slug?slug=' . $resourceSlug); ?>"><i class="fas fa-clipboard-check fa-fw me-2"></i><?php echo __('Condition assessment'); ?></a></li>
     <?php endif; ?>
+    <?php if ($hasAiCondition): ?>
+    <li><a href="<?php echo url_for('@ai_condition_history?slug=' . $resourceSlug); ?>"><i class="fas fa-robot fa-fw me-2"></i><?php echo __('AI condition history'); ?></a></li>
+    <?php endif; ?>
     <?php if ($hasSpectrum): ?>
     <li><a href="<?php echo url_for('@spectrum_index?slug=' . $resourceSlug); ?>"><i class="fas fa-tasks fa-fw me-2"></i><?php echo __('Collections Procedures data'); ?></a></li>
+    <li><a href="<?php echo url_for('@spectrum_condition_report?slug=' . $resourceSlug); ?>"><i class="fas fa-file-medical fa-fw me-2"></i><?php echo __('Condition report'); ?></a></li>
+    <li><a href="<?php echo url_for('@spectrum_security_compliance?slug=' . $resourceSlug); ?>"><i class="fas fa-shield-alt fa-fw me-2"></i><?php echo __('Security compliance'); ?></a></li>
+    <?php endif; ?>
+    <?php if ($hasHeritage): ?>
+    <li><a href="<?php echo url_for('@heritage_contribute?slug=' . $resourceSlug); ?>"><i class="fas fa-hand-holding-heart fa-fw me-2"></i><?php echo __('Contribute knowledge'); ?></a></li>
+    <li><a href="<?php echo url_for('@heritage_request_access?slug=' . $resourceSlug); ?>"><i class="fas fa-key fa-fw me-2"></i><?php echo __('Request access'); ?></a></li>
+    <?php endif; ?>
+    <?php if ($hasAudit && $isAdminUser): ?>
+    <li><a href="<?php echo url_for('@auditTrail_entityHistory?entity_type=QubitInformationObject&entity_id=' . (int) $rawResource->id); ?>"><i class="fas fa-history fa-fw me-2"></i><?php echo __('Change history'); ?></a></li>
+    <?php endif; ?>
+    <?php // AI-extracted text waiting for review on this record (IIIF plugin, admin only).
+      $aiDrafts = 0;
+      if ($isAdminUser && isPluginActive('ahgIiifPlugin')) {
+          try {
+              $aiDrafts = \Illuminate\Database\Capsule\Manager::table('iiif_ai_extract')->where('object_id', (int) $rawResource->id)->where('status', 'draft')->count();
+          } catch (Exception $e) {
+              \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+          }
+      } ?>
+    <?php if ($aiDrafts > 0): ?>
+    <li><a href="<?php echo url_for('@iiif_ai_extract_review?id=' . (int) $rawResource->id); ?>"><i class="fas fa-spell-check fa-fw me-2"></i><?php echo __('Review AI extraction'); ?> <span class="badge bg-warning text-dark rounded-pill ms-1"><?php echo $aiDrafts; ?></span></a></li>
     <?php endif; ?>
     <?php if ($hasGrap): ?>
     <?php // Route via the record rather than straight to the add form: the action

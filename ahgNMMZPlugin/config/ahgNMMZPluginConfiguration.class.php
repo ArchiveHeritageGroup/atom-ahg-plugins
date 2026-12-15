@@ -61,6 +61,16 @@ class ahgNMMZPluginConfiguration extends sfPluginConfiguration
         // base AtoM's /:slug/reports route (a description report) and answered 404.
         $this->dispatcher->connect('routing.load_configuration', [$this, 'routingLoadConfiguration']);
 
+        // Navigation entry: without it NMMZ was reachable only by typing its URL.
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'NMMZ', [
+                'route' => '@nmmz_index',
+                'label' => 'NMMZ',
+                'credentials' => ['administrator'],
+                'weight' => 70,
+            ]);
+        }
+
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'nmmz';
         sfConfig::set('sf_enabled_modules', array_unique($enabledModules));

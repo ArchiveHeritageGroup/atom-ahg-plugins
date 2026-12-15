@@ -37,8 +37,11 @@ $filterRepositoryId = $sf_data->getRaw('filterRepositoryId');
       <a href="<?php echo url_for(['module' => 'integrity', 'action' => 'ledger']); ?>" class="btn btn-outline-secondary btn-sm me-1">
         <i class="fas fa-book me-1"></i><?php echo __('Ledger'); ?>
       </a>
-      <a href="<?php echo url_for(['module' => 'integrity', 'action' => 'report']); ?>" class="btn btn-outline-info btn-sm">
+      <a href="<?php echo url_for(['module' => 'integrity', 'action' => 'report']); ?>" class="btn btn-outline-info btn-sm me-1">
         <i class="fas fa-chart-bar me-1"></i><?php echo __('Report'); ?>
+      </a>
+      <a href="<?php echo url_for('@integrity_dead_letter'); ?>" class="btn btn-outline-danger btn-sm">
+        <i class="fas fa-inbox me-1"></i><?php echo __('Failed checks'); ?>
       </a>
     </div>
   </div>

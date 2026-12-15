@@ -91,6 +91,9 @@
           <button type="submit" class="btn btn-primary w-100">
             <i class="fa fa-download"></i> <?php echo __('Export') ?>
           </button>
+          <button type="submit" class="btn btn-outline-secondary w-100 mt-2" formaction="<?php echo url_for('metadataExport/preview') ?>">
+            <i class="fa fa-eye"></i> <?php echo __('Preview') ?>
+          </button>
         </form>
       </div>
     </div>

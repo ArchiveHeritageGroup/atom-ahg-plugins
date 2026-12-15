@@ -3,7 +3,7 @@
 <?php slot('title'); ?>
   <h1 class="multiline">
     <?php echo image_tag('/images/icons-large/icon-new.png', ['width' => '42', 'height' => '42']); ?>
-    <?php echo __('Browse Physical Storage'); ?>
+    <?php echo __('Taxonomy report'); ?>
   </h1>
 <?php end_slot(); ?>
 
@@ -11,7 +11,6 @@
 <?php echo $form->renderGlobalErrors(); ?>
 <section class="sidebar-widget">
 
-	<body>
   
 		<div>
 	        <button type="submit" class="btn"><?php echo link_to(__('Back to reports'), ['module' => 'reports', 'action' => 'index'], ['title' => __('Back to reports')]); ?></button>
@@ -19,7 +18,7 @@
 		<h4><?php echo __('Filter options'); ?></h4>
 		<div>
 
-			<?php echo $form->renderFormTag(url_for(['module' => 'reports', 'action' => 'reportPhysicalStorage']), ['method' => 'get']); ?>
+			<?php echo $form->renderFormTag(url_for(['module' => 'reports', 'action' => 'reportTaxonomy']), ['method' => 'get']); ?>
 
 			<?php echo $form->renderHiddenFields(); ?>
 

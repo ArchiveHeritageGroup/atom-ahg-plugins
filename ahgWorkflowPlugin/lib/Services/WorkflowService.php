@@ -1569,6 +1569,34 @@ class WorkflowService
     }
 
     /**
+     * Open tasks for the Bulk Operations page, optionally by queue and status.
+     */
+    public function getOpenTasks(array $filters = [], int $limit = 200): array
+    {
+        $query = DB::table('ahg_workflow_task as t')
+            ->leftJoin('ahg_workflow_queue as q', 't.queue_id', '=', 'q.id')
+            ->leftJoin('information_object_i18n as ioi', function ($join) {
+                $join->on('t.object_id', '=', 'ioi.id')
+                     ->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
+            })
+            ->whereNotIn('t.status', ['approved', 'rejected', 'cancelled'])
+            ->select('t.id', 't.status', 't.priority', 't.assigned_to', 'q.name as queue_name', 'ioi.title as object_title');
+
+        if (!empty($filters['queue_id'])) {
+            $query->where('t.queue_id', $filters['queue_id']);
+        }
+        if (!empty($filters['status'])) {
+            $query->where('t.status', $filters['status']);
+        }
+
+        return $query->orderByRaw("FIELD(t.priority, 'urgent', 'high', 'normal', 'low')")
+            ->orderBy('t.id')
+            ->limit($limit)
+            ->get()
+            ->toArray();
+    }
+
+    /**
      * Get tasks for a team (by ACL group), with SLA data.
      */
     public function getTeamWork(int $groupId, array $filters = []): array

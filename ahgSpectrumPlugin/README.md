@@ -41,11 +41,6 @@ cat plugins/ahgSpectrumPlugin/config/routing.yml >> apps/qubit/config/routing.ym
 php atom-framework/bin/install-plugin-schema.php --database=<database> --user=<user> --password=<password> --plugin=ahgSpectrumPlugin
 ```
 
-Or use the web installer:
-```
-https://your-site.com/spectrum/install
-```
-
 ### 4. Enable Plugin
 Add to `apps/qubit/config/settings.yml`:
 ```yaml

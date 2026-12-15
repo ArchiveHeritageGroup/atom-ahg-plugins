@@ -106,6 +106,11 @@
         <li><button class="btn atom-btn-outline-danger" id="clipboard-clear" data-clipboard-type="<?php echo $type; ?>"><?php echo __('Clear %1 clipboard', ['%1' => lcfirst($uiLabels[$type])]); ?></button></li>
         <li><?php echo link_to(__('Save'), ['module' => 'clipboard', 'action' => 'save'], ['class' => 'btn atom-btn-outline-light', 'id' => 'clipboard-save']); ?></li>
         <li><?php echo link_to(__('Export'), ['module' => 'clipboard', 'action' => 'export', 'type' => $type], ['class' => 'btn atom-btn-outline-light']); ?></li>
+        <?php // Museum plugin: compare the descriptions on this page side by side (up to 6). ?>
+        <?php if ('informationObject' === $type && in_array('cco', (array) sfConfig::get('sf_enabled_modules', [])) && $pager->getNbResults() > 1) { ?>
+          <?php $compareIds = []; foreach ($pager->getResults() as $hit) { $compareIds[] = (int) $hit->getId(); } ?>
+          <li><a class="btn atom-btn-outline-light" href="<?php echo url_for(['module' => 'cco', 'action' => 'objectComparison']); ?>?objects=<?php echo implode(',', array_slice($compareIds, 0, 6)); ?>"><?php echo __('Compare'); ?></a></li>
+        <?php } ?>
         <?php if ('informationObject' === $type && $sf_user->hasCredential(['editor', 'administrator'], false) && in_array('batchEdit', (array) sfConfig::get('sf_enabled_modules', []))) { ?>
           <li>
             <button

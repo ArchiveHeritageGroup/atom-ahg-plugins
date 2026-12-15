@@ -123,7 +123,7 @@
             <?php foreach ($logs as $log): ?>
               <tr>
                 <td class="small"><?php echo date('Y-m-d H:i:s', strtotime($log->created_at)); ?></td>
-                <td><?php echo htmlspecialchars($log->user_name ?? 'System'); ?></td>
+                <td><?php if ($log->user_id): ?><a href="<?php echo url_for(['module' => 'audit', 'action' => 'user', 'id' => (int) $log->user_id]); ?>"><?php echo htmlspecialchars($log->user_name ?? 'System'); ?></a><?php else: ?><?php echo htmlspecialchars($log->user_name ?? 'System'); ?><?php endif; ?></td>
                 <td>
                   <?php
                   $class = 'secondary';
@@ -134,7 +134,7 @@
                   <span class="badge bg-<?php echo $class; ?>"><?php echo ucfirst($log->action); ?></span>
                 </td>
                 <td><code><?php echo $log->table_name; ?></code></td>
-                <td><code>#<?php echo $log->record_id; ?></code></td>
+                <td><a href="<?php echo url_for(['module' => 'audit', 'action' => 'record', 'table' => $log->table_name, 'record_id' => (int) $log->record_id]); ?>" title="<?php echo __('All changes to this record'); ?>"><code>#<?php echo $log->record_id; ?></code></a></td>
                 <td class="small">
                   <?php if ($log->field_name): ?>
                     <strong><?php echo $log->field_name; ?>:</strong>

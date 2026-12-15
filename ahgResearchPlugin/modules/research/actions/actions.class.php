@@ -1235,23 +1235,6 @@ class researchActions extends AhgController
     // =========================================================================
 
     /**
-     * Base URL for a link we are about to email.
-     *
-     * The fallback used to be the literal string 'https://psis.theahg.co.za'.
-     * On any instance that has not set app_siteBaseUrl, that put one customer's
-     * domain into another customer's password-reset email - so the researcher
-     * either followed a link to a site they have no account on, or handed their
-     * reset token to a third party. A reset link is a bearer credential; it must
-     * never point somewhere the site does not control.
-     *
-     * Same defect as the annotation identifiers in #294, and the same order of
-     * precedence as the fix there: configuration first, because an emailed link
-     * should be stable rather than following whichever hostname a request
-     * happened to arrive on; then the request; and localhost last, which is
-     * obviously local and obviously wrong, so it cannot be mistaken for a real
-     * published address the way another site's domain can.
-     */
-    /**
      * A password hash stock AtoM can actually verify.
      *
      * WHY NOT PasswordService::hash()
@@ -1289,114 +1272,6 @@ class researchActions extends AhgController
             'password_hash' => password_hash(sha1($salt.$plaintext), PASSWORD_DEFAULT),
             'salt' => $salt,
         ];
-    }
-
-    private function resetBaseUrl(): string
-    {
-        $configured = (string) $this->config('app_siteBaseUrl', '');
-
-        if ('' !== trim($configured)) {
-            return rtrim(trim($configured), '/');
-        }
-
-        $host = $_SERVER['HTTP_HOST'] ?? '';
-
-        if ('' !== $host) {
-            $https = (!empty($_SERVER['HTTPS']) && 'off' !== $_SERVER['HTTPS'])
-                || 'https' === ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')
-                || '443' === (string) ($_SERVER['SERVER_PORT'] ?? '');
-
-            return ($https ? 'https://' : 'http://').$host;
-        }
-
-        return 'http://localhost';
-    }
-
-    public function executePasswordResetRequest($request)
-    {
-        if ($request->isMethod('post')) {
-            $email = trim($request->getParameter('email'));
-            $user = DB::table('user')->where('email', $email)->first();
-            if ($user) {
-                $token = bin2hex(random_bytes(32));
-                $expires = date('Y-m-d H:i:s', strtotime('+2 hours'));
-                DB::table('research_password_reset')->updateOrInsert(
-                    ['user_id' => $user->id],
-                    ['token' => $token, 'expires_at' => $expires, 'created_at' => date('Y-m-d H:i:s')]
-                );
-                $resetUrl = $this->resetBaseUrl() . '/index.php/research/passwordReset?token=' . $token;
-
-                // Actually send it.
-                //
-                // This was error_log($resetUrl) and nothing else, so the only way
-                // to reset a password was for someone with shell access to read
-                // the log and pass the link on by hand. A researcher who forgot
-                // their password had no route back into the account.
-                //
-                // \AhgCore\Services\EmailService is the canonical path - settings
-                // driven, via email_setting - and it already has a password-reset
-                // template. Failure is non-fatal and deliberately not reported to
-                // the visitor: the flash below is identical whether or not the
-                // address exists, so the form cannot be used to discover which
-                // email addresses hold accounts.
-                try {
-                    if (class_exists('\AhgCore\Services\EmailService')) {
-                        \AhgCore\Services\EmailService::sendPasswordReset($user, $resetUrl);
-                    } else {
-                        error_log('ahgResearchPlugin: ahgCorePlugin not loaded, password reset for '.$email.' not sent');
-                    }
-                } catch (\Throwable $e) {
-                    error_log('ahgResearchPlugin: password reset email failed for '.$email.': '.$e->getMessage());
-                }
-            }
-            $this->getUser()->setFlash('success', 'If an account exists, you will receive reset instructions.');
-            $this->redirect('research/passwordResetRequest');
-        }
-    }
-
-    public function executePasswordReset($request)
-    {
-        $token = $request->getParameter('token');
-        if (empty($token)) {
-            $this->getUser()->setFlash('error', 'Invalid reset link');
-            $this->redirect('research/passwordResetRequest');
-        }
-        $reset = DB::table('research_password_reset')
-            ->where('token', $token)
-            ->where('expires_at', '>', date('Y-m-d H:i:s'))
-            ->first();
-        if (!$reset) {
-            $this->getUser()->setFlash('error', 'Reset link expired or invalid');
-            $this->redirect('research/passwordResetRequest');
-        }
-        $this->token = $token;
-        $this->user = DB::table('user')->where('id', $reset->user_id)->first();
-
-        if ($request->isMethod('post')) {
-            $password = $request->getParameter('password');
-            $confirmPassword = $request->getParameter('confirm_password');
-            if (strlen($password) < 8) {
-                $this->getUser()->setFlash('error', 'Password must be at least 8 characters');
-                return sfView::SUCCESS;
-            }
-            if ($password !== $confirmPassword) {
-                $this->getUser()->setFlash('error', 'Passwords do not match');
-                return sfView::SUCCESS;
-            }
-            // Argon2id over plaintext, empty salt (migration P4, 2026-06-15) - was
-            // argon(plaintext) with a random salt, which the scheme-aware verify
-            // would have mis-treated as legacy and rejected.
-            $ph = $this->atomCompatiblePassword($password);
-            $passwordHash = $ph['password_hash'];
-            $salt = $ph['salt'];
-            DB::table('user')->where('id', $reset->user_id)->update([
-                'password_hash' => $passwordHash,
-                'salt' => $salt,
-            ]);
-            DB::table('research_password_reset')->where('user_id', $reset->user_id)->delete();
-            $this->getUser()->setFlash('success', 'Password updated. You can now log in.');
-            $this->redirect('user/login');
-        }
     }
 
     // =========================================================================
@@ -2960,10 +2835,18 @@ class researchActions extends AhgController
             $this->forward404('Project not found');
         }
 
+        // getProject() does not check the reader: only the owner and accepted
+        // collaborators may see the list, and only the owner may remove anyone.
+        $this->loadProjectForUser($projectId);
+        $this->isOwner = (int) $this->project->owner_id === (int) $this->researcher->id;
+
         $this->collaborators = $projectService->getCollaborators($projectId);
 
         // Handle remove collaborator
         if ($request->isMethod('post') && $request->getParameter('form_action') === 'remove') {
+            if (!$this->isOwner) {
+                $this->forward404('Only the project owner can remove collaborators');
+            }
             $collaboratorId = (int) $request->getParameter('collaborator_id');
             DB::table('research_project_collaborator')
                 ->where('id', $collaboratorId)
@@ -4106,9 +3989,9 @@ class researchActions extends AhgController
      */
     public function executeAssignSeat($request)
     {
-        if (!$this->getUser()->isAuthenticated()) {
-            $this->redirect('user/login');
-        }
+        // Seat assignment is reading room staff work: any signed-in user could
+        // assign or release seats on anyone's booking.
+        $this->requireReadingRoomStaff();
 
         require_once $this->config('sf_plugins_dir') . '/ahgResearchPlugin/lib/Services/SeatService.php';
         $seatService = new SeatService();

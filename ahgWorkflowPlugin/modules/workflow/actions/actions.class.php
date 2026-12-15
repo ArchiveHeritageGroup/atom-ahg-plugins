@@ -668,11 +668,38 @@ class workflowActions extends AhgController
     public function executeBulkPreview($request)
     {
         $this->requireAuth();
-        $this->getResponse()->setContentType('application/json');
+
+        // Bulk work on other people's tasks is staff work.
+        if (!$this->getUser()->hasCredential('administrator') && !$this->getUser()->hasCredential('editor')) {
+            $this->forward('admin', 'secure');
+        }
 
         if (!$request->isMethod('post')) {
-            return $this->renderText(json_encode(['error' => 'POST required']));
+            // ?list=1: the open tasks the page offers for selection.
+            if ($request->getParameter('list')) {
+                $this->getResponse()->setContentType('application/json');
+                $filters = array_filter([
+                    'queue_id' => (int) $request->getParameter('queue_id'),
+                    'status' => (string) $request->getParameter('status'),
+                ]);
+
+                return $this->renderText(json_encode(['tasks' => $this->getService()->getOpenTasks($filters, 200)]));
+            }
+
+            // The Bulk Operations page itself.
+            $this->queues = $this->getService()->getQueues();
+            $this->users = \Illuminate\Database\Capsule\Manager::table('user as u')
+                ->join('acl_user_group as g', 'g.user_id', '=', 'u.id')
+                ->whereIn('g.group_id', [100, 101, 102])
+                ->where('u.active', 1)
+                ->distinct()
+                ->orderBy('u.username')
+                ->get(['u.id', 'u.username']);
+
+            return sfView::SUCCESS;
         }
+
+        $this->getResponse()->setContentType('application/json');
 
         $taskIds = $request->getParameter('task_ids', []);
         $action = $request->getParameter('bulk_action', '');

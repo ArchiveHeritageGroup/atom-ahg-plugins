@@ -106,6 +106,9 @@ $trends = [
                 <a href="<?php echo url_for(['module' => 'heritage', 'action' => 'analyticsSearch']); ?>" class="btn btn-outline-primary w-100">
                     View Search Insights
                 </a>
+                <a href="<?php echo url_for('@heritage_analytics_content'); ?>" class="btn btn-outline-secondary w-100 mt-2">
+                    <?php echo __('Content analytics'); ?>
+                </a>
             </div>
         </div>
     </div>

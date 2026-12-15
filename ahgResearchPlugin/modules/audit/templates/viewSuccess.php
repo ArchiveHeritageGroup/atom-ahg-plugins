@@ -11,10 +11,10 @@
       <div class="card-body">
         <table class="table table-bordered mb-0">
           <tr><th data-ahg-style="width:30%;">Date/Time</th><td><?php echo $entry->created_at; ?></td></tr>
-          <tr><th>User</th><td><?php echo htmlspecialchars($entry->user_name ?? 'System'); ?></td></tr>
+          <tr><th>User</th><td><?php echo htmlspecialchars($entry->user_name ?? 'System'); ?><?php if ($entry->user_id): ?> <a href="<?php echo url_for(['module' => 'audit', 'action' => 'user', 'id' => (int) $entry->user_id]); ?>" class="small ms-2"><?php echo __('All activity by this user'); ?></a><?php endif; ?></td></tr>
           <tr><th>Action</th><td><span class="badge bg-<?php echo match($entry->action) { 'create'=>'success', 'update'=>'warning', 'delete'=>'danger', default=>'secondary' }; ?>"><?php echo ucfirst($entry->action); ?></span></td></tr>
           <tr><th>Table</th><td><code><?php echo $entry->table_name; ?></code></td></tr>
-          <tr><th>Record ID</th><td>#<?php echo $entry->record_id; ?></td></tr>
+          <tr><th>Record ID</th><td>#<?php echo $entry->record_id; ?> <a href="<?php echo url_for(['module' => 'audit', 'action' => 'record', 'table' => $entry->table_name, 'record_id' => (int) $entry->record_id]); ?>" class="small ms-2"><?php echo __('All changes to this record'); ?></a></td></tr>
           <?php if ($entry->field_name): ?><tr><th>Field</th><td><code><?php echo $entry->field_name; ?></code></td></tr><?php endif; ?>
           <tr><th>IP Address</th><td><?php echo $entry->ip_address ?? 'N/A'; ?></td></tr>
           <tr><th>Description</th><td><?php echo htmlspecialchars($entry->action_description ?? 'N/A'); ?></td></tr>

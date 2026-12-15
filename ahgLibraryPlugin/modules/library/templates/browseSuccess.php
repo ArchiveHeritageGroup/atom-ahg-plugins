@@ -32,6 +32,9 @@
     <a href="<?php echo url_for(['module' => 'library', 'action' => 'edit']); ?>" class="btn btn-success ms-2">
       <i class="fas fa-plus me-2"></i><?php echo __('Add new item'); ?>
     </a>
+    <a href="<?php echo url_for(['module' => 'library', 'action' => 'advancedSearch']); ?>" class="btn btn-outline-secondary ms-2">
+      <i class="fas fa-search-plus me-2"></i><?php echo __('Advanced search'); ?>
+    </a>
     <a href="<?php echo url_for(['module' => 'libraryReports', 'action' => 'index']); ?>" class="btn btn-outline-info ms-2">
       <i class="fas fa-chart-bar me-2"></i><?php echo __('Library Reports'); ?>
     </a>

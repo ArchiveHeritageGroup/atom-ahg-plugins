@@ -17,6 +17,7 @@
         <li><a href="<?php echo url_for(['module' => 'libraryReports', 'action' => 'counter']); ?>"><i class="fas fa-chart-line me-2"></i><?php echo __('COUNTER Reports'); ?></a></li>
         <li><a href="<?php echo url_for(['module' => 'libraryReports', 'action' => 'sushiSettings']); ?>"><i class="fas fa-cloud me-2"></i><?php echo __('SUSHI Settings'); ?></a></li>
         <li><a href="<?php echo url_for(['module' => 'libraryReports', 'action' => 'frbrOverride']); ?>"><i class="fas fa-layer-group me-2"></i><?php echo __('FRBR Overrides'); ?></a></li>
+        <li><a href="<?php echo url_for(['module' => 'libraryReports', 'action' => 'odi']); ?>"><i class="fas fa-clipboard-check me-2"></i><?php echo __('Open Discovery (ODI) scorecard'); ?></a></li>
     </ul>
     <hr>
     <a href="<?php echo url_for(['module' => 'library', 'action' => 'browse']); ?>" class="btn btn-outline-primary btn-sm w-100"><i class="fas fa-arrow-left me-2"></i><?php echo __('Back to Library'); ?></a>

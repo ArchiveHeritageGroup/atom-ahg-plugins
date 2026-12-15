@@ -126,8 +126,6 @@ class ahgSpectrumPluginConfiguration extends sfPluginConfiguration
 
         // Compliance routes
         $spectrum->any('spectrum_security_compliance', '/:slug/spectrum/security', 'securityCompliance');
-        $spectrum->any('spectrum_privacy_compliance', '/:slug/spectrum/privacy', 'privacyCompliance');
-        $spectrum->any('spectrum_privacy_ropa', '/spectrum/ropa', 'privacyRopa');
 
         // Annotation routes
         $spectrum->any('spectrum_annotation_save', '/spectrum/annotation/save', 'annotationSave');
@@ -143,7 +141,6 @@ class ahgSpectrumPluginConfiguration extends sfPluginConfiguration
         $spectrum->any('spectrum_provenance_ajax', '/spectrum/provenance/ajax', 'provenanceAjax');
 
         // Admin routes
-        $spectrum->any('spectrum_install', '/spectrum/install', 'install');
         $spectrum->any('spectrum_export', '/spectrum/export', 'export');
 
         $spectrum->register($routing);

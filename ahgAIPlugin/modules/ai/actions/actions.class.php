@@ -2851,15 +2851,24 @@ class aiActions extends AhgController
      */
     private function governanceModelRows()
     {
+        // model_manifest is added by the provenance work (heratio#135) and no
+        // install script here creates it: selecting it unconditionally made the
+        // whole dashboard fail with "unknown column" on every existing site.
+        $columns = array(
+            'id', 'provider', 'name', 'model', 'is_active', 'is_default',
+            'endpoint_url', 'max_tokens', 'temperature', 'timeout_seconds',
+            'created_at', 'updated_at',
+        );
+        $schema = Illuminate\Database\Capsule\Manager::schema();
+        if ($schema->hasColumn('ahg_llm_config', 'model_manifest')) {
+            $columns[] = 'model_manifest';
+        }
+
         $rows = Illuminate\Database\Capsule\Manager::table('ahg_llm_config')
             ->orderBy('is_default', 'desc')
             ->orderBy('provider')
             ->orderBy('name')
-            ->get(array(
-                'id', 'provider', 'name', 'model', 'is_active', 'is_default',
-                'endpoint_url', 'max_tokens', 'temperature', 'timeout_seconds',
-                'model_manifest', 'created_at', 'updated_at',
-            ));
+            ->get($columns);
 
         $out = array();
         foreach ($rows as $row) {

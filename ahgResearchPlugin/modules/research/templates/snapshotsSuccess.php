@@ -35,6 +35,23 @@
         </tbody>
     </table>
 </div>
+<?php if (count($snapshots) > 1): ?>
+<form method="get" action="<?php echo url_for(['module' => 'research', 'action' => 'compareSnapshots']); ?>" class="row g-2 align-items-end mt-2">
+    <div class="col-auto">
+        <label class="form-label small mb-0" for="snapshot_a"><?php echo __('Compare'); ?></label>
+        <select name="snapshot_a" id="snapshot_a" class="form-select form-select-sm">
+            <?php foreach ($snapshots as $i => $s): ?><option value="<?php echo (int) $s->id; ?>"<?php echo 1 === $i ? ' selected' : ''; ?>><?php echo htmlspecialchars($s->title); ?></option><?php endforeach; ?>
+        </select>
+    </div>
+    <div class="col-auto">
+        <label class="form-label small mb-0" for="snapshot_b"><?php echo __('with'); ?></label>
+        <select name="snapshot_b" id="snapshot_b" class="form-select form-select-sm">
+            <?php foreach ($snapshots as $i => $s): ?><option value="<?php echo (int) $s->id; ?>"<?php echo 0 === $i ? ' selected' : ''; ?>><?php echo htmlspecialchars($s->title); ?></option><?php endforeach; ?>
+        </select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-code-compare me-1"></i><?php echo __('Compare snapshots'); ?></button></div>
+</form>
+<?php endif; ?>
 <?php endif; ?>
 
 <div class="modal fade" id="createSnapshotModal" tabindex="-1">

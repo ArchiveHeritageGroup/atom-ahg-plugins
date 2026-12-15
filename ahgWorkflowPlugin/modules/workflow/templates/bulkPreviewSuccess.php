@@ -42,6 +42,9 @@
                         <div class="col-auto">
                             <select id="bulk-queue-filter" class="form-select form-select-sm">
                                 <option value="">All Queues</option>
+                                <?php foreach ($sf_data->getRaw('queues') as $q): ?>
+                                <option value="<?php echo (int) $q->id ?>"><?php echo esc_entities($q->name) ?></option>
+                                <?php endforeach ?>
                             </select>
                         </div>
                         <div class="col-auto">
@@ -79,7 +82,7 @@
                             <option value="assign">Reassign</option>
                             <option value="priority">Change Priority</option>
                             <option value="note">Add Note</option>
-                            <option value="move_queue">Move to Queue</option>
+                            <option value="queue">Move to Queue</option>
                         </select>
                     </div>
 
@@ -88,6 +91,9 @@
                         <label class="form-label">Assign To</label>
                         <select id="assign-user-select" class="form-select form-select-sm">
                             <option value="">Select user...</option>
+                            <?php foreach ($sf_data->getRaw('users') as $u): ?>
+                            <option value="<?php echo (int) $u->id ?>"><?php echo esc_entities($u->username) ?></option>
+                            <?php endforeach ?>
                         </select>
                     </div>
 
@@ -105,6 +111,9 @@
                         <label class="form-label">Target Queue</label>
                         <select id="queue-select" class="form-select form-select-sm">
                             <option value="">Select queue...</option>
+                            <?php foreach ($sf_data->getRaw('queues') as $q): ?>
+                            <option value="<?php echo (int) $q->id ?>"><?php echo esc_entities($q->name) ?></option>
+                            <?php endforeach ?>
                         </select>
                     </div>
 
@@ -147,13 +156,14 @@
 document.addEventListener('DOMContentLoaded', function() {
     const baseUrl = '<?php echo url_for(['module' => 'workflow', 'action' => 'dashboard']) ?>'.replace('/dashboard', '');
     let selectedTaskIds = new Set();
+    const esc = function(v) { const d = document.createElement('div'); d.textContent = v == null ? '' : String(v); return d.innerHTML; };
 
     // Toggle conditional fields based on action
     document.getElementById('bulk-action-select').addEventListener('change', function() {
         const action = this.value;
         document.getElementById('assign-field').classList.toggle('d-none', action !== 'assign');
         document.getElementById('priority-field').classList.toggle('d-none', action !== 'priority');
-        document.getElementById('queue-field').classList.toggle('d-none', action !== 'move_queue');
+        document.getElementById('queue-field').classList.toggle('d-none', action !== 'queue');
         document.getElementById('preview-btn').disabled = !action || selectedTaskIds.size === 0;
     });
 
@@ -188,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('load-tasks-btn').addEventListener('click', function() {
         const queue = document.getElementById('bulk-queue-filter').value;
         const status = document.getElementById('bulk-status-filter').value;
-        let url = baseUrl + '/api/tasks?limit=100';
+        let url = baseUrl + '/bulk/preview?list=1';
         if (queue) url += '&queue_id=' + queue;
         if (status) url += '&status=' + status;
 
@@ -207,9 +217,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     html += '<tr>' +
                         '<td><input type="checkbox" class="bulk-task-cb" value="' + t.id + '"' + checked + '></td>' +
                         '<td>' + t.id + '</td>' +
-                        '<td>' + (t.object_title || 'Task #' + t.id) + '</td>' +
-                        '<td><span class="badge bg-secondary">' + t.status + '</span></td>' +
-                        '<td>' + (t.priority || 'normal') + '</td>' +
+                        '<td>' + esc(t.object_title || 'Task #' + t.id) + '</td>' +
+                        '<td><span class="badge bg-secondary">' + esc(t.status) + '</span></td>' +
+                        '<td>' + esc(t.priority || 'normal') + '</td>' +
                         '<td>' + (t.assigned_to ? 'Assigned' : 'Unassigned') + '</td>' +
                         '</tr>';
                 });
@@ -245,7 +255,7 @@ document.addEventListener('DOMContentLoaded', function() {
             container.classList.remove('d-none');
 
             if (data.error) {
-                body.innerHTML = '<div class="alert alert-danger m-2">' + data.error + '</div>';
+                body.innerHTML = '<div class="alert alert-danger m-2">' + esc(data.error) + '</div>';
                 return;
             }
 
@@ -256,7 +266,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const ok = p.can_transition || p.can_assign;
                 if (ok) canExecute = true;
                 const icon = ok ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-danger"></i>';
-                html += '<tr><td>#' + p.task_id + '</td><td>' + icon + ' ' + (p.reason || '') + '</td></tr>';
+                html += '<tr><td>#' + esc(p.task_id) + ' ' + esc(p.object_title || '') + '</td><td>' + icon + ' ' + esc(p.reason || '') + '</td></tr>';
             });
             html += '</tbody></table>';
             body.innerHTML = html;
@@ -284,7 +294,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (action === 'priority') {
             payload.new_priority = document.getElementById('priority-select').value;
         }
-        if (action === 'move_queue') {
+        if (action === 'queue') {
             payload.queue_id = document.getElementById('queue-select').value;
         }
 
@@ -301,23 +311,24 @@ document.addEventListener('DOMContentLoaded', function() {
             container.classList.remove('d-none');
 
             if (data.error) {
-                body.innerHTML = '<div class="alert alert-danger">' + data.error + '</div>';
+                body.innerHTML = '<div class="alert alert-danger">' + esc(data.error) + '</div>';
                 return;
             }
 
-            const success = data.result?.success || [];
-            const failed = data.result?.failed || [];
+            const res = data.result || data;
+            const success = res.success || [];
+            const failed = res.failed || [];
             let html = '<div class="alert alert-' + (failed.length === 0 ? 'success' : 'warning') + '">';
             html += '<strong>' + success.length + '</strong> succeeded, <strong>' + failed.length + '</strong> failed';
-            if (data.result?.correlation_id) {
-                html += '<br><small class="text-muted">Correlation: ' + data.result.correlation_id + '</small>';
+            if (res.correlation_id) {
+                html += '<br><small class="text-muted">Correlation: ' + esc(res.correlation_id) + '</small>';
             }
             html += '</div>';
 
             if (failed.length > 0) {
                 html += '<ul class="list-unstyled small">';
                 failed.forEach(function(f) {
-                    html += '<li class="text-danger"><i class="fas fa-times me-1"></i>#' + f.task_id + ': ' + f.reason + '</li>';
+                    html += '<li class="text-danger"><i class="fas fa-times me-1"></i>#' + esc(f.task_id) + ': ' + esc(f.reason) + '</li>';
                 });
                 html += '</ul>';
             }

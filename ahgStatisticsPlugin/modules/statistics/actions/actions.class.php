@@ -46,6 +46,15 @@ class statisticsActions extends AhgController
         $this->topDownloads = $service->getTopItems('download', 10, $this->startDate, $this->endDate);
         $this->geoStats = array_slice($service->getGeographicStats($this->startDate, $this->endDate), 0, 10);
         $this->viewsData = $service->getViewsOverTime($this->startDate, $this->endDate);
+        // For the "By institution" picker (statistics/repository).
+        $this->repositories = \Illuminate\Database\Capsule\Manager::table('repository as r')
+            ->join('actor_i18n as ai', function ($j) {
+                $j->on('ai.id', '=', 'r.id')->where('ai.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
+            })
+            ->where('r.id', '>', 1)
+            ->whereNotNull('ai.authorized_form_of_name')
+            ->orderBy('ai.authorized_form_of_name')
+            ->get(['r.id', 'ai.authorized_form_of_name as name']);
     }
 
     // =========================================================================

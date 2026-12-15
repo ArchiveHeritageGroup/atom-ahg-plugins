@@ -156,6 +156,12 @@
                                             <i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i>
                                         </a>
                                         <?php endif ?>
+                                        <?php if ($request->status === 'returned'): ?>
+                                        <a href="<?php echo url_for('@research_custody_return_verify?id=' . $request->id) ?>"
+                                           class="btn btn-outline-primary" title="<?php echo __('Verify return and re-shelve') ?>">
+                                            <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                                        </a>
+                                        <?php endif ?>
                                         <?php if ($request->object_id ?? null): ?>
                                         <a href="<?php echo url_for('@research_custody_chain?object_id=' . $request->object_id) ?>"
                                            class="btn btn-outline-info" title="<?php echo __('Custody Chain') ?>">

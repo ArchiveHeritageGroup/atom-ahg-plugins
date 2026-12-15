@@ -1057,22 +1057,38 @@ class heritageActions extends AhgController
      */
     public function executeRequestAccess($request)
     {
-
+        // A request needs an account to come back to, and the page shows the
+        // record's title, so it is not open to signed-out visitors.
+        if (!$this->getUser()->isAuthenticated()) {
+            $this->redirect(['module' => 'user', 'action' => 'login']);
+        }
 
         $slug = $request->getParameter('slug');
         $culture = $this->culture();
 
-        // Get object
+        // Slugs live in the slug table: information_object has no slug column,
+        // which is why this page used to fail for every record.
         $object = \Illuminate\Database\Capsule\Manager::table('information_object')
+            ->join('slug as s', 'information_object.id', '=', 's.object_id')
             ->leftJoin('information_object_i18n', function ($join) use ($culture) {
                 $join->on('information_object.id', '=', 'information_object_i18n.id')
                     ->where('information_object_i18n.culture', '=', $culture);
             })
-            ->where('information_object.slug', $slug)
-            ->select(['information_object.*', 'information_object_i18n.title'])
+            ->where('s.slug', $slug)
+            ->select(['information_object.*', 'information_object_i18n.title', 's.slug'])
             ->first();
 
-        if (!$object) {
+        if (!$object || $object->id <= 1) {
+            $this->forward404();
+        }
+
+        // Drafts stay hidden from readers: only staff can request against them.
+        $published = \Illuminate\Database\Capsule\Manager::table('status')
+            ->where('object_id', $object->id)
+            ->where('type_id', 158)
+            ->where('status_id', 160)
+            ->exists();
+        if (!$published && !$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
             $this->forward404();
         }
 

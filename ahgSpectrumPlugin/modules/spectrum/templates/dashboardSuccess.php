@@ -57,6 +57,18 @@
                 <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'dataQuality']); ?>" class="btn btn-outline-success w-100 mb-2">
                     <i class="fas fa-check-circle me-1"></i><?php echo __('Data Quality Dashboard'); ?>
                 </a>
+                <a href="<?php echo url_for('@spectrum_outcomes'); ?>" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-gavel me-1"></i><?php echo __('Outcome proposals'); ?>
+                </a>
+                <a href="<?php echo url_for('@spectrum_loan_dashboard'); ?>" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-exchange-alt me-1"></i><?php echo __('Loans'); ?>
+                </a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'conditionAdmin']); ?>" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-clipboard-check me-1"></i><?php echo __('Condition checks'); ?>
+                </a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'conditionRisk']); ?>" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-exclamation-triangle me-1"></i><?php echo __('Condition risk'); ?>
+                </a>
             </div>
         </div>
         

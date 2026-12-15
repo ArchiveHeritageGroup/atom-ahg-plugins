@@ -186,6 +186,14 @@ $firstHero = !empty($heroImagesArray) ? $heroImagesArray[0] : null;
             <a href="<?php echo url_for(['module' => 'heritage', 'action' => 'graph']); ?>" class="heritage-explore-btn">
                 <i class="fas fa-project-diagram"></i> Knowledge Graph
             </a>
+            <a href="<?php echo url_for('@heritage_collections'); ?>" class="heritage-explore-btn">
+                <i class="fas fa-folder-open"></i> <?php echo __('Collections'); ?>
+            </a>
+            <?php if ($sf_user->isAuthenticated()): ?>
+            <a href="<?php echo url_for('@heritage_my_access_requests'); ?>" class="heritage-explore-btn">
+                <i class="fas fa-key"></i> <?php echo __('My access requests'); ?>
+            </a>
+            <?php endif; ?>
         </div>
     </section>
 

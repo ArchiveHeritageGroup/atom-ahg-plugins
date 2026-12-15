@@ -82,7 +82,7 @@
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Bot Filtering</h5>
-                    <a href="<?php echo url_for('statistics/admin/bots') ?>" class="btn btn-sm btn-outline-primary">
+                    <a href="<?php echo url_for(['module' => 'statistics', 'action' => 'bots']) ?>" class="btn btn-sm btn-outline-primary">
                         <i class="fas fa-robot me-1"></i>Manage Bot List
                     </a>
                 </div>

@@ -42,6 +42,11 @@ if (empty($identifiers) && !$canEdit) return;
           <i class="fas fa-edit" aria-hidden="true"></i><span class="visually-hidden"><?php echo __('Edit identifiers'); ?></span>
         </a>
       <?php endif; ?>
+      <div class="mt-2 small">
+        <a href="<?php echo url_for('@ahg_authority_contact?actorId=' . $actorId); ?>" class="me-3"><i class="fas fa-address-card me-1" aria-hidden="true"></i><?php echo __('Contact'); ?></a>
+        <a href="<?php echo url_for('@ahg_authority_occupations?actorId=' . $actorId); ?>" class="me-3"><i class="fas fa-briefcase me-1" aria-hidden="true"></i><?php echo __('Occupations'); ?></a>
+        <a href="<?php echo url_for('@ahg_authority_functions?actorId=' . $actorId); ?>"><i class="fas fa-sitemap me-1" aria-hidden="true"></i><?php echo __('Functions'); ?></a>
+      </div>
     <?php endif; ?>
   </div>
 </div>

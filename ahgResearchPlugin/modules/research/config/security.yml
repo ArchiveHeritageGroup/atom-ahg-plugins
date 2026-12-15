@@ -19,12 +19,6 @@ publicRegister:
 registrationComplete:
   is_secure: false
 
-passwordResetRequest:
-  is_secure: false
-
-passwordReset:
-  is_secure: false
-
 # Citation export for a described record - a reader-facing courtesy.
 cite:
   is_secure: false

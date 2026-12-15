@@ -7,11 +7,19 @@
 <div class="container-fluid px-4 py-3" id="main-content">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><i class="fas fa-tasks me-2" aria-hidden="true"></i>Workflow Dashboard</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'myWork']) ?>" class="btn btn-outline-secondary"><i class="fas fa-user-check me-1" aria-hidden="true"></i>My work</a>
+            <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'teamWork']) ?>" class="btn btn-outline-secondary"><i class="fas fa-users me-1" aria-hidden="true"></i>Team work</a>
+            <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'queues']) ?>" class="btn btn-outline-secondary"><i class="fas fa-stream me-1" aria-hidden="true"></i>Queues</a>
+            <?php if ($sf_user->hasCredential('administrator') || $sf_user->hasCredential('editor')): ?>
+            <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'bulkPreview']) ?>" class="btn btn-outline-secondary"><i class="fas fa-layer-group me-1" aria-hidden="true"></i>Bulk operations</a>
+            <?php endif ?>
         <?php if ($isAdmin): ?>
             <a href="<?php echo url_for(['module' => 'workflow', 'action' => 'admin']) ?>" class="btn btn-outline-primary">
                 <i class="fas fa-cog me-1" aria-hidden="true"></i>Manage Workflows
             </a>
         <?php endif ?>
+        </div>
     </div>
 
 

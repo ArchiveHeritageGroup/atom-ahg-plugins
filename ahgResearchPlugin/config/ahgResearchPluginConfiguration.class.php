@@ -171,8 +171,6 @@ class ahgResearchPluginConfiguration extends sfPluginConfiguration
         $research->any('research_invitation_accept', '/research/invitation/:type/:id/accept', 'acceptInvitation', ['id' => '\d+']);
 
         // Public Routes (No Auth Required)
-        $research->any('research_password_reset', '/research/password-reset', 'passwordReset');
-        $research->any('research_password_reset_request', '/research/forgot-password', 'passwordResetRequest');
         $research->any('research_registration_complete', '/research/registration-complete', 'registrationComplete');
         $research->any('research_public_register', '/research/register-researcher', 'publicRegister');
 

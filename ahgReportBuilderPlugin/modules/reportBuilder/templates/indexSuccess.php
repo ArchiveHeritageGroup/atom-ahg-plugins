@@ -60,6 +60,9 @@
         <a href="<?php echo url_for(['module' => 'reportBuilder', 'action' => 'templates']); ?>" class="btn btn-outline-primary">
             <i class="bi bi-copy me-1"></i><?php echo __('From Template'); ?>
         </a>
+        <a href="<?php echo url_for('@report_builder_archive'); ?>" class="btn btn-outline-secondary">
+            <i class="bi bi-archive me-1"></i><?php echo __('Archive'); ?>
+        </a>
         <a href="/admin/dashboard" class="btn btn-outline-secondary">
             <i class="bi bi-speedometer2 me-1"></i><?php echo __('Central Dashboard'); ?>
         </a>
@@ -182,6 +185,11 @@ foreach ($reports as $report) {
                                 <a href="<?php echo url_for(['module' => 'reportBuilder', 'action' => 'edit', 'id' => $report->id]); ?>" class="btn btn-outline-secondary" title="<?php echo __('Edit'); ?>">
                                     <i class="bi bi-pencil me-1"></i><?php echo __('Edit'); ?>
                                 </a>
+                                <?php if ($report->is_public || $report->is_shared): ?>
+                                <a href="<?php echo url_for('@report_builder_view?id=' . (int) $report->id); ?>" class="btn btn-outline-secondary" title="<?php echo __('The page readers see when the report is shared'); ?>">
+                                    <i class="bi bi-share me-1"></i><?php echo __('Shared view'); ?>
+                                </a>
+                                <?php endif; ?>
                                 <div class="btn-group btn-group-sm">
                                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" title="<?php echo __('Export'); ?>">
                                         <i class="bi bi-download me-1"></i><?php echo __('Export'); ?>

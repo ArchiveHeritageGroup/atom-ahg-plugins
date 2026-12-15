@@ -152,6 +152,17 @@ $isOwner = $currentResearcher && $currentResearcher->id == $booking->researcher_
           <?php endif; ?>
         <?php endif; ?>
 
+        <?php if ($isStaff && in_array($booking->status, ['pending', 'confirmed'], true)): ?>
+          <a href="<?php echo url_for(['module' => 'research', 'action' => 'assignSeat']); ?>?booking_id=<?php echo (int) $booking->id; ?>" class="btn btn-outline-primary w-100 mb-2">
+            <i class="fas fa-chair me-2"></i><?php echo __('Assign seat'); ?>
+          </a>
+        <?php endif; ?>
+        <?php if ($isOwner && $booking->status === 'confirmed'): ?>
+          <a href="<?php echo url_for(['module' => 'research', 'action' => 'bookEquipment']); ?>?booking_id=<?php echo (int) $booking->id; ?>" class="btn btn-outline-primary w-100 mb-2">
+            <i class="fas fa-microscope me-2"></i><?php echo __('Book equipment'); ?>
+          </a>
+        <?php endif; ?>
+
         <?php if ($booking->status === 'confirmed' && empty($booking->checked_in_at)): ?>
           <?php if ($isStaff): ?>
             <a href="<?php echo url_for(['module' => 'research', 'action' => 'checkIn', 'id' => $booking->id]); ?>" class="btn btn-success w-100 mb-2" data-ahg-confirm="<?php echo __('Check in researcher?'); ?>">

@@ -33,7 +33,7 @@
               <?php endif; ?>
             </div>
             <div class="col-md-6 text-md-end">
-              <a href="<?php echo url_for('security/request-access'); ?>" class="btn btn-primary">
+              <a href="<?php echo url_for('@access_request_new'); ?>" class="btn btn-primary">
                 <i class="fas fa-arrow-up me-1"></i> Request Higher Clearance
               </a>
             </div>

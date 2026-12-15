@@ -110,6 +110,14 @@ $groupLabels = [
     <i class="fas fa-list me-1"></i>
     <?php echo __('View Queue') ?>
   </a>
+  <a href="<?php echo url_for('@media_settings_coverage') ?>" class="btn btn-outline-secondary">
+    <i class="fas fa-chart-pie me-1"></i>
+    <?php echo __('Coverage') ?>
+  </a>
+  <a href="<?php echo url_for('@iiif_validation') ?>" class="btn btn-outline-secondary">
+    <i class="fas fa-check-double me-1"></i>
+    <?php echo __('IIIF validation') ?>
+  </a>
 </div>
 
 <div class="card">

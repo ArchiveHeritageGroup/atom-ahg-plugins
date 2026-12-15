@@ -23,6 +23,12 @@
           'title' => $project->title,
           'url' => '/research/project/' . $project->id,
       ]); ?>
+      <a href="<?php echo url_for(['module' => 'research', 'action' => 'projectCollaborators', 'id' => $project->id]); ?>" class="btn btn-outline-secondary">
+          <i class="fas fa-users me-1"></i> <?php echo __('Collaborators'); ?>
+      </a>
+      <a href="<?php echo url_for('@research_collab_panel?projectId=' . (int) $project->id); ?>" class="btn btn-outline-secondary" title="<?php echo __('See who is working on this project now'); ?>">
+          <i class="fas fa-signal me-1"></i> <?php echo __('Live session'); ?>
+      </a>
       <?php if ($project->owner_id == $researcher->id): ?>
         <a href="<?php echo url_for(['module' => 'research', 'action' => 'mobileHome']); ?>" class="btn btn-outline-secondary" title="<?php echo __('Browse and annotate your collected records offline'); ?>">
             <i class="fas fa-laptop me-1"></i> <?php echo __('Take offline'); ?>

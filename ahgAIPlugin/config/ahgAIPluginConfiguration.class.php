@@ -87,6 +87,12 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
                 'credentials' => ['editor', 'administrator'],
                 'weight' => 71,
             ]);
+            AhgNav::register('manage', 'AiDonut', [
+                'url' => '/index.php/ai/donut',
+                'label' => 'Document extraction (AI)',
+                'credentials' => ['editor', 'administrator'],
+                'weight' => 72,
+            ]);
         }
 
         // Enable the ai module

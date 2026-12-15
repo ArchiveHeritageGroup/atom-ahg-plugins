@@ -16,6 +16,11 @@
             <a href="<?php echo url_for(['module' => 'aiCondition', 'action' => 'training']) ?>" class="btn btn-outline-info btn-sm w-100 mb-2">
                 <i class="fas fa-brain me-1"></i><?php echo __('Model Training') ?>
             </a>
+            <?php if ($sf_user->hasCredential('administrator')): ?>
+            <a href="<?php echo url_for('@ai_condition_clients') ?>" class="btn btn-outline-secondary btn-sm w-100 mb-2">
+                <i class="fas fa-key me-1"></i><?php echo __('API clients') ?>
+            </a>
+            <?php endif; ?>
         </div>
     </div>
     <!-- Stats -->

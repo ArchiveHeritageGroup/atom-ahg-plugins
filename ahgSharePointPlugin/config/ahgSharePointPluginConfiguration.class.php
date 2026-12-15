@@ -32,6 +32,16 @@ class ahgSharePointPluginConfiguration extends sfPluginConfiguration
         $enabledModules[] = 'sharepoint';
         sfConfig::set('sf_enabled_modules', array_unique($enabledModules));
 
+        // Navigation entry: the SharePoint page had no link.
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'SharePoint', [
+                'route' => '@sharepoint_index',
+                'label' => 'SharePoint',
+                'credentials' => ['administrator'],
+                'weight' => 75,
+            ]);
+        }
+
         if (class_exists('\AtomFramework\Services\QueueJobRegistry')) {
             \AtomFramework\Services\QueueJobRegistry::register(
                 'sharepoint:sync',

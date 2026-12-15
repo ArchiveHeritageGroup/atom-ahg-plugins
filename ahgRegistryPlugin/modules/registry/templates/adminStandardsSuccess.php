@@ -12,7 +12,7 @@
 ]]); ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h1 class="h3 mb-0"><?php echo __('Manage Standards'); ?></h1>
+  <a href="<?php echo url_for('@registry_standards_schema'); ?>" class="btn btn-outline-secondary ms-auto me-2"><?php echo __('Standards schema'); ?></a>
   <a href="<?php echo url_for(['module' => 'registry', 'action' => 'adminStandardEdit']); ?>" class="btn btn-primary">
     <i class="fas fa-plus me-1"></i> <?php echo __('Add Standard'); ?>
   </a>
