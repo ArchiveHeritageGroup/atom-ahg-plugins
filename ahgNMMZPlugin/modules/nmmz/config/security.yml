@@ -1,3 +1,7 @@
 hiaView:
   is_secure: true
   credentials: administrator
+
+reportCsv:
+  is_secure: true
+  credentials: administrator
