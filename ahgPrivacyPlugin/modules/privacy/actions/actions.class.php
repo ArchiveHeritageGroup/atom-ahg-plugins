@@ -17,6 +17,11 @@ class privacyActions extends AhgController
         $service = $this->getService();
         $this->config = $service->getConfig('popia');
         $this->officers = $service->getOfficers('popia');
+        $this->policyLinks = $service->getPolicyLinks($this->config);
+        // The laws ticked "Enable this jurisdiction" in Privacy Settings (POPIA when none is)
+        $this->laws = array_filter($service->getEnabledJurisdictions());
+        $audit = \AhgCore\AhgCore::audit();
+        $this->activityLogged = $audit && $audit->isEnabled();
     }
 
     /**
@@ -24,9 +29,9 @@ class privacyActions extends AhgController
      */
     public function executeDashboard($request)
     {
-        $service = $this->getService();
-        $this->config = $service->getConfig('popia');
-        $this->officers = $service->getOfficers('popia');
+        // Same page as index
+        $this->executeIndex($request);
+        $this->setTemplate('index');
     }
 
     /**

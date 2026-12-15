@@ -1,4 +1,5 @@
 <?php use_helper('Text'); ?>
+<?php $lawNames = array_map(fn ($l) => $l['name'].' ('.$l['country'].')', array_values($sf_data->getRaw('laws'))); ?>
 
 <div class="container py-5">
     <h1 class="mb-4"><i class="fas fa-user-shield me-2"></i><?php echo __('Privacy & Data Protection'); ?></h1>
@@ -37,9 +38,40 @@
                         <li><?php echo __('Compliance with legal and regulatory requirements'); ?></li>
                         <li><?php echo __('Improving our services and user experience'); ?></li>
                     </ul>
-                    <p class="mb-0"><?php echo __('We process your data in accordance with applicable data protection laws including POPIA, NDPA, Kenya DPA, and GDPR where applicable.'); ?></p>
+                    <p class="mb-0"><?php echo __('We process your data in accordance with applicable data protection laws:'); ?> <?php echo esc_entities(implode(', ', $lawNames)); ?>.</p>
                 </div>
             </div>
+
+            <?php if (!empty($activityLogged)): ?>
+            <!-- Activity logging: only where the audit trail is on -->
+            <div class="card mb-4" id="activity-logging">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i><?php echo __('Activity logging'); ?></h5>
+                </div>
+                <div class="card-body">
+                    <p><?php echo __('When you sign in to this site, we record your username, email address, IP address, browser type, and the date and time. We also record sign-in attempts and changes you make, such as adding, editing or deleting information.'); ?></p>
+                    <p class="mb-0"><?php echo __('We use this to keep the site secure, protect our records and investigate problems. Only site administrators can see this information.'); ?></p>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <?php $links = $sf_data->getRaw('policyLinks'); ?>
+            <?php if (!empty($links)): ?>
+            <!-- The organisation's own policies -->
+            <div class="card mb-4" id="policies">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-contract me-2"></i><?php echo __('Our policies'); ?></h5>
+                </div>
+                <div class="card-body">
+                    <p><?php echo __('This site follows the privacy and access to information policies of %1%:', ['%1%' => esc_entities($sf_data->getRaw('config')?->organization_name ?? '') ?: __('our organisation')]); ?></p>
+                    <ul class="mb-0">
+                        <?php foreach ($links as $link): ?>
+                        <li><a href="<?php echo esc_entities($link['url']); ?>" target="_blank" rel="noopener"><?php echo esc_entities($link['title']); ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </div>
+            <?php endif; ?>
 
             <!-- Contact Information Officer -->
             <?php if (!empty($officers) && $officers->isNotEmpty()): ?>
@@ -119,18 +151,15 @@
                 </ul>
             </div>
 
-            <!-- Supported Jurisdictions -->
+            <!-- Applicable laws -->
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-globe me-2"></i><?php echo __('Supported Jurisdictions'); ?></h5>
+                    <h5 class="mb-0"><i class="fas fa-globe me-2"></i><?php echo __('Data protection laws that apply'); ?></h5>
                 </div>
                 <ul class="list-group list-group-flush">
-                    <li class="list-group-item"><span class="fi fi-za me-2"></span>POPIA (South Africa)</li>
-                    <li class="list-group-item"><span class="fi fi-ng me-2"></span>NDPA (Nigeria)</li>
-                    <li class="list-group-item"><span class="fi fi-ke me-2"></span>Kenya DPA</li>
-                    <li class="list-group-item"><span class="fi fi-eu me-2"></span>GDPR (European Union)</li>
-                    <li class="list-group-item"><span class="fi fi-ca me-2"></span>PIPEDA (Canada)</li>
-                    <li class="list-group-item"><span class="fi fi-us me-2"></span>CCPA (California)</li>
+                    <?php foreach ($lawNames as $lawName): ?>
+                    <li class="list-group-item"><?php echo esc_entities($lawName); ?></li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         </div>

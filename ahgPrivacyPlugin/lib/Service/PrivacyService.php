@@ -183,6 +183,29 @@ class PrivacyService
         return $query->first();
     }
 
+    /**
+     * The organisation's own policy documents (privacy notice, PAIA manual and so on),
+     * entered on the settings page one per line as "Title | https://address".
+     * Only http and https addresses are kept, so the public page never links
+     * anything else. Returns [['title' => ..., 'url' => ...], ...].
+     */
+    public function getPolicyLinks(?object $config): array
+    {
+        $settings = (is_object($config) && !empty($config->settings)) ? json_decode((string) $config->settings, true) : [];
+        $text = is_array($settings) ? (string) ($settings['policy_links'] ?? '') : '';
+        $links = [];
+        foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
+            $parts = array_map('trim', explode('|', $line, 2));
+            $url = $parts[1] ?? $parts[0];
+            $title = isset($parts[1]) && '' !== $parts[0] ? $parts[0] : $url;
+            if ('' !== $url && preg_match('#^https?://[^\s]+$#i', $url)) {
+                $links[] = ['title' => mb_substr($title, 0, 200), 'url' => $url];
+            }
+        }
+
+        return array_slice($links, 0, 20);
+    }
+
     public function saveConfig(array $data): bool
     {
         $existing = DB::table('privacy_config')

@@ -87,6 +87,13 @@
                                    <?php echo ($config->is_active ?? 1) ? 'checked' : ''; ?>>
                             <label class="form-check-label" for="is_active"><?php echo __('Enable this jurisdiction'); ?></label>
                         </div>
+
+                        <?php $rawConfig = $sf_data->getRaw('config'); $cs = !empty($rawConfig->settings) ? json_decode((string) $rawConfig->settings, true) : []; ?>
+                        <div class="mb-0">
+                            <label class="form-label" for="policy_links"><?php echo __('Policy links'); ?></label>
+                            <textarea name="settings[policy_links]" id="policy_links" rows="5" class="form-control" placeholder="Privacy Notice | https://www.example.org/privacy-notice.pdf"><?php echo esc_entities(is_array($cs) ? ($cs['policy_links'] ?? '') : ''); ?></textarea>
+                            <div class="form-text"><?php echo __('Your organisation\'s own policy documents, such as its privacy notice and PAIA manual. One per line: a title, a vertical bar, then the web address. They are listed on the public Privacy page.'); ?></div>
+                        </div>
                     </div>
                 </div>
             </div>
