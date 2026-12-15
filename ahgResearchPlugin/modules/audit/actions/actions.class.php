@@ -11,6 +11,13 @@ class auditActions extends AhgController
             $this->getUser()->setFlash('error', 'Administrator access required');
             $this->redirect('@homepage');
         }
+
+        // Stock AtoM's audit_log has none of the columns this screen reads; the
+        // combined layout comes from ahgCorePlugin's 2026_08_12_unify_audit_log migration.
+        if (!DB::schema()->hasColumn('audit_log', 'table_name')) {
+            $this->getUser()->setFlash('error', 'The audit log on this site still has the original AtoM layout, so this screen cannot read it. The person who installs updates on the server can add the missing columns with: php bin/atom migrate');
+            $this->redirect('@homepage');
+        }
     }
 
     public function executeIndex($request)
