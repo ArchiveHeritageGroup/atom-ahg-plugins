@@ -33,6 +33,12 @@ if ('server' === ($argv[1] ?? '')) {
     exit;
 }
 
+// Needs atom-framework's vendor/autoload.php (Laravel database, mailer). The GitHub
+// Tests workflow runs suites with no framework checked out, so skip there.
+if (empty($argv[1]) || !is_file($argv[1])) {
+    echo "SKIP  email queue: needs the path to atom-framework/vendor/autoload.php\n";
+    exit(0);
+}
 require $argv[1];
 if (!class_exists('sfConfig')) { class sfConfig { public static function get($k, $d = null) { return $d; } } }
 require __DIR__.'/../lib/Services/EmailService.php';
