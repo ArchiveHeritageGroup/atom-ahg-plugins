@@ -1,0 +1,3 @@
+reportCsv:
+  is_secure: true
+  credentials: administrator

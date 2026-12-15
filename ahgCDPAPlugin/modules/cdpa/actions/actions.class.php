@@ -393,6 +393,43 @@ class cdpaActions extends AhgController
     }
 
     /**
+     * Reports page Generate buttons: one report as a CSV download.
+     */
+    public function executeReportCsv($request)
+    {
+        $this->checkAdmin();
+        $type = (string) $request->getParameter('type');
+        require_once $this->config('sf_root_dir') . '/plugins/ahgCDPAPlugin/lib/Services/CDPAService.php';
+        $service = new \ahgCDPAPlugin\Services\CDPAService();
+        $rows = $service->getReportRows($type);
+        if (null === $rows) {
+            $this->forward404('Unknown report');
+        }
+
+        $out = fopen('php://temp', 'r+');
+        fwrite($out, "\xEF\xBB\xBF"); // byte order mark, so Excel reads accented names correctly
+        if ($rows) {
+            fputcsv($out, array_keys($rows[0]));
+            foreach ($rows as $row) {
+                // A cell starting with = + - @ would run as a formula in a spreadsheet.
+                fputcsv($out, array_map(static fn ($v) => is_string($v) && '' !== $v && false !== strpos('=+-@', $v[0]) ? "'" . $v : $v, $row));
+            }
+        } else {
+            fputcsv($out, ['No records']);
+        }
+        rewind($out);
+        $csv = stream_get_contents($out);
+        fclose($out);
+
+        $response = $this->getResponse();
+        $response->setContentType('text/csv; charset=utf-8');
+        $response->setHttpHeader('Content-Disposition', 'attachment; filename="cdpa-' . $type . '-' . date('Y-m-d') . '.csv"');
+        $response->setHttpHeader('Cache-Control', 'no-store');
+
+        return $this->renderText($csv);
+    }
+
+    /**
      * Configuration.
      */
     public function executeConfig($request)

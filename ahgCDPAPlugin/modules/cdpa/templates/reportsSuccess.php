@@ -21,9 +21,9 @@
                     <i class="fas fa-cogs fa-3x text-primary mb-3"></i>
                     <h5>Processing Activities Report</h5>
                     <p class="text-muted small">Record of Processing Activities (ROPA) for POTRAZ compliance.</p>
-                    <button class="btn btn-outline-primary" disabled>
-                        <i class="fas fa-download me-1"></i> Generate
-                    </button>
+                    <a class="btn btn-outline-primary" href="<?php echo url_for(['module' => 'cdpa', 'action' => 'reportCsv', 'type' => 'processing']); ?>">
+                        <i class="fas fa-download me-1"></i> Generate CSV
+                    </a>
                 </div>
             </div>
         </div>
@@ -34,9 +34,9 @@
                     <i class="fas fa-user-clock fa-3x text-info mb-3"></i>
                     <h5>Data Subject Requests Report</h5>
                     <p class="text-muted small">Summary of data subject requests and response times.</p>
-                    <button class="btn btn-outline-primary" disabled>
-                        <i class="fas fa-download me-1"></i> Generate
-                    </button>
+                    <a class="btn btn-outline-primary" href="<?php echo url_for(['module' => 'cdpa', 'action' => 'reportCsv', 'type' => 'requests']); ?>">
+                        <i class="fas fa-download me-1"></i> Generate CSV
+                    </a>
                 </div>
             </div>
         </div>
@@ -47,9 +47,9 @@
                     <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
                     <h5>Breach Register Report</h5>
                     <p class="text-muted small">Complete register of data breaches and notifications.</p>
-                    <button class="btn btn-outline-primary" disabled>
-                        <i class="fas fa-download me-1"></i> Generate
-                    </button>
+                    <a class="btn btn-outline-primary" href="<?php echo url_for(['module' => 'cdpa', 'action' => 'reportCsv', 'type' => 'breaches']); ?>">
+                        <i class="fas fa-download me-1"></i> Generate CSV
+                    </a>
                 </div>
             </div>
         </div>
@@ -60,9 +60,9 @@
                     <i class="fas fa-clipboard-check fa-3x text-success mb-3"></i>
                     <h5>DPIA Summary Report</h5>
                     <p class="text-muted small">Summary of Data Protection Impact Assessments.</p>
-                    <button class="btn btn-outline-primary" disabled>
-                        <i class="fas fa-download me-1"></i> Generate
-                    </button>
+                    <a class="btn btn-outline-primary" href="<?php echo url_for(['module' => 'cdpa', 'action' => 'reportCsv', 'type' => 'dpia']); ?>">
+                        <i class="fas fa-download me-1"></i> Generate CSV
+                    </a>
                 </div>
             </div>
         </div>
@@ -73,9 +73,9 @@
                     <i class="fas fa-check-circle fa-3x text-warning mb-3"></i>
                     <h5>Consent Audit Report</h5>
                     <p class="text-muted small">Audit trail of consent records and withdrawals.</p>
-                    <button class="btn btn-outline-primary" disabled>
-                        <i class="fas fa-download me-1"></i> Generate
-                    </button>
+                    <a class="btn btn-outline-primary" href="<?php echo url_for(['module' => 'cdpa', 'action' => 'reportCsv', 'type' => 'consent']); ?>">
+                        <i class="fas fa-download me-1"></i> Generate CSV
+                    </a>
                 </div>
             </div>
         </div>
@@ -86,18 +86,14 @@
                     <i class="fas fa-chart-pie fa-3x text-secondary mb-3"></i>
                     <h5>Compliance Overview</h5>
                     <p class="text-muted small">Overall CDPA compliance status summary.</p>
-                    <button class="btn btn-outline-primary" disabled>
-                        <i class="fas fa-download me-1"></i> Generate
-                    </button>
+                    <a class="btn btn-outline-primary" href="<?php echo url_for(['module' => 'cdpa', 'action' => 'reportCsv', 'type' => 'overview']); ?>">
+                        <i class="fas fa-download me-1"></i> Generate CSV
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="alert alert-info">
-        <i class="fas fa-info-circle me-2"></i>
-        Report generation functionality will be available in a future update.
-    </div>
 
     <!-- Quick Stats -->
     <div class="row mt-4">

@@ -580,4 +580,105 @@ class NMMZService
             'new_value' => $newValue ? json_encode($newValue) : null,
         ]);
     }
+
+    // =========================================================================
+    // REPORT DOWNLOADS (Reports page Generate buttons)
+    // =========================================================================
+
+    /**
+     * Rows for a report download: a list of rows keyed by column heading,
+     * or null for an unknown report type. GPS positions are left out on
+     * purpose: a downloaded file travels further than the page.
+     */
+    public function getReportRows(string $type): ?array
+    {
+        switch ($type) {
+            case 'monuments':
+                return $this->reportTable('nmmz_monument', [
+                    'Monument number' => 'monument_number', 'Name' => 'name', 'Province' => 'province', 'District' => 'district',
+                    'Legal status' => 'legal_status', 'Gazette date' => 'gazette_date', 'Gazette reference' => 'gazette_reference',
+                    'Protection level' => 'protection_level', 'Ownership' => 'ownership_type', 'Custodian' => 'custodian',
+                    'Condition' => 'condition_rating', 'Last inspection' => 'last_inspection_date',
+                    'Conservation priority' => 'conservation_priority', 'World Heritage' => 'world_heritage_status', 'Status' => 'status',
+                ], [], 'monument_number', 'asc');
+            case 'antiquities':
+                return $this->reportTable('nmmz_antiquity', [
+                    'Registration number' => 'registration_number', 'Name' => 'name', 'Object type' => 'object_type',
+                    'Material' => 'material', 'Estimated age (years)' => 'estimated_age_years', 'Provenance' => 'provenance',
+                    'Find location' => 'find_location', 'Find date' => 'find_date', 'Acquisition method' => 'acquisition_method',
+                    'Acquisition date' => 'acquisition_date', 'Ownership' => 'ownership_type', 'Current location' => 'current_location',
+                    'Condition' => 'condition_rating', 'Export restricted' => 'export_restricted', 'Status' => 'status',
+                ], ['export_restricted'], 'registration_number', 'asc');
+            case 'permits':
+                return $this->reportTable('nmmz_export_permit', [
+                    'Permit number' => 'permit_number', 'Applicant' => 'applicant_name', 'Applicant type' => 'applicant_type',
+                    'Purpose' => 'export_purpose', 'Destination country' => 'destination_country',
+                    'Destination institution' => 'destination_institution', 'Application date' => 'application_date',
+                    'Review date' => 'review_date', 'Valid until' => 'validity_end', 'Fee' => 'fee_amount',
+                    'Fee currency' => 'fee_currency', 'Fee paid' => 'fee_paid', 'Status' => 'status',
+                ], ['fee_paid'], 'application_date');
+            case 'sites':
+                return $this->reportTable('nmmz_archaeological_site', [
+                    'Site number' => 'site_number', 'Name' => 'name', 'Site type' => 'site_type', 'Province' => 'province',
+                    'District' => 'district', 'Period' => 'period', 'Excavated' => 'excavated',
+                    'Protection status' => 'protection_status', 'Fenced' => 'fencing', 'Signage' => 'signage',
+                    'Research potential' => 'research_potential', 'Status' => 'status',
+                ], ['excavated', 'fencing', 'signage'], 'site_number', 'asc');
+            case 'hia':
+                return $this->reportTable('nmmz_heritage_impact_assessment', [
+                    'Reference' => 'reference_number', 'Project' => 'project_name', 'Project type' => 'project_type',
+                    'Province' => 'province', 'District' => 'district', 'Developer' => 'developer_name',
+                    'Assessor' => 'assessor_name', 'Assessment date' => 'assessment_date', 'Impact level' => 'impact_level',
+                    'Recommendation' => 'recommendation', 'Status' => 'status', 'Decision date' => 'decision_date',
+                ], [], 'created_at');
+            case 'overview':
+                $stats = $this->getDashboardStats();
+                $compliance = $this->getComplianceStatus();
+                $rows = [
+                    ['Item' => 'Compliance status', 'Value' => $compliance['status']],
+                    ['Item' => 'National monuments', 'Value' => $stats['monuments']['total']],
+                    ['Item' => 'Monuments gazetted', 'Value' => $stats['monuments']['gazetted']],
+                    ['Item' => 'Monuments at risk', 'Value' => $stats['monuments']['at_risk']],
+                    ['Item' => 'World Heritage monuments', 'Value' => $stats['monuments']['world_heritage']],
+                    ['Item' => 'Antiquities', 'Value' => $stats['antiquities']['total']],
+                    ['Item' => 'Antiquities in the collection', 'Value' => $stats['antiquities']['in_collection']],
+                    ['Item' => 'Antiquities missing', 'Value' => $stats['antiquities']['missing']],
+                    ['Item' => 'Export permits pending', 'Value' => $stats['permits']['pending']],
+                    ['Item' => 'Export permits active', 'Value' => $stats['permits']['active']],
+                    ['Item' => 'Export permits this year', 'Value' => $stats['permits']['this_year']],
+                    ['Item' => 'Archaeological sites', 'Value' => $stats['sites']['total']],
+                    ['Item' => 'Archaeological sites at risk', 'Value' => $stats['sites']['at_risk']],
+                    ['Item' => 'Impact assessments under review', 'Value' => $stats['hia']['pending']],
+                    ['Item' => 'Impact assessments this year', 'Value' => $stats['hia']['this_year']],
+                ];
+                foreach ($compliance['issues'] as $issue) {
+                    $rows[] = ['Item' => 'Issue', 'Value' => $issue];
+                }
+                foreach ($compliance['warnings'] as $warning) {
+                    $rows[] = ['Item' => 'Warning', 'Value' => $warning];
+                }
+
+                return $rows;
+        }
+
+        return null;
+    }
+
+    /**
+     * One table as report rows: $columns maps heading => column, $flags are 0/1 columns shown as Yes/No.
+     */
+    private function reportTable(string $table, array $columns, array $flags, string $orderBy, string $direction = 'desc', array $where = []): array
+    {
+        $rows = [];
+        foreach (DB::table($table)->where($where)->orderBy($orderBy, $direction)->get(array_values($columns)) as $record) {
+            $row = [];
+            foreach ($columns as $heading => $column) {
+                $value = $record->{$column};
+                $row[$heading] = in_array($column, $flags, true) ? ($value ? 'Yes' : 'No') : $value;
+            }
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
 }
