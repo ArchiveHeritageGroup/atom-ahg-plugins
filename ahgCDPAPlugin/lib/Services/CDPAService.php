@@ -653,4 +653,107 @@ class CDPAService
 
         return (int) floor(($target - $now) / 86400);
     }
+
+    // ==========================================
+    // Report downloads (Reports page Generate buttons)
+    // ==========================================
+
+    /**
+     * Rows for a report download: a list of rows keyed by column heading,
+     * or null for an unknown report type.
+     */
+    public function getReportRows(string $type): ?array
+    {
+        switch ($type) {
+            case 'processing':
+                return $this->reportTable('cdpa_processing_activity', [
+                    'Name' => 'name', 'Category' => 'category', 'Data types' => 'data_types', 'Purpose' => 'purpose',
+                    'Legal basis' => 'legal_basis', 'Storage location' => 'storage_location',
+                    'International country' => 'international_country', 'Retention period' => 'retention_period',
+                    'Safeguards' => 'safeguards', 'Cross-border' => 'cross_border', 'Automated decisions' => 'automated_decision',
+                    'Children data' => 'children_data', 'Biometric data' => 'biometric_data', 'Health data' => 'health_data',
+                ], ['cross_border', 'automated_decision', 'children_data', 'biometric_data', 'health_data'], 'name', 'asc', ['is_active' => 1]);
+            case 'requests':
+                $rows = $this->reportTable('cdpa_data_subject_request', [
+                    'Reference' => 'reference_number', 'Type' => 'request_type', 'Data subject' => 'data_subject_name',
+                    'Request date' => 'request_date', 'Due date' => 'due_date', 'Status' => 'status',
+                    'Completed date' => 'completed_date', 'Verification method' => 'verification_method',
+                ], [], 'request_date');
+                foreach ($rows as &$row) {
+                    $row['Days to complete'] = $row['Completed date'] ? (int) round((strtotime($row['Completed date']) - strtotime($row['Request date'])) / 86400) : '';
+                    $row['Overdue'] = !$row['Completed date'] && $row['Due date'] < date('Y-m-d') ? 'Yes' : 'No';
+                }
+                unset($row);
+
+                return $rows;
+            case 'breaches':
+                return $this->reportTable('cdpa_breach', [
+                    'Reference' => 'reference_number', 'Incident date' => 'incident_date', 'Discovery date' => 'discovery_date',
+                    'Type' => 'breach_type', 'Severity' => 'severity', 'Records affected' => 'records_affected',
+                    'Data subjects affected' => 'data_subjects_affected', 'POTRAZ notified' => 'potraz_notified',
+                    'POTRAZ notified date' => 'potraz_notified_date', 'POTRAZ reference' => 'potraz_reference',
+                    'Subjects notified' => 'subjects_notified', 'Subjects notified date' => 'subjects_notified_date',
+                    'Status' => 'status', 'Closed date' => 'closed_date',
+                ], ['potraz_notified', 'subjects_notified'], 'incident_date');
+            case 'dpia':
+                return $this->reportTable('cdpa_dpia', [
+                    'Name' => 'name', 'Assessment date' => 'assessment_date', 'Assessor' => 'assessor_name',
+                    'Risk level' => 'risk_level', 'Residual risk level' => 'residual_risk_level', 'Status' => 'status',
+                    'DPO approval' => 'dpo_approval', 'DPO approval date' => 'dpo_approval_date', 'Next review date' => 'next_review_date',
+                ], ['dpo_approval'], 'assessment_date');
+            case 'consent':
+                return $this->reportTable('cdpa_consent', [
+                    'Data subject' => 'data_subject_name', 'Purpose' => 'purpose', 'Consent date' => 'consent_date',
+                    'Method' => 'consent_method', 'Withdrawal date' => 'withdrawal_date', 'Withdrawal reason' => 'withdrawal_reason',
+                    'Biometric' => 'is_biometric', 'Children (guardian consent)' => 'is_children', 'Guardian' => 'guardian_name',
+                    'Active' => 'is_active',
+                ], ['is_biometric', 'is_children', 'is_active'], 'consent_date');
+            case 'overview':
+                $stats = $this->getDashboardStats();
+                $compliance = $this->getComplianceStatus();
+                $rows = [
+                    ['Item' => 'Compliance status', 'Value' => $compliance['status']],
+                    ['Item' => 'POTRAZ licence', 'Value' => $stats['license'] ? $stats['license']->license_number . ' (' . $stats['license_status'] . ', expires ' . $stats['license']->expiry_date . ')' : 'Not registered'],
+                    ['Item' => 'Data Protection Officer', 'Value' => $stats['dpo'] ? $stats['dpo']->name : 'Not appointed'],
+                    ['Item' => 'Pending requests', 'Value' => $stats['requests']['pending']],
+                    ['Item' => 'Overdue requests', 'Value' => $stats['requests']['overdue']],
+                    ['Item' => 'Requests in the last 30 days', 'Value' => $stats['requests']['total_30_days']],
+                    ['Item' => 'Active processing activities', 'Value' => $stats['processing_activities']],
+                    ['Item' => 'DPIAs in progress', 'Value' => $stats['dpia']['pending']],
+                    ['Item' => 'DPIA reviews overdue', 'Value' => $stats['dpia']['overdue_review']],
+                    ['Item' => 'Open breaches', 'Value' => $stats['breaches']['open']],
+                    ['Item' => 'Breaches this year', 'Value' => $stats['breaches']['this_year']],
+                    ['Item' => 'Active consents', 'Value' => $stats['consent']['active']],
+                    ['Item' => 'Consents withdrawn in the last 30 days', 'Value' => $stats['consent']['withdrawn_30_days']],
+                ];
+                foreach ($compliance['issues'] as $issue) {
+                    $rows[] = ['Item' => 'Issue', 'Value' => $issue];
+                }
+                foreach ($compliance['warnings'] as $warning) {
+                    $rows[] = ['Item' => 'Warning', 'Value' => $warning];
+                }
+
+                return $rows;
+        }
+
+        return null;
+    }
+
+    /**
+     * One table as report rows: $columns maps heading => column, $flags are 0/1 columns shown as Yes/No.
+     */
+    private function reportTable(string $table, array $columns, array $flags, string $orderBy, string $direction = 'desc', array $where = []): array
+    {
+        $rows = [];
+        foreach (DB::table($table)->where($where)->orderBy($orderBy, $direction)->get(array_values($columns)) as $record) {
+            $row = [];
+            foreach ($columns as $heading => $column) {
+                $value = $record->{$column};
+                $row[$heading] = in_array($column, $flags, true) ? ($value ? 'Yes' : 'No') : $value;
+            }
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
 }

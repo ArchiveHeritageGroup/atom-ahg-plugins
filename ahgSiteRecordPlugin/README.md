@@ -81,7 +81,7 @@ Verify against whichever list governs, not against the admin screen.
 
 ## Site codes instead of site names
 
-Tick the box at **Manage > Site name settings** (`/site-record/settings`, administrators;
+Tick the box at **AHG Plugins (cubes icon) > More > Site name settings** (`/site-record/settings`, administrators;
 stored as `site_names_restricted` in `ahg_settings`) and only
 editors, administrators and approved people (`site_names_readers`, account numbers) see
 site names. Everyone else sees the identifier of the

@@ -57,6 +57,9 @@ class ahgNMMZPluginConfiguration extends sfPluginConfiguration
         $this->registerAutoloader();
 
         $this->dispatcher->connect('context.load_factories', [$this, 'contextLoadFactories']);
+        // Without this the /admin/nmmz routes never loaded, and /nmmz/reports fell to
+        // base AtoM's /:slug/reports route (a description report) and answered 404.
+        $this->dispatcher->connect('routing.load_configuration', [$this, 'routingLoadConfiguration']);
 
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'nmmz';
