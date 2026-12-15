@@ -472,6 +472,7 @@ class privacyAdminActions extends AhgController
         $this->users = \Illuminate\Database\Capsule\Manager::table('user')->select('id', 'username', 'email')->get();
         $this->currentJurisdiction = $jurisdiction;
         $this->jurisdictionInfo = \ahgPrivacyPlugin\Service\PrivacyService::getJurisdictionConfig($jurisdiction);
+        $this->ignoredPolicyLines = $service->getIgnoredPolicyLines($this->config);
 
         if ($request->isMethod('post')) {
             $service->saveConfig($request->getPostParameters());

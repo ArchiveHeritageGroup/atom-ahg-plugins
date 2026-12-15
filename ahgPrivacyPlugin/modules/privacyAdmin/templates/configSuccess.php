@@ -93,6 +93,17 @@
                             <label class="form-label" for="policy_links"><?php echo __('Policy links'); ?></label>
                             <textarea name="settings[policy_links]" id="policy_links" rows="5" class="form-control" placeholder="Privacy Notice | https://www.example.org/privacy-notice.pdf"><?php echo esc_entities(is_array($cs) ? ($cs['policy_links'] ?? '') : ''); ?></textarea>
                             <div class="form-text"><?php echo __('Your organisation\'s own policy documents, such as its privacy notice and PAIA manual. One per line: a title, a vertical bar, then the web address. They are listed on the public Privacy page.'); ?></div>
+                            <?php $ignoredLines = $sf_data->getRaw('ignoredPolicyLines'); ?>
+                            <?php if (!empty($ignoredLines)) { ?>
+                                <div class="alert alert-warning mt-2 mb-0" role="alert" id="policy-links-ignored">
+                                    <?php echo __('These lines are not shown on the Privacy page. Each line needs a title, a vertical bar, then a web address starting with http:// or https://, and only the first 20 links are listed:'); ?>
+                                    <ul class="mb-0 mt-1">
+                                        <?php foreach ($ignoredLines as $line) { ?>
+                                            <li><code><?php echo esc_entities($line); ?></code></li>
+                                        <?php } ?>
+                                    </ul>
+                                </div>
+                            <?php } ?>
                         </div>
                     </div>
                 </div>

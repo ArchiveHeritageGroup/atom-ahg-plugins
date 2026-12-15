@@ -191,19 +191,39 @@ class PrivacyService
      */
     public function getPolicyLinks(?object $config): array
     {
+        return $this->parsePolicyLinks($config)[0];
+    }
+
+    /**
+     * The lines of the Policy links box that the public page leaves out: not in the
+     * "Title | https://address" form, or past the first 20 links. Shown on the
+     * settings page so a mistyped line does not disappear without notice.
+     */
+    public function getIgnoredPolicyLines(?object $config): array
+    {
+        return $this->parsePolicyLinks($config)[1];
+    }
+
+    private function parsePolicyLinks(?object $config): array
+    {
         $settings = (is_object($config) && !empty($config->settings)) ? json_decode((string) $config->settings, true) : [];
         $text = is_array($settings) ? (string) ($settings['policy_links'] ?? '') : '';
-        $links = [];
+        $links = $ignored = [];
         foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
+            if ('' === trim($line)) {
+                continue;
+            }
             $parts = array_map('trim', explode('|', $line, 2));
             $url = $parts[1] ?? $parts[0];
             $title = isset($parts[1]) && '' !== $parts[0] ? $parts[0] : $url;
-            if ('' !== $url && preg_match('#^https?://[^\s]+$#i', $url)) {
+            if ('' !== $url && preg_match('#^https?://[^\s]+$#i', $url) && count($links) < 20) {
                 $links[] = ['title' => mb_substr($title, 0, 200), 'url' => $url];
+            } else {
+                $ignored[] = trim($line);
             }
         }
 
-        return array_slice($links, 0, 20);
+        return [$links, $ignored];
     }
 
     public function saveConfig(array $data): bool
