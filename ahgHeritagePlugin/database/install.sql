@@ -1,29 +1,9 @@
 -- ---------------------------------------------------------------------------
 -- Moved from atom-framework/database/install.sql.
 -- These tables belong to ahgHeritagePlugin and are created when this plugin is installed,
--- rather than for every installation regardless of need. Ordered by dependency;
--- each table is followed by its own seed data.
+-- rather than for every installation regardless of need. Tables first; seed
+-- data for the contribution types and badges is at the end of the file.
 -- ---------------------------------------------------------------------------
-
--- Seed: Contribution Types
-INSERT IGNORE INTO `heritage_contribution_type` (`code`, `name`, `description`, `icon`, `color`, `requires_validation`, `points_value`, `display_order`) VALUES
-('transcription', 'Transcription', 'Transcribe handwritten or typed documents into searchable text', 'bi-file-text', 'primary', 1, 25, 1),
-('identification', 'Identification', 'Identify people, places, or objects in photographs and documents', 'bi-person-badge', 'success', 1, 15, 2),
-('context', 'Historical Context', 'Add historical context, personal memories, or background information', 'bi-book', 'info', 1, 20, 3),
-('correction', 'Correction', 'Suggest corrections to existing metadata or descriptions', 'bi-pencil-square', 'warning', 1, 10, 4),
-('translation', 'Translation', 'Translate content into other languages', 'bi-translate', 'secondary', 1, 30, 5),
-('tag', 'Tags/Keywords', 'Add relevant tags and keywords to improve discoverability', 'bi-tags', 'dark', 0, 5, 6);
-
--- Seed: Contributor Badges
-INSERT IGNORE INTO `heritage_contributor_badge` (`code`, `name`, `description`, `icon`, `color`, `criteria_type`, `criteria_value`, `display_order`) VALUES
-('first_contribution', 'First Steps', 'Made your first contribution', 'bi-star', 'warning', 'contribution_count', 1, 1),
-('contributor_10', 'Active Contributor', 'Made 10 approved contributions', 'bi-star-fill', 'warning', 'contribution_count', 10, 2),
-('contributor_50', 'Dedicated Contributor', 'Made 50 approved contributions', 'bi-trophy', 'warning', 'contribution_count', 50, 3),
-('contributor_100', 'Heritage Champion', 'Made 100 approved contributions', 'bi-trophy-fill', 'primary', 'contribution_count', 100, 4),
-('transcriber', 'Transcription Expert', 'Completed 25 transcriptions', 'bi-file-text-fill', 'primary', 'type_specific', 25, 10),
-('identifier', 'Sharp Eye', 'Identified people in 25 photographs', 'bi-eye', 'success', 'type_specific', 25, 11),
-('historian', 'Local Historian', 'Added context to 25 records', 'bi-book-fill', 'info', 'type_specific', 25, 12),
-('perfectionist', 'High Quality', 'Maintained 95% approval rate on 20+ contributions', 'bi-check-circle-fill', 'success', 'approval_rate', 95, 20);
 
 -- =============================================================================
 -- Heritage Era Reference Data
@@ -49,7 +29,7 @@ CREATE TABLE IF NOT EXISTS `heritage_era` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Core eras (installed by default, covers common GLAM queries)
-INSERT INTO `heritage_era` (`term`, `label`, `start_date`, `end_date`, `category`, `region`, `source`) VALUES
+INSERT IGNORE INTO `heritage_era` (`term`, `label`, `start_date`, `end_date`, `category`, `region`, `source`) VALUES
 -- World Wars
 ('ww1', 'World War I', '1914-01-01', '1918-12-31', 'war', 'global', 'system'),
 ('wwi', 'World War I', '1914-01-01', '1918-12-31', 'war', 'global', 'system'),
@@ -1639,6 +1619,30 @@ CREATE TABLE IF NOT EXISTS heritage_graph_build_log (
     INDEX idx_status (status),
     INDEX idx_started (started_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Seeds for heritage_contribution_type and heritage_contributor_badge. They sit here,
+-- after every CREATE TABLE, because placed first they ran before their tables existed
+-- and a new installation stopped at the first statement.
+-- Seed: Contribution Types
+INSERT IGNORE INTO `heritage_contribution_type` (`code`, `name`, `description`, `icon`, `color`, `requires_validation`, `points_value`, `display_order`) VALUES
+('transcription', 'Transcription', 'Transcribe handwritten or typed documents into searchable text', 'bi-file-text', 'primary', 1, 25, 1),
+('identification', 'Identification', 'Identify people, places, or objects in photographs and documents', 'bi-person-badge', 'success', 1, 15, 2),
+('context', 'Historical Context', 'Add historical context, personal memories, or background information', 'bi-book', 'info', 1, 20, 3),
+('correction', 'Correction', 'Suggest corrections to existing metadata or descriptions', 'bi-pencil-square', 'warning', 1, 10, 4),
+('translation', 'Translation', 'Translate content into other languages', 'bi-translate', 'secondary', 1, 30, 5),
+('tag', 'Tags/Keywords', 'Add relevant tags and keywords to improve discoverability', 'bi-tags', 'dark', 0, 5, 6);
+
+-- Seed: Contributor Badges
+INSERT IGNORE INTO `heritage_contributor_badge` (`code`, `name`, `description`, `icon`, `color`, `criteria_type`, `criteria_value`, `display_order`) VALUES
+('first_contribution', 'First Steps', 'Made your first contribution', 'bi-star', 'warning', 'contribution_count', 1, 1),
+('contributor_10', 'Active Contributor', 'Made 10 approved contributions', 'bi-star-fill', 'warning', 'contribution_count', 10, 2),
+('contributor_50', 'Dedicated Contributor', 'Made 50 approved contributions', 'bi-trophy', 'warning', 'contribution_count', 50, 3),
+('contributor_100', 'Heritage Champion', 'Made 100 approved contributions', 'bi-trophy-fill', 'primary', 'contribution_count', 100, 4),
+('transcriber', 'Transcription Expert', 'Completed 25 transcriptions', 'bi-file-text-fill', 'primary', 'type_specific', 25, 10),
+('identifier', 'Sharp Eye', 'Identified people in 25 photographs', 'bi-eye', 'success', 'type_specific', 25, 11),
+('historian', 'Local Historian', 'Added context to 25 records', 'bi-book-fill', 'info', 'type_specific', 25, 12),
+('perfectionist', 'High Quality', 'Maintained 95% approval rate on 20+ contributions', 'bi-check-circle-fill', 'success', 'approval_rate', 95, 20);
+
 
 -- =============================================================================
 -- VERIFICATION

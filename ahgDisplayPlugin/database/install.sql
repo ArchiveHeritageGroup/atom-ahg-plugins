@@ -547,12 +547,17 @@ CREATE TABLE IF NOT EXISTS `display_facet_cache` (
 --
 -- Safe to run on existing tables - adds indexes only, no schema changes.
 -- InnoDB FULLTEXT creation is non-blocking in MySQL 8.0.12+.
--- Idempotent: the CLI task checks for existing indexes before creating.
+-- Idempotent: each index is created only where it does not exist yet, so the
+-- file can be run again (a second install used to stop at error 1061).
 
-CREATE FULLTEXT INDEX ft_ioi_title ON information_object_i18n(title);
-CREATE FULLTEXT INDEX ft_ioi_scope ON information_object_i18n(scope_and_content);
-CREATE FULLTEXT INDEX ft_ai_name ON actor_i18n(authorized_form_of_name);
-CREATE FULLTEXT INDEX ft_ti_name ON term_i18n(name);
+SET @ahg_sql = (SELECT IF(COUNT(*) = 0, 'CREATE FULLTEXT INDEX ft_ioi_title ON information_object_i18n(title)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'information_object_i18n' AND index_name = 'ft_ioi_title');
+PREPARE ahg_stmt FROM @ahg_sql; EXECUTE ahg_stmt; DEALLOCATE PREPARE ahg_stmt;
+SET @ahg_sql = (SELECT IF(COUNT(*) = 0, 'CREATE FULLTEXT INDEX ft_ioi_scope ON information_object_i18n(scope_and_content)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'information_object_i18n' AND index_name = 'ft_ioi_scope');
+PREPARE ahg_stmt FROM @ahg_sql; EXECUTE ahg_stmt; DEALLOCATE PREPARE ahg_stmt;
+SET @ahg_sql = (SELECT IF(COUNT(*) = 0, 'CREATE FULLTEXT INDEX ft_ai_name ON actor_i18n(authorized_form_of_name)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'actor_i18n' AND index_name = 'ft_ai_name');
+PREPARE ahg_stmt FROM @ahg_sql; EXECUTE ahg_stmt; DEALLOCATE PREPARE ahg_stmt;
+SET @ahg_sql = (SELECT IF(COUNT(*) = 0, 'CREATE FULLTEXT INDEX ft_ti_name ON term_i18n(name)', 'DO 0') FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'term_i18n' AND index_name = 'ft_ti_name');
+PREPARE ahg_stmt FROM @ahg_sql; EXECUTE ahg_stmt; DEALLOCATE PREPARE ahg_stmt;
 
 -- ============================================================
 -- Collection types.

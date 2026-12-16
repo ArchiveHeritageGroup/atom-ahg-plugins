@@ -30,8 +30,7 @@
     "dependencies": [
         "ahgCorePlugin",
         "ahgActorManagePlugin",
-        "ahgAIPlugin"
-    ],
+        "ahgAIPlugin", "ahgWorkflowPlugin"],
     "optional": {
         "extensions": [
             "ahgAuthorityPlugin",

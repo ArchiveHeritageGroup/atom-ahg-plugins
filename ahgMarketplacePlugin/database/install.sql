@@ -461,7 +461,7 @@ CREATE TABLE IF NOT EXISTS marketplace_collection_item (
 -- ============================================================================
 
 -- Platform settings
-INSERT INTO marketplace_settings (setting_key, setting_value, setting_type, setting_group, description) VALUES
+INSERT IGNORE INTO marketplace_settings (setting_key, setting_value, setting_type, setting_group, description) VALUES
 ('platform_name', 'Heratio Marketplace', 'text', 'general', 'Platform display name'),
 ('default_commission_rate', '10.00', 'number', 'general', 'Default platform commission percentage'),
 ('listing_moderation_enabled', '1', 'boolean', 'general', 'Require admin approval for new listings'),
@@ -482,7 +482,7 @@ INSERT INTO marketplace_settings (setting_key, setting_value, setting_type, sett
 ON DUPLICATE KEY UPDATE setting_key = setting_key;
 
 -- Currencies
-INSERT INTO marketplace_currency (code, name, symbol, exchange_rate_to_zar, is_active, sort_order) VALUES
+INSERT IGNORE INTO marketplace_currency (code, name, symbol, exchange_rate_to_zar, is_active, sort_order) VALUES
 ('ZAR', 'South African Rand', 'R', 1.000000, 1, 1),
 ('USD', 'US Dollar', '$', 0.054000, 1, 2),
 ('EUR', 'Euro', '€', 0.050000, 1, 3),
@@ -491,7 +491,7 @@ INSERT INTO marketplace_currency (code, name, symbol, exchange_rate_to_zar, is_a
 ON DUPLICATE KEY UPDATE code = code;
 
 -- Categories: Gallery sector
-INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
+INSERT IGNORE INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('gallery', 'Painting', 'painting', 1),
 ('gallery', 'Sculpture', 'sculpture', 2),
 ('gallery', 'Drawing', 'drawing', 3),
@@ -507,7 +507,7 @@ INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('gallery', 'Performance Documentation', 'performance-documentation', 13);
 
 -- Categories: Museum sector
-INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
+INSERT IGNORE INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('museum', 'Reproduction', 'reproduction', 1),
 ('museum', 'Merchandise', 'merchandise', 2),
 ('museum', 'Catalog', 'catalog', 3),
@@ -516,7 +516,7 @@ INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('museum', 'Artifact Replica', 'artifact-replica', 6);
 
 -- Categories: Archive sector
-INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
+INSERT IGNORE INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('archive', 'Digital Scan', 'digital-scan', 1),
 ('archive', 'Research Package', 'research-package', 2),
 ('archive', 'Publication', 'publication', 3),
@@ -525,7 +525,7 @@ INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('archive', 'Dataset', 'dataset', 6);
 
 -- Categories: Library sector
-INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
+INSERT IGNORE INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('library', 'Rare Book', 'rare-book', 1),
 ('library', 'Special Collection', 'special-collection', 2),
 ('library', 'E-Book', 'e-book', 3),
@@ -533,7 +533,7 @@ INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('library', 'Map Reproduction', 'map-reproduction', 5);
 
 -- Categories: DAM sector
-INSERT INTO marketplace_category (sector, name, slug, sort_order) VALUES
+INSERT IGNORE INTO marketplace_category (sector, name, slug, sort_order) VALUES
 ('dam', 'Stock Image', 'stock-image', 1),
 ('dam', 'Video Clip', 'video-clip', 2),
 ('dam', 'Audio Recording', 'audio-recording', 3),
