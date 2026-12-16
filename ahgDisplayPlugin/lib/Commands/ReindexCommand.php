@@ -17,12 +17,14 @@ class ReindexCommand extends BaseCommand
     Options:
       --batch=100          Number of documents per batch
       --update-mapping     Update ES mapping before reindexing
+      --changed-within=N   Only records changed in the last N minutes
     EOF;
 
     protected function configure(): void
     {
         $this->addOption('batch', 'b', 'Batch size for reindexing', '100');
         $this->addOption('update-mapping', null, 'Update ES mapping before reindexing');
+        $this->addOption('changed-within', null, 'Only records changed in the last N minutes');
     }
 
     protected function handle(): int
@@ -65,10 +67,12 @@ class ReindexCommand extends BaseCommand
         // Reindex
         $this->info(sprintf('Reindexing with batch size %d...', $batchSize));
 
+        $within = $this->option('changed-within');
+        $within = (null !== $within && '' !== $within && true !== $within) ? max(1, (int) $within) : null;
         $count = $service->reindexDisplayData($batchSize, function ($processed, $total) {
             $pct = ($total > 0) ? ($processed / $total) * 100 : 0;
             $this->line(sprintf('  Processed %d / %d (%.1f%%)', $processed, $total, $pct));
-        });
+        }, $within);
 
         $this->success(sprintf('Reindex complete. Updated %d documents.', $count));
 

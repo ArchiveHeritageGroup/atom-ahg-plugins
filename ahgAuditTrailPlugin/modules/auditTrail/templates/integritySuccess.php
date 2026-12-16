@@ -18,6 +18,9 @@
         <?php else: ?>
           <p class="mb-0"><?php echo __('%1% chained entries verified - no tampering detected.', ['%1%' => number_format((int) $r['checked'])]); ?></p>
         <?php endif; ?>
+        <?php if (!empty($r['pruned_through_id'])): ?>
+          <p class="small text-muted mt-2 mb-0"><?php echo __('Entries up to id %1% were deleted by the retention task (last run %2%). The check starts after them.', ['%1%' => (int) $r['pruned_through_id'], '%2%' => htmlspecialchars((string) $r['pruned_at'])]); ?></p>
+        <?php endif; ?>
     </div></div>
     <?php else: ?>
     <div class="card border-danger"><div class="card-body text-center py-5">

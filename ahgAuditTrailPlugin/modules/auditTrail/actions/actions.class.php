@@ -417,10 +417,14 @@ class auditTrailActions extends AhgController
                 'audit_api_requests' => $request->getParameter('audit_api_requests', '0'),
                 'audit_searches' => $request->getParameter('audit_searches', '0'),
                 'audit_ip_anonymize' => $request->getParameter('audit_ip_anonymize', '0'),
+                'audit_mask_sensitive' => $request->getParameter('audit_mask_sensitive', '0'),
+                'retention_enabled' => $request->getParameter('retention_enabled', '0'),
             ];
             foreach ($settings as $key => $value) {
                 $settingsRepo->set($key, (bool) $value, 'boolean');
             }
+            $days = (int) $request->getParameter('retention_days', 365);
+            $settingsRepo->set('retention_days', max(1, min($days, 36500)), 'integer');
             $this->getUser()->setFlash('notice', 'Audit settings updated successfully');
             $this->redirect(['module' => 'auditTrail', 'action' => 'settings']);
         }

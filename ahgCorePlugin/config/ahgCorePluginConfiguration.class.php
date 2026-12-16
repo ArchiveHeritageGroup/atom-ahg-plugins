@@ -821,9 +821,18 @@ APPLIER;
                 continue;
             }
 
+            // Unsectioned entries first, then each section together (sort is stable).
+            uasort($items, static fn ($x, $y) => strcmp((string) ($x['section'] ?? ''), (string) ($y['section'] ?? '')));
             $html = '';
+            $section = '';
 
             foreach ($items as $item) {
+                // A plugin's own heading (e.g. "Used inside records", catalog #292).
+                if (!empty($item['section']) && $item['section'] !== $section) {
+                    $section = (string) $item['section'];
+                    $html .= '<li><hr class="dropdown-divider"></li><li><h6 class="dropdown-header">'
+                        .htmlspecialchars($section, ENT_QUOTES, 'UTF-8').'</h6></li>';
+                }
                 $badge = empty($item['badgeCount'])
                     ? ''
                     : ' <span class="badge bg-secondary">'.(int) $item['badgeCount'].'</span>';

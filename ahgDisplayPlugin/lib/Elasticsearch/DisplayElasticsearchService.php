@@ -18,9 +18,22 @@ class DisplayElasticsearchService
 
     const INDEX_NAME = 'atom';
 
+    // AtoM's fixed term and taxonomy ids (QubitTerm / QubitTaxonomy). Copied here
+    // because bin/atom display:reindex runs without AtoM's model classes loaded.
+    const TERM_CREATION_ID = 111;
+    const TERM_THUMBNAIL_ID = 142;
+    const TERM_PUBLISHED_ID = 160;
+    const TAXONOMY_SUBJECT_ID = 35;
+    const TAXONOMY_PLACE_ID = 42;
+    const TAXONOMY_GENRE_ID = 78;
+
     public function __construct(?string $culture = null)
     {
-        $this->culture = $culture ?? sfContext::getInstance()->getUser()->getCulture() ?? 'en';
+        // No sfContext on the command line (bin/atom display:reindex crashed with
+        // "The default context does not exist"): use the site's default culture.
+        $this->culture = $culture
+            ?? (sfContext::hasInstance() ? sfContext::getInstance()->getUser()->getCulture() : null)
+            ?? sfConfig::get('sf_default_culture', 'en');
 
         // Target the information-object OpenSearch index for this instance
         // (e.g. archive_qubitinformationobject). This stack is OpenSearch-over-curl;
@@ -38,7 +51,7 @@ class DisplayElasticsearchService
         $this->esHost = sfConfig::get('app_opensearch_host', 'localhost');
         $this->esPort = (int) sfConfig::get('app_opensearch_port', 9200);
 
-        require_once sfConfig::get('sf_plugins_dir') . '/ahgDisplayPlugin/lib/Services/DisplayService.php';
+        require_once __DIR__ . '/../Services/DisplayService.php';
         $this->displayService = new DisplayService();
     }
 
@@ -111,7 +124,7 @@ class DisplayElasticsearchService
      */
     public function updateMapping(): bool
     {
-        $displayMapping = require sfConfig::get('sf_plugins_dir') . '/ahgDisplayPlugin/lib/Elasticsearch/displayMapping.php';
+        $displayMapping = require __DIR__ . '/displayMapping.php';
         
         $response = $this->esRequest('PUT', '/' . $this->index . '/_mapping', [
             'properties' => $displayMapping,
@@ -183,7 +196,7 @@ class DisplayElasticsearchService
         // Get creator/dates from events
         $events = $this->getEvents($objectId);
         foreach ($events as $event) {
-            if ($event->type_id == QubitTerm::CREATION_ID || $event->type_id == 111) { // Creation event
+            if ($event->type_id == self::TERM_CREATION_ID) { // Creation event
                 if ($event->actor_name) {
                     $display['creator'] = $event->actor_name;
                     $display['creator_keyword'] = $event->actor_name;
@@ -244,11 +257,11 @@ class DisplayElasticsearchService
         $display['genres'] = [];
         
         foreach ($terms as $term) {
-            if ($term->taxonomy_id == QubitTaxonomy::SUBJECT_ID) {
+            if ($term->taxonomy_id == self::TAXONOMY_SUBJECT_ID) {
                 $display['subjects'][] = $term->name;
-            } elseif ($term->taxonomy_id == QubitTaxonomy::PLACE_ID) {
+            } elseif ($term->taxonomy_id == self::TAXONOMY_PLACE_ID) {
                 $display['places'][] = $term->name;
-            } elseif ($term->taxonomy_id == QubitTaxonomy::GENRE_ID) {
+            } elseif ($term->taxonomy_id == self::TAXONOMY_GENRE_ID) {
                 $display['genres'][] = $term->name;
             }
         }
@@ -301,19 +314,31 @@ class DisplayElasticsearchService
     /**
      * Bulk update display data for existing index
      */
-    public function reindexDisplayData(int $batchSize = 100, ?callable $progressCallback = null): int
+    public function reindexDisplayData(int $batchSize = 100, ?callable $progressCallback = null, ?int $changedWithinMinutes = null): int
     {
-        $total = DB::table('information_object')->where('id', '>', 1)->count();
+        // AtoM rewrites a record's whole search document on every save, which drops
+        // the display fields; a scheduled run with $changedWithinMinutes puts them
+        // back on recently changed records without a full pass.
+        $base = function () use ($changedWithinMinutes) {
+            $q = DB::table('information_object')->where('information_object.id', '>', 1);
+            if (null !== $changedWithinMinutes) {
+                $q->join('object', 'object.id', '=', 'information_object.id')
+                    ->where('object.updated_at', '>=', date('Y-m-d H:i:s', time() - 60 * $changedWithinMinutes));
+            }
+
+            return $q;
+        };
+
+        $total = $base()->count();
         $processed = 0;
         $offset = 0;
         
         while ($offset < $total) {
-            $objects = DB::table('information_object')
-                ->where('id', '>', 1)
-                ->orderBy('id')
+            $objects = $base()
+                ->orderBy('information_object.id')
                 ->offset($offset)
                 ->limit($batchSize)
-                ->pluck('id')
+                ->pluck('information_object.id')
                 ->toArray();
             
             if (empty($objects)) break;
@@ -425,7 +450,7 @@ class DisplayElasticsearchService
         }
         
         // Publication status (only published)
-        $filter[] = ['term' => ['publicationStatusId' => QubitTerm::PUBLICATION_STATUS_PUBLISHED_ID]];
+        $filter[] = ['term' => ['publicationStatusId' => self::TERM_PUBLISHED_ID]];
         
         // Build sort
         // unmapped_type: until display:reindex --update-mapping has run on a site, the
@@ -644,7 +669,7 @@ class DisplayElasticsearchService
                         ],
                     ],
                     'filter' => [
-                        ['term' => ['publicationStatusId' => QubitTerm::PUBLICATION_STATUS_PUBLISHED_ID]],
+                        ['term' => ['publicationStatusId' => self::TERM_PUBLISHED_ID]],
                     ],
                     'must_not' => $this->hiddenClause(),
                 ],
@@ -719,7 +744,7 @@ class DisplayElasticsearchService
         // Check for thumbnail derivative
         $thumb = DB::table('digital_object')
             ->where('parent_id', $digitalObject->id)
-            ->where('usage_id', QubitTerm::THUMBNAIL_ID)
+            ->where('usage_id', self::TERM_THUMBNAIL_ID)
             ->first();
         
         return $thumb->path ?? $digitalObject->path;

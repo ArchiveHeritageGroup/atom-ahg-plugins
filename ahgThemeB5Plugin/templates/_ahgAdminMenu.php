@@ -288,13 +288,21 @@ if ($isAdmin && $hasResearcher) {
         }
     }
     ?>
-    <?php if ($ahgNavExtra): ?>
+    <?php
+    // Entries without a section go under More; a plugin can name its own heading
+    // (e.g. "Used inside records", catalog #292).
+    $ahgNavSections = [];
+    foreach ($ahgNavExtra as $item) {
+        $ahgNavSections[(string) ($item['section'] ?? '') ?: 'More'][] = $item;
+    }
+    ?>
+    <?php foreach ($ahgNavSections as $ahgSection => $ahgItems): ?>
     <li><hr class="dropdown-divider"></li>
-    <li><span class="dropdown-header"><?php echo __('More'); ?></span></li>
-    <?php foreach ($ahgNavExtra as $item): ?>
+    <li><span class="dropdown-header"><?php echo htmlspecialchars(__($ahgSection), ENT_QUOTES, 'UTF-8'); ?></span></li>
+    <?php foreach ($ahgItems as $item): ?>
     <li><a class="dropdown-item" href="<?php echo htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(__($item['label']), ENT_QUOTES, 'UTF-8'); ?><?php if (!empty($item['badgeCount'])): ?> <span class="badge bg-secondary rounded-pill"><?php echo (int) $item['badgeCount']; ?></span><?php endif; ?></a></li>
     <?php endforeach; ?>
-    <?php endif; ?>
+    <?php endforeach; ?>
   </ul>
 </li>
 <?php endif; ?>

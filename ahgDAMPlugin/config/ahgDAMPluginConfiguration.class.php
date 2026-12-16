@@ -5,6 +5,18 @@ class ahgDAMPluginConfiguration extends sfPluginConfiguration
     public static $version = '1.2.0';
     public function initialize()
     {
+        // Menu entry for the plugin's overview page. The plugin mostly works inside
+        // record pages; this makes its own page reachable on any theme (catalog #292).
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'dam_dashboard', [
+                'url' => '/index.php/dam/dashboard',
+                'label' => 'Digital assets',
+                'credentials' => ['editor', 'administrator'],
+                'section' => 'Used inside records',
+                'weight' => 80,
+            ]);
+        }
+
         // Remove this plugin's rows for a deleted description.
         $this->dispatcher->connect('ahg.information_object.deleted', [$this, 'onDescriptionDeleted']);
 

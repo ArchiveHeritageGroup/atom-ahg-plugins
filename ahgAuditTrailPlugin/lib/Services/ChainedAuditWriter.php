@@ -144,11 +144,14 @@ class ChainedAuditWriter
         // while this runs (PSIS writes about one a second), and checking past that tip
         // compared the newest hash against an older last_hash: a false "tip mismatch".
         $tipId = (int) $state->last_audit_id;
-        $total = AuditLog::whereNotNull('entry_hash')->where('id', '<=', $tipId)->count();
-        $expectedPrev = $state->genesis_hash;
-        $fromId = 0;
+        // audit:retention deletes the oldest entries and records where it cut: the
+        // chain is verified from that point, linked from the last deleted entry's hash.
+        $prunedThrough = (int) ($state->pruned_through_id ?? 0);
+        $total = AuditLog::whereNotNull('entry_hash')->where('id', '>', $prunedThrough)->where('id', '<=', $tipId)->count();
+        $expectedPrev = !empty($state->pruned_anchor_hash) ? $state->pruned_anchor_hash : $state->genesis_hash;
+        $fromId = $prunedThrough;
         if ($window && $total > $window) {
-            $boundary = DB::table('ahg_audit_log')->whereNotNull('entry_hash')->where('id', '<=', $tipId)
+            $boundary = DB::table('ahg_audit_log')->whereNotNull('entry_hash')->where('id', '>', $prunedThrough)->where('id', '<=', $tipId)
                 ->orderByDesc('id')->skip($window)->first(['id', 'entry_hash']);
             if ($boundary) {
                 $fromId = (int) $boundary->id;
@@ -206,7 +209,8 @@ class ChainedAuditWriter
         }
 
         return ['sealed' => true, 'intact' => true, 'broken_id' => null, 'reason' => null,
-            'checked' => $checked, 'total' => $total, 'partial' => $fromId > 0,
+            'checked' => $checked, 'total' => $total, 'partial' => $fromId > $prunedThrough,
+            'pruned_through_id' => $prunedThrough ?: null, 'pruned_at' => $state->pruned_at ?? null,
             'signed' => $signed, 'sig_verified' => $sigVerified, 'sig_failed' => $sigFailed,
             'first_sig_fail_id' => $firstSigFailId];
     }
@@ -231,6 +235,52 @@ class ChainedAuditWriter
         );
 
         return ['sealed_from_id' => $maxId, 'genesis' => $genesis];
+    }
+
+    /**
+     * Record that audit:retention is about to delete every entry up to $throughId.
+     * Verification then starts after $throughId, linked from the entry_hash of the
+     * last chained entry being deleted, so the entries that remain still verify.
+     * The chain tip is never cut. Returns the previous state values so a failed
+     * delete can put them back with restoreCut().
+     *
+     * @return array{pruned_through_id:?int,pruned_anchor_hash:?string,pruned_at:?string}
+     */
+    public static function cutBefore(int $throughId): array
+    {
+        return DB::connection()->transaction(static function () use ($throughId) {
+            $state = DB::table('ahg_audit_chain_state')->where('id', 1)->lockForUpdate()->first();
+            if (!$state) {
+                throw new \RuntimeException('The audit chain is not sealed, so there is nothing to cut.');
+            }
+            if (!property_exists($state, 'pruned_through_id')) {
+                throw new \RuntimeException('ahg_audit_chain_state lacks the retention columns: apply ahgAuditTrailPlugin/database/migrations/2026_12_16_audit_retention.sql first.');
+            }
+            if ($throughId >= (int) $state->last_audit_id) {
+                throw new \RuntimeException('Refusing to delete the chain tip (entry '.$state->last_audit_id.').');
+            }
+            $old = ['pruned_through_id' => $state->pruned_through_id, 'pruned_anchor_hash' => $state->pruned_anchor_hash, 'pruned_at' => $state->pruned_at];
+            if ($throughId <= (int) $state->pruned_through_id) {
+                return $old;
+            }
+            $last = DB::table('ahg_audit_log')->whereNotNull('entry_hash')
+                ->where('id', '>', (int) $state->pruned_through_id)->where('id', '<=', $throughId)
+                ->orderByDesc('id')->first(['entry_hash']);
+            DB::table('ahg_audit_chain_state')->where('id', 1)->update([
+                'pruned_through_id' => $throughId,
+                // No chained entry in the deleted range: the anchor stays where it was.
+                'pruned_anchor_hash' => $last ? $last->entry_hash : $state->pruned_anchor_hash,
+                'pruned_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return $old;
+        });
+    }
+
+    /** Put back the cut point recorded by cutBefore() when nothing was deleted. */
+    public static function restoreCut(array $old): void
+    {
+        DB::table('ahg_audit_chain_state')->where('id', 1)->update($old);
     }
 
     // ─── internals ──────────────────────────────────────────────────────────

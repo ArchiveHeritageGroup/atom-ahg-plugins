@@ -192,7 +192,8 @@ INSERT IGNORE INTO `ahg_audit_settings` (`setting_key`, `setting_value`, `settin
 ('audit_enabled', '1', 'boolean', 'Enable audit trail logging'),
 ('audit_authentication', '1', 'boolean', 'Log authentication events (login, logout, failed login)'),
 ('audit_views', '0', 'boolean', 'Log view-only actions (high volume - enable only when needed)'),
-('retention_days', '365', 'integer', 'Number of days to retain audit log entries');
+('retention_days', '365', 'integer', 'Number of days to retain audit log entries'),
+('retention_enabled', '0', 'boolean', 'Delete audit entries older than retention_days (run by audit:retention)');
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
@@ -291,6 +292,11 @@ CALL ahg_audit_add_column('ahg_audit_log', 'tenant_id', '`tenant_id` INT NULL CO
 
 -- Track the monotonic seq counter on the single chain-state row.
 CALL ahg_audit_add_column('ahg_audit_chain_state', 'last_seq', '`last_seq` BIGINT NOT NULL DEFAULT 0 COMMENT ''last issued seq'' AFTER `last_audit_id`');
+
+-- Audit retention (16 Dec 2026): where audit:retention cut the chain.
+CALL ahg_audit_add_column('ahg_audit_chain_state', 'pruned_through_id', '`pruned_through_id` BIGINT UNSIGNED NULL COMMENT ''entries up to this id were deleted by audit:retention''');
+CALL ahg_audit_add_column('ahg_audit_chain_state', 'pruned_anchor_hash', '`pruned_anchor_hash` CHAR(64) NULL COMMENT ''entry_hash of the last deleted chained entry; verification starts from it''');
+CALL ahg_audit_add_column('ahg_audit_chain_state', 'pruned_at', '`pruned_at` DATETIME NULL');
 
 DROP PROCEDURE IF EXISTS ahg_audit_add_column;
 DROP PROCEDURE IF EXISTS ahg_audit_add_index;

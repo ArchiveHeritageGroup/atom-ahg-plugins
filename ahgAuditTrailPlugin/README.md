@@ -22,6 +22,21 @@ Comprehensive audit trail logging plugin for AtoM 2.10 Laravel rebuild.
 
 Access via Admin menu: **Admin → Audit Trail**
 
+## Retention
+
+Audit Trail Settings has a Retention section: when it is switched on, entries
+older than the set number of days (default 365) are deleted once a day by:
+
+```bash
+php atom-framework/bin/atom audit:retention            # report only
+php atom-framework/bin/atom audit:retention --apply    # delete
+```
+
+Schedule it daily (`15 2 * * *`). `--export=DIR` keeps a gzipped copy of what is
+deleted; `--days=N` overrides the setting. The hash chain stays verifiable: the
+cut point is recorded in `ahg_audit_chain_state` and `audit:chain` checks from
+there. Existing sites need `database/migrations/2026_12_16_audit_retention.sql`.
+
 ## Author
 
 The Archive and Heritage Group (Pty) Ltd

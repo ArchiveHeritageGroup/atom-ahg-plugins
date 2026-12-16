@@ -13,6 +13,18 @@ class ahgRequestToPublishPluginConfiguration extends sfPluginConfiguration
 
     public function initialize()
     {
+        // Menu entry for the plugin's overview page. The plugin mostly works inside
+        // record pages; this makes its own page reachable on any theme (catalog #292).
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'publication_requests', [
+                'url' => '/index.php/requesttopublish/browse',
+                'label' => 'Publication requests',
+                'credentials' => ['administrator'],
+                'section' => 'Used inside records',
+                'weight' => 80,
+            ]);
+        }
+
         // Enable modules
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'requestToPublish';

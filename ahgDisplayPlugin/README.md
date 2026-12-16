@@ -46,11 +46,8 @@ tar -xzf ahgDisplayPlugin.tar.gz -C /path/to/atom/plugins/
 cd /path/to/atom/plugins/ahgDisplayPlugin
 ./INSTALL.sh
 
-# Update Elasticsearch mapping
-php symfony display:reindex --update-mapping
-
-# Reindex display data
-php symfony display:reindex --batch=100
+# Add the display fields to the search index (see CLI Tasks)
+php atom-framework/bin/atom display:reindex --update-mapping
 ```
 
 ## Object Types
@@ -78,15 +75,29 @@ php symfony display:reindex --batch=100
 ## CLI Tasks
 
 ```bash
-# Reindex display data
-php symfony display:reindex
+# First run: add the display fields to the index mapping, then fill every record
+php atom-framework/bin/atom display:reindex --update-mapping
 
-# With options
-php symfony display:reindex --batch=200 --update-mapping
+# Only records changed in the last N minutes
+php atom-framework/bin/atom display:reindex --changed-within=15
 
-# Update mapping only
-php symfony display:reindex --update-mapping
+# Batch size (default 100)
+php atom-framework/bin/atom display:reindex --batch=200
 ```
+
+Saving a record makes AtoM rewrite that record's whole search entry, which drops
+the display fields, and GLAM search (`/glam/search/results`) then no longer finds
+it. Schedule a short pass every 10 minutes and a full pass each night:
+
+```
+*/10 * * * * cd /path/to/atom && php atom-framework/bin/atom display:reindex --update-mapping --changed-within=15 >> /var/log/atom/display-reindex.log 2>&1
+30 3 * * *   cd /path/to/atom && php atom-framework/bin/atom display:reindex --update-mapping >> /var/log/atom/display-reindex.log 2>&1
+```
+
+Run the full pass once by hand after installing, after a full `search:populate`,
+and after a large import. `php atom-framework/bin/ahg-cli.php display:reindex`
+takes the same options. (`php symfony display:reindex` is not listed on a stock
+AtoM setup, so use one of these two.)
 
 ## Service API
 

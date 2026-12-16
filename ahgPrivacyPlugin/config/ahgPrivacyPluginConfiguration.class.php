@@ -7,6 +7,18 @@ class ahgPrivacyPluginConfiguration extends sfPluginConfiguration
 
     public function initialize()
     {
+        // Menu entry for the plugin's overview page. The plugin mostly works inside
+        // record pages; this makes its own page reachable on any theme (catalog #292).
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'privacy_dashboard', [
+                'url' => '/index.php/admin/privacy',
+                'label' => 'Privacy',
+                'credentials' => ['administrator'],
+                'section' => 'Used inside records',
+                'weight' => 80,
+            ]);
+        }
+
         $enabledModules = sfConfig::get('sf_enabled_modules');
         $enabledModules[] = 'privacy';
         $enabledModules[] = 'privacyAdmin';

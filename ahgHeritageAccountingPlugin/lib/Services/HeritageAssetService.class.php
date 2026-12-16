@@ -40,7 +40,7 @@ class HeritageAssetService
         return DB::table('heritage_asset as ha')
             ->leftJoin('heritage_accounting_standard as hs', 'ha.accounting_standard_id', '=', 'hs.id')
             ->leftJoin('heritage_asset_class as hc', 'ha.asset_class_id', '=', 'hc.id')
-            ->leftJoin('information_object as io', function($join) { $join->on('ha.information_object_id', '=', 'io.id')->orOn('ha.object_id', '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
+            ->leftJoin('information_object as io', function($join) { $join->on(DB::raw('COALESCE(ha.information_object_id, ha.object_id)'), '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
             ->select([
                 'ha.*',
                 'hs.code as standard_code',
@@ -80,7 +80,7 @@ class HeritageAssetService
         $query = DB::table('heritage_asset as ha')
             ->leftJoin('heritage_accounting_standard as hs', 'ha.accounting_standard_id', '=', 'hs.id')
             ->leftJoin('heritage_asset_class as hc', 'ha.asset_class_id', '=', 'hc.id')
-            ->leftJoin('information_object as io', function($join) { $join->on('ha.information_object_id', '=', 'io.id')->orOn('ha.object_id', '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
+            ->leftJoin('information_object as io', function($join) { $join->on(DB::raw('COALESCE(ha.information_object_id, ha.object_id)'), '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
             ->select([
                 'ha.*',
                 'hs.code as standard_code',
@@ -104,13 +104,16 @@ class HeritageAssetService
         if (!empty($filters['repository_id'])) {
             $query->where('io.repository_id', $filters['repository_id']);
         }
-        // Assets belonging to one record. Both columns are checked because the
-        // table carries information_object_id and the older object_id.
+        // Assets belonging to one record. The record link (information_object_id)
+        // wins; the older object_id counts only where it is empty (#264), the same
+        // rule as the joins above, so an asset never belongs to two records.
         if (!empty($filters['information_object_id'])) {
             $ioId = (int) $filters['information_object_id'];
             $query->where(function ($q) use ($ioId) {
                 $q->where('ha.information_object_id', $ioId)
-                    ->orWhere('ha.object_id', $ioId);
+                    ->orWhere(function ($q2) use ($ioId) {
+                        $q2->whereNull('ha.information_object_id')->where('ha.object_id', $ioId);
+                    });
             });
         }
         if (!empty($filters['search'])) {
@@ -153,7 +156,7 @@ class HeritageAssetService
         $data['created_at'] = date('Y-m-d H:i:s');
         $data['updated_at'] = date('Y-m-d H:i:s');
         $id = DB::table('heritage_asset')->insertGetId($data);
-        $this->logTransaction($id, $data['object_id'] ?? $data['information_object_id'] ?? null, 'create', null, $data);
+        $this->logTransaction($id, $data['information_object_id'] ?? $data['object_id'] ?? null, 'create', null, $data);
         return $id;
     }
 
@@ -380,7 +383,7 @@ class HeritageAssetService
     public function getDashboardStats(?int $repositoryId = null, ?int $standardId = null): array
     {
         $query = DB::table('heritage_asset as ha')
-            ->leftJoin('information_object as io', function($join) { $join->on('ha.information_object_id', '=', 'io.id')->orOn('ha.object_id', '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); });
+            ->leftJoin('information_object as io', function($join) { $join->on(DB::raw('COALESCE(ha.information_object_id, ha.object_id)'), '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); });
 
         if ($repositoryId) {
             $query->where('io.repository_id', $repositoryId);
@@ -401,7 +404,7 @@ class HeritageAssetService
         // By class
         $byClass = DB::table('heritage_asset as ha')
             ->leftJoin('heritage_asset_class as hc', 'ha.asset_class_id', '=', 'hc.id')
-            ->leftJoin('information_object as io', function($join) { $join->on('ha.information_object_id', '=', 'io.id')->orOn('ha.object_id', '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
+            ->leftJoin('information_object as io', function($join) { $join->on(DB::raw('COALESCE(ha.information_object_id, ha.object_id)'), '=', 'io.id'); })->leftJoin('information_object_i18n as ioi', function($join) { $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
             ->select([
                 'hc.name as class_name',
                 DB::raw('COUNT(*) as count'),

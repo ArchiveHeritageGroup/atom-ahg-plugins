@@ -30,7 +30,8 @@ class AuditSettingsRepository
     public function set(string $key, mixed $value, ?string $type = null): void
     {
         $type = $type ?? (is_bool($value) ? 'boolean' : (is_int($value) ? 'integer' : 'string'));
-        $stringValue = is_array($value) ? json_encode($value) : ($value ? '1' : '0');
+        // Booleans as 1/0; a number such as retention_days must keep its value.
+        $stringValue = is_array($value) ? json_encode($value) : (is_bool($value) ? ($value ? '1' : '0') : (string) $value);
         
         AuditSetting::updateOrCreate(
             ['setting_key' => $key],

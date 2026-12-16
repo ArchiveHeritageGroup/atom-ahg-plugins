@@ -6,6 +6,18 @@ class ahgGalleryPluginConfiguration extends sfPluginConfiguration
 
     public function initialize()
     {
+        // Menu entry for the plugin's overview page. The plugin mostly works inside
+        // record pages; this makes its own page reachable on any theme (catalog #292).
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'gallery_dashboard', [
+                'url' => '/index.php/gallery/dashboard',
+                'label' => 'Gallery',
+                'credentials' => ['editor', 'administrator'],
+                'section' => 'Used inside records',
+                'weight' => 80,
+            ]);
+        }
+
         $this->dispatcher->connect('routing.load_configuration', [$this, 'addRoutes']);
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'gallery';
