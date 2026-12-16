@@ -29,7 +29,11 @@ class exhibitionSpaceActions extends AhgController
         }
     }
 
-    /** Builder pages and saves: editors and administrators only. */
+    /**
+     * Builder pages and saves: editors and administrators only. Creating, editing,
+     * placing, room saves, the plan and the generator use it too: they called
+     * requireAuth(), so any signed-in user could change spaces (16 Dec 2026).
+     */
     protected function requireEditor(): void
     {
         $this->requireAuth();
@@ -83,7 +87,7 @@ class exhibitionSpaceActions extends AhgController
 
     public function executeCreate($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         if ($request->isMethod('post')) {
             try {
                 $id = $this->getService()->create($request->getPostParameters());
@@ -102,7 +106,7 @@ class exhibitionSpaceActions extends AhgController
 
     public function executeEdit($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         $slug = $request->getParameter('slug');
         $space = $this->getService()->getBySlug($slug);
         if (!$space) {
@@ -153,7 +157,7 @@ class exhibitionSpaceActions extends AhgController
 
     public function executePlace($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         if (!$request->isMethod('post')) {
             $this->forward404();
         }
@@ -182,7 +186,7 @@ class exhibitionSpaceActions extends AhgController
 
     public function executeRemovePlacement($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         if (!$request->isMethod('post')) {
             $this->forward404();
         }
@@ -252,7 +256,7 @@ class exhibitionSpaceActions extends AhgController
     /** Save room canvas dimensions/colours, back to the builder. */
     public function executeSaveRoom($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         $space = $this->getService()->getBySlug($request->getParameter('slug'));
         if (!$space) {
             $this->forward404('Exhibition space not found');
@@ -622,7 +626,7 @@ class exhibitionSpaceActions extends AhgController
     /** PAGE: building-plan editor. Mirrors Heratio plan() - passes $space + $plan. */
     public function executePlan($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         $space = $this->getService()->getBySlug($request->getParameter('slug'));
         if (!$space) {
             $this->forward404('Exhibition space not found');
@@ -1021,15 +1025,17 @@ class exhibitionSpaceActions extends AhgController
     /** GET: the AI Exhibition Designer page. */
     public function executeGenerate($request)
     {
-        $this->requireAuth();
+        $this->requireEditor();
         $this->spaceTypes = ExhibitionSpaceService::SPACE_TYPES;
     }
 
     /** POST (auth): theme -> AI-curated draft {ok, draft:{theme,rooms:[...]}}. */
     public function executeGenerateSuggest($request)
     {
-        if (!$this->getUser()->isAuthenticated()) {
-            return $this->jsonErr('Authentication required');
+        // Editors and administrators only (function test, 16 Dec 2026): any signed-in
+        // user could build spaces or start an AI curation call.
+        if (!$this->getUser()->isAuthenticated() || !$this->canEdit()) {
+            return $this->jsonErr('Editor access required');
         }
         $b = $this->jsonBody($request);
         $theme = trim((string) ($b['theme'] ?? ''));
@@ -1058,8 +1064,10 @@ class exhibitionSpaceActions extends AhgController
     /** POST (auth): reviewed draft -> real exhibition spaces {ok, spaces:[...]}. */
     public function executeGenerateBuild($request)
     {
-        if (!$this->getUser()->isAuthenticated()) {
-            return $this->jsonErr('Authentication required');
+        // Editors and administrators only (function test, 16 Dec 2026): any signed-in
+        // user could build spaces or start an AI curation call.
+        if (!$this->getUser()->isAuthenticated() || !$this->canEdit()) {
+            return $this->jsonErr('Editor access required');
         }
         $b = $this->jsonBody($request);
         $draft = isset($b['draft']) && is_array($b['draft']) ? $b['draft'] : $b;

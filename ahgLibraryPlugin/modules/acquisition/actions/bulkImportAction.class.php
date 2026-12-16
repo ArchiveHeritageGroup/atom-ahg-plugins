@@ -24,17 +24,8 @@ use AtomFramework\Http\Controllers\AhgController;
  */
 class acquisitionBulkImportAction extends AhgController
 {
-    /** @var array|null */
-    public $result;
-
-    /** @var string|null */
-    public $format;
-
-    /** @var string|null */
-    public $error;
-
-    /** @var bool */
-    public $dryRun = false;
+    // No declared $result/$format/$error/$dryRun properties: the action's __set hands
+    // them to the template, and declaring them bypassed it, so no outcome was shown.
 
     public function execute($request)
     {
@@ -48,7 +39,9 @@ class acquisitionBulkImportAction extends AhgController
 
     protected function handlePost($request): string
     {
-        $file = $request->getFile('file');
+        // getFiles(), not getFile(): Symfony 1.4 has no getFile() and its catch-all returned a
+        // copy of the request, so every import was answered "No file uploaded".
+        $file = $request->getFiles('file');
 
         if (empty($file) || empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
             $this->error = __('No file uploaded or upload failed.');
@@ -88,7 +81,7 @@ class acquisitionBulkImportAction extends AhgController
         try {
             require_once dirname(__FILE__, 4).'/lib/Service/MarcService.php';
 
-            $svc = \ahgLibraryPlugin\Service\MarcService::getInstance();
+            $svc = \MarcService::getInstance(); // global class, no namespace
 
             if ($format === 'csv') {
                 $options = [

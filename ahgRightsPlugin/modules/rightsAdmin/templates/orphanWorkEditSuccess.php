@@ -165,16 +165,19 @@
 
               <?php if ('in_progress' === $orphanWork->status): ?>
               <hr>
-              <a href="<?php echo url_for(['module' => 'rightsAdmin', 'action' => 'completeOrphanSearch', 'id' => $orphanWork->id]); ?>" 
-                 class="btn btn-success btn-sm w-100 mb-2"
-                 data-ahg-confirm="Mark search as complete (no rights holder found)?">
-                <i class="fas fa-check me-1"></i>Complete Search
-              </a>
-              <a href="<?php echo url_for(['module' => 'rightsAdmin', 'action' => 'completeOrphanSearch', 'id' => $orphanWork->id, 'rights_holder_found' => 1]); ?>" 
-                 class="btn btn-info btn-sm w-100"
-                 data-ahg-confirm="Mark as rights holder found?">
-                <i class="fas fa-user-check me-1"></i>Rights Holder Found
-              </a>
+              <form method="post" action="<?php echo url_for(['module' => 'rightsAdmin', 'action' => 'completeOrphanSearch', 'id' => $orphanWork->id]); ?>">
+                <button type="submit" class="btn btn-success btn-sm w-100 mb-2"
+                        data-ahg-confirm="Mark search as complete (no rights holder found)?">
+                  <i class="fas fa-check me-1"></i>Complete Search
+                </button>
+              </form>
+              <form method="post" action="<?php echo url_for(['module' => 'rightsAdmin', 'action' => 'completeOrphanSearch', 'id' => $orphanWork->id]); ?>">
+                <input type="hidden" name="rights_holder_found" value="1">
+                <button type="submit" class="btn btn-info btn-sm w-100"
+                        data-ahg-confirm="Mark as rights holder found?">
+                  <i class="fas fa-user-check me-1"></i>Rights Holder Found
+                </button>
+              </form>
               <?php endif; ?>
             </div>
           </div>

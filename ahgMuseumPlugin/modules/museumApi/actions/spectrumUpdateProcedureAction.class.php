@@ -22,6 +22,14 @@ class museumApiSpectrumUpdateProcedureAction extends AhgController
             return sfView::NONE;
         }
 
+        // Staff only (function test, 16 Dec 2026): signed-in researchers could set
+        // procedure states on any record.
+        if (!$this->context->user->hasCredential(['administrator', 'editor'], false)) {
+            $this->getResponse()->setStatusCode(403);
+            echo json_encode(['error' => 'Forbidden']);
+            return sfView::NONE;
+        }
+
         if (!$request->isMethod('post')) {
             $this->getResponse()->setStatusCode(405);
             echo json_encode(['error' => 'Method not allowed']);

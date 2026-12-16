@@ -323,15 +323,24 @@ class ExtendedRightsService
         }
     }
 
+    // The batch tool's writes (function test, 16 Dec 2026). They used now(), a
+    // Laravel helper that does not exist here, so every batch assign crashed, and
+    // they wrote columns and tables nothing reads (cc_license_id, rights_holder_id,
+    // extended_rights_tk_label keyed by object id, the old `embargo` table). They
+    // now write exactly what the record's own rights screen (extendedRights/edit)
+    // and the embargo screen write, so batch results show and are enforced.
+
     /**
-     * Assign rights statement to object
+     * Assign rights statement to object (replaces any existing statement)
      */
     public function assignRightsStatement(int $objectId, int $statementId): void
     {
-        DB::table("extended_rights")->updateOrInsert(
-            ["object_id" => $objectId],
-            ["rights_statement_id" => $statementId, "updated_at" => now()]
-        );
+        DB::table('object_rights_statement')->where('object_id', $objectId)->delete();
+        DB::table('object_rights_statement')->insert([
+            'object_id' => $objectId,
+            'rights_statement_id' => $statementId,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
     }
 
     /**
@@ -339,61 +348,68 @@ class ExtendedRightsService
      */
     public function assignCreativeCommons(int $objectId, int $licenseId): void
     {
-        DB::table("extended_rights")->updateOrInsert(
-            ["object_id" => $objectId],
-            ["cc_license_id" => $licenseId, "updated_at" => now()]
+        DB::table('extended_rights')->updateOrInsert(
+            ['object_id' => $objectId],
+            ['creative_commons_license_id' => $licenseId, 'updated_at' => date('Y-m-d H:i:s')]
         );
     }
 
     /**
-     * Assign TK Label to object
+     * Assign TK Label to object (no duplicate when already assigned)
      */
     public function assignTkLabel(int $objectId, int $labelId): void
     {
-        DB::table("extended_rights_tk_label")->insertOrIgnore([
-            "extended_rights_id" => $objectId,
-            "tk_label_id" => $labelId,
-            "created_at" => now()
-        ]);
+        $exists = DB::table('rights_object_tk_label')
+            ->where('object_id', $objectId)->where('tk_label_id', $labelId)->exists();
+        if (!$exists) {
+            DB::table('rights_object_tk_label')->insert([
+                'object_id' => $objectId,
+                'tk_label_id' => $labelId,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
     }
 
     /**
-     * Assign rights holder to object
+     * Assign rights holder (a donor) to object (replaces any existing holder)
      */
     public function assignRightsHolder(int $objectId, int $holderId): void
     {
-        DB::table("extended_rights")->updateOrInsert(
-            ["object_id" => $objectId],
-            ["rights_holder_id" => $holderId, "updated_at" => now()]
-        );
-    }
-
-    /**
-     * Create embargo on object
-     */
-    public function createEmbargo(int $objectId, string $type, string $startDate, ?string $endDate = null): int
-    {
-        return DB::table("embargo")->insertGetId([
-            "object_id" => $objectId,
-            "embargo_type" => $type,
-            "start_date" => $startDate,
-            "end_date" => $endDate,
-            "status" => "active",
-            "created_at" => now()
+        DB::table('object_rights_holder')->where('object_id', $objectId)->delete();
+        DB::table('object_rights_holder')->insert([
+            'object_id' => $objectId,
+            'donor_id' => $holderId,
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
     }
 
     /**
-     * Clear all rights from object
+     * Create embargo on object, through the embargo screen's own service
+     */
+    public function createEmbargo(int $objectId, string $type, string $startDate, ?string $endDate = null, ?int $userId = null): int
+    {
+        require_once __DIR__ . '/EmbargoService.php';
+
+        return (new EmbargoService())->createEmbargo($objectId, [
+            'embargo_type' => $type,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+        ], $userId);
+    }
+
+    /**
+     * Clear all rights from object - the same as the record's "Clear extended rights"
      */
     public function clearRights(int $objectId): void
     {
-        DB::table("extended_rights")->where("object_id", $objectId)->delete();
-        DB::table("extended_rights_tk_label")
-            ->whereIn("extended_rights_id", function($q) use ($objectId) {
-                $q->select("id")->from("extended_rights")->where("object_id", $objectId);
-            })
-            ->delete();
+        DB::table('object_rights_statement')->where('object_id', $objectId)->delete();
+        DB::table('extended_rights')->where('object_id', $objectId)->delete();
+        DB::table('rights_object_tk_label')->where('object_id', $objectId)->delete();
+        DB::table('object_rights_holder')->where('object_id', $objectId)->delete();
+        DB::table('rights_embargo')
+            ->where('object_id', $objectId)
+            ->where('status', 'active')
+            ->update(['status' => 'lifted', 'lifted_at' => date('Y-m-d H:i:s')]);
     }
 
     protected function logAudit(string $action, string $entityType, int $entityId, array $oldValues, array $newValues, ?string $title = null): void

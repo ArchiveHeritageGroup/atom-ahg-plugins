@@ -70,7 +70,7 @@ class extendedRightsBatchAction extends AhgController
                         $embargoType = $request->getParameter('embargo_type', 'full');
                         $startDate = date('Y-m-d');
                         $endDate = $request->getParameter('embargo_end_date');
-                        $service->createEmbargo($objectId, $embargoType, $startDate, $endDate ?: null);
+                        $service->createEmbargo($objectId, $embargoType, $startDate, $endDate ?: null, $this->getUser()->getAttribute('user_id'));
                         $count++;
                         break;
 

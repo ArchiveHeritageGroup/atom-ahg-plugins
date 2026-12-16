@@ -325,15 +325,6 @@ class extendedRightsActions extends AhgController
             ])->get();
     }
 
-    public function executeLiftEmbargo($request)
-    {
-
-        Capsule::table('rights_embargo')
-            ->where('id', '=', (int) $request->getParameter('id'))
-            ->update(['status' => 'lifted', 'lifted_at' => date('Y-m-d H:i:s')]);
-        $this->getUser()->setFlash('notice', 'Embargo lifted.');
-        $this->redirect(['module' => 'extendedRights', 'action' => 'embargoes']);
-    }
 
     public function executeBrowse($request)
     {

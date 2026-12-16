@@ -10,6 +10,12 @@ class dataMigrationRenameMappingAction extends AhgController
         if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
             return $this->renderText(json_encode(['success' => false, 'error' => 'Unauthorized']));
         }
+        // POST only (function test, 16 Dec 2026): a GET link could rename a mapping.
+        if (!$request->isMethod('post')) {
+            $this->getResponse()->setStatusCode(405);
+
+            return $this->renderText(json_encode(['success' => false, 'error' => 'POST required']));
+        }
         
         \AhgCore\Core\AhgDb::init();
         

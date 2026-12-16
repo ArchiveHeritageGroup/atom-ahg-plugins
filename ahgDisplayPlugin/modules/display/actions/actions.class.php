@@ -1275,6 +1275,13 @@ class displayActions extends AhgController
             return sfView::NONE;
         }
 
+        // POST only (function test, 16 Dec 2026): with recursive set, a GET link
+        // could re-type a record and everything below it. No page calls this by GET.
+        if (!$request->isMethod('post')) {
+            $this->getResponse()->setStatusCode(405);
+            return sfView::NONE;
+        }
+
         $objectId = (int) $request->getParameter('id');
         $newType = $request->getParameter('type');
         $recursive = $request->getParameter('recursive');

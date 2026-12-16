@@ -23,20 +23,15 @@ use AtomFramework\Http\Controllers\AhgController;
  */
 class libraryExportAction extends AhgController
 {
-    /** @var string */
-    public $format = 'csv';
-
-    /** @var array */
-    public $filters = [];
-
-    /** @var int */
-    public $itemCount = 0;
-
-    /** @var array|null */
-    public $preview = null;
-
     public function execute($request)
     {
+        // Defaults set here, not as declared properties: a declared property bypasses the
+        // action's __set, so the template never received these values.
+        $this->format = 'csv';
+        $this->filters = [];
+        $this->itemCount = 0;
+        $this->preview = null;
+
         $this->format = strtolower(trim($request->getParameter('format', 'csv')));
         if (!in_array($this->format, ['csv', 'bibtex', 'ris'], true)) {
             $this->format = 'csv';

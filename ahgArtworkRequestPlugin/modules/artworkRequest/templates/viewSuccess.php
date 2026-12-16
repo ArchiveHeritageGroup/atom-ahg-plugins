@@ -57,9 +57,9 @@
 <?php if ($canReview && 'approved' === $request_row->status && !$request_row->loan_id): ?>
   <div class="card mb-3">
     <div class="card-body">
-      <a class="btn btn-primary" href="<?php echo url_for(['module' => 'artworkRequest', 'action' => 'createLoan', 'id' => $request_row->id]) ?>">
-        <?php echo __('Create loan record') ?>
-      </a>
+      <form method="post" action="<?php echo url_for(['module' => 'artworkRequest', 'action' => 'createLoan', 'id' => $request_row->id]) ?>">
+        <button type="submit" class="btn btn-primary"><?php echo __('Create loan record') ?></button>
+      </form>
       <div class="form-text">
         <?php echo __('Hands the approved works to the loan register, where condition at issue and at return are recorded. Approving decides whether a work may hang somewhere; this is the moment it moves.') ?>
       </div>

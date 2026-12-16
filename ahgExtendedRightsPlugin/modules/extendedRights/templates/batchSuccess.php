@@ -154,7 +154,7 @@
             <select name="embargo_type" id="embargo_type" class="form-select">
               <option value="full"><?php echo __('Full (no access)'); ?></option>
               <option value="metadata_only"><?php echo __('Metadata only'); ?></option>
-              <option value="thumbnail_only"><?php echo __('Thumbnail only'); ?></option>
+              <option value="digital_object"><?php echo __('Digital object only'); ?></option>
             </select>
           </div>
           <div class="col-md-6 mb-3">

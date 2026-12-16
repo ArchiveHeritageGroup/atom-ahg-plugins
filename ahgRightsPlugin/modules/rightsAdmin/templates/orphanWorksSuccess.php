@@ -77,11 +77,12 @@
                       <i class="fas fa-edit"></i>
                     </a>
                     <?php if ('in_progress' === $work->status): ?>
-                    <a href="<?php echo url_for(['module' => 'rightsAdmin', 'action' => 'completeOrphanSearch', 'id' => $work->id]); ?>" 
-                       class="btn btn-outline-success" title="Mark Complete"
-                       data-ahg-confirm="Mark this search as complete?">
-                      <i class="fas fa-check"></i>
-                    </a>
+                    <form method="post" class="d-inline" action="<?php echo url_for(['module' => 'rightsAdmin', 'action' => 'completeOrphanSearch', 'id' => $work->id]); ?>">
+                      <button type="submit" class="btn btn-outline-success" title="Mark Complete"
+                              data-ahg-confirm="Mark this search as complete?">
+                        <i class="fas fa-check"></i>
+                      </button>
+                    </form>
                     <?php endif; ?>
                   </div>
                 </td>

@@ -305,6 +305,13 @@ class MarcService
             }
 
             try {
+                // Checked before the record is made. ponytail: 500 is a guard, not a policy;
+                // a shifted column once put an ISBN here and asked for 9.8 trillion copies.
+                $copyRaw = $values('copy_count');
+                if (null !== $copyRaw && '' !== trim((string) $copyRaw) && ((int) $copyRaw < 1 || (int) $copyRaw > 500)) {
+                    throw new \InvalidArgumentException("copy_count must be 1 to 500, got '".$copyRaw."' (check the delimiter and quoting)");
+                }
+
                 $itemId = $this->importParsedRecord($parsed, $repositoryId);
 
                 // Create copies if specified
@@ -818,6 +825,10 @@ class MarcService
                 'object_id' => $objectId,
                 'slug' => $slug,
             ]);
+
+            // The raw inserts above leave lft/rgt NULL: the record could not be opened
+            // in a tree or deleted ("information_object.LFT > NULL"). Give it its place.
+            (new \AtomFramework\Services\Write\StandaloneInformationObjectWriteService())->placeInHierarchy($objectId);
 
             // Create library_item
             $itemData = array_intersect_key($parsed, array_flip([

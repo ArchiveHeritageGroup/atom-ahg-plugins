@@ -232,6 +232,10 @@ class artworkRequestActions extends sfActions
     public function executeCreateLoan($request)
     {
         $id = (int) $request->getParameter('id');
+        // POST only (function test, 16 Dec 2026): a GET link could create a loan.
+        if (!$request->isMethod('post')) {
+            $this->redirect(['module' => 'artworkRequest', 'action' => 'view', 'id' => $id]);
+        }
         $loanId = Requests::createLoan($id, $this->getUser()->getAttribute('user_id'));
 
         if ($loanId) {

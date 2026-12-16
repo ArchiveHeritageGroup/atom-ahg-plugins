@@ -935,7 +935,12 @@ document.addEventListener('DOMContentLoaded', function() {
     var name = document.getElementById('renameName').value.trim();
     if (!name) { alert('Please enter a name'); return; }
     
-    fetch('<?php echo url_for(['module' => 'dataMigration', 'action' => 'renameMapping']) ?>?id=' + id + '&name=' + encodeURIComponent(name))
+    // POST: a rename changes data (the page's fetch wrapper adds the CSRF token)
+    fetch('<?php echo url_for(['module' => 'dataMigration', 'action' => 'renameMapping']) ?>', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: 'id=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(name)
+    })
       .then(function(r) { return r.json(); })
       .then(function(data) {
         if (data.success) {
@@ -952,7 +957,12 @@ document.addEventListener('DOMContentLoaded', function() {
       e.stopPropagation();
       if (!confirm('Delete "' + this.dataset.name + '"?')) return;
       
-      fetch('<?php echo url_for(['module' => 'dataMigration', 'action' => 'deleteMapping']) ?>?id=' + this.dataset.id)
+      // POST: deleteMapping is POST-only (ahgCorePlugin state-changing list), so the GET this sent was refused
+      fetch('<?php echo url_for(['module' => 'dataMigration', 'action' => 'deleteMapping']) ?>', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'id=' + encodeURIComponent(this.dataset.id)
+      })
         .then(function(r) { return r.json(); })
         .then(function(data) {
           if (data.success) {

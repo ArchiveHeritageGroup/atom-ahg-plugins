@@ -342,6 +342,27 @@ class ccoActions extends AhgController
     /**
      * Save provenance entry (AJAX)
      */
+    /**
+     * Provenance entries are staff work: the module only requires sign-in, so a
+     * researcher could add, change, read or delete entries on any record (function
+     * test, 16 Dec 2026). Writes must also be POST, as the provenance page sends them.
+     */
+    protected function provenanceDenied($request, bool $write)
+    {
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->getResponse()->setStatusCode(403);
+
+            return $this->renderText(json_encode(['success' => false, 'error' => 'Forbidden']));
+        }
+        if ($write && !$request->isMethod('post')) {
+            $this->getResponse()->setStatusCode(405);
+
+            return $this->renderText(json_encode(['success' => false, 'error' => 'Method not allowed']));
+        }
+
+        return null;
+    }
+
     public function executeProvenanceSave($request)
     {
         // Initialize Laravel
@@ -350,6 +371,9 @@ class ccoActions extends AhgController
         }
 
         $this->getResponse()->setContentType('application/json');
+        if ($denied = $this->provenanceDenied($request, true)) {
+            return $denied;
+        }
 
         $id = $request->getParameter('id');
         $objectId = $request->getParameter('information_object_id');
@@ -403,6 +427,9 @@ class ccoActions extends AhgController
         }
 
         $this->getResponse()->setContentType('application/json');
+        if ($denied = $this->provenanceDenied($request, false)) {
+            return $denied;
+        }
 
         $id = $request->getParameter('id');
 
@@ -426,6 +453,9 @@ class ccoActions extends AhgController
         }
 
         $this->getResponse()->setContentType('application/json');
+        if ($denied = $this->provenanceDenied($request, true)) {
+            return $denied;
+        }
 
         $id = $request->getParameter('id');
 

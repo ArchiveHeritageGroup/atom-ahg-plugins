@@ -457,6 +457,11 @@ class ingestActions extends sfActions
             $this->getUser()->setFlash('error', 'Setting a watched folder requires administrator access.');
             $this->redirect(['module' => 'ingest', 'action' => 'upload', 'id' => $id]);
         }
+        // POST only (function test, 16 Dec 2026): a GET link could set an
+        // administrator's watched folder. The upload page's button posts its form.
+        if (!$request->isMethod('post')) {
+            $this->redirect(['module' => 'ingest', 'action' => 'upload', 'id' => $id]);
+        }
 
         // #246: same constraint as the server-directory branch - a watched
         // folder is read repeatedly by the ingest worker, so an unscoped path

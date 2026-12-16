@@ -60,7 +60,6 @@ class ahgExtendedRightsPluginConfiguration extends sfPluginConfiguration
 
         // Embargoes
         $rightsRouter->any('extendedRights_embargoes', '/extendedRights/embargoes', 'embargoes');
-        $rightsRouter->any('extendedRights_liftEmbargo', '/extendedRights/liftEmbargo/:id', 'liftEmbargo', ['id' => '\d+']);
 
         // Admin routes
         $rightsRouter->any('extendedRights_admin', '/admin/rights', 'index');

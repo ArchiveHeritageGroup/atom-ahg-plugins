@@ -11,11 +11,6 @@ use Illuminate\Database\Capsule\Manager as DB;
  */
 class museumApiGettyLinksAction extends AhgController
 {
-    public $links = [];
-    public $statistics = [];
-    public $vocabularies = ['aat', 'tgn', 'ulan'];
-    public $statuses = [];
-
     public function boot(): void
     {
 // Load statuses from database
@@ -30,6 +25,12 @@ class museumApiGettyLinksAction extends AhgController
     
     public function execute($request)
     {
+        // Defaults set here, not as declared properties: a declared property bypasses the
+        // action's __set, so the template never received these values.
+        $this->links = [];
+        $this->statistics = [];
+        $this->vocabularies = ['aat', 'tgn', 'ulan'];
+
         // This module has no templates of its own; the page lives in museum/.
         $this->setTemplate('gettyLinks', 'museum');
 

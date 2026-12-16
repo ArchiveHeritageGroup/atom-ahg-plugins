@@ -28,29 +28,18 @@ use AtomFramework\Http\Controllers\AhgController;
  */
 class libraryAdvancedSearchAction extends AhgController
 {
-    /** @var string|null */
-    public $query;
-
-    /** @var array */
-    public $results = [];
-
-    /** @var int */
-    public $total = 0;
-
-    /** @var int */
-    public $page = 1;
-
-    /** @var int */
-    public $perPage = 20;
-
-    /** @var string|null */
-    public $error;
-
-    /** @var array */
-    public $filters = [];
-
     public function execute($request)
     {
+        // Defaults set here, not as declared properties: a declared property bypasses the
+        // action's __set, so the template never received these values.
+        $this->query = null;
+        $this->results = [];
+        $this->total = 0;
+        $this->page = 1;
+        $this->perPage = 20;
+        $this->error = null;
+        $this->filters = [];
+
         $this->query = trim($request->getParameter('query', ''));
         $this->page  = max(1, (int) $request->getParameter('page', 1));
 
@@ -69,6 +58,7 @@ class libraryAdvancedSearchAction extends AhgController
         if ($this->query || !empty($this->filters['material_type']) || !empty($this->filters['language'])) {
             $this->executeSearch();
         }
+        $this->totalPages = $this->getTotalPages(); // the template's pager reads it
 
         return sfView::SUCCESS;
     }

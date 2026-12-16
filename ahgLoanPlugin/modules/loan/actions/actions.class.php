@@ -471,8 +471,10 @@ class loanActions extends AhgController
             $this->forward404('Loan not found');
         }
 
-        if ($request->isMethod('post') && $request->hasFile('document')) {
-            $file = $request->getFile('document');
+        // Symfony 1.4 has only getFiles(): hasFile()/getFile() fell through to the request's
+        // catch-all, which returns a copy of the request, so every upload was refused.
+        $file = $request->isMethod('post') ? $request->getFiles('document') : [];
+        if (!empty($file)) {
 
             if ($file['error'] === UPLOAD_ERR_OK) {
                 try {
@@ -522,7 +524,8 @@ class loanActions extends AhgController
                     $this->getUser()->setFlash('error', 'Error: '.$e->getMessage());
                 }
             } else {
-                $this->getUser()->setFlash('error', 'Upload error: '.$file['error']);
+                $this->getUser()->setFlash('error', UPLOAD_ERR_NO_FILE === ($file['error'] ?? null)
+                    ? 'Choose a file to upload.' : 'Upload error: '.($file['error'] ?? 'unknown'));
             }
         }
 

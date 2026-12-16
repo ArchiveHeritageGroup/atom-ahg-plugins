@@ -322,6 +322,12 @@ if (!$this->getUser()->isAdministrator()) {
 
     public function executeCompleteOrphanSearch($request): void
     {
+        // POST only (function test, 16 Dec 2026): a GET link could record an
+        // orphan work search as complete, or the rights holder as found.
+        if (!$request->isMethod('post')) {
+            $this->redirect(['module' => 'rightsAdmin', 'action' => 'orphanWorks']);
+        }
+
         $id = (int) $request->getParameter('id');
         $found = $request->getParameter('rights_holder_found') ? true : false;
 

@@ -18,32 +18,19 @@ use Illuminate\Database\Capsule\Manager as DB;
  */
 class circulationOverdueAction extends AhgController
 {
-    /** @var array */
-    public $overduePatrons = [];
-
-    /** @var int */
-    public $totalItems = 0;
-
-    /** @var int */
-    public $totalPatrons = 0;
-
-    /** @var int */
-    public $limit = 25;
-
-    /** @var int */
-    public $page = 1;
-
-    /** @var int */
-    public $totalPages = 1;
-
-    /** @var string|null */
-    public $sendResult;
-
-    /** @var bool */
-    public $sendSuccess = false;
-
     public function execute($request)
     {
+        // Defaults set here, not as declared properties: a declared property bypasses the
+        // action's __set, so the template never received these values.
+        $this->overduePatrons = [];
+        $this->totalItems = 0;
+        $this->totalPatrons = 0;
+        $this->limit = 25;
+        $this->page = 1;
+        $this->totalPages = 1;
+        $this->sendResult = null;
+        $this->sendSuccess = false;
+
         // Load framework
         require_once $this->config('sf_root_dir') . '/atom-framework/bootstrap.php';
 

@@ -260,6 +260,14 @@ class conditionActions extends AhgController
      */
     public function executeDeletePhoto($request)
     {
+        // POST only (function test, 16 Dec 2026): a GET link could change or delete
+        // a photo for a signed-in member of staff. The pages already send POST.
+        if (!$request->isMethod('post')) {
+            $this->getResponse()->setStatusCode(405);
+
+            return $this->jsonResponse(['success' => false, 'error' => 'Method not allowed']);
+        }
+
         try {
             if (!$this->getUser()->isAuthenticated()) {
                 return $this->jsonResponse(['success' => false, 'error' => 'Not authenticated']);
@@ -425,6 +433,14 @@ class conditionActions extends AhgController
      */
     public function executeUpdatePhotoMeta($request)
     {
+        // POST only (function test, 16 Dec 2026): a GET link could change or delete
+        // a photo for a signed-in member of staff. The pages already send POST.
+        if (!$request->isMethod('post')) {
+            $this->getResponse()->setStatusCode(405);
+
+            return $this->jsonResponse(['success' => false, 'error' => 'Method not allowed']);
+        }
+
         $this->getResponse()->setContentType('application/json');
 
         if (!$this->getUser()->isAuthenticated()) {

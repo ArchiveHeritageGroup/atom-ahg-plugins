@@ -356,6 +356,11 @@ class exhibitionActions extends AhgController
      */
     public function executeAddObject($request)
     {
+        // POST only (function test, 16 Dec 2026): the page sends POST; a GET link could change the exhibition.
+        if (!$request->isMethod('post')) {
+            $this->redirect(['module' => 'exhibition', 'action' => 'objects', 'id' => (int) $request->getParameter('id')]);
+        }
+
         $service = $this->getExhibitionService();
 
         // Get exhibition ID from route parameter 'id'
@@ -389,6 +394,11 @@ class exhibitionActions extends AhgController
      */
     public function executeUpdateObject($request)
     {
+        // POST only (function test, 16 Dec 2026): the page sends POST; a GET link could change the exhibition.
+        if (!$request->isMethod('post')) {
+            $this->redirect(['module' => 'exhibition', 'action' => 'objects', 'id' => (int) $request->getParameter('id')]);
+        }
+
         $service = $this->getExhibitionService();
 
         $exhibitionId = (int) $request->getParameter('id');
@@ -420,6 +430,11 @@ class exhibitionActions extends AhgController
      */
     public function executeRemoveObject($request)
     {
+        // POST only (function test, 16 Dec 2026): the page sends POST; a GET link could change the exhibition.
+        if (!$request->isMethod('post')) {
+            $this->redirect(['module' => 'exhibition', 'action' => 'objects', 'id' => (int) $request->getParameter('id')]);
+        }
+
         $service = $this->getExhibitionService();
 
         $exhibitionId = (int) $request->getParameter('id');
@@ -443,6 +458,11 @@ class exhibitionActions extends AhgController
     public function executeReorderObjects($request)
     {
         $this->getResponse()->setContentType('application/json');
+        if (!$request->isMethod('post')) {
+            $this->getResponse()->setStatusCode(405);
+
+            return $this->renderText(json_encode(['success' => false, 'error' => 'POST required']));
+        }
 
         try {
             $service = $this->getExhibitionService();
@@ -1074,6 +1094,11 @@ class exhibitionActions extends AhgController
      */
     public function executeCompleteItem($request)
     {
+        // POST only (function test, 16 Dec 2026): the page sends POST; a GET link could change the exhibition.
+        if (!$request->isMethod('post')) {
+            $this->redirect(['module' => 'exhibition', 'action' => 'checklists', 'id' => (int) $request->getParameter('id')]);
+        }
+
         $service = $this->getExhibitionService();
 
         // Exhibition ID is in URL, item ID is in POST data
