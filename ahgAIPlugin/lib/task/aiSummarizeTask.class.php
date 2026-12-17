@@ -1,6 +1,8 @@
 <?php
+require_once dirname(__DIR__).'/Services/BatchProposal.php';
+
 /**
- * CLI task for batch summarization
+ * CLI task for batch summarization. Summaries go to Suggestion Review unless --direct (#336).
  */
 class aiSummarizeTask extends sfBaseTask
 {
@@ -15,12 +17,15 @@ class aiSummarizeTask extends sfBaseTask
             new sfCommandOption('limit', null, sfCommandOption::PARAMETER_OPTIONAL, 'Maximum to process', 100),
             new sfCommandOption('dry-run', null, sfCommandOption::PARAMETER_NONE, 'Show what would be processed'),
             new sfCommandOption('field', null, sfCommandOption::PARAMETER_OPTIONAL, 'Target field', 'scope_and_content'),
+            new sfCommandOption('direct', null, sfCommandOption::PARAMETER_NONE, 'Write summaries straight into the records instead of the review queue'),
         ]);
         $this->namespace = 'ai';
         $this->name = 'summarize';
         $this->briefDescription = 'Generate summaries for archival records';
         $this->detailedDescription = <<<EOD
-The [ai:summarize|INFO] task generates AI summaries for records.
+The [ai:summarize|INFO] task generates AI summaries for records. Each summary is
+filed in AI Tools > Suggestion Review for a person to approve, edit or reject;
+--direct writes it straight into the record instead (the old behaviour).
 
 Examples:
   [php symfony ai:summarize --all-empty --limit=50|INFO]
@@ -42,6 +47,11 @@ EOD;
         }
 
         $targetField = $options['field'] ?: ($settings['target_field'] ?? 'scope_and_content');
+        $direct = !empty($options['direct']);
+        if (!$direct && !BatchProposal::fieldAllowed($targetField)) {
+            $this->logSection('ai', "Field $targetField cannot go through review; use --direct to write it straight into records", null, 'ERROR');
+            return 1;
+        }
         $objectIds = $this->getObjectsToProcess($options, $targetField);
 
         if (empty($objectIds)) {
@@ -60,6 +70,7 @@ EOD;
 
         $generalSettings = $this->getSettings('general');
         $processed = 0;
+        $queued = 0;
         $errors = 0;
 
         foreach ($objectIds as $objectId) {
@@ -68,16 +79,19 @@ EOD;
             }
 
             try {
-                $this->processObject($objectId, array_merge($generalSettings, $settings), $targetField);
-                $this->logSection('ai', "Processed: $objectId");
+                $outcome = $this->processObject($objectId, array_merge($generalSettings, $settings), $targetField, $direct);
+                $this->logSection('ai', ucfirst($outcome).": $objectId");
                 $processed++;
+                if ('queued for review' === $outcome) {
+                    $queued++;
+                }
             } catch (Exception $e) {
                 $this->logSection('ai', "Error: " . $e->getMessage(), null, 'ERROR');
                 $errors++;
             }
         }
 
-        $this->logSection('ai', sprintf('Done: %d processed, %d errors', $processed, $errors));
+        $this->logSection('ai', sprintf('Done: %d processed, %d queued for review, %d errors', $processed, $queued, $errors));
         return 0;
     }
 
@@ -119,11 +133,15 @@ EOD;
         return $query->limit((int)($options['limit'] ?: 100))->pluck('io.id')->toArray();
     }
 
-    protected function processObject($objectId, $settings, $targetField)
+    protected function processObject($objectId, $settings, $targetField, $direct = false)
     {
         $io = QubitInformationObject::getById($objectId);
         if (!$io) {
             throw new Exception("Not found");
+        }
+
+        if (!$direct && BatchProposal::pending((int) $objectId, $targetField, $io->sourceCulture ?: 'en', 'summary')) {
+            return 'already waiting for review';
         }
 
         $text = $this->extractText($io);
@@ -159,9 +177,21 @@ EOD;
             throw new Exception("Invalid response");
         }
 
+        $model = (string) ($data['model'] ?? 'ahg-ai summarizer');
+        BatchProposal::recordInference('SUMMARIZE', $model, $text, $data['summary'], (int) $objectId, $targetField, $apiUrl);
+
+        if (!$direct) {
+            $id = BatchProposal::propose((int) $objectId, $data['summary'], $targetField, $io->sourceCulture ?: 'en', 'summary', $model,
+                'Batch summary (ai:summarize) of the record\'s PDF text.');
+
+            return $id ? 'queued for review' : 'already waiting for review';
+        }
+
         $setter = 'set' . str_replace('_', '', ucwords($targetField, '_'));
         $io->$setter($data['summary']);
         $io->save();
+
+        return 'written';
     }
 
     protected function extractText($io)

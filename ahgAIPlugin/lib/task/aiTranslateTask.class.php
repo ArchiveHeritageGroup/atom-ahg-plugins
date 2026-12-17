@@ -1,6 +1,9 @@
 <?php
+require_once dirname(__DIR__).'/Services/BatchProposal.php';
+
 /**
- * CLI task for batch translation using Argos Translate
+ * CLI task for batch translation using Argos Translate. Translations go to
+ * Suggestion Review unless --direct (#336).
  */
 class aiTranslateTask extends sfBaseTask
 {
@@ -17,12 +20,15 @@ class aiTranslateTask extends sfBaseTask
             new sfCommandOption('limit', null, sfCommandOption::PARAMETER_OPTIONAL, 'Maximum to translate', 100),
             new sfCommandOption('dry-run', null, sfCommandOption::PARAMETER_NONE, 'Show what would be translated'),
             new sfCommandOption('install-package', null, sfCommandOption::PARAMETER_NONE, 'Install language package if missing'),
+            new sfCommandOption('direct', null, sfCommandOption::PARAMETER_NONE, 'Write translations straight into the records instead of the review queue'),
         ]);
         $this->namespace = 'ai';
         $this->name = 'translate';
         $this->briefDescription = 'Translate archival records between cultures';
         $this->detailedDescription = <<<EOD
 The [ai:translate|INFO] task translates records using Argos Translate (offline).
+Each translated field is filed in AI Tools > Suggestion Review for a person to
+approve, edit or reject; --direct writes it straight into the record instead.
 
 Examples:
   [php symfony ai:translate --from=en --to=af --object=12345|INFO]
@@ -46,7 +52,12 @@ EOD;
 
         $fromCulture = $options['from'];
         $toCulture = $options['to'];
-        $fields = explode(',', $options['fields']);
+        $fields = array_filter(array_map('trim', explode(',', $options['fields'])));
+        $direct = !empty($options['direct']);
+        if (!$direct && $bad = array_filter($fields, fn ($f) => !BatchProposal::fieldAllowed($f))) {
+            $this->logSection('ai', 'These fields cannot go through review: '.implode(', ', $bad).'. Use --direct to write them straight into records', null, 'ERROR');
+            return 1;
+        }
 
         $this->logSection('ai', sprintf('Translating: %s -> %s', $fromCulture, $toCulture));
         $this->logSection('ai', sprintf('Fields: %s', implode(', ', $fields)));
@@ -87,8 +98,8 @@ EOD;
             }
 
             try {
-                $this->translateObject($objectId, $fromCulture, $toCulture, $fields, $pythonPath);
-                $this->logSection('ai', "Translated: $objectId");
+                $this->translateObject($objectId, $fromCulture, $toCulture, $fields, $pythonPath, $direct);
+                $this->logSection('ai', ($direct ? 'Translated' : 'Queued for review').": $objectId");
                 $translated++;
             } catch (Exception $e) {
                 $this->logSection('ai', "Error on $objectId: " . $e->getMessage(), null, 'ERROR');
@@ -201,7 +212,7 @@ EOD;
         return $query->limit((int)($options['limit'] ?: 100))->pluck('id')->toArray();
     }
 
-    protected function translateObject($objectId, $fromCulture, $toCulture, $fields, $pythonPath)
+    protected function translateObject($objectId, $fromCulture, $toCulture, $fields, $pythonPath, $direct = false)
     {
         $db = \Illuminate\Database\Capsule\Manager::connection();
 
@@ -222,6 +233,10 @@ EOD;
             $sourceText = $source->$field ?? null;
 
             if (empty($sourceText)) {
+                continue;
+            }
+            if (!$direct && BatchProposal::pending((int) $objectId, $field, $toCulture, 'translation')) {
+                $this->logSection('ai', "Already waiting for review: $objectId $field");
                 continue;
             }
 
@@ -245,25 +260,31 @@ EOD;
             }
 
             $translatedText = $result['translation'];
+            BatchProposal::recordInference('TRANSLATION', 'argos-translate '.$fromCulture.'-'.$toCulture, $sourceText, $translatedText, (int) $objectId, $field);
 
-            // Check if target culture record exists
-            $exists = $db->table('information_object_i18n')
-                ->where('id', $objectId)
-                ->where('culture', $toCulture)
-                ->exists();
-
-            if ($exists) {
-                $db->table('information_object_i18n')
+            if (!$direct) {
+                BatchProposal::propose((int) $objectId, $translatedText, $field, $toCulture, 'translation', 'argos-translate',
+                    'Batch machine translation (ai:translate) from '.$fromCulture.'. Source text: '.mb_substr($sourceText, 0, 1000));
+            } else {
+                // Check if target culture record exists
+                $exists = $db->table('information_object_i18n')
                     ->where('id', $objectId)
                     ->where('culture', $toCulture)
-                    ->update([$field => $translatedText]);
-            } else {
-                // Copy source record and update with translation
-                $newRecord = (array)$source;
-                $newRecord['culture'] = $toCulture;
-                $newRecord[$field] = $translatedText;
-                unset($newRecord['id']); // Remove auto-increment if present
-                $db->table('information_object_i18n')->insert($newRecord);
+                    ->exists();
+
+                if ($exists) {
+                    $db->table('information_object_i18n')
+                        ->where('id', $objectId)
+                        ->where('culture', $toCulture)
+                        ->update([$field => $translatedText]);
+                } else {
+                    // Copy source record and update with translation
+                    $newRecord = (array)$source;
+                    $newRecord['culture'] = $toCulture;
+                    $newRecord[$field] = $translatedText;
+                    unset($newRecord['id']); // Remove auto-increment if present
+                    $db->table('information_object_i18n')->insert($newRecord);
+                }
             }
 
             // Log translation
