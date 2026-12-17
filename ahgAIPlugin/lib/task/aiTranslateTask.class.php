@@ -278,11 +278,8 @@ EOD;
                         ->where('culture', $toCulture)
                         ->update([$field => $translatedText]);
                 } else {
-                    // Copy source record and update with translation
-                    $newRecord = (array)$source;
-                    $newRecord['culture'] = $toCulture;
-                    $newRecord[$field] = $translatedText;
-                    unset($newRecord['id']); // Remove auto-increment if present
+                    // Only the translated field: the other fields stay empty in this language.
+                    $newRecord = ['id' => $objectId, 'culture' => $toCulture, $field => $translatedText];
                     $db->table('information_object_i18n')->insert($newRecord);
                 }
             }

@@ -51,6 +51,7 @@ class AhgSettingsAiServicesAction extends AhgController
             'translation_save_culture' => '1',
             'translation_field_mappings' => '{}',
             'qdrant_enabled' => '1',
+            'public_ai_marker' => '1',
             'qdrant_url' => 'http://localhost:6333',
             'qdrant_collection' => '',
             'qdrant_model' => 'all-MiniLM-L6-v2',
@@ -290,6 +291,7 @@ class AhgSettingsAiServicesAction extends AhgController
     protected function processForm($request)
     {
         $fieldsToSave = [
+            'public_ai_marker',
             'ner_enabled',
             'summarizer_enabled',
             'spellcheck_enabled',
@@ -322,7 +324,7 @@ class AhgSettingsAiServicesAction extends AhgController
                 $value = $request->getParameter($field, '');
                 
                 // Handle checkboxes
-                if (in_array($field, ['ner_enabled', 'summarizer_enabled', 'spellcheck_enabled', 'translation_enabled', 'auto_extract_on_upload', 'translation_overwrite', 'translation_save_culture', 'qdrant_enabled'])) {
+                if (in_array($field, ['ner_enabled', 'summarizer_enabled', 'spellcheck_enabled', 'translation_enabled', 'auto_extract_on_upload', 'translation_overwrite', 'translation_save_culture', 'qdrant_enabled', 'public_ai_marker'])) {
                     $value = $request->getParameter($field) ? '1' : '0';
                 }
 

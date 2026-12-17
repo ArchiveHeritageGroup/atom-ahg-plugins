@@ -82,6 +82,17 @@ $settings = $rawSettings;
                     value="<?php echo htmlspecialchars($settings['api_timeout'] ?? '60') ?>">
             </div>
         </div>
+
+        <div class="row mb-3">
+            <div class="col-sm-9 offset-sm-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="public_ai_marker" id="public_ai_marker" value="1"
+                        <?php echo ($settings['public_ai_marker'] ?? '1') === '1' ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="public_ai_marker">Show AI marker on public record pages</label>
+                </div>
+                <div class="form-text">Shows readers a note on the public record page for each field whose current text came from an AI tool (summary, machine translation, description suggestion), naming the tool and whether staff reviewed it. The note goes once a person rewrites the field.</div>
+            </div>
+        </div>
     </div>
 </div>
 

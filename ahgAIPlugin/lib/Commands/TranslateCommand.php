@@ -5,15 +5,20 @@ namespace AtomFramework\Console\Commands\Ai;
 use AtomFramework\Console\BaseCommand;
 use Illuminate\Database\Capsule\Manager as DB;
 
+require_once dirname(__DIR__).'/Services/BatchProposal.php';
+
 /**
- * CLI command for batch translation using Argos Translate.
+ * CLI command for batch translation using Argos Translate. Translations go to
+ * Suggestion Review unless --direct (#336).
  */
 class TranslateCommand extends BaseCommand
 {
     protected string $name = 'ai:translate';
     protected string $description = 'Translate archival records between cultures';
     protected string $detailedDescription = <<<'EOF'
-    Translate records using Argos Translate (offline).
+    Translate records using Argos Translate (offline). Each translated field is filed in
+    AI Tools > Suggestion Review for a person to approve, edit or reject; --direct
+    writes it straight into the record instead.
 
     Examples:
       php bin/atom ai:translate --from=en --to=af --object=12345
@@ -31,6 +36,7 @@ class TranslateCommand extends BaseCommand
         $this->addOption('limit', null, 'Maximum to translate', '100');
         $this->addOption('dry-run', null, 'Show what would be translated');
         $this->addOption('install-package', null, 'Install language package if missing');
+        $this->addOption('direct', null, 'Write translations straight into the records instead of the review queue');
     }
 
     protected function handle(): int
@@ -51,7 +57,12 @@ class TranslateCommand extends BaseCommand
             return 1;
         }
 
-        $fields = explode(',', $this->option('fields') ?: 'title,scope_and_content');
+        $fields = array_filter(array_map('trim', explode(',', $this->option('fields') ?: 'title,scope_and_content')));
+        $direct = $this->hasOption('direct');
+        if (!$direct && $bad = array_filter($fields, fn ($f) => !\BatchProposal::fieldAllowed($f))) {
+            $this->error('These fields cannot go through review: '.implode(', ', $bad).'. Use --direct to write them straight into records');
+            return 1;
+        }
 
         $this->info(sprintf('Translating: %s -> %s', $fromCulture, $toCulture));
         $this->info(sprintf('Fields: %s', implode(', ', $fields)));
@@ -92,8 +103,8 @@ class TranslateCommand extends BaseCommand
             }
 
             try {
-                $this->translateObject($objectId, $fromCulture, $toCulture, $fields, $pythonPath);
-                $this->line("  Translated: $objectId");
+                $this->translateObject($objectId, $fromCulture, $toCulture, $fields, $pythonPath, $direct);
+                $this->line('  '.($direct ? 'Translated' : 'Queued for review').": $objectId");
                 $translated++;
             } catch (\Exception $e) {
                 $this->error("Error on $objectId: " . $e->getMessage());
@@ -208,7 +219,7 @@ class TranslateCommand extends BaseCommand
         return $query->limit((int) ($this->option('limit') ?: 100))->pluck('id')->toArray();
     }
 
-    private function translateObject(int $objectId, string $fromCulture, string $toCulture, array $fields, string $pythonPath): void
+    private function translateObject(int $objectId, string $fromCulture, string $toCulture, array $fields, string $pythonPath, bool $direct = false): void
     {
         // Get source text
         $source = DB::table('information_object_i18n')
@@ -230,10 +241,15 @@ class TranslateCommand extends BaseCommand
             if (empty($sourceText)) {
                 continue;
             }
+            if (!$direct && \BatchProposal::pending($objectId, $field, $toCulture, 'translation')) {
+                $this->line("  Already waiting for review: $objectId $field");
+                continue;
+            }
 
             // Translation memory: reuse a prior translation of the same source
             // into the same language instead of re-running Argos.
             $translatedText = \TranslationMemoryService::lookup($sourceText, $fromCulture, $toCulture);
+            $engine = null === $translatedText ? 'argos-translate' : 'translation-memory';
 
             if (null === $translatedText) {
                 // Call Python translation
@@ -262,23 +278,28 @@ class TranslateCommand extends BaseCommand
                 \TranslationMemoryService::store($sourceText, $fromCulture, $toCulture, $translatedText, 'machine');
             }
 
-            // Check if target culture record exists
-            $exists = DB::table('information_object_i18n')
-                ->where('id', $objectId)
-                ->where('culture', $toCulture)
-                ->exists();
+            \BatchProposal::recordInference('TRANSLATION', $engine.' '.$fromCulture.'-'.$toCulture, $sourceText, $translatedText, $objectId, $field);
 
-            if ($exists) {
-                DB::table('information_object_i18n')
+            if (!$direct) {
+                \BatchProposal::propose($objectId, $translatedText, $field, $toCulture, 'translation', $engine,
+                    'Batch machine translation (ai:translate) from '.$fromCulture.'. Source text: '.mb_substr($sourceText, 0, 1000));
+            } else {
+                // Check if target culture record exists
+                $exists = DB::table('information_object_i18n')
                     ->where('id', $objectId)
                     ->where('culture', $toCulture)
-                    ->update([$field => $translatedText]);
-            } else {
-                $newRecord = (array) $source;
-                $newRecord['culture'] = $toCulture;
-                $newRecord[$field] = $translatedText;
-                unset($newRecord['id']);
-                DB::table('information_object_i18n')->insert($newRecord);
+                    ->exists();
+
+                if ($exists) {
+                    DB::table('information_object_i18n')
+                        ->where('id', $objectId)
+                        ->where('culture', $toCulture)
+                        ->update([$field => $translatedText]);
+                } else {
+                    // Only the translated field: the other fields stay empty in this language.
+                    $newRecord = ['id' => $objectId, 'culture' => $toCulture, $field => $translatedText];
+                    DB::table('information_object_i18n')->insert($newRecord);
+                }
             }
 
             // Log translation

@@ -67,5 +67,17 @@
         "ollama": "Local Ollama instance (default)",
         "openai": "OpenAI API (GPT-4, GPT-4o-mini)",
         "anthropic": "Anthropic API (Claude 3)"
-    }
+    },
+    "display_panels": [
+        {
+            "id": "ai_marker_io",
+            "label": "",
+            "template": "ahgAIPlugin/templates/display/_ai_marker.php",
+            "contexts": [
+                "informationobject"
+            ],
+            "position": "after-content",
+            "weight": 5
+        }
+    ]
 }
