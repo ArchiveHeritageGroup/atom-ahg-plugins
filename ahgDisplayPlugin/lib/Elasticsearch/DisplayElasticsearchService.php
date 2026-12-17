@@ -76,8 +76,8 @@ class DisplayElasticsearchService
                 continue;
             }
             $text = (string) file_get_contents($root . $file);
-            // index:\n  (blank lines)  name: atom  - the only key AtoM reads from this block.
-            if (preg_match('/^\s*index:\s*\n(?:\s*\n)*\s+name:\s*[\'"]?([A-Za-z0-9_.-]+)/m', $text, $m)) {
+            // index:, then blank or comment lines (AtoM's stock file has both), then name: atom.
+            if (preg_match('/^[ \t]*index:[ \t]*\n(?:[ \t]*(?:#[^\n]*)?\n)*[ \t]+name:[ \t]*[\'"]?([A-Za-z0-9_.-]+)/m', $text, $m)) {
                 return $m[1];
             }
         }
