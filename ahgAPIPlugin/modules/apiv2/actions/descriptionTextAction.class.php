@@ -1,6 +1,7 @@
 <?php
 
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiAiExclusion.php';
 
 use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
@@ -35,6 +36,10 @@ class apiv2DescriptionTextAction extends AhgApiController
         $resource = \QubitInformationObject::getById($ioId);
         if (!$resource || !\QubitAcl::check($resource, 'readReference')) {
             return $this->success(['slug' => $slug, 'texts' => [], 'note' => 'You may not view this record\'s files.']);
+        }
+
+        if (\ApiAiExclusion::isExcluded($ioId)) {
+            return $this->success(['slug' => $slug, 'texts' => [], 'ai_excluded' => true, 'note' => \ApiAiExclusion::NOTE]);
         }
 
         // The text comes from the file, so an embargo that withholds the file withholds it.

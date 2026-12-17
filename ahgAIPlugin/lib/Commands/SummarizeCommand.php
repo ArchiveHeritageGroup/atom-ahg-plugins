@@ -110,7 +110,15 @@ class SummarizeCommand extends BaseCommand
     private function getObjectsToProcess(string $targetField): array
     {
         if ($this->option('object')) {
-            return [(int) $this->option('object')];
+            $id = (int) $this->option('object');
+            // Records excluded from AI processing are left alone (catalogue#334).
+            if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($id)) {
+                $this->warning(sprintf('Record %d is excluded from AI processing; nothing to do.', $id));
+
+                return [];
+            }
+
+            return [$id];
         }
 
         $query = DB::table('information_object as io')
@@ -128,7 +136,14 @@ class SummarizeCommand extends BaseCommand
             });
         }
 
-        return $query->limit((int) ($this->option('limit') ?: 100))->pluck('io.id')->toArray();
+        // Pages past records excluded from AI processing (catalogue#334), so they cannot
+        // use up the limit on every run.
+        $ids = \AtomFramework\Services\AI\AiExclusionService::takeAllowed($query, 'io.id', (int) ($this->option('limit') ?: 100), $skipped);
+        if ($skipped) {
+            $this->info(sprintf('Skipped %d record(s) excluded from AI processing', $skipped));
+        }
+
+        return $ids;
     }
 
     private function processObject(int $objectId, array $settings, string $targetField, bool $direct = false): string

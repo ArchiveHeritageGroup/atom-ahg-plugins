@@ -77,6 +77,11 @@ class translationActions extends AhgController
         $this->forward404Unless($request->isMethod(sfRequest::POST));
 
         $id = (int)$request->getParameter('id');
+        // Records excluded from AI processing (catalogue#334) are not machine translated.
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($id)) {
+            $this->getResponse()->setStatusCode(403);
+            return $this->renderText(json_encode(array('ok' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing')));
+        }
         $fieldKey = (string)$request->getParameter('field');
         $targetFieldKey = (string)$request->getParameter('targetField', $fieldKey); // Default to same field
         $source = (string)$request->getParameter('source', $this->culture());

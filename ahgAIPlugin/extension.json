@@ -78,6 +78,16 @@
             ],
             "position": "after-content",
             "weight": 5
+        },
+        {
+            "id": "ai_use_io",
+            "label": "",
+            "template": "ahgAIPlugin/templates/display/_ai_use.php",
+            "contexts": [
+                "informationobject"
+            ],
+            "position": "below-content",
+            "weight": 50
         }
     ]
 }

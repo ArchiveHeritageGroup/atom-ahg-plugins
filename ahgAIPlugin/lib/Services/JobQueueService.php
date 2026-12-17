@@ -346,6 +346,14 @@ class JobQueueService
      */
     private function executeTask(object $job): array
     {
+        // A record excluded from AI processing (catalogue#334) is skipped, not failed:
+        // checked when the job runs, so an exclusion set after queueing still holds.
+        // Spellcheck (aspell) and OCR (tesseract) are not AI and still run.
+        if (in_array($job->task_type, [self::TASK_NER, self::TASK_SUMMARIZE, self::TASK_SUGGEST, self::TASK_TRANSLATE], true)
+            && \AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $job->object_id)) {
+            return ['success' => true, 'skipped' => true, 'message' => 'Skipped: record excluded from AI processing'];
+        }
+
         switch ($job->task_type) {
             case self::TASK_NER:
                 return $this->executeNerTask($job);

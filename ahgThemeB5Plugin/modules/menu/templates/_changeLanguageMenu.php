@@ -31,9 +31,10 @@
       <li>
         <?php echo link_to(
             ucfirst(format_language($value, $value)),
-            // Named parameters only: a request parameter called "0" would be read as the route's resource.
+            // Named, single-value parameters only: a parameter called "0" would be read as the route's
+            // resource, and a list value (?x[]=1, sent by scanners) makes route matching throw.
             ['sf_culture' => $value]
-                + array_filter($sf_data->getRaw('sf_request')->getParameterHolder()->getAll(), 'is_string', ARRAY_FILTER_USE_KEY),
+                + array_filter($sf_data->getRaw('sf_request')->getParameterHolder()->getAll(), fn ($v, $k) => is_string($k) && is_scalar($v), ARRAY_FILTER_USE_BOTH),
             ['class' => 'dropdown-item']
         ); ?>
       </li>

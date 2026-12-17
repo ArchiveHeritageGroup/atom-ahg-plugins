@@ -47,6 +47,11 @@ class CatalogerService
      */
     public function generateDraft(int $objectId, ?int $userId = null): array
     {
+        // Excluded from AI processing (catalogue#334).
+        $why = \AtomFramework\Services\AI\AiExclusionService::explain($objectId);
+        if ($why['excluded']) {
+            return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'.($why['reason'] ? ': '.$why['reason'] : '.')];
+        }
         $desc = new DescriptionService();
         $ctx = $desc->gatherContext($objectId);
         if (empty($ctx['success'])) {
@@ -133,6 +138,11 @@ class CatalogerService
      */
     public function applyDraft(int $objectId, array $accepted, int $userId): array
     {
+        // Excluded from AI processing (catalogue#334).
+        $why = \AtomFramework\Services\AI\AiExclusionService::explain($objectId);
+        if ($why['excluded']) {
+            return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'.($why['reason'] ? ': '.$why['reason'] : '.')];
+        }
         $row = DB::table('ahg_catalog_draft')
             ->where('object_id', $objectId)->orderByDesc('id')->first();
         if (!$row) {

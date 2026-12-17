@@ -31,6 +31,9 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
         // Handwriting Text Recognition (HTR) routes
         $router->any('ahg_ai_htr', '/ai/htr/:id', 'htr');
 
+        // AI use for one record: exclude or allow (catalogue#334)
+        $router->any('ahg_ai_use', '/ai/use/:id', 'aiUse');
+
         // Settings & Health
         $router->any('ahg_ai_health', '/ai/health', 'health');
 
@@ -220,6 +223,11 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
      */
     private function queueNerExtraction(int $objectId, int $digitalObjectId): void
     {
+        // Nothing is queued for a record excluded from AI processing (catalogue#334).
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($objectId)) {
+            return;
+        }
+
         try {
             // Try Gearman first
             if (class_exists('GearmanClient')) {

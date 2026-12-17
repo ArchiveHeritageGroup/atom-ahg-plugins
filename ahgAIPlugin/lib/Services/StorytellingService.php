@@ -42,7 +42,7 @@ class StorytellingService
             $picked = $this->records(array_values(array_unique(array_filter(array_map('intval', $recordIds)))));
             $seen = array_column($picked, 'id');
             $matched = '' !== $theme ? array_filter($this->candidates($theme, $max), fn ($o) => !in_array($o['id'], $seen, true)) : [];
-            $out['objects'] = array_slice(array_merge($picked, $matched), 0, max($max, count($picked)));
+            $out['objects'] = $this->aiAllowed(array_slice(array_merge($picked, $matched), 0, max($max, count($picked))));
             // Background-only stories never reach a record query, so check the filter itself.
             $this->restrictedIds();
         } catch (\Throwable $e) {
@@ -83,6 +83,7 @@ class StorytellingService
 
             return ['ok' => false, 'theme' => '', 'story' => '', 'objects' => [], 'error' => self::CHECK_ERROR];
         }
+        $objects = $this->aiAllowed($objects);
         $label = 'day' === $scope ? 'On this day, the '.date('jS \o\f F').', in our collection' : 'This month, '.date('F').', in our collection';
         $out = ['ok' => false, 'theme' => $label, 'story' => '', 'objects' => $objects, 'error' => ''];
         if (!$objects) {
@@ -285,8 +286,17 @@ class StorytellingService
             .(in_array($id, $restricted, true) ? ' is restricted from public view' : ' is not published or no longer exists'), $missing);
     }
 
+    /** Drops records excluded from AI processing (catalogue#334): they are never sent to the model. */
+    private function aiAllowed(array $objects): array
+    {
+        $ok = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_column($objects, 'id')));
+
+        return array_values(array_filter($objects, fn ($o) => isset($ok[(int) $o['id']])));
+    }
+
     private function write(string $theme, array $objects, string $context): string
     {
+        $objects = $this->aiAllowed($objects);
         $list = $objects
             ? implode("\n", array_map(fn ($o) => '- '.$o['title'].('' !== $o['scope'] ? ': '.$o['scope'] : ''), $objects))
             : '(none selected; ground the story in the background material below)';

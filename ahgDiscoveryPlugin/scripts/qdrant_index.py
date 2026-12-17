@@ -37,8 +37,11 @@ from qdrant_client.models import (
     FieldCondition,
     MatchValue,
     PayloadSchemaType,
+    PointIdsList,
 )
 from sentence_transformers import SentenceTransformer
+
+from ai_exclusion import atom_root, load_excluded_ids
 
 # ── Configuration ──────────────────────────────────────────────────
 
@@ -234,6 +237,10 @@ def main():
     print(f"  Model:      {MODEL_NAME}")
     print()
 
+    # Records excluded from AI processing are neither embedded nor kept (catalogue#334).
+    excluded = load_excluded_ids(atom_root())
+    print(f"  Excluded from AI processing: {len(excluded):,}")
+
     # ── Connect to services ──
     print("Connecting to MySQL...")
     conn = get_db_connection(args)
@@ -248,6 +255,11 @@ def main():
 
     # ── Setup collection ──
     setup_collection(qdrant, args.collection, args.reset)
+    if excluded:
+        ex = sorted(excluded)
+        for i in range(0, len(ex), 1000):
+            qdrant.delete(collection_name=args.collection, points_selector=PointIdsList(points=ex[i:i + 1000]))
+        print(f"  Removed any excluded records from the index")
 
     # ── Count records ──
     total = count_records(conn)
@@ -272,6 +284,9 @@ def main():
         texts = []
         valid_rows = []
         for row in rows:
+            if int(row["object_id"]) in excluded:
+                skipped += 1
+                continue
             text = build_text(row["title"], row.get("scope_and_content"), row.get("transcript"))
             if text:
                 texts.append(text)

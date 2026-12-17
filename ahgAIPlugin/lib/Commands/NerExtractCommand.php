@@ -112,7 +112,15 @@ class NerExtractCommand extends BaseCommand
     private function getObjectsToProcess(): array
     {
         if ($this->option('object')) {
-            return [(int) $this->option('object')];
+            $id = (int) $this->option('object');
+            // Records excluded from AI processing are left alone (catalogue#334).
+            if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($id)) {
+                $this->warning(sprintf('Record %d is excluded from AI processing; nothing to do.', $id));
+
+                return [];
+            }
+
+            return [$id];
         }
 
         $query = DB::table('information_object as io')
@@ -132,7 +140,14 @@ class NerExtractCommand extends BaseCommand
                   ->whereNull('ne.id');
         }
 
-        return $query->limit((int) ($this->option('limit') ?: 100))->pluck('id')->toArray();
+        // Pages past records excluded from AI processing (catalogue#334), so they cannot
+        // use up the limit on every run.
+        $ids = \AtomFramework\Services\AI\AiExclusionService::takeAllowed($query, 'io.id', (int) ($this->option('limit') ?: 100), $skipped);
+        if ($skipped) {
+            $this->info(sprintf('Skipped %d record(s) excluded from AI processing', $skipped));
+        }
+
+        return $ids;
     }
 
     private function queueJob(int $objectId): void

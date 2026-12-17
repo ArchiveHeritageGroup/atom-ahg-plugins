@@ -756,6 +756,11 @@ class aiConditionActions extends AhgController
             return $this->renderJson(['success' => false, 'error' => 'At least one annotation required']);
         }
 
+        // Images of records excluded from AI processing do not go into training (catalogue#334).
+        if (!empty($json['object_id']) && \AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $json['object_id'])) {
+            return $this->renderJson(['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing']);
+        }
+
         $json['contributor'] = $this->getUser()->getUserID() . '';
 
         return $this->renderJson($this->service->proxyPost('/api/v1/training/contribute', $json));

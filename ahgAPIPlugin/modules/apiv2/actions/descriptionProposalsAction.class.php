@@ -108,6 +108,10 @@ class apiv2DescriptionProposalsAction extends AhgApiController
         if (!\AtomExtensions\Services\AclService::check($resource, 'update')) {
             return $this->error(403, 'Forbidden', 'Not authorised to edit this description');
         }
+        // Agent proposals are AI output: refused for excluded records (catalogue#334).
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $objectId)) {
+            return $this->error(403, 'Forbidden', 'This record is excluded from AI processing; proposals are not accepted for it');
+        }
 
         $entities = is_array($data['entities'] ?? null) ? $data['entities'] : [];
         $fields = is_array($data['fields'] ?? null) ? $data['fields'] : [];

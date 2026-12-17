@@ -42,6 +42,13 @@ class DonutActionSupport
 
         $objectId = $request->getParameter('object_id');
         $objectId = $objectId ? (int) $objectId : null;
+        if (null !== $objectId) {
+            // Excluded from AI processing (catalogue#334).
+            $why = \AtomFramework\Services\AI\AiExclusionService::explain($objectId);
+            if ($why['excluded']) {
+                return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'.($why['reason'] ? ': '.$why['reason'] : '.')];
+            }
+        }
 
         $result = self::service()->extract($imagePath, $objectId, $userId);
         if ($result === null) {
@@ -59,6 +66,11 @@ class DonutActionSupport
 
         if ($extractionId <= 0 || $ioId <= 0) {
             return ['success' => false, 'error' => 'extraction_id + io_id required'];
+        }
+        // Excluded from AI processing (catalogue#334): extracted values are not written to it.
+        $why = \AtomFramework\Services\AI\AiExclusionService::explain($ioId);
+        if ($why['excluded']) {
+            return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'.($why['reason'] ? ': '.$why['reason'] : '.')];
         }
 
         try {

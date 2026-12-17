@@ -119,7 +119,14 @@ class ChatbotVectorIndex
 
         $gw = AiGatewayClient::fromSettings();
         $points = [];
+        // Records excluded from AI processing (catalogue#334) are not embedded.
+        $aiOk = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_map(static fn ($r) => (int) $r->id, $rows)));
         foreach ($rows as $r) {
+            if (!isset($aiOk[(int) $r->id])) {
+                ++$stats['skipped'];
+
+                continue;
+            }
             // Stored masked: the index must not hold personal information that record pages hide.
             $text = (string) ChatbotRetriever::maskPii((int) $r->id, trim(trim((string) $r->title)."\n".mb_substr(trim(strip_tags((string) $r->scope_and_content)), 0, 4000)));
             if ('' === $text) {
@@ -218,6 +225,8 @@ class ChatbotVectorIndex
             $published = array_flip(array_map('intval', DB::table('status')->whereIn('object_id', $objectIds)
                 ->where('type_id', self::PUBLICATION_STATUS_TYPE_ID)->where('status_id', self::PUBLICATION_STATUS_PUBLISHED_ID)
                 ->pluck('object_id')->all()));
+            // Excluded from AI processing since it was indexed (catalogue#334): removed too.
+            $published = array_intersect_key($published, array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_keys($published))));
             $existing = array_flip(array_map('intval', DB::table('property')->whereIn('id', $propertyIds)->where('name', 'transcript')->pluck('id')->all()));
 
             $gone = [];
@@ -265,6 +274,8 @@ class ChatbotVectorIndex
             $stats['checked'] += count($ids);
 
             $keep = array_flip(array_map('intval', $this->publishedQuery($culture)->whereIn('io.id', $ids)->pluck('io.id')->all()));
+            // Excluded from AI processing since it was indexed (catalogue#334): removed too.
+            $keep = array_intersect_key($keep, array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_keys($keep))));
             $gone = array_values(array_filter($ids, static fn ($id) => !isset($keep[$id])));
 
             if ([] !== $gone && !$dryRun
@@ -347,7 +358,14 @@ class ChatbotVectorIndex
 
         $gw = AiGatewayClient::fromSettings();
         $name = $this->textCollection();
+        // Records excluded from AI processing (catalogue#334) are not embedded.
+        $aiOk = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_map(static fn ($r) => (int) $r->object_id, $rows)));
         foreach ($rows as $r) {
+            if (!isset($aiOk[(int) $r->object_id])) {
+                ++$stats['skipped'];
+
+                continue;
+            }
             $passages = self::passages((string) $r->value);
             if ([] === $passages) {
                 ++$stats['skipped'];

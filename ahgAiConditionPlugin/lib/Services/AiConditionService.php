@@ -46,6 +46,11 @@ class AiConditionService
      */
     public function assess(string $imageData, array $options = []): array
     {
+        // Records excluded from AI processing (catalogue#334) are not sent for a scan.
+        if (!empty($options['information_object_id']) && \AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $options['information_object_id'])) {
+            return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'];
+        }
+
         $payload = [
             'image_base64' => $imageData,
             'object_id' => !empty($options['information_object_id']) ? (int) $options['information_object_id'] : null,

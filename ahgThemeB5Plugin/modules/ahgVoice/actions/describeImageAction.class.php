@@ -85,6 +85,15 @@ class ahgVoiceDescribeImageAction extends sfAction
             return $this->renderJson(['success' => false, 'error' => 'Digital object not found']);
         }
 
+        // Records excluded from AI processing (catalogue#334) are not described by AI.
+        $aiRecord = (int) ($digitalObject->object_id ?? 0);
+        if (!$aiRecord && !empty($digitalObject->parent_id)) {
+            $aiRecord = (int) DB::table('digital_object')->where('id', (int) $digitalObject->parent_id)->value('object_id');
+        }
+        if ($aiRecord && \AtomFramework\Services\AI\AiExclusionService::isExcluded($aiRecord)) {
+            return $this->renderJson(['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing']);
+        }
+
         // A file the user may not see gets the same answer as one that does not exist.
         require_once sfConfig::get('sf_plugins_dir').'/ahgThemeB5Plugin/lib/VoiceFileAccess.php';
         if (!VoiceFileAccess::allowed((int) $digitalObject->id)) {

@@ -50,6 +50,9 @@ class aiPagesActions extends AhgController
         if ($request->isMethod('post')) {
             if (!\AhgAIPlugin\Services\PageClassifier::masterPdf($id)) {
                 $this->getUser()->setFlash('error', __('This record has no PDF master file.'));
+            } elseif (\AtomFramework\Services\AI\AiExclusionService::isExcluded($id)) {
+                // catalogue#334: the classifier would skip it anyway; say so here.
+                $this->getUser()->setFlash('error', __('This record is excluded from AI processing.'));
             } else {
                 $root = $this->config('sf_root_dir');
                 $php = (PHP_SAPI === 'cli' && PHP_BINARY) ? PHP_BINARY : (is_executable(PHP_BINDIR . '/php') ? PHP_BINDIR . '/php' : 'php');

@@ -166,7 +166,8 @@ class ChatbotRetriever
 
             // AtoM's own group and user permissions (security review, 3 Dec
             // 2026): a published record denied to this visitor was still quoted.
-            return \AtomExtensions\Services\RecordAccess::readableRecordIds($kept);
+            // Records excluded from AI processing (catalogue#334) are never quoted.
+            return \AtomFramework\Services\AI\AiExclusionService::allowedIds(\AtomExtensions\Services\RecordAccess::readableRecordIds($kept));
         } catch (\Throwable $e) {
             error_log('chatbot.visibility_check_failed: '.$e->getMessage());
 

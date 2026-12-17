@@ -63,6 +63,15 @@ EOD;
 
             return 1;
         }
+        // Records excluded from AI processing are left alone (catalogue#334).
+        $allowed = \AtomFramework\Services\AI\AiExclusionService::allowedIds($ids);
+        if (count($allowed) < count(array_unique($ids))) {
+            $this->logSection('pages', sprintf('Skipped %d record(s) excluded from AI processing', count(array_unique($ids)) - count($allowed)));
+        }
+        $ids = $allowed;
+        if (!$ids) {
+            return 0;
+        }
 
         $withDoctype = $options['privacy-only'] ? false : \AhgAIPlugin\Services\PageClassifier::gpuHours();
         if (!$withDoctype && !$options['privacy-only']) {

@@ -31,6 +31,11 @@ class apiv2DescriptionsCitationAction extends AhgApiController
         if (!$d) {
             return $this->error(404, 'Not Found', "Description '{$slug}' not found");
         }
+        // Excluded from AI processing (catalogue#334): no abstract to API clients.
+        require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiAiExclusion.php';
+        if (!empty($d['id']) && \ApiAiExclusion::isExcluded((int) $d['id'])) {
+            $d['scope_and_content'] = null;
+        }
 
         $format = strtolower((string) $request->getParameter('format', 'bib'));
         $meta = $this->buildCitationMeta($d, $slug);

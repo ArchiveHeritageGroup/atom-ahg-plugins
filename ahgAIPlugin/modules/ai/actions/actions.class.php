@@ -44,7 +44,7 @@ class aiActions extends AhgController
         $objectId = null;
         try {
             if (in_array($action, ['extract', 'getEntities', 'summarize', 'translate', 'htr', 'suggest', 'describeObject',
-                'suggestObject', 'suggestPreview', 'getApprovedEntities', 'pdfOverlay'], true)) {
+                'suggestObject', 'suggestPreview', 'getApprovedEntities', 'pdfOverlay', 'aiUse'], true)) {
                 $objectId = (int) $request->getParameter('id');
             } elseif (in_array($action, ['updateEntity', 'createActor', 'createPlace', 'createSubject', 'createDate'], true)) {
                 $objectId = (int) \Illuminate\Database\Capsule\Manager::table('ahg_ner_entity')
@@ -62,6 +62,80 @@ class aiActions extends AhgController
         $resource = $objectId > 1 ? \QubitInformationObject::getById($objectId) : null;
         if (null === $resource || !\QubitAcl::check($resource, 'update')) {
             \QubitAcl::forwardUnauthorized();
+        }
+
+        // Records excluded from AI processing (catalogue#334): the tools that send a
+        // record to a model refuse, saying why. Reviewing what already exists stays open.
+        if (in_array($action, ['extract', 'summarize', 'translate', 'htr', 'suggest', 'describeObject', 'suggestObject', 'suggestPreview'], true)) {
+            $why = \AtomFramework\Services\AI\AiExclusionService::explain($objectId);
+            if ($why['excluded']) {
+                $this->getResponse()->setStatusCode(403);
+                $this->getResponse()->setContentType('application/json');
+                $this->getResponse()->setContent(json_encode([
+                    'success' => false,
+                    'excluded' => true,
+                    'error' => 'This record is excluded from AI processing'.($why['reason'] ? ': '.$why['reason'] : '.'),
+                ]));
+                $this->getResponse()->send();
+
+                throw new \sfStopException();
+            }
+        }
+    }
+
+    /**
+     * "AI use" page for one record (catalogue#334): exclude it from AI processing, or
+     * allow AI despite a higher level or the ICIP default, with the reason. The entry
+     * check (boot) has already required "update" on the record.
+     */
+    public function executeAiUse($request)
+    {
+        $id = (int) $request->getParameter('id');
+        $svc = \AtomFramework\Services\AI\AiExclusionService::class;
+        $this->objectId = $id;
+        $this->recordSlug = (string) (\Illuminate\Database\Capsule\Manager::table('slug')->where('object_id', $id)->value('slug') ?: '');
+        $this->recordTitle = (string) (\Illuminate\Database\Capsule\Manager::table('information_object_i18n')->where('id', $id)
+            ->whereNotNull('title')->orderByRaw('culture = ? DESC', [$this->getUserCulture()])->value('title') ?: ('#'.$id));
+        $this->formError = null;
+
+        if ($request->isMethod('post')) {
+            $choice = (string) $request->getParameter('ai_choice');
+            $reason = trim((string) $request->getParameter('reason'));
+            $lower = (bool) $request->getParameter('include_descendants');
+            $userId = (int) $this->getUser()->getAttribute('user_id') ?: null;
+            try {
+                if ('follow' === $choice) {
+                    $svc::clearRule($id, '' !== $reason ? $reason : 'Returned to the setting of higher levels', $userId);
+                } elseif (in_array($choice, [$svc::EXCLUDE, $svc::ALLOW], true)) {
+                    if ('' === $reason) {
+                        throw new \InvalidArgumentException(__('Give the reason for this choice.'));
+                    }
+                    $svc::setRule($id, $choice, $lower, $reason, $userId);
+                } else {
+                    throw new \InvalidArgumentException(__('Choose one of the options.'));
+                }
+                $this->getUser()->setFlash('notice', __('AI use for this record has been saved.'));
+                $this->redirect(['module' => 'ai', 'action' => 'aiUse', 'id' => $id]);
+            } catch (\InvalidArgumentException $e) {
+                $this->formError = $e->getMessage();
+            }
+        }
+
+        $this->rule = $svc::ruleFor($id);
+        $this->why = $svc::explain($id);
+        $this->sourceTitle = null;
+        if (!empty($this->why['source_id']) && (int) $this->why['source_id'] !== $id) {
+            $this->sourceTitle = (string) (\Illuminate\Database\Capsule\Manager::table('information_object_i18n')
+                ->where('id', (int) $this->why['source_id'])->whereNotNull('title')->value('title') ?: ('#'.$this->why['source_id']));
+        }
+        $this->history = [];
+        try {
+            $this->history = \Illuminate\Database\Capsule\Manager::table('ahg_ai_exclusion_history as h')
+                ->leftJoin('user as u', 'u.id', '=', 'h.set_by')
+                ->where('h.object_id', $id)->orderByDesc('h.set_at')->orderByDesc('h.id')->limit(20)
+                ->get(['h.action', 'h.mode', 'h.include_descendants', 'h.reason', 'h.set_at', 'u.username'])->all();
+        } catch (\Throwable $e) {
+            // history table missing on a site that has not run the migration
         }
     }
 
@@ -1882,6 +1956,11 @@ class aiActions extends AhgController
 
         $repositoryId = $request->getParameter('repository');
         $this->pendingSuggestions = $service->getPendingSuggestions($repositoryId, 100);
+        // Records excluded from AI processing since the suggestion was made (catalogue#334):
+        // flagged so approving one is an informed choice.
+        $ids = array_map(fn ($s) => (int) $s->object_id, is_array($this->pendingSuggestions) ? $this->pendingSuggestions : iterator_to_array($this->pendingSuggestions));
+        $allowed = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds($ids));
+        $this->aiExcluded = array_flip(array_filter($ids, fn ($i) => !isset($allowed[$i])));
         $this->stats = $service->getStatistics();
 
         // Get repositories for filter dropdown

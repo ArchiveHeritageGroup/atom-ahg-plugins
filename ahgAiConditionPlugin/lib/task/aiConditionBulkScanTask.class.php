@@ -69,9 +69,14 @@ class aiConditionBulkScanTask extends sfBaseTask
         $limit = (int) ($options['limit'] ?? 100);
         $confidence = (float) ($options['confidence'] ?? 0.25);
 
-        $objects = $query->select('do.id as digital_object_id', 'do.object_id', 'do.path')
-            ->limit($limit)
-            ->get();
+        // Records excluded from AI processing (catalogue#334) are passed over, without using up --limit.
+        $skippedAi = 0;
+        $ids = \AtomFramework\Services\AI\AiExclusionService::takeAllowed($query, 'do.object_id', $limit, $skippedAi);
+        $objects = (clone $query)->whereIn('do.object_id', $ids ?: [0])->orderBy('do.object_id')
+            ->select('do.id as digital_object_id', 'do.object_id', 'do.path')->limit($limit)->get();
+        if ($skippedAi > 0) {
+            $this->logSection('skip', "Skipped {$skippedAi} object(s) excluded from AI processing");
+        }
 
         $total = count($objects);
         $this->logSection('bulk', "Found {$total} digital objects to scan");

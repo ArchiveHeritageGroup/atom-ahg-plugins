@@ -635,6 +635,11 @@ trait arMetadataExtractionTrait
         // Get information object ID
         $informationObjectId = is_object($informationObject) ? $informationObject->id : (int) $informationObject;
 
+        // Records excluded from AI processing (catalogue#334) get no face detection.
+        if ($informationObjectId && \AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $informationObjectId)) {
+            return;
+        }
+
         try {
             $backend = $this->getSettingValue('face_detect_backend', 'local');
             $faceService = new ahgFaceDetectionService($backend);

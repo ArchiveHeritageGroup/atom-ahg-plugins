@@ -35,8 +35,14 @@ from qdrant_client.models import (
     PointStruct,
     VectorParams,
     PayloadSchemaType,
+    FieldCondition,
+    Filter,
+    FilterSelector,
+    MatchAny,
 )
 from sentence_transformers import SentenceTransformer
+
+from ai_exclusion import atom_root, load_excluded_ids
 
 # ── Configuration ──────────────────────────────────────────────────
 
@@ -223,6 +229,10 @@ def main():
     print()
 
     # ── Connect to services ──
+    # Records excluded from AI processing are neither embedded nor kept (catalogue#334).
+    excluded = load_excluded_ids(atom_root(args.atom_root))
+    print(f"  Excluded from AI processing: {len(excluded):,}")
+
     print("Connecting to MySQL...")
     conn = get_db_connection(args)
 
@@ -236,6 +246,12 @@ def main():
 
     # ── Setup collection ──
     setup_collection(qdrant, collection_name, args.reset)
+    if excluded:
+        ex = sorted(excluded)
+        for i in range(0, len(ex), 1000):
+            qdrant.delete(collection_name=collection_name, points_selector=FilterSelector(
+                filter=Filter(must=[FieldCondition(key="object_id", match=MatchAny(any=ex[i:i + 1000]))])))
+        print(f"  Removed any excluded records from the index")
 
     # ── Count images ──
     total = count_images(conn)
@@ -260,6 +276,9 @@ def main():
         images = []
         valid_rows = []
         for row in rows:
+            if int(row["object_id"]) in excluded:
+                skipped += 1
+                continue
             img = load_image(row["filepath"])
             if img is not None:
                 images.append(img)

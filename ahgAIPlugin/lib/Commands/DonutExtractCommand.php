@@ -87,6 +87,12 @@ class DonutExtractCommand extends BaseCommand
         }
 
         $objectId = $this->option('object') !== null ? (int) $this->option('object') : null;
+        // A record excluded from AI processing (catalogue#334) is not read or filled in.
+        if (null !== $objectId && \AtomFramework\Services\AI\AiExclusionService::isExcluded($objectId)) {
+            $this->error("Record $objectId is excluded from AI processing");
+
+            return 1;
+        }
         $classifyOnly = $this->hasOption('classify');
 
         $ok = 0;

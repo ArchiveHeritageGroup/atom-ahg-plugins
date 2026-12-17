@@ -135,7 +135,14 @@ class CatalogueVectorService
 
         $gw = $this->gateway();
         $points = [];
+        // Records excluded from AI processing (catalogue#334) are not embedded.
+        $aiOk = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_map(static fn ($r) => (int) $r->id, $rows)));
         foreach ($rows as $r) {
+            if (!isset($aiOk[(int) $r->id])) {
+                ++$stats['skipped'];
+
+                continue;
+            }
             $text = $this->recordText($r);
             if ('' === $text) {
                 $stats['skipped']++;
@@ -337,6 +344,8 @@ class CatalogueVectorService
                 ->whereIn('io.id', $ids)
                 ->pluck('io.id')
                 ->all()));
+            // Excluded from AI processing since it was indexed (catalogue#334): removed too.
+            $keep = array_intersect_key($keep, array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_keys($keep))));
             $gone = array_values(array_filter($ids, static fn ($id) => !isset($keep[$id])));
 
             if ($gone !== [] && !$dryRun) {

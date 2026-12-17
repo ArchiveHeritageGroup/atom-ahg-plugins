@@ -72,6 +72,9 @@ class ResearchStudioService
             $startedAt = microtime(true);
 
             $sources = $this->loadSources($sourceObjectIds);
+            if (0 === count($sources)) {
+                throw new \RuntimeException('None of the chosen records may be used by AI tools: they are excluded from AI processing or no longer exist.');
+            }
             $sourceBlock = $this->formatSourceBlock($sources);
 
             [$systemPrompt, $userPrompt] = $this->promptFor($outputType, $sourceBlock, $options);
@@ -253,7 +256,8 @@ TXT,
                 $join->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', $culture);
             })
             ->leftJoin('slug', 'io.id', '=', 'slug.object_id')
-            ->whereIn('io.id', $objectIds)
+            // Records excluded from AI processing (catalogue#334) are left out of the sources.
+            ->whereIn('io.id', \AtomFramework\Services\AI\AiExclusionService::allowedIds(array_map('intval', $objectIds)) ?: [0])
             ->select(
                 'io.id',
                 'io.identifier',

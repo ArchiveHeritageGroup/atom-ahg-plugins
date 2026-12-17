@@ -1,6 +1,7 @@
 <?php
 
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiAiExclusion.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiRights.php';
 
 use AtomFramework\Http\Controllers\AhgApiController;
@@ -68,6 +69,11 @@ class apiv2DescriptionsReadAction extends AhgApiController
 
         if (!\ahgPrivacyPlugin\Service\RedactionAccess::apiMaySeeUnredacted($this->getUser(), $this->hasScope('admin'))) {
             $result = (new \ahgPrivacyPlugin\Service\PrivacyRedactionService())->redactPayload($result);
+        }
+
+        // Excluded from AI processing (catalogue#334): basic details only.
+        if (\ApiAiExclusion::isExcluded((int) $result['id'])) {
+            $result = \ApiAiExclusion::withhold($result);
         }
 
         return $this->success($result);

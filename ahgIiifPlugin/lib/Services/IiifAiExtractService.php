@@ -99,6 +99,12 @@ class IiifAiExtractService
      */
     public function extractRegion(int $objectId, int $canvasIndex, string $region, string $task, ?int $userId = null): array
     {
+        // Records excluded from AI processing (catalogue#334): no AI extraction, from the
+        // screen, the task or an agent through the MCP tool.
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($objectId)) {
+            return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'];
+        }
+
         $task = strtolower(trim($task));
         if (!isset(self::TASK_PROMPTS[$task])) {
             return $this->fail("Unknown task '{$task}'", $task, $region);

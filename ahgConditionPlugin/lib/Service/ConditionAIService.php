@@ -106,6 +106,15 @@ class ConditionAIService
             return ['success' => false, 'error' => 'Photo not found'];
         }
 
+        // Records excluded from AI processing (catalogue#334): checked on the id sent and on
+        // the record the photo's condition check belongs to, so a wrong id cannot get past it.
+        $checkRecord = (int) DB::table('spectrum_condition_check')->where('id', (int) $photo->condition_check_id)->value('object_id');
+        foreach (array_filter([$objectId, $checkRecord]) as $rid) {
+            if (\AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $rid)) {
+                return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'];
+            }
+        }
+
         $webDir = \sfConfig::get('sf_web_dir', \sfConfig::get('sf_root_dir'));
         $imagePath = $webDir . '/' . ltrim($photo->file_path, '/');
 

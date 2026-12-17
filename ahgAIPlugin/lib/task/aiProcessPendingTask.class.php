@@ -79,6 +79,16 @@ EOF;
         $failed = 0;
 
         foreach ($pending as $item) {
+            // Excluded from AI processing (catalogue#334): closed without calling a model.
+            if (\AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $item->object_id)) {
+                \Illuminate\Database\Capsule\Manager::table('ahg_ai_pending_extraction')->where('id', $item->id)->update([
+                    'status' => 'completed',
+                    'error_message' => 'Skipped: record excluded from AI processing',
+                ]);
+                $this->logSection('ai', sprintf('Skipped object %d: excluded from AI processing', $item->object_id));
+                continue;
+            }
+
             // Mark as processing
             \Illuminate\Database\Capsule\Manager::table('ahg_ai_pending_extraction')
                 ->where('id', $item->id)

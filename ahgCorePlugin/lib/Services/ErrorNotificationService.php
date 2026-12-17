@@ -645,6 +645,10 @@ class ErrorNotificationService
                 'exception_class' => $contextData['exception_class'],
             ];
 
+            // The subject is a template too (default "System Error Alert - {hostname}"). Values such as
+            // {message} and {url} come from the request, so line breaks are removed from the header.
+            $subject = trim(preg_replace('/[\r\n]+/', ' ', EmailService::parseTemplate($subject, $templateData)));
+
             if ($bodyTemplate) {
                 $body = EmailService::parseTemplate($bodyTemplate, $templateData);
             } else {

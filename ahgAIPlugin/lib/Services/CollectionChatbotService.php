@@ -149,6 +149,8 @@ class CollectionChatbotService
             // AtoM's own group and user permissions for the visitor (security
             // review, 3 Dec 2026): published alone was not enough.
             $readable = array_flip(\AtomExtensions\Services\RecordAccess::readableRecordIds(array_map(static fn ($r) => (int) $r->id, $rows)));
+            // Records excluded from AI processing (catalogue#334) are never used.
+            $readable = array_intersect_key($readable, array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_keys($readable))));
 
             return array_values(array_filter($rows, static fn ($r) => isset($readable[(int) $r->id])));
         } catch (\Throwable $e) {

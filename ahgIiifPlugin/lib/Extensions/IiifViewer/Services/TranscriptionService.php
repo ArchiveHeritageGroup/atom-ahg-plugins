@@ -124,6 +124,12 @@ class TranscriptionService
             $this->logger->error('Digital object not found', ['id' => $digitalObjectId]);
             return null;
         }
+
+        // Records excluded from AI processing (catalogue#334) are not transcribed.
+        if (!empty($do->object_id) && \AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $do->object_id)) {
+            $this->logger->info('Skipped: record excluded from AI processing', ['id' => $digitalObjectId]);
+            return null;
+        }
         
         $filePath = $this->getFilePath($do);
         

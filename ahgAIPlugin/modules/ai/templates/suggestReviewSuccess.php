@@ -98,6 +98,9 @@
                                     <?php echo htmlspecialchars($suggestion->title ?? 'Untitled'); ?>
                                 </a>
                                 <br><small class="text-muted"><?php echo htmlspecialchars($suggestion->identifier ?? ''); ?></small>
+                                <?php if (isset($aiExcluded[(int) $suggestion->object_id])): ?>
+                                <br><span class="badge bg-warning text-dark"><?php echo __('Record now excluded from AI processing'); ?></span>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <small><?php echo htmlspecialchars($suggestion->template_name ?? 'Default'); ?></small>

@@ -187,7 +187,15 @@ class SuggestDescriptionCommand extends BaseCommand
     private function getObjectsToProcess(): array
     {
         if ($this->option('object')) {
-            return [(int) $this->option('object')];
+            $id = (int) $this->option('object');
+            // Records excluded from AI processing are left alone (catalogue#334).
+            if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($id)) {
+                $this->warning(sprintf('Record %d is excluded from AI processing; nothing to do.', $id));
+
+                return [];
+            }
+
+            return [$id];
         }
 
         $culture = $this->getCulture();
@@ -245,10 +253,16 @@ class SuggestDescriptionCommand extends BaseCommand
         });
 
         $limit = (int) ($this->option('limit') ?? 50);
-        $query->limit($limit);
         $query->orderBy('io.id');
 
-        return $query->pluck('io.id')->toArray();
+        // Pages past records excluded from AI processing (catalogue#334), so they cannot
+        // use up the limit on every run.
+        $ids = \AtomFramework\Services\AI\AiExclusionService::takeAllowed($query, 'io.id', $limit, $skipped);
+        if ($skipped) {
+            $this->info(sprintf('Skipped %d record(s) excluded from AI processing', $skipped));
+        }
+
+        return $ids;
     }
 
     private function getObjectInfo(int $objectId): array

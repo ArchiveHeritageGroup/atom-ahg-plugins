@@ -54,6 +54,10 @@ class GenerativeExhibitionService
         }
 
         $candidates = $this->candidateObjects($theme, 60, $publishedOnly);
+        // Records excluded from AI processing (catalogue#334) are never offered to the model.
+        // Keyed by record id, so the filter keeps the keys.
+        $ok = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_map('intval', array_keys($candidates))));
+        $candidates = array_filter($candidates, static fn ($id) => isset($ok[(int) $id]), ARRAY_FILTER_USE_KEY);
         $out['candidate_count'] = count($candidates);
         if (!$candidates) {
             $out['error'] = 'No catalogue objects matched that theme.';

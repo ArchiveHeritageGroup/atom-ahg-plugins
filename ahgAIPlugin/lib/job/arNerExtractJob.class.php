@@ -26,6 +26,14 @@ class arNerExtractJob extends arBaseJob
             return false;
         }
 
+        // Excluded from AI processing (catalogue#334): checked when the job runs, so an
+        // exclusion set after the job was queued still holds.
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $objectId)) {
+            $this->info("Skipped: object $objectId is excluded from AI processing");
+
+            return true;
+        }
+
         $success = true;
 
         if ($runNer && ($settings['ner_enabled'] ?? '1') === '1') {

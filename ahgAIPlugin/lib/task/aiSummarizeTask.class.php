@@ -112,7 +112,15 @@ EOD;
         $db = \Illuminate\Database\Capsule\Manager::connection();
 
         if (!empty($options['object'])) {
-            return [(int)$options['object']];
+            $id = (int) $options['object'];
+            // Records excluded from AI processing are left alone (catalogue#334).
+            if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($id)) {
+                $this->logSection('ai', sprintf('Record %d is excluded from AI processing; nothing to do.', $id));
+
+                return [];
+            }
+
+            return [$id];
         }
 
         $query = $db->table('information_object as io')
@@ -130,7 +138,14 @@ EOD;
             });
         }
 
-        return $query->limit((int)($options['limit'] ?: 100))->pluck('io.id')->toArray();
+        // Pages past records excluded from AI processing (catalogue#334), so they cannot
+        // use up the limit on every run.
+        $ids = \AtomFramework\Services\AI\AiExclusionService::takeAllowed($query, 'io.id', (int)($options['limit'] ?: 100), $skipped);
+        if ($skipped) {
+            $this->logSection('ai', sprintf('Skipped %d record(s) excluded from AI processing', $skipped));
+        }
+
+        return $ids;
     }
 
     protected function processObject($objectId, $settings, $targetField, $direct = false)

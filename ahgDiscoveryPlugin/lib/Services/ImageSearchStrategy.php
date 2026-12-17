@@ -203,6 +203,10 @@ class ImageSearchStrategy
             ];
         }
 
+        // Records excluded from AI processing since indexing (catalogue#334) are dropped.
+        $ok = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds(array_column($results, 'object_id')));
+        $results = array_values(array_filter($results, static fn ($r) => isset($ok[(int) $r['object_id']])));
+
         return $results;
     }
 

@@ -1392,6 +1392,20 @@ class IngestCommitService
      * ai_page_classify_on_ingest is on, limited to its collections. One
      * background run for the whole job; nothing happens without ahgAIPlugin.
      */
+    /**
+     * Rows whose record may go to AI tools (catalogue#334): a record placed under an
+     * excluded or ICIP-protected level is left out of the AI stages. Rows not yet
+     * created pass through; the stage skips them anyway.
+     */
+    protected function aiAllowedRows($rows)
+    {
+        $rows = is_array($rows) ? collect($rows) : $rows;
+        $ids = $rows->pluck('created_atom_id')->filter()->map(fn ($i) => (int) $i)->all();
+        $ok = array_flip(\AtomFramework\Services\AI\AiExclusionService::allowedIds($ids));
+
+        return $rows->filter(fn ($r) => empty($r->created_atom_id) || isset($ok[(int) $r->created_atom_id]))->values();
+    }
+
     public function classifyPages(int $jobId): void
     {
         $classifier = \sfConfig::get('sf_plugins_dir') . '/ahgAIPlugin/lib/Services/PageClassifier.php';
@@ -2127,6 +2141,7 @@ class IngestCommitService
             ->where('session_id', $session->id)
             ->whereNotNull('created_atom_id')
             ->get();
+        $rows = $this->aiAllowedRows($rows);
 
         foreach ($rows as $row) {
             $enriched = json_decode($row->enriched_data, true) ?: [];
@@ -2246,6 +2261,7 @@ class IngestCommitService
             ->where('session_id', $session->id)
             ->whereNotNull('created_atom_id')
             ->get();
+        $rows = $this->aiAllowedRows($rows);
 
         foreach ($rows as $row) {
             $enriched = json_decode($row->enriched_data, true) ?: [];
@@ -2392,6 +2408,7 @@ class IngestCommitService
             ->where('session_id', $session->id)
             ->whereNotNull('created_do_id')
             ->get();
+        $rows = $this->aiAllowedRows($rows);
 
         foreach ($rows as $row) {
             if (empty($row->digital_object_path) || !$row->digital_object_matched || !file_exists($row->digital_object_path)) {
@@ -2443,6 +2460,7 @@ class IngestCommitService
             ->where('session_id', $session->id)
             ->whereNotNull('created_atom_id')
             ->get();
+        $rows = $this->aiAllowedRows($rows);
 
         foreach ($rows as $row) {
             $enriched = json_decode($row->enriched_data, true) ?: [];

@@ -246,6 +246,11 @@ class TripoSRService
      */
     public function generateFromImage(string $imagePath, ?int $objectId = null, array $options = []): array
     {
+        // Records excluded from AI processing (catalogue#334) get no AI-generated model.
+        if ($objectId && \AtomFramework\Services\AI\AiExclusionService::isExcluded($objectId)) {
+            return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'];
+        }
+
         if (!$this->isEnabled()) {
             return [
                 'success' => false,
@@ -506,6 +511,10 @@ class TripoSRService
      */
     public function importToAtoM(int $jobId, int $objectId): array
     {
+        if (\AtomFramework\Services\AI\AiExclusionService::isExcluded($objectId)) {
+            return ['success' => false, 'excluded' => true, 'error' => 'This record is excluded from AI processing'];
+        }
+
         $job = $this->getJob($jobId);
 
         if (!$job) {
