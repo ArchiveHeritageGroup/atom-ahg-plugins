@@ -15,6 +15,8 @@ class DisplayElasticsearchService
     protected $culture;
     protected $esHost;
     protected $esPort;
+    /** @var string|null|false Document type name on Elasticsearch 6 (null = not asked yet, false = typeless server) */
+    protected $docType = null;
 
     const INDEX_NAME = 'atom';
 
@@ -52,6 +54,7 @@ class DisplayElasticsearchService
         $this->esPort = (int) sfConfig::get('app_opensearch_port', 9200);
 
         require_once __DIR__ . '/../Services/DisplayService.php';
+        require_once __DIR__ . '/DisplaySearchDate.php';
         $this->displayService = new DisplayService();
     }
 
@@ -114,6 +117,29 @@ class DisplayElasticsearchService
         return json_decode($resp, true);
     }
     
+    /**
+     * The index's document type on Elasticsearch 6 (AtoM 2.10 names it
+     * QubitInformationObject), or null on OpenSearch and Elasticsearch 7+.
+     * Elasticsearch 6 refuses the typeless mapping, _update and _bulk forms used
+     * below ("Failed to update mapping" on a client site, 17 Dec 2026). OpenSearch
+     * reports its own 1.x/2.x numbers, so it is told apart by its distribution.
+     */
+    protected function docType(): ?string
+    {
+        if (null === $this->docType) {
+            $this->docType = false;
+            $info = $this->esRequest('GET', '/');
+            $major = (int) ($info['version']['number'] ?? 0);
+            if ($major > 0 && $major < 7 && 'opensearch' !== ($info['version']['distribution'] ?? '')) {
+                $mapping = $this->esRequest('GET', '/' . $this->index . '/_mapping');
+                $types = array_keys($mapping[$this->index]['mappings'] ?? []);
+                $this->docType = $types[0] ?? false;
+            }
+        }
+
+        return $this->docType ?: null;
+    }
+
     // =========================================================================
     // MAPPING MANAGEMENT
     // =========================================================================
@@ -126,7 +152,8 @@ class DisplayElasticsearchService
     {
         $displayMapping = require __DIR__ . '/displayMapping.php';
         
-        $response = $this->esRequest('PUT', '/' . $this->index . '/_mapping', [
+        $type = $this->docType();
+        $response = $this->esRequest('PUT', '/' . $this->index . '/_mapping' . ($type ? '/' . rawurlencode($type) : ''), [
             'properties' => $displayMapping,
         ]);
 
@@ -139,7 +166,9 @@ class DisplayElasticsearchService
     public function hasDisplayMapping(): bool
     {
         $mapping = $this->esRequest('GET', '/' . $this->index . '/_mapping');
-        $properties = $mapping[$this->index]['mappings']['properties'] ?? [];
+        $mappings = $mapping[$this->index]['mappings'] ?? [];
+        $type = $this->docType();
+        $properties = ($type ? ($mappings[$type]['properties'] ?? []) : ($mappings['properties'] ?? []));
 
         return isset($properties['display_object_type']);
     }
@@ -220,11 +249,11 @@ class DisplayElasticsearchService
                 if ($event->date) {
                     $display['date_display'] = $event->date;
                 }
-                if ($event->start_date) {
-                    $display['date_start'] = $event->start_date;
+                if (null !== ($d = \DisplaySearchDate::normalise($event->start_date))) {
+                    $display['date_start'] = $d;
                 }
-                if ($event->end_date) {
-                    $display['date_end'] = $event->end_date;
+                if (null !== ($d = \DisplaySearchDate::normalise($event->end_date))) {
+                    $display['date_end'] = $d;
                 }
             }
         }
@@ -243,10 +272,10 @@ class DisplayElasticsearchService
         
         // Get properties for domain-specific fields
         $properties = $this->getProperties($objectId);
-        foreach ($properties as $prop) {
-            $name = strtolower($prop->name);
-            if (in_array($name, ['dimensions', 'medium', 'technique', 'call_number', 'isbn', 'publisher'])) {
-                $display[$name] = $prop->value;
+        // getProperties() gives lower-cased name => value.
+        foreach ($properties as $name => $value) {
+            if (in_array($name, ['dimensions', 'medium', 'technique', 'call_number', 'isbn', 'publisher'], true) && null !== $value) {
+                $display[$name] = $value;
             }
         }
         
@@ -306,7 +335,9 @@ class DisplayElasticsearchService
      */
     public function updateDocument(int $objectId, array $doc): bool
     {
-        $resp = $this->esRequest('POST', '/' . $this->index . '/_update/' . $objectId, ['doc' => $doc]);
+        $type = $this->docType();
+        $path = $type ? '/' . rawurlencode($type) . '/' . $objectId . '/_update' : '/_update/' . $objectId;
+        $resp = $this->esRequest('POST', '/' . $this->index . $path, ['doc' => $doc]);
 
         return null !== $resp;
     }
@@ -331,6 +362,7 @@ class DisplayElasticsearchService
 
         $total = $base()->count();
         $processed = 0;
+        $type = $this->docType();
         $offset = 0;
         
         while ($offset < $total) {
@@ -348,13 +380,20 @@ class DisplayElasticsearchService
                 $displayData = $this->getIndexData($objectId);
                 // Partial update: adds the display.* fields to the existing IO doc,
                 // leaving all base-AtoM fields untouched.
-                $ndjson .= json_encode(['update' => ['_index' => $this->index, '_id' => (string) $objectId]]) . "\n";
+                $ndjson .= json_encode(['update' => ['_index' => $this->index, '_id' => (string) $objectId] + ($type ? ['_type' => $type] : [])]) . "\n";
                 $ndjson .= json_encode(['doc' => $displayData, 'doc_as_upsert' => false]) . "\n";
             }
 
             $response = $this->esBulk($ndjson);
             if (null !== $response) {
-                $processed += count($objects);
+                // A refused item (a bad field value) does not fail the whole request:
+                // count only the records that took, and log the first refusal.
+                $refused = array_values(array_filter($response['items'] ?? [], fn ($i) => isset($i['update']['error'])));
+                if ($refused) {
+                    error_log(sprintf('DisplayES: %d record(s) refused in this batch, first %s: %s', count($refused),
+                        $refused[0]['update']['_id'] ?? '?', substr(json_encode($refused[0]['update']['error']), 0, 300)));
+                }
+                $processed += count($objects) - count($refused);
                 if ($progressCallback) {
                     $progressCallback($processed, $total);
                 }
@@ -513,7 +552,8 @@ class DisplayElasticsearchService
                 'date_histogram' => [
                     'date_histogram' => [
                         'field' => 'display.date_start',
-                        'calendar_interval' => 'year',
+                        // Elasticsearch 6 knows only 'interval'; 7+ and OpenSearch want 'calendar_interval'.
+                        ($this->docType() ? 'interval' : 'calendar_interval') => 'year',
                         'format' => 'yyyy',
                         'min_doc_count' => 1,
                     ],
@@ -596,7 +636,8 @@ class DisplayElasticsearchService
         }
         
         return [
-            'total' => $response['hits']['total']['value'] ?? 0,
+            // Elasticsearch 6 gives the total as a number, 7+ and OpenSearch as {value: n}.
+            'total' => (int) (is_array($response['hits']['total'] ?? null) ? ($response['hits']['total']['value'] ?? 0) : ($response['hits']['total'] ?? 0)),
             'hits' => $hits,
             'aggregations' => $aggregations,
             'from' => $params['from'] ?? 0,
