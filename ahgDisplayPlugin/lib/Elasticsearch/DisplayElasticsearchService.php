@@ -40,7 +40,7 @@ class DisplayElasticsearchService
         // Target the information-object OpenSearch index for this instance
         // (e.g. archive_qubitinformationobject). This stack is OpenSearch-over-curl;
         // the display fields live on the IO index, mirroring ActorBrowseService.
-        $prefix = sfConfig::get('app_opensearch_index_name', '');
+        $prefix = sfConfig::get('app_opensearch_index_name', '') ?: self::searchYmlIndexName();
         if (empty($prefix)) {
             try {
                 $prefix = DB::connection()->getDatabaseName();
@@ -56,6 +56,33 @@ class DisplayElasticsearchService
         require_once __DIR__ . '/../Services/DisplayService.php';
         require_once __DIR__ . '/DisplaySearchDate.php';
         $this->displayService = new DisplayService();
+    }
+
+    /**
+     * The index name AtoM itself uses: index.name in config/search.yml (the site's
+     * own file), else in the search plugin's default. Until 17 Dec 2026 the database
+     * name stood in for it, which only matched where the two are the same: on a site
+     * whose database is atom210 and index atom, every request went to an index that
+     * does not exist ("Failed to update mapping").
+     */
+    public static function searchYmlIndexName(?string $root = null): ?string
+    {
+        $root = $root ?? (sfConfig::get('sf_root_dir') ?: (defined('ATOM_ROOT') ? ATOM_ROOT : null));
+        if (!$root) {
+            return null;
+        }
+        foreach (['/config/search.yml', '/plugins/arElasticSearchPlugin/config/search.yml', '/plugins/arOpenSearchPlugin/config/search.yml'] as $file) {
+            if (!is_readable($root . $file)) {
+                continue;
+            }
+            $text = (string) file_get_contents($root . $file);
+            // index:\n  (blank lines)  name: atom  - the only key AtoM reads from this block.
+            if (preg_match('/^\s*index:\s*\n(?:\s*\n)*\s+name:\s*[\'"]?([A-Za-z0-9_.-]+)/m', $text, $m)) {
+                return $m[1];
+            }
+        }
+
+        return null;
     }
 
     /**
