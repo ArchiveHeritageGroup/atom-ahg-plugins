@@ -129,6 +129,17 @@ class digitalobjectDeleteAction extends AhgController
             return;
         }
 
+        // #233: with the trash on, the files move there first, so they can be
+        // restored (Preservation > Deleted files); the unlink below then finds
+        // nothing. If they cannot be moved, nothing is deleted.
+        if (class_exists(\AtomExtensions\Services\DigitalObjectTrashService::class)
+            && \AtomExtensions\Services\DigitalObjectTrashService::enabled()
+            && null === \AtomExtensions\Services\DigitalObjectTrashService::put($id, $this->uploadDir, $this->getUser()->getUserID() ? (int) $this->getUser()->getUserID() : null)) {
+            $this->getUser()->setFlash('error', 'The digital object was not deleted: its files could not be moved to the trash.');
+
+            return;
+        }
+
         // Delete children (derivatives) first
         $children = DB::table('digital_object')
             ->where('parent_id', $id)

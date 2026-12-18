@@ -144,6 +144,7 @@ class ahgPreservationPluginConfiguration extends sfPluginConfiguration
 
         // Extended dashboard
         $preservation->any('preservation_extended', '/admin/preservation/extended', 'extended');
+        $preservation->any('preservation_trash', '/admin/preservation/trash', 'trash');
 
         $preservation->any('preservation_index', '/admin/preservation', 'index');
         $preservation->register($routing);

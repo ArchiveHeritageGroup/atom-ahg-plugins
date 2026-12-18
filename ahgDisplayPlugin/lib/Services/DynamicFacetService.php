@@ -25,6 +25,8 @@ class DynamicFacetService
     private ?string $subjectFilter;
     private ?string $placeFilter;
     private ?string $genreFilter;
+    /** @var array<int,int> vocabulary facet filters, taxonomy id => term id (#257) */
+    private array $vocabFilters = [];
     private ?string $levelFilter;
     private ?string $mediaFilter;
     private ?string $repoFilter;
@@ -76,6 +78,7 @@ class DynamicFacetService
         $this->subjectFilter = $filters['subjectFilter'] ?? null;
         $this->placeFilter = $filters['placeFilter'] ?? null;
         $this->genreFilter = $filters['genreFilter'] ?? null;
+        $this->vocabFilters = $filters['vocabFilters'] ?? [];
         $this->levelFilter = $filters['levelFilter'] ?? null;
         $this->mediaFilter = $filters['mediaFilter'] ?? null;
         $this->repoFilter = $filters['repoFilter'] ?? null;
@@ -119,6 +122,7 @@ class DynamicFacetService
             || $this->subjectFilter
             || $this->placeFilter
             || $this->genreFilter
+            || [] !== $this->vocabFilters
             || $this->levelFilter
             || $this->mediaFilter
             || $this->repoFilter
@@ -210,7 +214,78 @@ class DynamicFacetService
             case 'museum_repository':
                 return $this->getMuseumCcoCounts($facetType);
             default:
+                // 'vf<taxonomy id>': an admin-chosen vocabulary facet (#257)
+                if (preg_match('/^vf(\d+)$/', $facetType, $m) && isset(self::vocabularyFacets()[(int) $m[1]])) {
+                    return $this->getTermFacetCounts($facetType, (int) $m[1]);
+                }
+
                 return [];
+        }
+    }
+
+    /**
+     * Vocabularies an administrator chose to show as their own browse facets
+     * (setting browse_vocabulary_facets, comma-separated taxonomy ids), so that
+     * for example Period, Site type and Culture need not share the Genre facet.
+     *
+     * @return array<int,string> taxonomy id => name, in the chosen order
+     */
+    public static function vocabularyFacets(): array
+    {
+        static $cache = null;
+        if (null !== $cache) {
+            return $cache;
+        }
+        $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) \AtomExtensions\Services\AhgSettingsService::get('browse_vocabulary_facets', ''))))));
+        if ([] === $ids) {
+            return $cache = [];
+        }
+        $names = DB::table('taxonomy_i18n')->whereIn('id', $ids)
+            ->where('culture', \AtomExtensions\Helpers\CultureHelper::getCulture())->pluck('name', 'id')->all();
+        $fallback = DB::table('taxonomy')->whereIn('taxonomy.id', $ids)
+            ->join('taxonomy_i18n as t', function ($j) { $j->on('t.id', '=', 'taxonomy.id')->whereRaw('t.culture = taxonomy.source_culture'); })
+            ->pluck('t.name', 'taxonomy.id')->all();
+        $cache = [];
+        foreach ($ids as $id) {
+            if (isset($names[$id]) || isset($fallback[$id])) {
+                $cache[$id] = $names[$id] ?? $fallback[$id];
+            }
+        }
+
+        return $cache;
+    }
+
+    /**
+     * The vocabulary facet filters in a request (?vf[taxonomy]=term), limited to
+     * the chosen vocabularies and to whole numbers.
+     *
+     * @return array<int,int>
+     */
+    public static function vocabularyFiltersFrom($request): array
+    {
+        $raw = $request->getParameter('vf');
+        $out = [];
+        if (is_array($raw)) {
+            foreach ($raw as $tid => $term) {
+                if (isset(self::vocabularyFacets()[(int) $tid]) && ctype_digit((string) $term) && (int) $term > 0) {
+                    $out[(int) $tid] = (int) $term;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /** Keep only descriptions carrying every chosen vocabulary term. @param array<int,int> $filters */
+    public static function applyVocabularyFilters($query, array $filters): void
+    {
+        foreach ($filters as $term) {
+            $query->whereExists(function ($q) use ($term) {
+                $q->select(DB::raw(1))
+                  ->from('object_term_relation')
+                  ->whereRaw('object_term_relation.object_id = io.id')
+                  ->where('object_term_relation.term_id', $term);
+            });
         }
     }
 
@@ -309,6 +384,10 @@ class DynamicFacetService
                   ->where('object_term_relation.term_id', $this->genreFilter);
             });
         }
+
+        $vocab = $this->vocabFilters;
+        unset($vocab[(int) substr($excludeFacet, 2)]);
+        self::applyVocabularyFilters($query, 'vf' === substr($excludeFacet, 0, 2) ? $vocab : $this->vocabFilters);
 
         if ($excludeFacet !== 'level' && $this->levelFilter) {
             $query->where('io.level_of_description_id', $this->levelFilter);

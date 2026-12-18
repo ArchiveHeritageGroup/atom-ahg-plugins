@@ -119,6 +119,10 @@ $fp = [
     'museumRepository' => $museumRepositoryFilter,
     'language' => $languageFilter,
 ];
+// Vocabulary facets an administrator chose (#257), kept in links as vf[taxonomy]=term
+$vocabFacets = $sf_data->getRaw('vocabFacets') ?: [];
+$vocabFilters = $sf_data->getRaw('vocabFilters') ?: [];
+foreach ($vocabFilters as $vfTid => $vfTerm) { $fp['vf[' . $vfTid . ']'] = $vfTerm; }
 // Every active search parameter of this request (built once in the action) rides
 // along, so page links and facet links keep the whole advanced search.
 $fp = array_merge($fp, $sf_data->getRaw('searchParams') ?: []);
@@ -376,6 +380,34 @@ function getItemUrl($obj) {
     </div>
   </div>
   <?php endif ?>
+
+  <!-- Vocabulary facets chosen in GLAM browse settings (#257) - CLOSED by default unless in use -->
+  <?php foreach ($vocabFacets as $vfTid => $vf): ?>
+  <?php if (empty($vf['terms'])) { continue; } $vfKey = 'vf[' . $vfTid . ']'; $vfActive = $vocabFilters[$vfTid] ?? null; ?>
+  <div class="card mb-2">
+    <div class="card-header bg-light py-2 cursor-pointer" role="button" tabindex="0" aria-expanded="<?php echo $vfActive ? 'true' : 'false' ?>" aria-controls="facetVocab<?php echo (int) $vfTid ?>" data-bs-toggle="collapse" data-bs-target="#facetVocab<?php echo (int) $vfTid ?>">
+      <strong><?php echo esc_entities($vf['name']) ?></strong> <i class="fas fa-chevron-down float-end"></i>
+    </div>
+    <div class="collapse<?php echo $vfActive ? ' show' : '' ?>" id="facetVocab<?php echo (int) $vfTid ?>">
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between align-items-center py-1 <?php echo !$vfActive ? 'active' : '' ?>">
+          <a href="<?php echo buildUrl($fp, [], [$vfKey]) ?>" class="text-decoration-none small <?php echo !$vfActive ? 'text-white' : '' ?>">
+            <?php echo __('All'); ?>
+          </a>
+        </li>
+        <?php foreach ($vf['terms'] as $vfTerm): ?>
+          <?php $isActive = $vfActive == $vfTerm->id; ?>
+          <li class="list-group-item d-flex justify-content-between align-items-center py-1 <?php echo $isActive ? 'active' : '' ?>">
+            <a href="<?php echo $isActive ? buildUrl($fp, [], [$vfKey]) : buildUrl($fp, [$vfKey => $vfTerm->id]) ?>" class="text-decoration-none small text-truncate facet-link <?php echo $isActive ? 'text-white' : '' ?>">
+              <?php echo esc_entities($vfTerm->name) ?>
+            </a>
+            <span class="badge bg-<?php echo $isActive ? 'light text-dark' : 'secondary' ?> rounded-pill"><?php echo $vfTerm->count ?></span>
+          </li>
+        <?php endforeach ?>
+      </ul>
+    </div>
+  </div>
+  <?php endforeach ?>
 
   <!-- Level Facet - CLOSED by default -->
   <?php if (!empty($levels)): ?>

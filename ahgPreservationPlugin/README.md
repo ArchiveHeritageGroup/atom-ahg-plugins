@@ -99,6 +99,24 @@ grep -c 'loadPluginsFromDatabase' <atom-root>/config/ProjectConfiguration.class.
 
 Verify against whichever list governs, not against the admin screen.
 
+## Rebuild a PDF text layer
+
+`lib/python/rebuild_text_layer.py` replaces a PDF's invisible text with a better transcript that has
+no word positions, and writes a new PDF/A-2b. It is a command-line step: no screen calls it. The source is never changed, and an existing output is refused.
+
+```bash
+/path/to/venv/bin/python ahgPreservationPlugin/lib/python/rebuild_text_layer.py \
+    --input in.pdf --transcript text.txt --output out-pdfa.pdf
+```
+
+The transcript is UTF-8 with a form feed between pages. Marker lines
+`--- region at LEFT TOP WIDTH HEIGHT` (page pixels at `--dpi`, default 300) split a page into regions.
+`--tsv-dir` reuses Tesseract TSVs named `0001.tsv`, `0002.tsv`.
+
+Needs `ocrmypdf` (17.x tested, with `pikepdf` and `fpdf2`) in the Python used to run it, plus
+`tesseract` with the language pack, `qpdf`, Ghostscript and `poppler-utils`. The offline check is
+`testing/test_rebuild_text_layer.py`.
+
 ## Licence
 
 AGPL-3.0-or-later. Copyright The Archive and Heritage Digital Commons Group (Pty) Ltd.

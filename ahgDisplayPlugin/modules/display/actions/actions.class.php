@@ -91,6 +91,7 @@ class displayActions extends AhgController
         $this->subjectFilter = $request->getParameter('subject');
         $this->placeFilter = $request->getParameter('place');
         $this->genreFilter = $request->getParameter('genre');
+        $this->vocabFilters = \AhgDisplay\Services\DynamicFacetService::vocabularyFiltersFrom($request);
         $this->levelFilter = $request->getParameter('level');
         $this->mediaFilter = $request->getParameter('media');
         // Library-only facet filters (only meaningful when the result set
@@ -197,7 +198,7 @@ class displayActions extends AhgController
         // their native names so a facet "remove" link can actually remove them.
         $searchParams = array_filter(
             (array) $request->getGetParameters(),
-            static fn ($v, $k) => !in_array($k, ['module', 'action', 'page', 'ancestor', 'onlyMedia', 'topLod'], true)
+            static fn ($v, $k) => !in_array($k, ['module', 'action', 'page', 'ancestor', 'onlyMedia', 'topLod', 'vf'], true)
                 && 0 !== strpos((string) $k, 'sf_') && null !== $v && '' !== $v && [] !== $v,
             ARRAY_FILTER_USE_BOTH
         );
@@ -225,6 +226,7 @@ class displayActions extends AhgController
             'subjectFilter' => $this->subjectFilter,
             'placeFilter' => $this->placeFilter,
             'genreFilter' => $this->genreFilter,
+            'vocabFilters' => $this->vocabFilters,
             'levelFilter' => $this->levelFilter,
             'mediaFilter' => $this->mediaFilter,
             'repoFilter' => $this->repoFilter,
@@ -574,6 +576,7 @@ class displayActions extends AhgController
             'subject' => $this->subjectFilter,
             'place' => $this->placeFilter,
             'genre' => $this->genreFilter,
+            'vf' => $this->vocabFilters,
             'level' => $this->levelFilter,
             'media' => $this->mediaFilter,
             'repo' => $this->repoFilter,
@@ -659,7 +662,7 @@ class displayActions extends AhgController
 
     /** Properties holding facet counts, shared through the anonymous cache. */
     private const FACET_PROPS = ['types', 'levels', 'repositories', 'creators', 'subjects', 'places', 'genres', 'mediaTypes', 'languages',
-        'materialTypes', 'conditionGrades', 'acquisitionMethods', 'circulationStatuses', 'workTypes', 'materialsList', 'creationPlaces', 'museumRepositories'];
+        'materialTypes', 'conditionGrades', 'acquisitionMethods', 'circulationStatuses', 'workTypes', 'materialsList', 'creationPlaces', 'museumRepositories', 'vocabFacets'];
 
     /** Facet counts: live when filters are active or the user has hidden records, else the pre-computed cache. */
     protected function loadFacets(\AhgDisplay\Services\DynamicFacetService $facetService, string $sfx): void
@@ -704,6 +707,12 @@ class displayActions extends AhgController
         $this->materialsList     = $facetService->getFacetCounts('materials');
         $this->creationPlaces    = $facetService->getFacetCounts('creation_place');
         $this->museumRepositories = $facetService->getFacetCounts('museum_repository');
+
+        // Vocabulary facets an administrator chose (#257): live, like the sector facets.
+        $this->vocabFacets = [];
+        foreach (\AhgDisplay\Services\DynamicFacetService::vocabularyFacets() as $tid => $name) {
+            $this->vocabFacets[$tid] = ['name' => $name, 'terms' => $facetService->getFacetCounts('vf' . $tid)];
+        }
     }
 
     /** @return array<string, mixed> the facet properties set on this action */
@@ -858,6 +867,7 @@ class displayActions extends AhgController
                   ->where('object_term_relation.term_id', $this->genreFilter);
             });
         }
+        \AhgDisplay\Services\DynamicFacetService::applyVocabularyFilters($query, $this->vocabFilters ?? []);
 
         if ($this->levelFilter) {
             $query->where('io.level_of_description_id', $this->levelFilter);
@@ -2098,7 +2108,7 @@ class displayActions extends AhgController
 
         // Check if any facet filters are active
         $hasFilters = $this->typeFilter || $this->creatorFilter || $this->subjectFilter
-            || $this->placeFilter || $this->genreFilter || $this->levelFilter
+            || $this->placeFilter || $this->genreFilter || !empty($this->vocabFilters) || $this->levelFilter
             || $this->mediaFilter || $this->repoFilter || $this->hasDigital
             || $this->parentId;
 
@@ -2175,6 +2185,7 @@ class displayActions extends AhgController
                     ->where('object_term_relation.term_id', $this->genreFilter);
             });
         }
+        \AhgDisplay\Services\DynamicFacetService::applyVocabularyFilters($q, $this->vocabFilters ?? []);
         if ($this->levelFilter) {
             $q->where('io.level_of_description_id', $this->levelFilter);
         }
@@ -2298,6 +2309,23 @@ class displayActions extends AhgController
             ->limit(10)
             ->get()->toArray();
 
+        foreach (\AhgDisplay\Services\DynamicFacetService::vocabularyFacets() as $tid => $name) {
+            $this->vocabFacets[$tid] = ['name' => $name, 'terms' => DB::table('information_object as io')
+                ->join('object_term_relation as otr', 'io.id', '=', 'otr.object_id')
+                ->join('term as t', function ($j) use ($tid) {
+                    $j->on('otr.term_id', '=', 't.id')->where('t.taxonomy_id', '=', $tid);
+                })
+                ->join('term_i18n as ti', function ($j) use ($culture) {
+                    $j->on('t.id', '=', 'ti.id')->where('ti.culture', '=', $culture);
+                })
+                ->whereIn('io.id', $ids)
+                ->select('t.id', 'ti.name', DB::raw('COUNT(DISTINCT io.id) as count'))
+                ->groupBy('t.id', 'ti.name')
+                ->orderByDesc('count')
+                ->limit(10)
+                ->get()->toArray()];
+        }
+
         // Repository counts
         $this->repositories = DB::table('information_object as io')
             ->join('actor_i18n as ai', function ($j) use ($culture) {
@@ -2397,6 +2425,26 @@ class displayActions extends AhgController
         }
 
         $this->settings = $this->modeService->getBrowseSettings();
+
+        // Site-wide vocabulary facets (#257): administrators only.
+        $this->vocabularies = [];
+        $this->chosenVocabularies = array_keys(\AhgDisplay\Services\DynamicFacetService::vocabularyFacets());
+        if ($this->getUser()->isAdministrator()) {
+            // Every vocabulary except the root (30) and the ones the sidebar already
+            // has: level (34), subject (35), place (42), genre (78).
+            $this->vocabularies = DB::table('taxonomy as t')
+                ->join('taxonomy_i18n as ti', function ($j) {
+                    $j->on('ti.id', '=', 't.id')->where('ti.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
+                })
+                ->whereNotIn('t.id', [30, 34, 35, 42, 78])
+                ->orderBy('ti.name')->pluck('ti.name', 't.id')->all();
+            if ($request->isMethod('post') && 'vocabulary_facets' === $request->getParameter('form_section')) {
+                $ids = array_values(array_intersect(array_map('intval', (array) $request->getParameter('vocabulary_facets', [])), array_keys($this->vocabularies)));
+                \AtomExtensions\Services\AhgSettingsService::set('browse_vocabulary_facets', implode(',', $ids), 'display');
+                $this->getUser()->setFlash('success', 'Vocabulary filters saved');
+                $this->redirect('display/browseSettings');
+            }
+        }
 
         if ($request->isMethod('post')) {
             $data = [

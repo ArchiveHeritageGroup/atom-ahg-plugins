@@ -98,6 +98,11 @@
         <a href="<?php echo url_for(['module' => 'preservation', 'action' => 'extended']); ?>" class="btn btn-outline-secondary ms-1">
             <i class="fas fa-chart-column me-1" aria-hidden="true"></i><?php echo __('Statistics'); ?>
         </a>
+        <?php if ($sf_user->isAdministrator()): ?>
+        <a href="<?php echo url_for(['module' => 'preservation', 'action' => 'trash']); ?>" class="btn btn-outline-secondary ms-1">
+            <i class="fas fa-trash-arrow-up me-1" aria-hidden="true"></i><?php echo __('Deleted files'); ?>
+        </a>
+        <?php endif ?>
     </div>
     <div class="d-flex gap-2">
         <!-- Type Filter -->

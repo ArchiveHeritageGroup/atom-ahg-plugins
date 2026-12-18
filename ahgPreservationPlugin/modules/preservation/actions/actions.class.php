@@ -566,6 +566,97 @@ class preservationActions extends AhgController
         $this->tools = $this->service->getConversionTools();
     }
 
+    /**
+     * Deleted files (#233): digital objects waiting in the trash, with Restore
+     * and Delete now. Administrators only.
+     */
+    public function executeTrash($request)
+    {
+        $this->checkAdminAccess();
+        if (!$this->getUser()->isAdministrator()) {
+            $this->forward404();
+        }
+        $svc = \AtomExtensions\Services\DigitalObjectTrashService::class;
+        $this->enabled = class_exists($svc) && $svc::enabled();
+        $this->hasTable = class_exists($svc) && DB::schema()->hasTable($svc::TABLE);
+        $this->retention = class_exists($svc) ? $svc::retentionDays() : 0;
+
+        if ($request->isMethod('post') && 'settings' === $request->getParameter('form_action')) {
+            $path = rtrim(trim((string) $request->getParameter('trash_path')), '/');
+            $days = max(0, min(3650, (int) $request->getParameter('trash_retention_days', 90)));
+            $why = '' === $path ? null : $this->trashFolderProblem($path);
+            if ($why) {
+                $this->getUser()->setFlash('error', 'Not saved: '.$why);
+            } else {
+                \AtomExtensions\Services\AhgSettingsService::set('trash_path', $path, 'integrity');
+                \AtomExtensions\Services\AhgSettingsService::set('trash_retention_days', (string) $days, 'integrity');
+                $this->getUser()->setFlash('notice', '' === $path || 0 === $days ? 'Saved. The trash is off.' : 'Saved. Deleted files now go to the trash.');
+            }
+            $this->redirect(['module' => 'preservation', 'action' => 'trash']);
+        }
+        $this->trashPath = class_exists($svc) ? $svc::root() : '';
+
+        if ($request->isMethod('post') && $this->hasTable) {
+            $id = (int) $request->getParameter('trash_id');
+            $userId = $this->getUser()->getUserID() ? (int) $this->getUser()->getUserID() : null;
+            if ('restore' === $request->getParameter('form_action')) {
+                $why = $svc::restore($id, $userId);
+                $this->getUser()->setFlash($why ? 'error' : 'notice', $why ? 'Not restored: '.$why : 'Restored.');
+            } elseif ('purge' === $request->getParameter('form_action')) {
+                $ok = $svc::purge($id, $userId);
+                $this->getUser()->setFlash($ok ? 'notice' : 'error', $ok ? 'Deleted for good.' : 'Not in the trash.');
+            }
+            $this->redirect(['module' => 'preservation', 'action' => 'trash']);
+        }
+
+        $this->items = [];
+        if ($this->hasTable) {
+            $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+            $this->items = DB::table('ahg_trash as t')
+                ->leftJoin('slug as s', 's.object_id', '=', 't.information_object_id')
+                ->leftJoin('information_object_i18n as ii', function ($j) use ($culture) {
+                    $j->on('ii.id', '=', 't.information_object_id')->where('ii.culture', '=', $culture);
+                })
+                ->leftJoin('actor_i18n as ai', function ($j) use ($culture) {
+                    $j->on('ai.id', '=', 't.information_object_id')->where('ai.culture', '=', $culture);
+                })
+                ->leftJoin('user as u', 'u.id', '=', 't.deleted_by')
+                ->where('t.status', 'trashed')
+                ->orderByDesc('t.deleted_at')
+                ->limit(500)
+                ->select('t.id', 't.name', 't.deleted_at', 't.purge_after', 't.files_json', 's.slug',
+                    DB::raw('COALESCE(ii.title, ai.authorized_form_of_name) as record_title'), 'u.username')
+                ->get()->all();
+        }
+    }
+
+    /** Why a folder cannot hold the trash, or null when it can. */
+    private function trashFolderProblem(string $path): ?string
+    {
+        if ('/' !== substr($path, 0, 1) || false !== strpos($path, '..')) {
+            return 'give a full path, starting with /';
+        }
+        // Anything under the site folder can be served to the web (the uploads too).
+        $root = rtrim((string) sfConfig::get('sf_root_dir'), '/');
+        $real = realpath($path) ?: $path;
+        $uploads = realpath((string) sfConfig::get('sf_upload_dir').'/r') ?: '';
+        foreach (array_filter([$root, realpath($root) ?: '', $uploads]) as $inside) {
+            if ($real === $inside || 0 === strpos($real.'/', $inside.'/')) {
+                return 'the folder must be outside the site folder and outside uploads/r, where files can be served to the web';
+            }
+        }
+        if (!is_dir($path) && !@mkdir($path, 0775, true)) {
+            return 'the folder does not exist and could not be made (ask your system administrator to create it, owned by the web server user)';
+        }
+        $probe = $path.'/.write-test-'.getmypid();
+        if (false === @file_put_contents($probe, 'x')) {
+            return 'the web server cannot write to that folder';
+        }
+        @unlink($probe);
+
+        return null;
+    }
+
     // =========================================
     // FORMAT IDENTIFICATION (SIEGFRIED/PRONOM)
     // =========================================

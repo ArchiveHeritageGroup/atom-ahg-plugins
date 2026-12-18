@@ -61,6 +61,10 @@ $fp = [
     'sort' => $sort,
     'dir' => $sortDir,
 ];
+// Vocabulary facets an administrator chose (#257), kept in links as vf[taxonomy]=term
+$vocabFacets = $sf_data->getRaw('vocabFacets') ?: [];
+$vocabFilters = $sf_data->getRaw('vocabFilters') ?: [];
+foreach ($vocabFilters as $vfTid => $vfTerm) { $fp['vf[' . $vfTid . ']'] = $vfTerm; }
 
 $typeConfig = [
   'archive' => ['icon' => 'fa-archive', 'color' => 'success', 'label' => 'Archive'],

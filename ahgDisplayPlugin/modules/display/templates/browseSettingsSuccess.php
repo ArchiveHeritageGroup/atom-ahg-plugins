@@ -138,6 +138,33 @@
       </form>
     </div>
   </div>
+
+  <?php $vocabs = $sf_data->getRaw('vocabularies') ?: []; ?>
+  <?php if (!empty($vocabs)): ?>
+  <?php $chosen = $sf_data->getRaw('chosenVocabularies') ?: []; ?>
+  <div class="card mt-4">
+    <div class="card-header">
+      <h2 class="h5 mb-0"><i class="bi bi-funnel"></i> <?php echo __('Vocabulary filters (all users)'); ?></h2>
+    </div>
+    <div class="card-body">
+      <p class="form-text mt-0"><?php echo __('Each vocabulary ticked here gets its own filter box in the GLAM browse sidebar, for every user, for example Period, Site type and Culture instead of sharing the Genre filter. Boxes only appear when the records in view use the vocabulary.'); ?></p>
+      <form method="post" action="<?php echo url_for(['module' => 'display', 'action' => 'browseSettings']) ?>">
+        <input type="hidden" name="form_section" value="vocabulary_facets">
+        <div class="row row-cols-1 row-cols-md-2 g-1 mb-3">
+          <?php foreach ($vocabs as $vid => $vname): ?>
+            <div class="col">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="vocabulary_facets[]" value="<?php echo (int) $vid ?>" id="vocab<?php echo (int) $vid ?>" <?php echo in_array((int) $vid, $chosen, true) ? 'checked' : '' ?>>
+                <label class="form-check-label" for="vocab<?php echo (int) $vid ?>"><?php echo esc_entities($vname) ?></label>
+              </div>
+            </div>
+          <?php endforeach ?>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> <?php echo __('Save vocabulary filters'); ?></button>
+      </form>
+    </div>
+  </div>
+  <?php endif ?>
 </div>
 
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
