@@ -25,6 +25,12 @@
 #main-column:focus { outline: none; }
 /* WCAG 1.4.3 (#213 F-22): Bootstrap's pink code text on the help-text grey is 3.8:1. */
 .form-text code { color: #212529; }
+/* WCAG 1.4.3 (#235): white on the info colour is about 3:1; Bootstrap pairs info with dark text
+   (text-bg-info), which also overrides a template's text-white on badge links. */
+.badge.bg-info { color: #000 !important; }
+/* WCAG 1.4.10 (#235): a visually-hidden label in a table header is absolutely positioned;
+   without a positioned wrapper it escapes the scroll box and widens the page at 320px. */
+.table-responsive { position: relative; }
 </style>
 <!-- ARIA Live Region for dynamic announcements -->
 <div id="ahgLiveRegion" class="visually-hidden" aria-live="polite" aria-atomic="true" role="status"></div>

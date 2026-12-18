@@ -199,6 +199,13 @@ class AhgNav
         // returned an empty 200 because of one wrong menu entry. That is exactly
         // the failure this class documents itself as preventing: "a typo costs a
         // missing link, not a dead site".
+        // ['module' => ..., 'action' => ...] is how most plugins register (#292): url_for()
+        // takes it directly, and it is never passed to knownRoute(), so it cannot raise the
+        // TypeError above. Rejecting it silently dropped about 24 menu entries on every site.
+        if (isset($config['route']) && is_array($config['route'])) {
+            return !empty($config['route']['module']) && !empty($config['route']['action']);
+        }
+
         if (!isset($config['route']) || !is_string($config['route'])) {
             return false;
         }

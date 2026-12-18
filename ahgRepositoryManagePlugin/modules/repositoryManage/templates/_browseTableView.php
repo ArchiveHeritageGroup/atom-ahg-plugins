@@ -54,7 +54,7 @@
         <td>
           <?php if (isset($rawDoc['logoPath'])) { ?>
             <p>
-              <?php echo image_tag($rawDoc['logoPath'], ['class' => 'img-thumbnail', 'width' => '100']); ?>
+              <?php echo image_tag($rawDoc['logoPath'], ['class' => 'img-thumbnail', 'width' => '100', 'alt' => '']); ?>
             </p>
           <?php } ?>
 

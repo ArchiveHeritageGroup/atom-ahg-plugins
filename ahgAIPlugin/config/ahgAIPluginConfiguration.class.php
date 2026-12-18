@@ -96,6 +96,20 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
                 'credentials' => ['editor', 'administrator'],
                 'weight' => 72,
             ]);
+            // These two were menu-table rows written by ai:install / ai:install-menu /
+            // ai:install-research-menu, which outlived the plugin when it was disabled (#273).
+            AhgNav::register('manage', 'AiCollectionAssistant', [
+                'route' => ['module' => 'ai', 'action' => 'assistant'],
+                'label' => 'Collection assistant',
+                'credentials' => ['contributor', 'editor', 'administrator'],
+                'weight' => 73,
+            ]);
+            AhgNav::register('manage', 'AiResearchCopilot', [
+                'route' => ['module' => 'ai', 'action' => 'research'],
+                'label' => 'Researcher Copilot',
+                'credentials' => ['contributor', 'editor', 'administrator'],
+                'weight' => 74,
+            ]);
         }
 
         // Enable the ai module

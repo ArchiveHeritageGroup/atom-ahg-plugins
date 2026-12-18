@@ -35,6 +35,13 @@ class ahgRicExplorerPluginConfiguration extends sfPluginConfiguration
                 'credentials' => ['administrator'],
                 'weight' => 370,
             ]);
+            // Was a menu-table row from ric:install-provenance-menu, left behind on disable (#273).
+            AhgNav::register('manage', 'ricProvenanceGraph', [
+                'route' => ['module' => 'ricExplorer', 'action' => 'provenanceGraph'],
+                'label' => 'Provenance graph',
+                'credentials' => ['contributor', 'editor', 'administrator'],
+                'weight' => 371,
+            ]);
         }
         // Add CSS and JS to all pages
         $this->dispatcher->connect('response.filter_content', [$this, 'filterContent']);

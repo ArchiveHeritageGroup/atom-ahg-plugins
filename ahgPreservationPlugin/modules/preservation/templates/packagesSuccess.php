@@ -95,6 +95,9 @@
         <a href="<?php echo url_for(array_merge(['module' => 'preservation', 'action' => 'packageEdit'], isset($filterObject) && $filterObject ? ['object_id' => $filterObject->id] : [])); ?>" class="btn btn-primary">
             <i class="fas fa-plus me-1"></i><?php echo __('Create Package'); ?>
         </a>
+        <a href="<?php echo url_for(['module' => 'preservation', 'action' => 'extended']); ?>" class="btn btn-outline-secondary ms-1">
+            <i class="fas fa-chart-column me-1" aria-hidden="true"></i><?php echo __('Statistics'); ?>
+        </a>
     </div>
     <div class="d-flex gap-2">
         <!-- Type Filter -->
