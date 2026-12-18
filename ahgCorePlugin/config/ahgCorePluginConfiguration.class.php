@@ -100,6 +100,12 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
         // See guardPostedResourceValues().
         $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'guardPostedResourceValues']);
 
+        // Base AtoM's description delete (the Delete button on every record) never
+        // sends ahg.information_object.deleted, so the plugins' own rows about the
+        // record (custom fields, loans, exhibitions, workflow ...) were left behind.
+        // See announceBaseDescriptionDeletes().
+        $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'announceBaseDescriptionDeletes']);
+
         // Shared edit-form endpoints, used by every descriptive standard.
         // Registered here rather than in ahgInformationObjectManagePlugin so a
         // standard plugin installed on its own has what it declares. See
@@ -1357,6 +1363,49 @@ APPLIER;
             .'<button type="submit" style="padding:.5rem 1.2rem">Confirm</button> '
             .'<a href="'.$e($back).'" style="margin-left:1rem">Go back</a></form></body></html>';
         exit;
+    }
+
+    /**
+     * Before base AtoM's informationobject/delete runs on a DELETE request, note
+     * the record and every description under it (base deletes the whole branch);
+     * when the request ends, send ahg.information_object.deleted for each one that
+     * is gone, as InformationObjectCrudService::delete does for the plugin's own
+     * delete. Nothing is sent when the delete did not happen (form refused).
+     * Fails open: an error here never breaks the delete.
+     */
+    public static function announceBaseDescriptionDeletes($event)
+    {
+        try {
+            if ('informationobject' !== ($event['module'] ?? null) || 'delete' !== ($event['action'] ?? null)) {
+                return;
+            }
+            $context = sfContext::getInstance();
+            if (!$context->getRequest()->isMethod('delete')) {
+                return;
+            }
+            $slug = (string) $context->getRequest()->getParameter('slug');
+            $io = '' === $slug ? null : \Illuminate\Database\Capsule\Manager::table('slug as s')
+                ->join('information_object as i', 'i.id', '=', 's.object_id')
+                ->where('s.slug', $slug)->first(['i.lft', 'i.rgt']);
+            if (!$io || null === $io->lft) {
+                return;
+            }
+            $ids = \Illuminate\Database\Capsule\Manager::table('information_object')
+                ->whereBetween('lft', [(int) $io->lft, (int) $io->rgt])->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $dispatcher = $context->getEventDispatcher();
+            register_shutdown_function(static function () use ($ids, $dispatcher) {
+                try {
+                    $left = \Illuminate\Database\Capsule\Manager::table('information_object')->whereIn('id', $ids)->pluck('id')->map(fn ($id) => (int) $id)->all();
+                    foreach (array_diff($ids, $left) as $id) {
+                        $dispatcher->notify(new sfEvent(null, 'ahg.information_object.deleted', ['id' => $id]));
+                    }
+                } catch (\Throwable $e) {
+                    error_log('description delete clean-up: '.$e->getMessage());
+                }
+            });
+        } catch (\Throwable $e) {
+            error_log('description delete clean-up: '.$e->getMessage());
+        }
     }
 
     public static function refuseDirectFullTreeView($event)
