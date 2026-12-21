@@ -26,8 +26,6 @@ AUTHORITY_LINKER="${SCRIPT_DIR}/../tools/ric_authority_linker.py"
 SHACL_VALIDATOR="${SCRIPT_DIR}/../tools/ric_shacl_validator.py"
 SHACL_SHAPES="${SCRIPT_DIR}/../tools/ric_shacl_shapes.ttl"
 
-FUSEKI_URL="http://192.168.0.112:3030"
-FUSEKI_DATASET="${FUSEKI_DATASET:-ric}"
 FUSEKI_USER="${FUSEKI_USER:-admin}"
 FUSEKI_PASS="${FUSEKI_PASS:?set FUSEKI_PASS (the Fuseki admin password)}"
 
@@ -77,6 +75,22 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# The site's own Fuseki address, with the dataset (http://host:3030/ric): FUSEKI_ENDPOINT if set,
+# otherwise the one saved on the AHG Settings page. Exported because the Python tools read it too.
+if [ -z "${FUSEKI_ENDPOINT:-}" ]; then
+    FUSEKI_ENDPOINT=$(MYSQL_PWD="$ATOM_DB_PASSWORD" mysql -N -h "$ATOM_DB_HOST" -u "$ATOM_DB_USER" "$ATOM_DB_NAME" \
+        -e "SELECT setting_value FROM ahg_settings WHERE setting_key = 'fuseki_endpoint' LIMIT 1") \
+        || { echo "ERROR: could not read the Fuseki address from the AtoM database" >&2; exit 1; }
+fi
+FUSEKI_ENDPOINT="${FUSEKI_ENDPOINT%/}"
+if [[ ! "$FUSEKI_ENDPOINT" =~ ^https?://[^/]+/.+ ]]; then
+    echo "ERROR: no usable Fuseki address (\"${FUSEKI_ENDPOINT}\"). Set it under AHG Settings > Fuseki, or set FUSEKI_ENDPOINT, for example http://localhost:3030/ric" >&2
+    exit 1
+fi
+export FUSEKI_ENDPOINT
+FUSEKI_URL="${FUSEKI_ENDPOINT%/*}"
+FUSEKI_DATASET="${FUSEKI_ENDPOINT##*/}"
+
 # Logging
 log() {
     local msg="[$(date '+%Y-%m-%d %H:%M:%S')] $1"
@@ -116,7 +130,7 @@ check_prerequisites() {
 # Get triplestore status
 get_status() {
     local count=$(curl -s -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
-        -X POST "${FUSEKI_URL}/$/ping" \
+        -X POST "${FUSEKI_ENDPOINT}/query" \
         -H "Content-Type: application/sparql-query" \
         -d "SELECT (COUNT(*) as ?count) WHERE { ?s ?p ?o }" \
         | grep -oP '"value"\s*:\s*"\K[0-9]+' | head -1)
@@ -146,12 +160,12 @@ LIMIT 15'
     log ""
     log "Entities by type:"
     curl -s -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
-        -X POST "${FUSEKI_URL}/$/ping" \
+        -X POST "${FUSEKI_ENDPOINT}/query" \
         -H "Content-Type: application/sparql-query" \
         -H "Accept: text/csv" \
         -d "$query" | tail -n +2 | while IFS=, read type count; do
             type_name=$(echo "$type" | sed 's/.*#//' | tr -d '"')
-            count_clean=$(echo "$count" | tr -d '"')
+            count_clean=$(echo "$count" | tr -d '"\r')
             log "  $type_name: $count_clean"
         done
     
@@ -167,12 +181,12 @@ GROUP BY ?actType'
     log ""
     log "Activity types:"
     curl -s -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
-        -X POST "${FUSEKI_URL}/$/ping" \
+        -X POST "${FUSEKI_ENDPOINT}/query" \
         -H "Content-Type: application/sparql-query" \
         -H "Accept: text/csv" \
         -d "$spectrum_query" | tail -n +2 | while IFS=, read type count; do
             type_clean=$(echo "$type" | tr -d '"')
-            count_clean=$(echo "$count" | tr -d '"')
+            count_clean=$(echo "$count" | tr -d '"\r')
             log "  $type_clean: $count_clean"
         done
     

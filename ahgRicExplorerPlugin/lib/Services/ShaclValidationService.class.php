@@ -42,7 +42,17 @@ class ShaclValidationService
         $this->shapesPath = $pluginDir . '/tools/ric_shacl_shapes.ttl';
         $this->validatorScript = $pluginDir . '/tools/ric_shacl_validator.py';
 
-        $endpoint = \sfConfig::get('app_ric_fuseki_endpoint', 'http://192.168.0.112:3030/ric');
+        // The address saved under AHG Settings, as the RiC pages use; otherwise the app.yml default.
+        $endpoint = null;
+        try {
+            $endpoint = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
+                ->where('setting_group', 'fuseki')
+                ->where('setting_key', 'fuseki_endpoint')
+                ->value('setting_value');
+        } catch (\Throwable $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+        }
+        $endpoint = $endpoint ?: \sfConfig::get('app_ric_fuseki_endpoint', 'http://localhost:3030/ric');
         $this->fusekiEndpoint = rtrim((string) $endpoint, '/');
     }
 
