@@ -99,7 +99,7 @@ If Fuseki is on a different domain/port, configure CORS:
 
 ```bash
 docker run -d --name fuseki -p 3030:3030 \
-  -e ADMIN_PASSWORD=admin123 \
+  -e ADMIN_PASSWORD=<choose-a-strong-password> \
   stain/jena-fuseki
 ```
 
