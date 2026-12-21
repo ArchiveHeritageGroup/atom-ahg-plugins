@@ -55,7 +55,13 @@
         "privacy_special_category",
         "privacy_request_type",
         "privacy_compliance_rule",
-        "privacy_institution_config"
+        "privacy_institution_config",
+        "ahg_pii_finding_embedded",
+        "privacy_dsar_object",
+        "privacy_reason",
+        "information_object_privacy",
+        "information_object_privacy_field",
+        "information_object_privacy_log"
     ],
     "shared_tables": [],
     "category": "compliance",

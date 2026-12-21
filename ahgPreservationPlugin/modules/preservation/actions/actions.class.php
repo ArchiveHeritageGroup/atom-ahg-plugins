@@ -585,6 +585,9 @@ class preservationActions extends AhgController
             $path = rtrim(trim((string) $request->getParameter('trash_path')), '/');
             $days = max(0, min(3650, (int) $request->getParameter('trash_retention_days', 90)));
             $why = '' === $path ? null : $this->trashFolderProblem($path);
+            if (!$why && '' !== $path && $days > 0 && !$this->hasTable) {
+                $why = 'the trash is not installed on this site (database table ahg_trash is missing). Ask your system administrator to run atom-framework/database/migrations/2026_12_18_trash.sql.';
+            }
             if ($why) {
                 $this->getUser()->setFlash('error', 'Not saved: '.$why);
             } else {

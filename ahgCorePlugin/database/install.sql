@@ -4308,3 +4308,17 @@ ORDER BY taxonomy_label;
 -- NOTE: Column ALTER statements will be in a separate file to allow
 -- review before execution. Changing ENUM to VARCHAR is destructive.
 -- ============================================================================
+
+-- Also in database/add_error_alert_table.sql, needed here so a new site gets it.
+CREATE TABLE IF NOT EXISTS `ahg_error_alert` (
+    `id`            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `signature`     VARCHAR(64)  NOT NULL COMMENT 'ahg_error_log.signature',
+    `period`        VARCHAR(16)  NOT NULL COMMENT 'ISO year-week, e.g. 2026-W37',
+    `external_ref`  VARCHAR(128) NOT NULL COMMENT 'dedupe key sent to CallHub',
+    `error_log_id`  INT UNSIGNED     NULL COMMENT 'the row that triggered it',
+    `sent_at`       DATETIME     NOT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uniq_signature_period` (`signature`, `period`),
+    UNIQUE KEY `uniq_external_ref` (`external_ref`),
+    KEY `idx_sent_at` (`sent_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

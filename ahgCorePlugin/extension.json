@@ -49,7 +49,8 @@
         "ahg_tts_settings",
         "email_setting",
         "ahg_workflow_queue",
-        "ahg_workflow_sla_policy"
+        "ahg_workflow_sla_policy",
+        "ahg_error_alert"
     ],
     "vendor": {
         "tom-select": {

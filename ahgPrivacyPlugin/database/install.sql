@@ -880,3 +880,119 @@ CREATE TABLE IF NOT EXISTS `ahg_retention_proposal` (
   UNIQUE KEY `uniq_retention_category` (`category`),
   KEY `idx_retention_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Embedded-metadata findings, DSAR scope and field redaction. Same as the three migrations that added them.
+CREATE TABLE IF NOT EXISTS `ahg_pii_finding_embedded` (
+  `id`                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `digital_object_id`   INT UNSIGNED NOT NULL,
+  `pii_type`            VARCHAR(64) NOT NULL COMMENT 'ahg_dropdown.pii_type_embedded',
+  `source_table`        VARCHAR(64) NOT NULL COMMENT 'digital_object_metadata | dam_iptc_metadata | media_metadata',
+  `source_field`        VARCHAR(128) NOT NULL COMMENT 'Column / composite path that produced the hit',
+  `source_value`        TEXT DEFAULT NULL COMMENT 'Raw matched value - redactable via UI',
+  `confidence`          DECIMAL(3,2) NOT NULL DEFAULT 0.70,
+  `resolution_status`   VARCHAR(32) NOT NULL DEFAULT 'pending' COMMENT 'ahg_dropdown.pii_resolution',
+  `scanned_at`          DATETIME NOT NULL,
+  `resolved_at`         DATETIME DEFAULT NULL,
+  `resolved_by_user_id` INT DEFAULT NULL,
+  `notes`               TEXT DEFAULT NULL,
+  `created_at`          DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`          DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_pii_emb_do` (`digital_object_id`),
+  KEY `idx_pii_emb_type` (`pii_type`),
+  KEY `idx_pii_emb_status` (`resolution_status`),
+  UNIQUE KEY `uk_pii_emb_dedup` (`digital_object_id`, `pii_type`, `source_table`, `source_field`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `ahg_dropdown`
+  (`taxonomy`, `taxonomy_label`, `taxonomy_section`, `code`, `label`, `sort_order`, `is_default`, `is_active`)
+VALUES
+  ('pii_type_embedded', 'Embedded PII type', 'privacy', 'gps_coordinate',  'GPS coordinate',      10, 0, 1),
+  ('pii_type_embedded', 'Embedded PII type', 'privacy', 'person_name',     'Person name',         20, 0, 1),
+  ('pii_type_embedded', 'Embedded PII type', 'privacy', 'person_contact',  'Person contact info', 30, 0, 1),
+  ('pii_type_embedded', 'Embedded PII type', 'privacy', 'sensitive_date',  'Sensitive date',      40, 0, 1),
+  ('pii_resolution',    'PII resolution',    'privacy', 'pending',   'Pending review',    10, 1, 1),
+  ('pii_resolution',    'PII resolution',    'privacy', 'redacted',  'Redacted',          20, 0, 1),
+  ('pii_resolution',    'PII resolution',    'privacy', 'cleared',   'Cleared (not PII)', 30, 0, 1),
+  ('pii_resolution',    'PII resolution',    'privacy', 'escalated', 'Escalated to DPO',  40, 0, 1);
+
+CREATE TABLE IF NOT EXISTS `privacy_dsar_object` (
+  `id`                    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `dsar_id`               INT UNSIGNED NOT NULL,
+  `information_object_id` INT NOT NULL,
+  `privacy_id`            INT UNSIGNED DEFAULT NULL COMMENT 'information_object_privacy.id once pre-populated',
+  `created_by`            INT DEFAULT NULL COMMENT 'user.id',
+  `created_at`            DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_dsar_object` (`dsar_id`, `information_object_id`),
+  KEY `idx_dsar_object_dsar` (`dsar_id`),
+  KEY `idx_dsar_object_io` (`information_object_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `privacy_reason` (
+  `id` TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `code` VARCHAR(50) NOT NULL UNIQUE,
+  `label_en` VARCHAR(200) NOT NULL,
+  `label_af` VARCHAR(200) DEFAULT NULL,
+  `requires_review` TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'high-sensitivity reasons need dual review',
+  `requires_legal_review` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'e.g. erasure requests need DPO sign-off',
+  `sort_order` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `information_object_privacy` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `information_object_id` INT NOT NULL,
+  `privacy_reason_id` TINYINT UNSIGNED DEFAULT NULL COMMENT 'privacy_reason.id',
+  `redaction_status` VARCHAR(10) NOT NULL DEFAULT 'none' COMMENT 'none, partial, full, pending',
+  `applied_by` INT DEFAULT NULL COMMENT 'user.id',
+  `applied_at` DATETIME DEFAULT NULL,
+  `legal_basis_reference` VARCHAR(500) DEFAULT NULL COMMENT 'e.g. POPIA s.37, GDPR Art.17(3)(e)',
+  `notes` TEXT DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_iop_io` (`information_object_id`),
+  KEY `idx_iop_status` (`redaction_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `information_object_privacy_field` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `privacy_id` INT UNSIGNED NOT NULL COMMENT 'information_object_privacy.id',
+  `field_name` VARCHAR(100) NOT NULL,
+  `redaction_type` VARCHAR(16) NOT NULL DEFAULT 'full' COMMENT 'full, partial, pseudonymised',
+  `redaction_pattern` VARCHAR(100) DEFAULT NULL COMMENT 'email_partial, phone_partial, id_last4',
+  `reason` VARCHAR(500) NOT NULL,
+  `is_sensitive` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'medical, biometric, financial',
+  `reviewed_by` INT DEFAULT NULL COMMENT 'user.id',
+  `reviewed_at` DATETIME DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_iopf_field` (`privacy_id`,`field_name`),
+  KEY `idx_iopf_privacy` (`privacy_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `information_object_privacy_log` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `information_object_id` INT NOT NULL,
+  `user_id` INT DEFAULT NULL,
+  `action` VARCHAR(50) NOT NULL COMMENT 'served_redacted, served_full, field_added, field_removed, profile_set',
+  `field_name` VARCHAR(100) DEFAULT NULL,
+  `ip_address` VARCHAR(45) DEFAULT NULL,
+  `user_agent` VARCHAR(500) DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_iopl_io` (`information_object_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `privacy_reason` (`code`,`label_en`,`requires_review`,`requires_legal_review`,`sort_order`) VALUES
+('personal_data','Contains personal data',1,0,10),
+('special_category','Special category data (GDPR Art.9 / POPIA s.26)',1,1,20),
+('biometric','Biometric or facial recognition data',1,1,30),
+('minor','Data subject is or may be a minor',1,1,40),
+('legal_case','Related to legal proceedings',1,1,50),
+('third_party','Contains third-party personal data',0,0,60),
+('erasure_request','Data subject erasure request (GDPR Art.17 / POPIA s.24)',1,1,70),
+('access_request','Data subject access request pending',1,0,80),
+('cultural_sensitivity','Culturally sensitive personal data',1,0,90),
+('confidential','Confidential personnel or institutional data',0,0,100);

@@ -3548,3 +3548,16 @@ CREATE TABLE IF NOT EXISTS `training_certificate` (
   UNIQUE KEY `uniq_training_certificate_no` (`certificate_no`),
   KEY `idx_training_certificate_enrol` (`enrolment_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ORCID credentials per researcher. Same as migrations/2026_05_29_orcid_self_service.sql.
+CREATE TABLE IF NOT EXISTS researcher_orcid_credential (
+    id                      BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    researcher_id           BIGINT UNSIGNED NOT NULL,
+    client_id               VARCHAR(100) NOT NULL,
+    client_secret_encrypted TEXT NULL COMMENT 'AES-256-CBC, base64(iv+ciphertext)',
+    redirect_uri            VARCHAR(500) NULL,
+    api_base                VARCHAR(100) NULL COMMENT 'e.g. https://pub.orcid.org or https://api.orcid.org',
+    created_at              DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at              DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_orcid_cred_researcher (researcher_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

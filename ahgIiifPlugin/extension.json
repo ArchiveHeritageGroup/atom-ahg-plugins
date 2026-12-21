@@ -55,6 +55,7 @@
         "media_audio_description",
         "iiif_ai_extract",
         "iiif_office_preview",
-        "object_security_classification"
+        "object_security_classification",
+        "iiif_validation_result"
     ]
 }

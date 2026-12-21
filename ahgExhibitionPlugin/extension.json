@@ -42,7 +42,11 @@
         "exhibition_storyline_stop",
         "exhibition_media",
         "ahg_exhibition_space",
-        "ahg_exhibition_placement"
+        "ahg_exhibition_placement",
+        "ahg_exhibition_reading",
+        "ahg_exhibition_visit",
+        "ahg_exhibition_visit_event",
+        "ahg_exhibition_alert"
     ],
     "vendor": {
         "three": {

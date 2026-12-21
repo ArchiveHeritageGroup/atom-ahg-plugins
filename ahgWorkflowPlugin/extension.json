@@ -30,7 +30,9 @@
         "ahg_workflow_sla_policy",
         "ahg_workflow_edge",
         "ahg_spectrum_object_compliance",
-        "ahg_spectrum_chain_rule"
+        "ahg_spectrum_chain_rule",
+        "ahg_publish_gate_rule",
+        "ahg_publish_gate_result"
     ],
     "provides": {
         "admin_section": {

@@ -41,7 +41,10 @@
         "embargo",
         "embargo_audit",
         "embargo_exception",
-        "embargo_i18n"
+        "embargo_i18n",
+        "retention_schedule",
+        "retention_assignment",
+        "disposal_action"
     ],
     "shared_tables": [
         "rights_embargo",

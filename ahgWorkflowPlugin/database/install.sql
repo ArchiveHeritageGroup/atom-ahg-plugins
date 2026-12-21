@@ -377,3 +377,69 @@ CREATE TABLE IF NOT EXISTS `ahg_spectrum_chain_rule` (
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- Publish gates. Same as migrations/004_publish_gates.sql, without its default rules: some of them
+-- block publishing, and that is for each institution to switch on.
+CREATE TABLE IF NOT EXISTS ahg_publish_gate_rule (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    rule_type VARCHAR(100) NOT NULL,
+    entity_type VARCHAR(100) DEFAULT 'information_object',
+    level_of_description_id INT NULL,
+    material_type VARCHAR(100) NULL,
+    repository_id INT NULL,
+    field_name VARCHAR(255) NULL,
+    rule_config TEXT NULL,
+    error_message VARCHAR(500) NOT NULL,
+    severity VARCHAR(50) DEFAULT 'blocker',
+    is_active TINYINT(1) DEFAULT 1,
+    sort_order INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_rule_type (rule_type),
+    INDEX idx_entity_type (entity_type),
+    INDEX idx_level (level_of_description_id),
+    INDEX idx_repo (repository_id),
+    INDEX idx_active (is_active),
+    INDEX idx_sort (sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ahg_publish_gate_result (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    object_id INT NOT NULL,
+    rule_id INT NOT NULL,
+    status VARCHAR(50) NOT NULL,
+    details TEXT NULL,
+    evaluated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    evaluated_by INT NULL,
+    INDEX idx_object (object_id),
+    INDEX idx_rule (rule_id),
+    INDEX idx_status (status),
+    INDEX idx_evaluated (evaluated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO ahg_dropdown (taxonomy, code, label, color, icon, sort_order, is_active) VALUES
+('publish_gate_rule_type', 'field_required', 'Field Required', '#007bff', 'fa-asterisk', 1, 1),
+('publish_gate_rule_type', 'field_not_empty', 'Field Not Empty', '#17a2b8', 'fa-align-left', 2, 1),
+('publish_gate_rule_type', 'has_digital_object', 'Has Digital Object', '#28a745', 'fa-image', 3, 1),
+('publish_gate_rule_type', 'has_rights', 'Has Rights Statement', '#ffc107', 'fa-balance-scale', 4, 1),
+('publish_gate_rule_type', 'has_access_condition', 'Has Access Conditions', '#fd7e14', 'fa-lock', 5, 1),
+('publish_gate_rule_type', 'security_cleared', 'Security Clearance Passed', '#dc3545', 'fa-shield-alt', 6, 1),
+('publish_gate_rule_type', 'iiif_ready', 'IIIF Ready', '#6f42c1', 'fa-images', 7, 1),
+('publish_gate_rule_type', 'custom_sql', 'Custom SQL Check', '#6c757d', 'fa-database', 8, 1);
+
+INSERT IGNORE INTO ahg_dropdown (taxonomy, code, label, color, icon, sort_order, is_active) VALUES
+('publish_gate_severity', 'blocker', 'Blocker', '#dc3545', 'fa-ban', 1, 1),
+('publish_gate_severity', 'warning', 'Warning', '#ffc107', 'fa-exclamation-triangle', 2, 1);
+
+INSERT IGNORE INTO ahg_dropdown (taxonomy, code, label, color, icon, sort_order, is_active) VALUES
+('publish_gate_status', 'passed', 'Passed', '#28a745', 'fa-check-circle', 1, 1),
+('publish_gate_status', 'failed', 'Failed', '#dc3545', 'fa-times-circle', 2, 1),
+('publish_gate_status', 'warning', 'Warning', '#ffc107', 'fa-exclamation-triangle', 3, 1),
+('publish_gate_status', 'skipped', 'Skipped', '#6c757d', 'fa-minus-circle', 4, 1);
+
+INSERT IGNORE INTO ahg_dropdown (taxonomy, code, label, color, icon, sort_order, is_active) VALUES
+('workflow_history_action', 'gate_evaluated', 'Gate Evaluated', '#17a2b8', 'fa-clipboard-check', 30, 1),
+('workflow_history_action', 'gate_passed', 'Gate Passed', '#28a745', 'fa-check-double', 31, 1),
+('workflow_history_action', 'gate_failed', 'Gate Failed', '#dc3545', 'fa-times-circle', 32, 1),
+('workflow_history_action', 'gate_overridden', 'Gate Overridden', '#fd7e14', 'fa-user-shield', 33, 1);

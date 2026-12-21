@@ -167,7 +167,8 @@
         "research_writing_section",
         "research_writing_version",
         "research_metadata_suggestion",
-        "research_offline_attachment"
+        "research_offline_attachment",
+        "researcher_orcid_credential"
     ],
     "provides": {
         "admin_section": {
