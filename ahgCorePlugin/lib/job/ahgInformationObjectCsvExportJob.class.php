@@ -45,6 +45,16 @@ class ahgInformationObjectCsvExportJob extends arInformationObjectCsvExportJob
         return array_map('intval', $query->orderBy('io.lft')->pluck('io.id')->all());
     }
 
+    /** A public export leaves drafts out, also when the records come from a search. */
+    protected function exportResource($resource, $path)
+    {
+        if ($this->ahgPublicOnly
+            && QubitTerm::PUBLICATION_STATUS_PUBLISHED_ID != ($resource->getPublicationStatus()->statusId ?? null)) {
+            return;
+        }
+        parent::exportResource($resource, $path);
+    }
+
     protected function doExport($path)
     {
         if (empty($this->params['params']['fromClipboard'])) {

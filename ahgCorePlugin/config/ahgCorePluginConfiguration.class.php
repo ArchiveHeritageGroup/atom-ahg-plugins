@@ -42,6 +42,9 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
         // Register autoloader for AhgCore namespace
         $this->registerAutoloader();
 
+        // Uploaded XML may not pull in other files or addresses (XXE). See XmlEntityGuard.
+        \AhgCore\Listeners\XmlEntityGuard::register($this->configuration->getRootDir());
+
         // Register global error notification handler
         \AhgCore\Services\ErrorNotificationService::register();
 
@@ -105,6 +108,9 @@ class ahgCorePluginConfiguration extends sfPluginConfiguration
         // record (custom fields, loans, exhibitions, workflow ...) were left behind.
         // See announceBaseDescriptionDeletes().
         $this->dispatcher->connect('controller.change_action', ['ahgCorePluginConfiguration', 'announceBaseDescriptionDeletes']);
+
+        // After enforceEnabledCulture, which settles the culture this cache entry is read under.
+        $this->dispatcher->connect('controller.change_action', ['\AhgCore\Listeners\SettingsCacheGuard', 'check']);
 
         // Shared edit-form endpoints, used by every descriptive standard.
         // Registered here rather than in ahgInformationObjectManagePlugin so a

@@ -98,6 +98,9 @@ class clipboardExportActions extends AhgController
                 $candidate = DB::table('status')->where('type_id', \QubitTerm::STATUS_TYPE_PUBLICATION_ID)
                     ->where('status_id', \QubitTerm::PUBLICATION_STATUS_PUBLISHED_ID)
                     ->whereIn('object_id', $candidate)->pluck('object_id')->map('intval')->all();
+            } else {
+                // Asked for is not the same as allowed: each draft needs viewDraft.
+                $candidate = \AhgCore\Services\DraftAccess::visible($candidate);
             }
             $userId = $user->getAttribute('user_id');
             $restricted = array_flip(array_map('intval', \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()
@@ -109,9 +112,11 @@ class clipboardExportActions extends AhgController
         if ('xml' === $format) {
             $this->loadTemplateHelpers();
             $count = 0;
+            // The EAD template walks the descendants itself and cannot check each draft.
+            $draftsBelow = $withDrafts && \AhgCore\Services\DraftAccess::seesAll();
             foreach ($allowed($roots->pluck('id')->map('intval')->all()) as $id) {
                 $resource = \QubitInformationObject::getById($id);
-                $xml = $this->renderXml($resource, 'ead', ['current-level-only' => !$withDescendants, 'public' => !$withDrafts]);
+                $xml = $this->renderXml($resource, 'ead', ['current-level-only' => !$withDescendants, 'public' => !$draftsBelow]);
                 file_put_contents(sprintf('%s/%s.xml', $dir, $resource->slug ?: $id), $xml);
                 ++$count;
                 if ($count >= self::MAX_RECORDS) {

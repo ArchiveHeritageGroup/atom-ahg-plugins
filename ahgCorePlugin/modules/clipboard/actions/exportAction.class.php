@@ -243,6 +243,15 @@ class ClipboardExportAction extends DefaultEditAction
             return $this->renderText(json_encode(['error' => $message]));
         }
 
+        // Drafts only for someone who may see them. The job cannot check that itself, so with
+        // descendants it takes the right to see every draft, otherwise each selected record counts.
+        if ($this->draftsIncluded && !\AhgCore\Services\DraftAccess::seesAll()) {
+            $ids = \Illuminate\Database\Capsule\Manager::table('slug')
+                ->whereIn('slug', array_filter((array) $slugs, 'is_string'))->pluck('object_id')->map('intval')->all();
+            $this->draftsIncluded = !$this->descendantsIncluded
+                && count($ids) === count(\AhgCore\Services\DraftAccess::visible($ids));
+        }
+
         $this->processForm();
 
         // Create array of selections to pass to background job where

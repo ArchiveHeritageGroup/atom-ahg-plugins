@@ -48,13 +48,30 @@ class InformationObjectExportCsvAction extends sfAction
                 $getParameters['sq0'] = $request->query;
             }
 
-            // Do not add descendants in search results
+            // These belong to the clipboard export; from an address they would replace the search.
+            unset($getParameters['fromClipboard'], $getParameters['slugs']);
+
+            // Do not add descendants in search results. "public" leaves out the drafts, for
+            // everyone who may not see all of them.
+            $seesDrafts = \AhgCore\Services\DraftAccess::seesAll();
             $options = [
                 'params' => $getParameters,
                 'current-level-only' => true,
+                'public' => !$seesDrafts,
             ];
 
-            QubitJob::runJob('arInformationObjectCsvExportJob', $options);
+            // Only the AHG job leaves drafts out of a search export, so no falling back to
+            // AtoM's own job for someone who may not see them.
+            try {
+                QubitJob::runJob('ahgInformationObjectCsvExportJob', $options);
+            } catch (\Throwable $e) {
+                if (!$seesDrafts) {
+                    \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
+                    $this->getUser()->setFlash('error', $this->context->i18n->__('The export could not be started. Ask your administrator to restart the job worker.'));
+                    $this->redirect(['module' => 'informationobject', 'action' => 'browse']);
+                }
+                QubitJob::runJob('arInformationObjectCsvExportJob', $options);
+            }
 
             // Let user know export has started
             sfContext::getInstance()->getConfiguration()->loadHelpers(['Url']);
