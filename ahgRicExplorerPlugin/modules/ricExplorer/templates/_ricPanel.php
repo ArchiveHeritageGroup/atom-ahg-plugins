@@ -1,6 +1,7 @@
 <?php
 $resourceId = $sf_data->getRaw('resourceId');
 if (!$resourceId) return;
+use_helper('I18N');
 ?>
 
 <section id="ric-explorer-panel" class="card mb-3">
@@ -14,6 +15,9 @@ if (!$resourceId) return;
       </button>
       <button type="button" class="btn btn-light btn-sm ric-view-btn active" data-view="2d">2D</button>
       <button type="button" class="btn btn-outline-light btn-sm ric-view-btn" data-view="3d">3D</button>
+      <button type="button" class="btn btn-outline-light btn-sm ric-pause-btn d-none" aria-pressed="false" title="<?php echo __('Pause movement') ?>" aria-label="<?php echo __('Pause movement') ?>">
+        <i class="fas fa-pause" aria-hidden="true"></i>
+      </button>
       <button type="button" class="btn btn-outline-light btn-sm" id="ric-fullscreen-btn" title="Fullscreen" aria-label="Fullscreen">
         <i class="fas fa-expand" aria-hidden="true"></i>
       </button>
@@ -42,6 +46,9 @@ if (!$resourceId) return;
     <div class="btn-group btn-group-sm">
       <button type="button" class="btn btn-light ric-fs-view-btn active" data-view="2d">2D</button>
       <button type="button" class="btn btn-light ric-fs-view-btn" data-view="3d">3D</button>
+      <button type="button" class="btn btn-light ric-pause-btn" aria-pressed="false" title="<?php echo __('Pause movement') ?>" aria-label="<?php echo __('Pause movement') ?>">
+        <i class="fas fa-pause" aria-hidden="true"></i>
+      </button>
     </div>
     <button type="button" class="btn btn-danger btn-sm ms-2" id="ric-close-fullscreen">
       <i class="fas fa-times"></i> Close
@@ -56,6 +63,7 @@ if (!$resourceId) return;
 <script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/three.min.js"></script>
 <script src="/plugins/ahgRicExplorerPlugin/web/js/three-spritetext.min.js"></script>
 <script src="/plugins/ahgRicExplorerPlugin/web/js/3d-force-graph.min.js"></script>
+<script src="/plugins/ahgRicExplorerPlugin/web/js/ric-graph-alive.js?v=<?php echo (int) @filemtime(sfConfig::get('sf_plugins_dir').'/ahgRicExplorerPlugin/web/js/ric-graph-alive.js') ?>"></script>
 
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 (function() {
@@ -65,6 +73,27 @@ if (!$resourceId) return;
   var graph3d = null;
   var fsGraph = null;
   var currentView = '2d';
+
+  // Movement on the graphs. One Pause for all of them; a graph that is not on screen stands still too.
+  var alive = { small2d: null, small3d: null, full: null };
+  var fullOpen = false;
+  var paused = window.RicGraphAlive ? RicGraphAlive.calm() : true;
+
+  function showMovement() {
+    if (alive.small2d) alive.small2d.pause(paused || fullOpen || currentView !== '2d');
+    if (alive.small3d) alive.small3d.pause(paused || fullOpen || currentView !== '3d');
+    if (alive.full) alive.full.pause(paused);
+    document.querySelectorAll('.ric-pause-btn').forEach(function(btn) {
+      btn.classList.toggle('d-none', !graphData || !window.RicGraphAlive);
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      btn.firstElementChild.className = paused ? 'fas fa-play' : 'fas fa-pause';
+    });
+  }
+
+  function enliven(graph, view) {
+    if (!graph || !window.RicGraphAlive) return null;
+    return view === '2d' ? RicGraphAlive.on2D(graph, paused) : RicGraphAlive.on3D(graph, paused);
+  }
 
   var typeColors = {
     'RecordSet': '#17a2b8', 'Record': '#17a2b8',
@@ -83,7 +112,13 @@ if (!$resourceId) return;
     document.getElementById('ric-load-btn').disabled = true;
 
     fetch('/index.php/ricExplorer/getData?id=' + resourceId + '&_=' + Date.now())
-      .then(function(r) { return r.json(); })
+      .then(function(r) {
+        // The login page instead of data: the session has ended since this page was opened.
+        if ((r.headers.get('content-type') || '').indexOf('json') < 0) {
+          throw new Error(<?php echo json_encode(__('Sign in again to see the relationships, then reload this page.'), JSON_HEX_TAG) ?>);
+        }
+        return r.json();
+      })
       .then(function(data) {
         document.getElementById('ric-loading').style.display = 'none';
         if (data.success && data.graphData && data.graphData.nodes && data.graphData.nodes.length > 0) {
@@ -113,8 +148,11 @@ if (!$resourceId) return;
       container3d.style.display = 'none';
       container2d.style.display = 'block';
       setTimeout(function() {
-        if (!cy2d) cy2d = init2DGraph(container2d);
-        else cy2d.resize();
+        if (!cy2d) {
+          cy2d = init2DGraph(container2d);
+          alive.small2d = enliven(cy2d, '2d');
+        } else cy2d.resize();
+        showMovement();
       }, 100);
     } else {
       container2d.style.display = 'none';
@@ -126,6 +164,8 @@ if (!$resourceId) return;
         }
         container3d.innerHTML = '';
         graph3d = init3DGraph(container3d);
+        alive.small3d = enliven(graph3d, '3d');
+        showMovement();
       }, 100);
     }
   }
@@ -198,7 +238,7 @@ if (!$resourceId) return;
       var w = container.clientWidth || 400;
       var h = container.clientHeight || 350;
       
-      return ForceGraph3D()(container)
+      return ForceGraph3D({ controlType: 'orbit' })(container)
         .graphData({ nodes: nodes, links: links })
         .nodeColor('color')
         .nodeVal('val')
@@ -213,7 +253,6 @@ if (!$resourceId) return;
           return sprite;
         })
         .nodeThreeObjectExtend(false)
-        .linkDirectionalParticles(1)
         .backgroundColor('#1a1a2e')
         .width(w)
         .height(h);
@@ -239,13 +278,17 @@ if (!$resourceId) return;
     var container = document.getElementById('ric-fullscreen-graph');
     modal.style.display = 'block';
     container.innerHTML = '';
+    fullOpen = true;
     
     setTimeout(function() {
+      if (!fullOpen) return;
       if (currentView === '2d') {
         fsGraph = init2DGraph(container);
       } else {
         fsGraph = init3DGraph(container);
       }
+      alive.full = enliven(fsGraph, currentView);
+      showMovement();
       document.querySelectorAll('.ric-fs-view-btn').forEach(function(btn) {
         btn.classList.toggle('active', btn.dataset.view === currentView);
       });
@@ -253,6 +296,9 @@ if (!$resourceId) return;
   }
 
   function closeFullscreen() {
+    if (!fullOpen) return;
+    fullOpen = false;
+    alive.full = null;
     document.getElementById('ric-fullscreen-modal').style.display = 'none';
     var container = document.getElementById('ric-fullscreen-graph');
     if (fsGraph) {
@@ -261,10 +307,12 @@ if (!$resourceId) return;
       fsGraph = null;
     }
     container.innerHTML = '';
+    switchView(currentView);
   }
 
   function switchFullscreenView(view) {
     currentView = view;
+    alive.full = null;
     var container = document.getElementById('ric-fullscreen-graph');
     if (fsGraph) {
       if (fsGraph.destroy) fsGraph.destroy();
@@ -278,11 +326,14 @@ if (!$resourceId) return;
     });
     
     setTimeout(function() {
+      if (!fullOpen) return;
       if (view === '2d') {
         fsGraph = init2DGraph(container);
       } else {
         fsGraph = init3DGraph(container);
       }
+      alive.full = enliven(fsGraph, view);
+      showMovement();
     }, 100);
   }
 
@@ -301,6 +352,10 @@ if (!$resourceId) return;
       btn.addEventListener('click', function() { switchFullscreenView(this.dataset.view); });
     });
     
+    document.querySelectorAll('.ric-pause-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { paused = !paused; showMovement(); });
+    });
+
     document.addEventListener('keydown', function(e) { 
       if (e.key === 'Escape') closeFullscreen(); 
     });
