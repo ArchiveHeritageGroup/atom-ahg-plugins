@@ -9,7 +9,7 @@
  * Usage:
  *   php symfony ric:queue-process                # Sync all fonds
  *   php symfony ric:queue-process --limit=50     # Limit to 50 records
- *   php symfony ric:queue-process --clear        # Clear triplestore first
+ *   php symfony ric:queue-process --clear        # Remove this site's records first
  *   php symfony ric:queue-process --fonds=776    # Sync specific fonds
  *   php symfony ric:queue-process --status       # Show triplestore status
  *
@@ -23,7 +23,7 @@ class ricQueueProcessTask extends arBaseTask
             new sfCommandOption('application', null, sfCommandOption::PARAMETER_OPTIONAL, 'The application name', 'qubit'),
             new sfCommandOption('env', null, sfCommandOption::PARAMETER_REQUIRED, 'The environment', 'cli'),
             new sfCommandOption('limit', null, sfCommandOption::PARAMETER_OPTIONAL, 'Max records to process', null),
-            new sfCommandOption('clear', null, sfCommandOption::PARAMETER_NONE, 'Clear triplestore before sync'),
+            new sfCommandOption('clear', null, sfCommandOption::PARAMETER_NONE, 'Remove this site\'s records before sync'),
             new sfCommandOption('fonds', null, sfCommandOption::PARAMETER_OPTIONAL, 'Specific fonds IDs (comma-separated)', null),
             new sfCommandOption('status', null, sfCommandOption::PARAMETER_NONE, 'Show triplestore status only'),
             new sfCommandOption('validate', null, sfCommandOption::PARAMETER_NONE, 'Run SHACL validation after sync'),

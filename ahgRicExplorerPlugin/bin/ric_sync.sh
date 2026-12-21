@@ -9,7 +9,7 @@
 # Usage:
 #   ./ric_sync.sh                    # Sync all fonds
 #   ./ric_sync.sh --fonds 776,829    # Sync specific fonds
-#   ./ric_sync.sh --clear            # Clear and resync all
+#   ./ric_sync.sh --clear            # Remove this site's records, then resync
 #   ./ric_sync.sh --validate         # Run SHACL validation after sync
 #   ./ric_sync.sh --backup           # Backup before sync
 #   ./ric_sync.sh --link-authorities # Run authority linking after sync
@@ -62,7 +62,7 @@ while [[ $# -gt 0 ]]; do
         --help) 
             echo "Usage: $0 [options]"
             echo "Options:"
-            echo "  --clear            Clear triplestore before sync"
+            echo "  --clear            Remove this site's records before sync"
             echo "  --fonds IDS        Sync specific fonds (comma-separated)"
             echo "  --validate         Run SHACL validation after sync"
             echo "  --backup           Create backup before sync"
@@ -216,16 +216,35 @@ backup_triplestore() {
     fi
 }
 
-# Clear triplestore
+# Remove this site's own records from the dataset: everything under RIC_BASE_URI/ATOM_INSTANCE_ID/ in the
+# default graph, with the unnamed nodes that hang off them (names, dates, extents; the extractor nests
+# them two deep). The dataset may be shared, so never CLEAR ALL.
 clear_triplestore() {
-    log "Clearing triplestore..."
-    
-    curl -s -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
-        -X POST "${FUSEKI_URL}/${FUSEKI_DATASET}/update" \
+    local prefix="${RIC_BASE_URI%/}/${ATOM_INSTANCE_ID}/"
+    if [[ ! "$prefix" =~ ^https?://[A-Za-z0-9._~:/%-]+/$ ]] || [ -z "$ATOM_INSTANCE_ID" ]; then
+        log_error "Nothing cleared: RIC_BASE_URI and ATOM_INSTANCE_ID do not make a usable address (${prefix})"
+        exit 1
+    fi
+
+    log "Clearing this site's records (${prefix})..."
+
+    local own="FILTER(STRSTARTS(STR(?s), \"${prefix}\"))"
+    local response
+    response=$(curl -s -w "%{http_code}" -o /dev/null -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
+        -X POST "${FUSEKI_ENDPOINT}/update" \
         -H "Content-Type: application/sparql-update" \
-        -d "CLEAR ALL"
-    
-    log "Triplestore cleared"
+        -d "DELETE { ?n ?p ?o } WHERE {
+              { ?s ?p ?o . ${own} BIND(?s AS ?n) }
+              UNION { ?s ?a ?n . ${own} FILTER(isBlank(?n)) ?n ?p ?o }
+              UNION { ?s ?a ?m . ${own} FILTER(isBlank(?m)) ?m ?b ?n . FILTER(isBlank(?n)) ?n ?p ?o }
+            }") || true
+
+    if [ "$response" != "200" ] && [ "$response" != "204" ]; then
+        log_error "Clear failed (HTTP $response), sync stopped"
+        exit 1
+    fi
+
+    log "This site's records cleared"
 }
 
 # Get list of fonds
