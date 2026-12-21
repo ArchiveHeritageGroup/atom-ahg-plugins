@@ -72,7 +72,7 @@ use_helper('I18N');
 
 <!-- RiC Explorer dependencies - vendored locally (were CDN: cytoscape 3.28.1,
      three r128, three-spritetext 1.8.2, 3d-force-graph 1.73.3; exact versions).
-     openric-viewer 0.7.0 (AGPL-3.0-or-later) draws the shapes and icons; the icons
+     openric-viewer 0.7.1 (AGPL-3.0-or-later) draws the shapes and icons; the icons
      are Phosphor Fill, MIT, Copyright (c) 2023 Phosphor Icons. -->
 <script src="/plugins/ahgRicExplorerPlugin/web/js/cytoscape.min.js"></script>
 <script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/three.min.js"></script>
@@ -112,18 +112,7 @@ use_helper('I18N');
     return view === '2d' ? RicGraphAlive.on2D(graph, paused) : RicGraphAlive.on3D(graph, paused);
   }
 
-  var kindNames = <?php echo json_encode([
-      'RecordSet' => __('Record set'), 'Record' => __('Record'), 'RecordPart' => __('Record part'), 'Instantiation' => __('Digital or physical copy'),
-      'Person' => __('Person'), 'Family' => __('Family'), 'CorporateBody' => __('Organisation'), 'Holder' => __('Holder (repository)'),
-      'Place' => __('Place'), 'Date' => __('Date'), 'DateRange' => __('Date'), 'SingleDate' => __('Date'),
-      'Activity' => __('Activity'), 'Production' => __('Creation'), 'Accumulation' => __('Accumulation'),
-      'Custody' => __('Custody, transfer or publication'), 'Transfer' => __('Custody, transfer or publication'),
-      'Publication' => __('Custody, transfer or publication'), 'Reproduction' => __('Custody, transfer or publication'),
-      'Rule' => __('Rule'), 'Mechanism' => __('Mechanism'), 'Function' => __('Function'),
-      'Concept' => __('Subject or type'), 'Thing' => __('Subject or type'), 'DocumentaryFormType' => __('Subject or type'),
-      'CarrierType' => __('Subject or type'), 'ContentType' => __('Subject or type'),
-      'Language' => __('Language'), 'RecordState' => __('Record state'), 'Unknown' => __('Other'),
-  ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  var kindNames = <?php include_partial('ricExplorer/kindNames') ?>;
   var focus = null;
 
   function loadRicData() {

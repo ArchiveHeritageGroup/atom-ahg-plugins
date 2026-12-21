@@ -23,7 +23,7 @@ class ricExplorerKnowledgeGraphAction extends AhgController
         $id = (int) $request->getParameter('id', 0);
 
         if ($id > 0) {
-            $this->graph = $svc->build($id);
+            $this->graph = KnowledgeGraphService::withKinds($svc->build($id));
             if ([] === $this->graph['nodes']) {
                 $this->forward404('Record not found'); // same answer for missing, hidden or unverifiable
             }

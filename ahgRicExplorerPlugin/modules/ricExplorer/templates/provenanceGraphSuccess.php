@@ -43,8 +43,8 @@ $nonce = $n ? ' '.preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
     <?php else: ?>
     <div class="row g-3">
       <div class="col-lg-8">
-        <div id="prov-cy" data-ahg-style="height: 520px;" class="border rounded bg-light"></div>
-        <div class="form-text"><?php echo __('Arrows show the direction of custody transfer. Drag nodes to rearrange.') ?></div>
+        <?php include_partial('ricExplorer/specGraph', ['graph' => $sf_data->getRaw('graph'), 'chain' => true]) ?>
+        <div class="form-text"><?php echo __('Arrows show the direction of custody transfer. A dashed line is a gap: nothing is recorded there. A white edge means that the person or organisation is verified. Drag an entity to move it.') ?></div>
       </div>
       <div class="col-lg-4">
         <div class="card mb-3"><div class="card-header"><strong><?php echo __('Custody & acquisition') ?></strong></div>
@@ -87,11 +87,6 @@ $nonce = $n ? ' '.preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
         </div>
       </div>
     </div>
-
-    <script type="application/json" id="prov-graph-data"<?php echo $nonce ?>><?php /* The raw array: json_encode() of the escaping decorator gave {}, so the graph drew nothing. */ echo json_encode($sf_data->getRaw('graph'), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
-    <script src="/plugins/ahgRicExplorerPlugin/web/js/cytoscape.min.js"></script>
-    <script src="/plugins/ahgRicExplorerPlugin/web/js/provenance-graph.js"></script>
-    <script<?php echo $nonce ?>>window.AhgProvenanceGraph && window.AhgProvenanceGraph.init('prov-cy', 'prov-graph-data');</script>
     <?php endif ?>
   <?php endif ?>
 </div>

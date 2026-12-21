@@ -19,6 +19,9 @@ class KnowledgeGraphService
     private const CAP = 60; // max nodes per relation kind, keeps the graph legible
     private const PUBLICATION_STATUS_TYPE_ID = 158;
     private const PUBLISHED_ID = 160;
+    private const CORPORATE_BODY_ID = 131;
+    private const FAMILY_ID = 133;
+    private const PLACE_TAXONOMY_ID = 42;
     // ponytail: the picker scans at most 5 batches, so a long run of hidden records can shorten it; raise this if that shows.
     private const PICKER_BATCHES = 5;
 
@@ -282,6 +285,64 @@ class KnowledgeGraphService
         }
 
         return ['nodes' => $nodes, 'edges' => $edges, 'summary' => $counts];
+    }
+
+    /** RiC-O class for a level of description, as the RiC extractor maps it. */
+    public static function recordKind(?string $level): string
+    {
+        return ['item' => 'Record', 'part' => 'RecordPart'][strtolower(trim((string) $level))] ?? 'RecordSet';
+    }
+
+    /**
+     * Gives every node its RiC-O class, which decides its shape, colour and icon
+     * (https://openric.org/spec/graph-drawing.html). Node ids are this service's and
+     * ProvenanceGraphService's own: io-1, actor-1, donor-1, repo-1, term-1, agent-1.
+     */
+    public static function withKinds(array $graph): array
+    {
+        $ids = [];
+        foreach ($graph['nodes'] ?? [] as $n) {
+            [$prefix, $id] = explode('-', $n['id'], 2) + [1 => 0];
+            $ids[$prefix][] = (int) $id;
+        }
+        $levels = $actors = $taxonomies = [];
+        try {
+            $levels = DB::table('information_object as io')
+                ->join('term_i18n as t', function ($j) {
+                    $j->on('t.id', '=', 'io.level_of_description_id')->where('t.culture', '=', 'en');
+                })
+                ->whereIntegerInRaw('io.id', $ids['io'] ?? [])->pluck('t.name', 'io.id')->all();
+            $actors = DB::table('actor')->whereIntegerInRaw('id', array_merge($ids['actor'] ?? [], $ids['donor'] ?? []))->pluck('entity_type_id', 'id')->all();
+            $taxonomies = DB::table('term')->whereIntegerInRaw('id', $ids['term'] ?? [])->pluck('taxonomy_id', 'id')->all();
+        } catch (\Throwable $e) {
+            error_log('ricExplorer.graph_kinds_failed: ' . $e->getMessage()); // drawn with the general kinds below
+        }
+
+        $holders = [];
+        foreach ($graph['edges'] ?? [] as $i => $e) {
+            if ('current' === ($e['kind'] ?? '')) {
+                $holders[$e['source']] = true;
+            } elseif ('gap' === ($e['kind'] ?? '')) {
+                $graph['edges'][$i]['style'] = 'dashed'; // nothing recorded, so no relation is stated
+            }
+        }
+        foreach ($graph['nodes'] ?? [] as $i => $n) {
+            [$prefix, $id] = explode('-', $n['id'], 2) + [1 => 0];
+            $kind = match ($prefix) {
+                'io' => self::recordKind($levels[(int) $id] ?? null),
+                'repo' => 'CorporateBody',
+                'actor', 'donor' => [self::CORPORATE_BODY_ID => 'CorporateBody', self::FAMILY_ID => 'Family'][(int) ($actors[(int) $id] ?? 0)] ?? 'Person',
+                'term' => self::PLACE_TAXONOMY_ID === (int) ($taxonomies[(int) $id] ?? 0) ? 'Place' : 'Concept',
+                'agent' => ['person' => 'Person', 'organization' => 'CorporateBody', 'family' => 'Family'][$n['agent_type'] ?? ''] ?? 'Unknown',
+                default => 'Unknown',
+            };
+            $graph['nodes'][$i]['type'] = $kind;
+            if ('repo' === $prefix || ('CorporateBody' === $kind && isset($holders[$n['id']]))) {
+                $graph['nodes'][$i]['shape'] = 'octagon'; // the holder
+            }
+        }
+
+        return $graph;
     }
 
     /** Resolve a term id to its label (relation/event type), cached per-request. */

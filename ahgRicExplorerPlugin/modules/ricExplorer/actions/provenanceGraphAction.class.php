@@ -37,7 +37,7 @@ class ricExplorerProvenanceGraphAction extends AhgController
             $this->recordTitle = (string) (DB::table('information_object_i18n')
                 ->where('id', $id)->where('culture', 'en')->value('title') ?: ('Record #'.$id));
             $this->recordSlug = (string) (DB::table('slug')->where('object_id', $id)->value('slug') ?: '');
-            $this->graph = $svc->build($id);
+            $this->graph = KnowledgeGraphService::withKinds($svc->build($id));
             $this->records = [];
         } else {
             $this->objectId = 0;

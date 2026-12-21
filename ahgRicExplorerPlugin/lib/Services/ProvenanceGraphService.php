@@ -52,7 +52,7 @@ class ProvenanceGraphService
 
         $events = DB::table('provenance_event')
             ->where('provenance_record_id', $record->id)
-            ->orderBy('sequence_number')->orderBy('sort_order')->orderBy('id')
+            ->orderBy('sequence_number')->orderBy('id')
             ->get();
 
         // Collect every agent referenced by the chain + the current holder.

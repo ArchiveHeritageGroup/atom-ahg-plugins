@@ -19,7 +19,9 @@ $capsule->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
 $capsule->setAsGlobal();
 $pdo = DB::connection()->getPdo();
 foreach ([
-    'information_object (id INTEGER PRIMARY KEY, repository_id INT, lft INT, rgt INT)',
+    'information_object (id INTEGER PRIMARY KEY, repository_id INT, level_of_description_id INT, lft INT, rgt INT)',
+    'actor (id INTEGER PRIMARY KEY, entity_type_id INT)',
+    'term (id INTEGER PRIMARY KEY, taxonomy_id INT)',
     'information_object_i18n (id INT, culture TEXT, title TEXT)',
     'actor_i18n (id INT, culture TEXT, authorized_form_of_name TEXT)',
     'term_i18n (id INT, culture TEXT, name TEXT)',
@@ -104,6 +106,26 @@ foreach ($graph['edges'] as $edge) {
 }
 $check([] === (new KnowledgeGraphService(RESEARCHER))->build(999)['nodes'], 'missing record gives no graph');
 $check([] === (new KnowledgeGraphService(RESEARCHER))->build(1)['nodes'], 'root gives no graph');
+
+// Each node's RiC-O class decides its shape, colour and icon.
+DB::table('term_i18n')->insert([['id' => 700, 'culture' => 'en', 'name' => 'Item'], ['id' => 701, 'culture' => 'en', 'name' => 'Fonds']]);
+DB::table('information_object')->where('id', PUB2)->update(['level_of_description_id' => 700]);
+DB::table('information_object')->where('id', PUB)->update(['level_of_description_id' => 701]);
+DB::table('actor')->insert([['id' => 501, 'entity_type_id' => 133], ['id' => 502, 'entity_type_id' => 131]]);
+DB::table('term')->insert(['id' => 600, 'taxonomy_id' => 42]);
+$kinds = [];
+foreach (KnowledgeGraphService::withKinds((new KnowledgeGraphService(ADMIN, static fn (int $id) => true))->build(PUB))['nodes'] as $node) {
+    $kinds[$node['id']] = $node['type'].' '.($node['shape'] ?? '');
+}
+foreach (['io-'.PUB => 'RecordSet ', 'io-'.PUB2 => 'Record ', 'actor-501' => 'Family ', 'donor-502' => 'CorporateBody ', 'repo-500' => 'CorporateBody octagon', 'term-600' => 'Place '] as $node => $kind) {
+    $check($kind === ($kinds[$node] ?? null), "{$node} is drawn as {$kind}");
+}
+$custody = KnowledgeGraphService::withKinds([
+    'nodes' => [['id' => 'io-'.PUB2], ['id' => 'agent-1', 'agent_type' => 'organization'], ['id' => 'agent-2', 'agent_type' => 'person'], ['id' => 'unknown-3']],
+    'edges' => [['source' => 'agent-1', 'target' => 'io-'.PUB2, 'kind' => 'current'], ['source' => 'agent-2', 'target' => 'unknown-3', 'kind' => 'gap']],
+]);
+$check(['Record', 'CorporateBody', 'Person', 'Unknown'] === array_column($custody['nodes'], 'type'), 'custody chain kinds');
+$check('octagon' === ($custody['nodes'][1]['shape'] ?? '') && 'dashed' === $custody['edges'][1]['style'] && !isset($custody['edges'][0]['style']), 'current holder marked, only the gap is dashed');
 
 $limited = new KnowledgeGraphService(RESEARCHER);
 $check($pickerIds($limited->listEntities(2)) === [PUB2, PUB], 'picker fills its limit past hidden rows');

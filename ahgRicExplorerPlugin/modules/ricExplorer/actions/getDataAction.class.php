@@ -330,11 +330,13 @@ SPARQL;
             
         if (!$record) return ['nodes' => $nodes, 'edges' => $edges];
 
-        $recordUri = $this->buildRecordUri('recordset', $recordId);
+        // An item is a record and a part is a record part; every other level is a record set.
+        $recordType = KnowledgeGraphService::recordKind(DB::table('term_i18n')->where('id', $record->level_of_description_id)->where('culture', 'en')->value('name'));
+        $recordUri = $this->buildRecordUri(strtolower($recordType), $recordId);
         $nodes[] = [
             'id' => $recordUri,
             'label' => $record->title ?: 'Record ' . $recordId,
-            'type' => 'RecordSet'
+            'type' => $recordType
         ];
         
         // Get creators via events

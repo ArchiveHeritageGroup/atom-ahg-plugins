@@ -15,6 +15,14 @@
 window.RicGraphAlive = (function() {
     'use strict';
 
+    // Cytoscape's shapes, from the middle of the node (-1 to 1 each way).
+    var CORNERS = {
+        triangle: [[0, -1], [1, 1], [-1, 1]],
+        diamond: [[0, -1], [1, 0], [0, 1], [-1, 0]],
+        hexagon: [[-1, 0], [-0.5, -1], [0.5, -1], [1, 0], [0.5, 1], [-0.5, 1]],
+        pentagon: [[0, -1], [1, -0.24], [0.62, 1], [-0.62, 1], [-1, -0.24]],
+        tag: [[-1, -1], [0.25, -1], [1, 0], [0.25, 1], [-1, 1]]
+    };
     var LARGE = 60; // above this, busy entities are drawn larger and lit in turn
 
     function calm() {
@@ -119,6 +127,23 @@ window.RicGraphAlive = (function() {
                 g.beginPath(); g.moveTo(x - dx * tail, y - dy * tail); g.lineTo(x, y); g.stroke();
                 g.fillStyle = (on ? 'rgba(255,232,178,' : 'rgba(214,255,244,') + k + ')';
                 g.beginPath(); g.arc(x, y, w * 0.5, 0, 7); g.fill();
+            });
+
+            // Glow and light stay outside the shapes: over an icon they would wash it out.
+            g.globalCompositeOperation = 'destination-out';
+            g.fillStyle = '#000';
+            cy.nodes().forEach(function(n) {
+                var p = n.renderedPosition(), w = n.renderedWidth() / 2, h = n.renderedHeight() / 2;
+                var corners = CORNERS[n.data('shape')];
+                g.beginPath();
+                if (corners) {
+                    corners.forEach(function(c) { g.lineTo(p.x + c[0] * w, p.y + c[1] * h); });
+                } else if (/^(round-rectangle|barrel)$/.test(n.data('shape')) && g.roundRect) {
+                    g.roundRect(p.x - w, p.y - h, w * 2, h * 2, w * 0.3);
+                } else {
+                    g.arc(p.x, p.y, w * 0.97, 0, 7);
+                }
+                g.fill();
             });
         }
 
