@@ -434,13 +434,15 @@ class ahgVoiceDescribeObjectAction extends sfAction
                 return;
             }
             DB::table('audit_log')->insert([
-                'user_id' => $this->getUser()->getAttribute('user_id'),
+                'table_name' => 'digital_object',
+                'record_id' => $doId,
                 'action' => 'voice_ai_describe_3d',
-                'object_type' => 'digital_object',
-                'object_id' => $doId,
-                'source' => $result['source'] ?? 'unknown',
-                'details' => json_encode([
+                'action_description' => 'AI description of a 3D object',
+                'module' => 'ahgVoice',
+                'user_id' => $this->getUser()->getAttribute('user_id'),
+                'new_record' => json_encode([
                     'information_object_id' => $objectId,
+                    'source' => $result['source'] ?? 'unknown',
                     'model' => $result['model'] ?? null,
                     'success' => $result['success'] ?? false,
                     'render_count' => $result['render_count'] ?? 0,

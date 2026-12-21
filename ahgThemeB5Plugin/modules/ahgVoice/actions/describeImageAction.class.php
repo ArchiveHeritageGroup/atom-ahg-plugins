@@ -605,14 +605,16 @@ class ahgVoiceDescribeImageAction extends sfAction
                 return;
             }
             DB::table('audit_log')->insert([
-                'user_id'    => $this->getUser()->getAttribute('user_id'),
-                'action'     => 'voice_ai_describe',
-                'object_type' => 'digital_object',
-                'object_id'  => $doId,
-                'source'     => $result['source'] ?? 'unknown',
-                'details'    => json_encode([
+                'table_name' => 'digital_object',
+                'record_id' => $doId,
+                'action' => 'voice_ai_describe',
+                'action_description' => 'AI description of an image',
+                'module' => 'ahgVoice',
+                'user_id' => $this->getUser()->getAttribute('user_id'),
+                'new_record' => json_encode([
                     'information_object_id' => $objectId,
-                    'model'   => $result['model'] ?? null,
+                    'source' => $result['source'] ?? 'unknown',
+                    'model' => $result['model'] ?? null,
                     'success' => $result['success'] ?? false,
                 ]),
                 'created_at' => date('Y-m-d H:i:s'),

@@ -52,6 +52,10 @@ class damEditAction extends sfIsadPluginEditAction
         if ($request->isMethod('post')) {
             $this->form->bind($request->getPostParameters());
             if ($this->form->isValid()) {
+                // Read the stored values before the form changes anything; the entry is
+                // written after everything is saved, so it shows what really changed.
+                $isNew = empty($this->resource->id);
+                $oldValues = $isNew ? [] : $this->captureCurrentValues((int) $this->resource->id);
                 $this->processForm();
                 if (class_exists('\\AtomFramework\\Services\\Write\\WriteServiceFactory')) {
                     $this->resource->save(); // PropelBridge; Phase 4 replaces
@@ -71,6 +75,7 @@ class damEditAction extends sfIsadPluginEditAction
                 $this->saveExternalLinks();
 
                 $this->resource->updateXmlExports();
+                $this->logAudit($isNew ? 'create' : 'update', (int) $this->resource->id, $oldValues, $this->captureCurrentValues((int) $this->resource->id));
                 $this->redirect([$this->resource, 'module' => 'informationobject']);
             }
         }
@@ -176,25 +181,6 @@ class damEditAction extends sfIsadPluginEditAction
         }
     }
 
-    protected function processForm()
-    {
-        // Capture old values for audit trail
-        $isNew = !isset($this->resource->id) || !$this->resource->id;
-        $oldValues = [];
-        if (!$isNew && $this->resource->id) {
-            $oldValues = $this->captureCurrentValues((int)$this->resource->id);
-        }
-
-        // Call parent to process form fields
-        parent::processForm();
-
-        // Audit trail (only for edits with existing ID)
-        if ($this->resource->id) {
-            $newValues = $this->captureCurrentValues((int)$this->resource->id);
-            $this->logAudit($isNew ? 'create' : 'update', (int)$this->resource->id, $oldValues, $newValues);
-        }
-    }
-
     protected function saveIptcMetadataDirectly()
     {
         $request = $this->getRequest();
@@ -288,18 +274,25 @@ class damEditAction extends sfIsadPluginEditAction
     {
         $values = [];
         try {
-            $io = \Illuminate\Database\Capsule\Manager::table('information_object')
-                ->where('id', $resourceId)
-                ->first();
-            if ($io) {
-                $values['identifier'] = $io->identifier;
-                $values['level_of_description_id'] = $io->level_of_description_id;
-            }
+            // AtoM's save is still in an open transaction here, which the Query Builder's
+            // own connection cannot see, so these two reads use the connection that saved.
+            $read = function (string $sql, array $args): array {
+                $q = Propel::getConnection()->prepare($sql);
+                $q->execute($args);
+
+                return $q->fetch(PDO::FETCH_ASSOC) ?: [];
+            };
+            $values = $read('SELECT identifier, level_of_description_id FROM information_object WHERE id = ?', [$resourceId]);
+            $values += array_diff_key(
+                $read('SELECT * FROM information_object_i18n WHERE id = ? AND culture = ?', [$resourceId, sfContext::getInstance()->getUser()->getCulture()]),
+                ['id' => 1]
+            );
             $iptc = \Illuminate\Database\Capsule\Manager::table('dam_iptc_metadata')
                 ->where('object_id', $resourceId)
                 ->first();
-            if ($iptc) {
-                $values['iptc'] = (array)$iptc;
+            // One value per field: the audit page lists changes field by field.
+            foreach (array_diff_key((array) $iptc, array_flip(['id', 'object_id', 'created_at', 'updated_at'])) as $field => $value) {
+                $values['iptc.'.$field] = $value;
             }
         } catch (\Exception $e) {
             error_log("DAM capture error: " . $e->getMessage());
@@ -315,15 +308,16 @@ class damEditAction extends sfIsadPluginEditAction
             $username = $user->isAuthenticated() ? $user->getAttribute('username', 'Unknown') : 'Anonymous';
 
             \Illuminate\Database\Capsule\Manager::table('audit_log')->insert([
-                'object_type' => 'QubitInformationObject',
-                'object_id' => $resourceId,
+                'table_name' => 'information_object',
+                'record_id' => $resourceId,
                 'action' => $action,
+                'module' => 'dam',
                 'user_id' => $userId,
                 'username' => $username,
-                'old_values' => json_encode($oldValues),
-                'new_values' => json_encode($newValues),
+                'old_record' => $oldValues ? json_encode($oldValues) : null,
+                'new_record' => json_encode($newValues),
                 'ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
-                'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null,
+                'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? substr($_SERVER['HTTP_USER_AGENT'], 0, 500) : null,
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
         } catch (\Exception $e) {

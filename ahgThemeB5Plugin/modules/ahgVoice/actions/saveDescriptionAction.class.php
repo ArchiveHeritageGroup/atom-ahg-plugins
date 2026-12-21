@@ -225,12 +225,17 @@ class ahgVoiceSaveDescriptionAction extends sfAction
                 return;
             }
             DB::table('audit_log')->insert([
-                'user_id'     => $this->getUser()->getAttribute('user_id'),
-                'action'      => 'voice_ai_save_description',
-                'object_type' => 'information_object',
-                'object_id'   => $ioId,
-                'details'     => json_encode(['target' => $target, 'mode' => $mode]),
-                'created_at'  => date('Y-m-d H:i:s'),
+                'table_name' => 'information_object',
+                'record_id' => $ioId,
+                'action' => 'voice_ai_save_description',
+                'action_description' => 'AI description saved to the record',
+                'module' => 'ahgVoice',
+                'user_id' => $this->getUser()->getAttribute('user_id'),
+                'new_record' => json_encode([
+                    'target' => $target,
+                    'mode' => $mode,
+                ]),
+                'created_at' => date('Y-m-d H:i:s'),
             ]);
         } catch (\Exception $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);

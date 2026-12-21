@@ -4322,3 +4322,137 @@ CREATE TABLE IF NOT EXISTS `ahg_error_alert` (
     UNIQUE KEY `uniq_external_ref` (`external_ref`),
     KEY `idx_sent_at` (`sent_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- audit_log is a base AtoM table; the AHG pages that read it need more columns, and entries that are
+-- not about a Qubit object need object_id to be optional. Same as migrations/2026_08_12_unify_audit_log.sql,
+-- which explains why. Each step runs only when it is needed.
+SET @db := DATABASE();
+
+-- ---- base AtoM's columns, for an instance carrying the replacement shape ----
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `object_id` INT NULL COMMENT ''Qubit object this entry is about; NULL for events that are not about an object''',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'object_id');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `action_type_id` INT NULL COMMENT ''term id, base AtoM action vocabulary''',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'action_type_id');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `user_name` VARCHAR(255) NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'user_name');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- object_id is NOT NULL upstream. An AHG entry about a login or a setting has no
+-- object, so it must be allowed to be null - see the note above.
+SET @sql := (SELECT IF(COUNT(*) = 1,
+  'ALTER TABLE `audit_log` MODIFY COLUMN `object_id` INT NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log'
+    AND column_name = 'object_id' AND is_nullable = 'NO');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- ---- the AHG columns, for an instance carrying the upstream shape ----
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `table_name` VARCHAR(100) NULL COMMENT ''table the entry is about, when it is not a Qubit object''',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'table_name');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `record_id` INT NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'record_id');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `action` VARCHAR(30) NULL COMMENT ''insert, update, delete, view, login, export''',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'action');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `field_name` VARCHAR(100) NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'field_name');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `old_value` TEXT NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'old_value');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `new_value` TEXT NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'new_value');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `old_record` JSON NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'old_record');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `new_record` JSON NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'new_record');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `username` VARCHAR(255) NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'username');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `ip_address` VARCHAR(45) NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'ip_address');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `user_agent` VARCHAR(500) NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'user_agent');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `module` VARCHAR(100) NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'module');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD COLUMN `action_description` VARCHAR(255) NULL',
+  'DO 0') FROM information_schema.columns
+  WHERE table_schema = @db AND table_name = 'audit_log' AND column_name = 'action_description');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- ---- indexes the readers actually query on ----
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD INDEX `idx_audit_table_record` (`table_name`, `record_id`)',
+  'DO 0') FROM information_schema.statistics
+  WHERE table_schema = @db AND table_name = 'audit_log' AND index_name = 'idx_audit_table_record');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD INDEX `idx_audit_created` (`created_at`)',
+  'DO 0') FROM information_schema.statistics
+  WHERE table_schema = @db AND table_name = 'audit_log' AND index_name = 'idx_audit_created');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+SET @sql := (SELECT IF(COUNT(*) = 0,
+  'ALTER TABLE `audit_log` ADD INDEX `idx_audit_user` (`user_id`)',
+  'DO 0') FROM information_schema.statistics
+  WHERE table_schema = @db AND table_name = 'audit_log' AND index_name = 'idx_audit_user');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
