@@ -38,6 +38,16 @@ use_helper('I18N');
       <div id="ric-graph-2d" data-ahg-style="position:absolute; top:0; left:0; width:100%; height:100%; display:none;"></div>
       <div id="ric-graph-3d" data-ahg-style="position:absolute; top:0; left:0; width:100%; height:100%; display:none;"></div>
     </div>
+    <?php // Key and list: see https://openric.org/spec/graph-drawing.html, rules 3 and 7. ?>
+    <div id="ric-legend" class="d-none">
+      <div class="px-3 pt-2 pb-1 small text-white" data-ahg-style="background:#1a1a2e;">
+        <ul class="list-inline mb-0 ric-key" aria-label="<?php echo __('Key') ?>"></ul>
+      </div>
+      <details class="px-3 py-2">
+        <summary><?php echo __('Show these relationships as a list') ?></summary>
+        <ul id="ric-list" class="mt-2 mb-0"></ul>
+      </details>
+    </div>
   </div>
 </section>
 
@@ -55,15 +65,22 @@ use_helper('I18N');
     </button>
   </div>
   <div id="ric-fullscreen-graph" data-ahg-style="width:100%; height:100%;"></div>
+  <div class="px-3 py-2 small text-white" data-ahg-style="position:absolute; left:0; bottom:0; width:100%;">
+    <ul class="list-inline mb-0 ric-key" aria-label="<?php echo __('Key') ?>"></ul>
+  </div>
 </div>
 
 <!-- RiC Explorer dependencies - vendored locally (were CDN: cytoscape 3.28.1,
-     three r128, three-spritetext 1.8.2, 3d-force-graph 1.73.3; exact versions). -->
+     three r128, three-spritetext 1.8.2, 3d-force-graph 1.73.3; exact versions).
+     openric-viewer 0.7.0 (AGPL-3.0-or-later) draws the shapes and icons; the icons
+     are Phosphor Fill, MIT, Copyright (c) 2023 Phosphor Icons. -->
 <script src="/plugins/ahgRicExplorerPlugin/web/js/cytoscape.min.js"></script>
 <script src="/plugins/ahgCorePlugin/web/js/vendor/threejs/three.min.js"></script>
 <script src="/plugins/ahgRicExplorerPlugin/web/js/three-spritetext.min.js"></script>
 <script src="/plugins/ahgRicExplorerPlugin/web/js/3d-force-graph.min.js"></script>
-<script src="/plugins/ahgRicExplorerPlugin/web/js/ric-graph-alive.js?v=<?php echo (int) @filemtime(sfConfig::get('sf_plugins_dir').'/ahgRicExplorerPlugin/web/js/ric-graph-alive.js') ?>"></script>
+<?php foreach (['openric-viewer.umd.js', 'ric-spec-graph.js', 'ric-graph-alive.js'] as $ricFile) { ?>
+<script src="/plugins/ahgRicExplorerPlugin/web/js/<?php echo $ricFile ?>?v=<?php echo (int) @filemtime(sfConfig::get('sf_plugins_dir').'/ahgRicExplorerPlugin/web/js/'.$ricFile) ?>"></script>
+<?php } ?>
 
 <script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
 (function() {
@@ -95,16 +112,19 @@ use_helper('I18N');
     return view === '2d' ? RicGraphAlive.on2D(graph, paused) : RicGraphAlive.on3D(graph, paused);
   }
 
-  var typeColors = {
-    'RecordSet': '#17a2b8', 'Record': '#17a2b8',
-    'CorporateBody': '#ffc107', 'Person': '#dc3545', 'Family': '#dc3545',
-    'Production': '#6f42c1', 'Accumulation': '#6f42c1', 'Activity': '#6f42c1',
-    'Place': '#fd7e14', 'Thing': '#20c997',
-    'Concept': '#20c997', 'DocumentaryFormType': '#20c997', 'CarrierType': '#20c997',
-    'ContentType': '#20c997', 'RecordState': '#adb5bd', 'Language': '#0d6efd'
-  };
-
-  function getColor(type) { return typeColors[type] || '#6c757d'; }
+  var kindNames = <?php echo json_encode([
+      'RecordSet' => __('Record set'), 'Record' => __('Record'), 'RecordPart' => __('Record part'), 'Instantiation' => __('Digital or physical copy'),
+      'Person' => __('Person'), 'Family' => __('Family'), 'CorporateBody' => __('Organisation'), 'Holder' => __('Holder (repository)'),
+      'Place' => __('Place'), 'Date' => __('Date'), 'DateRange' => __('Date'), 'SingleDate' => __('Date'),
+      'Activity' => __('Activity'), 'Production' => __('Creation'), 'Accumulation' => __('Accumulation'),
+      'Custody' => __('Custody, transfer or publication'), 'Transfer' => __('Custody, transfer or publication'),
+      'Publication' => __('Custody, transfer or publication'), 'Reproduction' => __('Custody, transfer or publication'),
+      'Rule' => __('Rule'), 'Mechanism' => __('Mechanism'), 'Function' => __('Function'),
+      'Concept' => __('Subject or type'), 'Thing' => __('Subject or type'), 'DocumentaryFormType' => __('Subject or type'),
+      'CarrierType' => __('Subject or type'), 'ContentType' => __('Subject or type'),
+      'Language' => __('Language'), 'RecordState' => __('Record state'), 'Unknown' => __('Other'),
+  ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  var focus = null;
 
   function loadRicData() {
     document.getElementById('ric-placeholder').style.display = 'none';
@@ -122,7 +142,11 @@ use_helper('I18N');
       .then(function(data) {
         document.getElementById('ric-loading').style.display = 'none';
         if (data.success && data.graphData && data.graphData.nodes && data.graphData.nodes.length > 0) {
-          graphData = data.graphData;
+          graphData = RicSpecGraph.prepare(data.graphData);
+          focus = RicSpecGraph.focusOf(graphData, resourceId);
+          document.querySelectorAll('.ric-key').forEach(function(el) { RicSpecGraph.key(el, graphData, kindNames); });
+          RicSpecGraph.list(document.getElementById('ric-list'), graphData, kindNames);
+          document.getElementById('ric-legend').classList.remove('d-none');
           document.getElementById('ric-load-btn').innerHTML = '<i class="fas fa-check me-1"></i>' + graphData.nodes.length + ' nodes';
           document.getElementById('ric-load-btn').classList.replace('btn-light', 'btn-success');
           showMiniGraph();
@@ -159,7 +183,7 @@ use_helper('I18N');
       container3d.style.display = 'block';
       setTimeout(function() {
         if (graph3d) {
-          graph3d._destructor && graph3d._destructor();
+          graph3d.destroy();
           graph3d = null;
         }
         container3d.innerHTML = '';
@@ -170,97 +194,9 @@ use_helper('I18N');
     }
   }
 
-  function init2DGraph(container) {
-    if (!graphData || !graphData.nodes) return null;
-    
-    var elements = [];
-    graphData.nodes.forEach(function(node) {
-      elements.push({ 
-        data: { 
-          id: node.id, 
-          label: node.label || 'Unknown', 
-          color: getColor(node.type) 
-        } 
-      });
-    });
-    (graphData.edges || []).forEach(function(edge, idx) {
-      elements.push({ 
-        data: { 
-          id: 'e' + idx, 
-          source: edge.source, 
-          target: edge.target 
-        } 
-      });
-    });
-    
-    try {
-      return cytoscape({
-        container: container,
-        elements: elements,
-        style: [
-          { selector: 'node', style: {
-            'background-color': 'data(color)',
-            'label': 'data(label)',
-            'font-size': '6px',
-            'color': '#fff',
-            'text-valign': 'bottom',
-            'text-margin-y': '2px',
-            'width': '10px',
-            'height': '10px'
-          }},
-          { selector: 'edge', style: { 
-            'width': 1, 
-            'line-color': '#555', 
-            'target-arrow-color': '#555', 
-            'target-arrow-shape': 'triangle', 
-            'curve-style': 'bezier' 
-          }}
-        ],
-        layout: { name: 'cose', animate: false, padding: 10, nodeRepulsion: function(){ return 8000; } }
-      });
-    } catch(e) {
-      console.error('2D graph error:', e);
-      return null;
-    }
-  }
+  function init2DGraph(container) { return graphData ? RicSpecGraph.draw2D(container, graphData, focus) : null; }
 
-  function init3DGraph(container) {
-    if (!graphData || !graphData.nodes) return null;
-    
-    var nodes = graphData.nodes.map(function(n) {
-      return { id: n.id, name: n.label || 'Unknown', color: getColor(n.type), val: 1 };
-    });
-    var links = (graphData.edges || []).map(function(e) {
-      return { source: e.source, target: e.target };
-    });
-
-    try {
-      var w = container.clientWidth || 400;
-      var h = container.clientHeight || 350;
-      
-      return ForceGraph3D({ controlType: 'orbit' })(container)
-        .graphData({ nodes: nodes, links: links })
-        .nodeColor('color')
-        .nodeVal('val')
-        .nodeLabel('name')
-        .nodeThreeObject(function(node) {
-          var sprite = new SpriteText(node.name.length > 15 ? node.name.substring(0,15) + '...' : node.name);
-          sprite.color = '#ffffff';
-          sprite.textHeight = 3;
-          sprite.backgroundColor = node.color;
-          sprite.padding = 0.5;
-          sprite.borderRadius = 1;
-          return sprite;
-        })
-        .nodeThreeObjectExtend(false)
-        .backgroundColor('#1a1a2e')
-        .width(w)
-        .height(h);
-    } catch(e) {
-      console.error('3D graph error:', e);
-      return null;
-    }
-  }
+  function init3DGraph(container) { return graphData ? RicSpecGraph.draw3D(container, graphData, focus) : null; }
 
   function switchView(view) {
     currentView = view;
@@ -279,6 +215,8 @@ use_helper('I18N');
     modal.style.display = 'block';
     container.innerHTML = '';
     fullOpen = true;
+    // The key keeps its own room below the graph.
+    container.style.height = (modal.clientHeight - modal.querySelector('.ric-key').parentNode.offsetHeight) + 'px';
     
     setTimeout(function() {
       if (!fullOpen) return;
@@ -302,8 +240,7 @@ use_helper('I18N');
     document.getElementById('ric-fullscreen-modal').style.display = 'none';
     var container = document.getElementById('ric-fullscreen-graph');
     if (fsGraph) {
-      if (fsGraph.destroy) fsGraph.destroy();
-      if (fsGraph._destructor) fsGraph._destructor();
+      fsGraph.destroy();
       fsGraph = null;
     }
     container.innerHTML = '';
@@ -315,8 +252,7 @@ use_helper('I18N');
     alive.full = null;
     var container = document.getElementById('ric-fullscreen-graph');
     if (fsGraph) {
-      if (fsGraph.destroy) fsGraph.destroy();
-      if (fsGraph._destructor) fsGraph._destructor();
+      fsGraph.destroy();
       fsGraph = null;
     }
     container.innerHTML = '';

@@ -54,7 +54,7 @@ window.RicGraphAlive = (function() {
             most = 1;
             nodes.forEach(function(n) { most = Math.max(most, n.degree()); });
             large = nodes.length > LARGE;
-            nodes.forEach(function(n) { n.scratch('_glow', glowRgb(n.data('color'))); });
+            nodes.forEach(function(n) { n.scratch('_glow', glowRgb(n.data('colour') || n.data('color'))); });
             if (large) {
                 cy.batch(function() {
                     nodes.forEach(function(n) {

@@ -343,18 +343,20 @@ SPARQL;
             ->leftJoin('actor_i18n as ai', function($j) { $j->on('a.id', '=', 'ai.id')->where('ai.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
             ->where('e.object_id', $recordId)
             ->whereNotNull('e.actor_id')
-            ->select('a.id as actor_id', 'ai.authorized_form_of_name')
+            ->select('a.id as actor_id', 'a.entity_type_id', 'e.type_id', 'ai.authorized_form_of_name')
             ->get();
             
         foreach ($events as $event) {
             if ($event->actor_id) {
-                $actorUri = $this->buildRecordUri('person', $event->actor_id);
+                // Person, family or organisation: each has its own shape in the graph.
+                $actorType = [\QubitTerm::CORPORATE_BODY_ID => 'CorporateBody', \QubitTerm::FAMILY_ID => 'Family'][(int) $event->entity_type_id] ?? 'Person';
+                $actorUri = $this->buildRecordUri(strtolower($actorType), $event->actor_id);
                 $nodes[] = [
                     'id' => $actorUri,
                     'label' => $event->authorized_form_of_name ?: 'Actor ' . $event->actor_id,
-                    'type' => 'Person'
+                    'type' => $actorType
                 ];
-                $edges[] = ['source' => $actorUri, 'target' => $recordUri];
+                $edges[] = ['source' => $actorUri, 'target' => $recordUri, 'label' => \QubitTerm::CREATION_ID === (int) $event->type_id ? 'Is Creator Of' : 'Is Related To'];
             }
         }
 
