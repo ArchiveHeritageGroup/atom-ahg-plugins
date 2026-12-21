@@ -52,9 +52,15 @@
       <!-- Main content -->
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2><?php echo __('Browse Storage Locations') ?></h2>
-        <a href="<?php echo url_for('storageLocation/create') ?>" class="btn btn-primary">
-          <?php echo __('Create New Location') ?>
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="<?php echo url_for('storageLocation/export') ?>" class="btn btn-outline-secondary"><?php echo __('Export CSV') ?></a>
+          <?php if ($sf_user->hasCredential('administrator')) { ?>
+            <a href="<?php echo url_for('storageLocation/import') ?>" class="btn btn-outline-secondary"><?php echo __('Import CSV') ?></a>
+          <?php } ?>
+          <a href="<?php echo url_for('storageLocation/create') ?>" class="btn btn-primary">
+            <?php echo __('Create New Location') ?>
+          </a>
+        </div>
       </div>
 
       <?php if (count($locations) > 0): ?>
@@ -118,7 +124,7 @@
                 </li>
               <?php } ?>
 
-              <?php for ($i = 1; $i <= $pages; $i++) { ?>
+              <?php foreach (array_unique(array_merge([1], range(max(1, $page - 4), min($pages, $page + 4)), [$pages])) as $i) { ?>
                 <li class="page-item <?php echo $i === $page ? 'active' : '' ?>">
                   <a class="page-link" href="<?php echo $link($i) ?>"><?php echo $i ?></a>
                 </li>

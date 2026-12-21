@@ -48,6 +48,18 @@ storagelocation_browse:
   url: /storagelocation/browse
   param: { module: storageLocation, action: browse }
 
+storagelocation_import:
+  url: /storagelocation/import
+  param: { module: storageLocation, action: import }
+
+storagelocation_import_sample:
+  url: /storagelocation/import/sample
+  param: { module: storageLocation, action: importSample }
+
+storagelocation_export:
+  url: /storagelocation/export
+  param: { module: storageLocation, action: export }
+
 storagelocation_view:
   url: /storagelocation/view
   param: { module: storageLocation, action: view }

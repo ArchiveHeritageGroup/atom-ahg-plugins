@@ -1,5 +1,6 @@
 <?php
 
+use AhgStorageManage\Services\StorageLocationCsvService;
 use AhgStorageManage\Services\StorageLocationService;
 use AhgStorageManage\Services\StorageMovementService;
 use AtomFramework\Http\Controllers\AhgController;
@@ -16,6 +17,11 @@ class storageLocationActions extends AhgController
 {
     /** Rows per page, matching the SimplePager the rest of this plugin uses. */
     public const PER_PAGE = 30;
+
+    /** Locations drawn in the sidebar tree, and per list on a view page. Drawing thousands ran out of time. */
+    public const TREE_LIMIT = 200;
+
+    public const LIST_LIMIT = 100;
 
     /** How many unplaced objects the view offers at once; the search narrows it. */
     public const PLACE_LIMIT = 100;
@@ -52,7 +58,7 @@ class storageLocationActions extends AhgController
         }
 
         if (null !== $parentId && '' !== $parentId) {
-            $params['parent_id'] = (int) $parentId;
+            $params['parent_id'] = (int) $parentId ?: null;   // 0: the top level
         }
 
         $all = $this->locationService->getLocations($params);
@@ -68,7 +74,7 @@ class storageLocationActions extends AhgController
         $this->total = count($all);
         $this->page = $page;
         $this->pages = $pages;
-        $this->tree = $this->locationService->getLocationTree();
+        $this->tree = $this->shortTree($this->locationService->getLocationTree());
         $this->types = $this->locationService->types();
         $this->search = $search;
         $this->type = $type;
@@ -82,7 +88,11 @@ class storageLocationActions extends AhgController
         $id = (int) $this->location['id'];
         $this->path = $this->locationService->getLocationPath($id);
         $this->children = $this->locationService->getChildren($id);
+        $this->childrenTotal = count($this->children);
+        $this->children = array_slice($this->children, 0, self::LIST_LIMIT);
         $this->descendants = $this->locationService->getDescendants($id);
+        $this->descendantsTotal = count($this->descendants);
+        $this->descendants = array_slice($this->descendants, 0, self::LIST_LIMIT);
         $this->objects = $this->movementService->objectsIn($id);
         $this->movements = $this->movementService->historyForLocation($id, 20);
         $this->types = $this->locationService->types();
@@ -245,6 +255,56 @@ class storageLocationActions extends AhgController
         }
     }
 
+    /** Locations from a CSV file (#237). The form checks the file first; saving is a second, deliberate step. */
+    public function executeImport($request)
+    {
+        $this->response->setTitle(__('Import storage locations') . ' - ' . $this->response->getTitle());
+        $this->report = null;
+        $this->error = null;
+        $this->types = $this->locationService->types();
+
+        if (!$request->isMethod('post')) {
+            return sfView::SUCCESS;
+        }
+
+        $file = $request->getFiles('file');
+
+        if (UPLOAD_ERR_OK !== ($file['error'] ?? UPLOAD_ERR_NO_FILE) || !is_uploaded_file($file['tmp_name'])) {
+            $this->error = $this->context->i18n->__('Choose a CSV file. If you did, it is larger than this server accepts.');
+
+            return sfView::SUCCESS;
+        }
+
+        set_time_limit(300);
+        $this->report = (new StorageLocationCsvService($this->locationService))->import(
+            $file['tmp_name'],
+            !$request->getParameter('check_only'),
+            StorageLocationCsvService::WEB_LIMIT
+        );
+
+        return sfView::SUCCESS;
+    }
+
+    public function executeImportSample($request)
+    {
+        return $this->csv('storage-locations-sample.csv', (string) file_get_contents(dirname(__DIR__, 3) . '/data/storage-locations-sample.csv'));
+    }
+
+    /** The whole tree, in the columns the import reads. */
+    public function executeExport($request)
+    {
+        $out = fopen('php://temp', 'r+');
+        fwrite($out, "\xEF\xBB\xBF");
+
+        foreach ((new StorageLocationCsvService($this->locationService))->export() as $row) {
+            fputcsv($out, $row, ',', '"', '');
+        }
+
+        rewind($out);
+
+        return $this->csv('storage-locations-' . date('Y-m-d') . '.csv', (string) stream_get_contents($out));
+    }
+
     public function executeEdit($request)
     {
         $this->location = $this->findLocation($request);
@@ -369,6 +429,34 @@ class storageLocationActions extends AhgController
         return $this->json($this->locationService->searchLocations($query));
     }
 
+    /**
+     * The top of a tree, level by level, until TREE_LIMIT locations are drawn. A location whose
+     * children do not all fit carries 'more', the number left out; its own page lists them.
+     */
+    protected function shortTree(array $tree): array
+    {
+        $left = self::TREE_LIMIT;
+        $root = ['children' => $tree];
+        $queue = [&$root];
+
+        for ($i = 0; isset($queue[$i]); ++$i) {
+            $all = $queue[$i]['children'] ?? [];
+            $queue[$i]['children'] = array_slice($all, 0, min($left, 50));
+            $queue[$i]['more'] = count($all) - count($queue[$i]['children']);
+            $left -= count($queue[$i]['children']);
+
+            foreach (array_keys($queue[$i]['children']) as $key) {
+                $queue[] = &$queue[$i]['children'][$key];
+            }
+        }
+
+        if ($root['more']) {
+            $root['children'][] = ['more' => $root['more']];
+        }
+
+        return $root['children'];
+    }
+
     /** The location named by the request, or a 404. */
     protected function findLocation($request): array
     {
@@ -397,6 +485,15 @@ class storageLocationActions extends AhgController
         }
 
         return $data;
+    }
+
+    protected function csv(string $name, string $content)
+    {
+        $this->response->setContentType('text/csv; charset=utf-8');
+        $this->response->setHttpHeader('Content-Disposition', 'attachment; filename="' . $name . '"');
+        $this->response->setContent($content);
+
+        return sfView::NONE;
     }
 
     /**

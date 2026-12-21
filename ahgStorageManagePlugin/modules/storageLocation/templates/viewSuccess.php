@@ -369,6 +369,9 @@
                           <?php echo link_to(__('View'), 'storageLocation/view?id=' . $child['id'], array('class' => 'btn btn-sm btn-outline-primary')) ?>
                           <?php echo link_to(__('Edit'), 'storageLocation/edit?id=' . $child['id'], array('class' => 'btn btn-sm btn-outline-secondary')) ?>
                         </div>
+            <?php if ($childrenTotal > count($children)) { ?>
+              <p class="mt-2 mb-0"><a href="<?php echo url_for('storageLocation/browse?parent_id=' . $location['id']) ?>"><?php echo __('Showing %1% of %2%. See them all.', ['%1%' => count($children), '%2%' => $childrenTotal]) ?></a></p>
+            <?php } ?>
                       </td>
                     </tr>
                   <?php endforeach; ?>
@@ -413,6 +416,9 @@
                 </tbody>
               </table>
             </div>
+            <?php if ($descendantsTotal > count($descendants)) { ?>
+              <p class="mt-2 mb-0"><?php echo __('Showing the first %1% of %2%.', ['%1%' => count($descendants), '%2%' => $descendantsTotal]) ?></p>
+            <?php } ?>
           </div>
         </div>
       <?php endif; ?>

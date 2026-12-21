@@ -55,3 +55,15 @@ moveObjects:
 placeObjects:
   is_secure: true
   credentials: administrator
+
+import:
+  is_secure: true
+  credentials: administrator
+
+importSample:
+  is_secure: true
+  credentials: administrator
+
+export:
+  is_secure: true
+  credentials: [[ administrator, contributor, editor, translator ]]

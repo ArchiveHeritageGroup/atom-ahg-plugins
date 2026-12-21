@@ -502,7 +502,7 @@ class StorageLocationService
     }
 
     /** A slug from a name: accents folded, punctuation collapsed, hyphens tidied. */
-    protected function slugify(string $name): string
+    public function slugify(string $name): string
     {
         $slug = $name;
 

@@ -40,6 +40,7 @@
         "Hierarchical storage locations with parent, capacity and type",
         "Movement log: append-only history of object and location moves, with bulk moves grouped by batch",
         "Location types from the Dropdown Manager",
+        "Storage locations from and to a CSV file, checked before anything is saved",
         "Containers inside containers, with contents and capacity counted down the tree",
         "Migration of the flat location fields into the location tree"
     ]
