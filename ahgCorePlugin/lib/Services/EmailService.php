@@ -8,7 +8,9 @@ use Illuminate\Database\Capsule\Manager as DB;
  * Email Service for sending notifications.
  *
  * Provides centralized email functionality for all AHG plugins.
- * Supports both PHPMailer (SMTP) and native PHP mail().
+ * Sends through Microsoft Graph (mail_transport "graph": an Entra app with the
+ * Mail.Send application permission, sending as one mailbox), or through SMTP
+ * with PHPMailer, or native PHP mail() when PHPMailer is missing.
  */
 class EmailService
 {
@@ -137,6 +139,22 @@ class EmailService
             return false;
         }
 
+        if ('graph' === self::getSetting('mail_transport', 'smtp')) {
+            try {
+                return self::sendWithGraph($to, $subject, $body, $options['reply_to'] ?? null, $options['html'] ?? null, $options['attachments'] ?? []);
+            } catch (\Throwable $e) {
+                $reason = 'Microsoft 365 (Graph): '.$e->getMessage();
+                // Like SMTP: an email with files is not queued, there is nowhere to keep them.
+                $wait = empty($options['no_queue']) && empty($options['attachments']) && self::$graphTemporary && self::enqueue($to, $subject, $body, $options['reply_to'] ?? null, $reason);
+                error_log('Email send failed: '.$reason.($wait ? ' It will be tried again.' : ''));
+                if (!$wait) {
+                    self::logFailure($options, $reason);
+                }
+
+                return $wait;
+            }
+        }
+
         $host = self::getSetting('smtp_host');
         $port = (int) self::getSetting('smtp_port', 587);
         $encryption = self::getSetting('smtp_encryption', 'tls');
@@ -205,10 +223,10 @@ class EmailService
         return trim($e->getMessage() . ('' === self::$reply ? '' : ' Server said: ' . self::$reply));
     }
 
-    /** A 5xx reply is final and so is an address PHPMailer itself refuses; the rest can pass. */
+    /** A 5xx reply is final and so is an address PHPMailer itself refuses; the rest can pass. Graph: throttled, down or unreachable. */
     private static function temporary(): bool
     {
-        return self::$downUntil > time() || '4' === (self::$reply[0] ?? '');
+        return self::$graphTemporary || self::$downUntil > time() || '4' === (self::$reply[0] ?? '');
     }
 
     private static function enqueue(string $to, string $subject, string $body, ?string $replyTo, string $reason): bool
@@ -296,6 +314,125 @@ class EmailService
                 // no queue table, or the database is away: nothing to retry
             }
         });
+    }
+
+    /** @var array{token: string, expires: int}|null app-only Graph token for this process */
+    private static ?array $graphToken = null;
+
+    /** Whether the last Graph failure is worth trying again (throttled, Graph down, no network). */
+    private static bool $graphTemporary = false;
+
+    /**
+     * Send through Microsoft Graph as the configured mailbox (POST /users/{mailbox}/sendMail).
+     *
+     * Client-credentials flow: graph_tenant_id, graph_client_id and the encrypted
+     * graph_client_secret in email_setting; graph_sender is the mailbox it sends as.
+     * The tenant should limit the app to that mailbox (an Exchange application
+     * access policy), so the Mail.Send permission cannot send as anyone else.
+     * Graph answers 202 Accepted with no body when the message is queued.
+     */
+    private static function sendWithGraph(string $to, string $subject, string $body, ?string $replyTo = null, ?string $html = null, array $attachments = []): bool
+    {
+        self::$graphTemporary = false;
+        $files = [];
+        $size = 0;
+        foreach ($attachments as $file) {
+            $data = $file['data'] ?? (isset($file['path']) && is_readable($file['path']) ? (string) file_get_contents($file['path']) : null);
+            if (null === $data) {
+                throw new \RuntimeException('an attached file cannot be read');
+            }
+            $size += strlen($data);
+            $files[] = [
+                '@odata.type' => '#microsoft.graph.fileAttachment',
+                'name' => (string) ($file['name'] ?? basename((string) $file['path'])),
+                'contentType' => (string) ($file['mime'] ?? 'application/octet-stream'),
+                'contentBytes' => base64_encode($data),
+            ];
+        }
+        // Graph takes files of up to 3 MB together in one sendMail request; larger ones need
+        // an upload session. ponytail: refused here rather than sent without them.
+        if ($size > 3 * 1024 * 1024) {
+            throw new \RuntimeException('the attached files are larger than the 3 MB Microsoft 365 accepts in one email');
+        }
+        $sender = trim((string) self::getSetting('graph_sender'));
+        if ('' === $sender) {
+            throw new \RuntimeException('graph_sender is not set');
+        }
+        $message = [
+            'message' => [
+                'subject' => $subject,
+                // Graph carries one body: the web page version when there is one.
+                'body' => null !== $html && '' !== $html ? ['contentType' => 'HTML', 'content' => $html] : ['contentType' => 'Text', 'content' => $body],
+                'toRecipients' => [['emailAddress' => ['address' => $to]]],
+            ],
+            'saveToSentItems' => true,
+        ];
+        if ($files) {
+            $message['message']['attachments'] = $files;
+        }
+        if (null !== $replyTo && '' !== trim($replyTo)) {
+            $message['message']['replyTo'] = [['emailAddress' => ['address' => trim($replyTo)]]];
+        }
+        $fromName = trim((string) self::getSetting('smtp_from_name'));
+        if ('' !== $fromName) {
+            $message['message']['from'] = ['emailAddress' => ['address' => $sender, 'name' => $fromName]];
+        }
+
+        $post = fn () => \AtomFramework\Services\HttpClientService::post(
+            'https://graph.microsoft.com/v1.0/users/'.rawurlencode($sender).'/sendMail',
+            json_encode($message, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            ['Authorization' => 'Bearer '.self::graphToken(), 'Content-Type' => 'application/json'],
+            ['timeout' => 20]
+        );
+        $resp = $post();
+        if (429 === (int) $resp['status']) {
+            // Throttled: Graph says how long to wait. One retry, never more than 10 s.
+            $wait = (int) ($resp['headers']['retry-after'] ?? $resp['headers']['Retry-After'] ?? 5);
+            sleep(max(1, min(10, $wait)));
+            $resp = $post();
+        }
+        if (202 === (int) $resp['status']) {
+            return true;
+        }
+        // Throttling, Graph outages and network failures are worth another try later.
+        self::$graphTemporary = in_array((int) $resp['status'], [0, 429, 500, 502, 503, 504], true);
+        if (401 === (int) $resp['status']) {
+            self::$graphToken = null; // expired or revoked: the next message asks again
+        }
+        throw new \RuntimeException('Graph sendMail answered HTTP '.$resp['status'].' '.substr((string) $resp['body'], 0, 300));
+    }
+
+    /** App-only token, reused until a minute before it expires. */
+    private static function graphToken(): string
+    {
+        if (null !== self::$graphToken && self::$graphToken['expires'] > time() + 60) {
+            return self::$graphToken['token'];
+        }
+        $tenant = trim((string) self::getSetting('graph_tenant_id'));
+        $client = trim((string) self::getSetting('graph_client_id'));
+        $secret = self::decryptSetting('graph_client_secret');
+        if ('' === $tenant || '' === $client || '' === $secret) {
+            throw new \RuntimeException('Graph tenant, client or secret is not set');
+        }
+        $resp = \AtomFramework\Services\HttpClientService::post(
+            'https://login.microsoftonline.com/'.rawurlencode($tenant).'/oauth2/v2.0/token',
+            http_build_query([
+                'client_id' => $client,
+                'client_secret' => $secret,
+                'scope' => 'https://graph.microsoft.com/.default',
+                'grant_type' => 'client_credentials',
+            ]),
+            ['Content-Type' => 'application/x-www-form-urlencoded'],
+            ['timeout' => 15]
+        );
+        $data = json_decode((string) $resp['body'], true);
+        if (200 !== (int) $resp['status'] || empty($data['access_token'])) {
+            // The error code only: the body can echo request details.
+            throw new \RuntimeException('Graph token request answered HTTP '.$resp['status'].' '.($data['error'] ?? ''));
+        }
+        self::$graphToken = ['token' => (string) $data['access_token'], 'expires' => time() + (int) ($data['expires_in'] ?? 3599)];
+
+        return self::$graphToken['token'];
     }
 
     /**
@@ -568,6 +705,16 @@ class EmailService
             return ['success' => false, 'message' => 'Email is disabled. Check SMTP Enabled setting.'];
         }
 
+        if ('graph' === self::getSetting('mail_transport', 'smtp')) {
+            try {
+                self::sendWithGraph($testEmail, 'Test Email from AtoM', 'This is a test email from the Archive system, sent through Microsoft 365. If you receive this, email is configured correctly.');
+
+                return ['success' => true, 'message' => 'Test email sent successfully via Microsoft 365 (Graph)'];
+            } catch (\Throwable $e) {
+                return ['success' => false, 'message' => 'Microsoft 365 (Graph): '.$e->getMessage()];
+            }
+        }
+
         $fromEmail = self::getSetting('smtp_from_email');
         $fromName = self::getSetting('smtp_from_name', 'AtoM Archive');
 
@@ -645,5 +792,7 @@ class EmailService
         self::$loaded = false;
         self::$mailer = null;
         self::$downUntil = 0;
+        self::$graphToken = null;
+        self::$graphTemporary = false;
     }
 }

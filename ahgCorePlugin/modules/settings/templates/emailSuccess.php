@@ -78,6 +78,47 @@
       </div>
     </div>
 
+    <h2 class="h5 mt-4"><?php echo __('How mail is sent'); ?></h2>
+    <div class="mb-3">
+      <label class="form-label" for="mail_transport"><?php echo __('Send through'); ?></label>
+      <select class="form-select" id="mail_transport" name="mail_transport">
+        <?php foreach (['smtp' => __('SMTP server (above)'), 'graph' => __('Microsoft 365 (Graph)')] as $value => $label) { ?>
+          <option value="<?php echo $value; ?>"<?php echo ($settings['mail_transport'] ?? 'smtp') === $value ? ' selected' : ''; ?>><?php echo $label; ?></option>
+        <?php } ?>
+      </select>
+      <div class="form-text"><?php echo __('Microsoft 365 needs an Entra app registration with the Mail.Send application permission, limited to the sending mailbox. The From name above is still used.'); ?></div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="graph_tenant_id"><?php echo __('Tenant ID'); ?></label>
+        <input class="form-control" type="text" id="graph_tenant_id" name="graph_tenant_id" autocomplete="off"
+               value="<?php echo htmlspecialchars($settings['graph_tenant_id'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="graph_client_id"><?php echo __('Application (client) ID'); ?></label>
+        <input class="form-control" type="text" id="graph_client_id" name="graph_client_id" autocomplete="off"
+               value="<?php echo htmlspecialchars($settings['graph_client_id'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="graph_client_secret"><?php echo __('Client secret'); ?></label>
+        <?php // Never rendered back to the browser; blank on save keeps the stored one. ?>
+        <input class="form-control" type="password" id="graph_client_secret" name="graph_client_secret" autocomplete="new-password" value="">
+        <div class="form-text">
+          <?php echo '' !== ($settings['graph_client_secret'] ?? '')
+              ? __('A secret is stored. Leave blank to keep it.')
+              : __('No secret stored.'); ?>
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="graph_sender"><?php echo __('Send as mailbox'); ?></label>
+        <input class="form-control" type="email" id="graph_sender" name="graph_sender"
+               value="<?php echo htmlspecialchars($settings['graph_sender'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+      </div>
+    </div>
+
     <input type="submit" class="btn atom-btn-outline-success" value="<?php echo __('Save'); ?>">
 
   </form>

@@ -210,7 +210,8 @@ class digitalobjectEditAction extends AhgController
     {
         // Master file replacement
         $this->form->setValidator('file', new sfValidatorFile(['required' => false]));
-        $this->form->setWidget('file', new sfWidgetFormInputFile());
+        // With ahgVersionControlPlugin the file input also offers minor or major and a note.
+        $this->form->setWidget('file', class_exists('ahgVersionedFileWidget') ? new ahgVersionedFileWidget() : new sfWidgetFormInputFile());
 
         // Media type
         $mediaTypes = [];
@@ -324,7 +325,12 @@ class digitalobjectEditAction extends AhgController
         // Handle master file replacement
         $masterFile = $this->form->getValue('file');
         if ($masterFile && $masterFile->getTempName()) {
-            $this->replaceMasterFile($masterFile);
+            try {
+                $this->replaceMasterFile($masterFile);
+            } catch (sfException $e) {
+                // The current master stays as it was; say why rather than show an error page.
+                $this->getUser()->setFlash('error', $e->getMessage());
+            }
         }
 
         // Update media type
@@ -659,7 +665,8 @@ class digitalobjectEditAction extends AhgController
     protected function replaceMasterFile($uploadFile): void
     {
         $tempPath = $uploadFile->getTempName();
-        $originalName = $uploadFile->getOriginalName();
+        // The name a browser sends is not trusted: no folders, no control characters.
+        $originalName = self::safeFileName((string) $uploadFile->getOriginalName());
         $content = file_get_contents($tempPath);
         $mimeType = $uploadFile->getType();
 
@@ -695,16 +702,39 @@ class digitalobjectEditAction extends AhgController
             mkdir($fullDir, 0755, true);
         }
 
-        // Delete old file if exists, unless another record still uses it
-        if ($this->resourceData->name && !$shared) {
-            $oldPath = $fullDir . $this->resourceData->name;
-            if (file_exists($oldPath)) {
-                @unlink($oldPath);
+        // The outgoing master is kept as a version before it goes (records are never
+        // silently destroyed). ahgVersionControlPlugin answers this event; when it is
+        // not installed nobody does, and the file is replaced as before. A shared file
+        // is kept as a version too, from the folder it is in, and stays where it is.
+        $userId = $this->getUser()->isAuthenticated() ? (int) $this->getUser()->getAttribute('user_id') : null;
+        $kept = null;
+        $oldPath = null;
+        if ($this->resourceData->path && $this->resourceData->name) {
+            $oldRel = 0 === strpos($this->resourceData->path, '/uploads/') ? substr($this->resourceData->path, 9) : $this->resourceData->path;
+            $oldPath = $this->uploadDir.'/'.trim($oldRel, '/').'/'.$this->resourceData->name;
+        }
+        if ($oldPath && file_exists($oldPath)) {
+            $event = $this->dispatcher->notifyUntil(new sfEvent($this, 'ahg.digital_object.master_replacing', [
+                'digital_object_id' => (int) $this->resourceData->id,
+                'current_path' => $oldPath,
+                'user_id' => $userId,
+            ]));
+            if ($event->isProcessed()) {
+                $kept = $event->getReturnValue();
+                if (empty($kept['ok'])) {
+                    throw new sfException('The master was not replaced: the current file could not be kept as a version ('.($kept['error'] ?? 'unknown').').');
+                }
             }
         }
 
-        // Save new file
-        file_put_contents($fullDir . $originalName, $content);
+        // Save the new file first, then remove the old one, unless another record still
+        // uses it or the new file took its place.
+        if (false === file_put_contents($fullDir . $originalName, $content)) {
+            throw new sfException('The new master file could not be written.');
+        }
+        if (!$shared && $oldPath && file_exists($oldPath) && realpath($oldPath) !== realpath($fullDir . $originalName)) {
+            @unlink($oldPath);
+        }
 
         // Update digital object record via WriteService
         \AtomFramework\Services\Write\WriteServiceFactory::digitalObject()
@@ -718,11 +748,32 @@ class digitalobjectEditAction extends AhgController
                 'checksum_type' => 'md5',
             ]);
 
+        if ($kept) {
+            $this->dispatcher->notify(new sfEvent($this, 'ahg.digital_object.master_replaced', [
+                'digital_object_id' => (int) $this->resourceData->id,
+                'new_path' => $fullDir . $originalName,
+                'name' => $originalName,
+                'previous' => $kept['previous'],
+                'major' => 'major' === $this->getRequest()->getParameter('version_type'),
+                'note' => mb_substr((string) $this->getRequest()->getParameter('version_note', ''), 0, 1000),
+                'user_id' => $userId,
+            ]));
+        }
+
         // Derivatives generated later in this request read the new master.
         $this->resourceData->path = $path;
         $this->resourceData->name = $originalName;
 
         $this->regenerateDerivatives();
+    }
+
+    /** A bare file name: no folders, no control characters, never empty. */
+    private static function safeFileName(string $name): string
+    {
+        $name = basename(str_replace('\\', '/', $name));
+        $name = trim(preg_replace('/[\x00-\x1f\x7f]+/', '', $name), " .\t");
+
+        return '' === $name ? 'master' : $name;
     }
 
 }

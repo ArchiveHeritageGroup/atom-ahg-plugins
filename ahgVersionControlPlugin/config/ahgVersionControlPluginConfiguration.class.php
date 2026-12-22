@@ -34,6 +34,13 @@ class ahgVersionControlPluginConfiguration extends sfPluginConfiguration
         $injector = new \AhgVersionControl\Listeners\ViewLinkInjector();
         $this->dispatcher->connect('response.filter_content', [$injector, 'onResponseFilterContent']);
 
+        // Master file versions: ahgDisplayPlugin announces a replacement and this
+        // plugin keeps the outgoing file. The edit form offers the minor or major
+        // choice and the note while this listener is connected.
+        $files = new \AhgVersionControl\Listeners\FileReplaceListener();
+        $this->dispatcher->connect('ahg.digital_object.master_replacing', [$files, 'onReplacing']);
+        $this->dispatcher->connect('ahg.digital_object.master_replaced', [$files, 'onReplaced']);
+
         // Phase F - register UI routes.
         $this->dispatcher->connect('routing.load_configuration', [$this, 'loadRoutes']);
     }
@@ -56,6 +63,16 @@ class ahgVersionControlPluginConfiguration extends sfPluginConfiguration
             '/version-control/:entity/:id/diff/:v1/:v2',
             ['module' => 'versionControl', 'action' => 'diff'],
             ['entity' => $entityPattern, 'id' => '\d+', 'v1' => '\d+', 'v2' => '\d+'],
+        ));
+        $r->prependRoute('version_control_file_download', new \sfRoute(
+            '/version-control/file/:version/download',
+            ['module' => 'versionControl', 'action' => 'fileDownload'],
+            ['version' => '\d+'],
+        ));
+        $r->prependRoute('version_control_file_restore', new \sfRoute(
+            '/version-control/file/:version/restore',
+            ['module' => 'versionControl', 'action' => 'fileRestore'],
+            ['version' => '\d+'],
         ));
         $r->prependRoute('version_control_list', new \sfRoute(
             '/version-control/:entity/:id',

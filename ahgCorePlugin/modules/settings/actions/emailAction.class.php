@@ -46,7 +46,15 @@ class SettingsEmailAction extends sfAction
         'smtp_password',
         'smtp_from_email',
         'smtp_from_name',
+        'mail_transport',
+        'graph_tenant_id',
+        'graph_client_id',
+        'graph_client_secret',
+        'graph_sender',
     ];
+
+    /** Stored, never shown again; an empty field on save keeps the stored value. */
+    private const SECRETS = ['smtp_password', 'graph_client_secret'];
 
     public function execute($request)
     {
@@ -64,8 +72,17 @@ class SettingsEmailAction extends sfAction
 
                 // An empty password field means "leave the stored one alone",
                 // so that saving the form does not silently wipe it.
-                if ('smtp_password' === $key && '' === (string) $value) {
+                if (in_array($key, self::SECRETS, true) && '' === (string) $value) {
                     continue;
+                }
+
+                if ('mail_transport' === $key && !in_array($value, ['smtp', 'graph'], true)) {
+                    $value = 'smtp';
+                }
+
+                // The Graph client secret is stored encrypted when the framework can.
+                if ('graph_client_secret' === $key && class_exists('\\AtomFramework\\Core\\Security\\EncryptableFieldService')) {
+                    $value = \AtomFramework\Core\Security\EncryptableFieldService::encryptValue((string) $value);
                 }
 
                 $this->save($key, (string) $value);
@@ -112,10 +129,13 @@ class SettingsEmailAction extends sfAction
                 return;
             }
 
+            // The Graph values live in their own group: Admin > AHG Settings > Email lists
+            // the smtp group and prints stored values into the page, which must never
+            // happen to the client secret. They are edited on this page only.
             DB::table('email_setting')->insert([
                 'setting_key' => $key,
                 'setting_value' => $value,
-                'setting_group' => 'smtp',
+                'setting_group' => 0 === strpos($key, 'graph_') ? 'graph' : 'smtp',
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
         } catch (\Throwable $e) {
