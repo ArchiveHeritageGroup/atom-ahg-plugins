@@ -14,6 +14,9 @@ $nonceAttr = $cspNonce ? preg_replace('/^nonce=/', 'nonce="', $cspNonce) . '"' :
     <a href="/portable-export/import" class="btn btn-outline-success btn-sm">
       <i class="bi bi-box-arrow-in-down me-1"></i><?php echo __('Import Archive'); ?>
     </a>
+    <a href="<?php echo url_for('@portable_release_index'); ?>" class="btn btn-outline-primary btn-sm ms-2">
+      <i class="bi bi-bookmark-check me-1" aria-hidden="true"></i><?php echo __('Versioned releases (DOI)'); ?>
+    </a>
   </div>
 
   <div class="card mb-4">

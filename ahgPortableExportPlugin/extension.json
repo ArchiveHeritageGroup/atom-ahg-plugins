@@ -17,7 +17,14 @@
     "tables": [
         "portable_export",
         "portable_export_token",
-        "portable_import"
+        "portable_import",
+        "portable_release_series",
+        "portable_release",
+        "portable_release_correction",
+        "portable_release_target",
+        "portable_release_deposit",
+        "portable_release_abandonment",
+        "portable_release_freeze_request"
     ],
     "category": "export",
     "features": [
@@ -37,7 +44,9 @@
         "CLI commands: portable:export, portable:import, portable:verify, portable:cleanup",
         "Admin UI with background processing and progress tracking (export + import)",
         "Secure download tokens for sharing",
-        "Queue integration with nohup fallback"
+        "Queue integration with nohup fallback",
+        "Versioned releases: frozen, checksummed versions with a changelog, administrator approval, DataCite version and concept DOIs, deposit to the institution or Zenodo (catalogue#322)",
+        "CLI: portable:release-run (background freezes and publishes; cron fallback)"
     ],
     "changelog": {
         "3.0.0": "V2.3 Exit Export + Portability: full-system import capability, 4 new entity types (object_term_relations, settings, users, menus), self-documenting packages with README + schema, import web UI wizard, portable:import CLI",

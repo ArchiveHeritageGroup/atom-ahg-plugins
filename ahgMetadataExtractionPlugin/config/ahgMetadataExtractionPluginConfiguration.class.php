@@ -29,16 +29,8 @@ class ahgMetadataExtractionPluginConfiguration extends sfPluginConfiguration
      */
     public function initialize()
     {
-        // Register event listeners for automatic extraction
-        $this->dispatcher->connect('digital_object.post_create', [$this, 'onDigitalObjectCreate']);
-    }
-
-    /**
-     * Handle digital object creation - trigger metadata extraction.
-     */
-    public function onDigitalObjectCreate(sfEvent $event)
-    {
-        // Auto-extraction logic will be implemented here
+        // Extraction on upload runs from the digital object upload action (catalogue#324),
+        // switched by AHG Settings > Metadata > Extract on Upload.
     }
 
     /**

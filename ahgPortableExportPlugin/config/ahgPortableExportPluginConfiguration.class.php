@@ -40,6 +40,7 @@ class ahgPortableExportPluginConfiguration extends sfPluginConfiguration
 
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'portableExport';
+        $enabledModules[] = 'portableRelease';
         sfConfig::set('sf_enabled_modules', array_unique($enabledModules));
 
         // Register queue handlers
@@ -91,6 +92,26 @@ class ahgPortableExportPluginConfiguration extends sfPluginConfiguration
         $r->any('portable_export_api_import_list', '/portable-export/api/import-list', 'apiImportList');
 
         $r->register($routing);
+
+        // Versioned, DOI-registered releases (catalogue#322). Staff pages, then the
+        // public citation pages a DOI resolves to.
+        $v = new \AtomFramework\Routing\RouteLoader('portableRelease');
+        $id = ['id' => '\\d+'];
+        $v->any('portable_release_index', '/portable-export/releases', 'index');
+        $v->post('portable_release_series_store', '/portable-export/releases/series', 'seriesStore');
+        $v->any('portable_release_series', '/portable-export/releases/series/:id', 'series', $id);
+        $v->post('portable_release_freeze', '/portable-export/releases/series/:id/freeze', 'freeze', $id);
+        $v->post('portable_release_correction', '/portable-export/releases/series/:id/corrections', 'correction', $id);
+        $v->post('portable_release_approve', '/portable-export/releases/:id/approve', 'approve', $id);
+        $v->post('portable_release_retry', '/portable-export/releases/:id/retry', 'retry', $id);
+        $v->post('portable_release_abandon', '/portable-export/releases/:id/abandon', 'abandon', $id);
+        $v->post('portable_release_target_store', '/portable-export/releases/targets', 'targetStore');
+        $v->post('portable_release_target_toggle', '/portable-export/releases/targets/:id/toggle', 'targetToggle', $id);
+        $key = ['key' => '[0-9a-f]{12}'];
+        $v->any('portable_release_file', '/portable-release/:key/:version/:file', 'file', $key + ['version' => 'v\\d+', 'file' => 'package|manifest|changelog']);
+        $v->any('portable_release_landing', '/portable-release/:key/:version', 'landing', $key + ['version' => 'v\\d+']);
+        $v->any('portable_release_concept', '/portable-release/:key', 'concept', $key);
+        $v->register($routing);
     }
 
     public static function getPluginInfo()

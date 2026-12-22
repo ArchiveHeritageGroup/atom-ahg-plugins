@@ -27,6 +27,18 @@
             "source": "https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css",
             "sha256": "f643d6fe7e679f9de3e16311600c5ef5cd6b098f7a3a8828fcc29255d2b33e62",
             "bytes": 85875
+        },
+        "quill": {
+            "version": "2.0.3",
+            "source": "https://unpkg.com/quill@2.0.3/dist/quill.js",
+            "sha256": "f6157c72ac9b3f51cdead426335688a027b12405d9d6a4daadd38a676b2d7ff2",
+            "bytes": 209274
+        },
+        "quill.snow.css": {
+            "version": "2.0.3",
+            "source": "https://unpkg.com/quill@2.0.3/dist/quill.snow.css",
+            "sha256": "1c7948cd13aa92fac6390319bc1e5e461823da171519d3a768db56164f871636",
+            "bytes": 24606
         }
     }
 }

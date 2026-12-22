@@ -66,7 +66,7 @@ class AhgSettingsSectionAction extends AhgController
         'whatsapp' => ['whatsapp_bubble_enabled'],
         'multi_tenant' => ['tenant_enabled', 'tenant_enforce_filter', 'tenant_show_switcher', 'tenant_allow_branding'],
         'metadata' => [
-            'meta_auto_populate',
+            'meta_extract_on_upload', 'meta_auto_populate',
             'meta_images', 'meta_pdf', 'meta_office', 'meta_video', 'meta_audio',
             'meta_extract_gps', 'meta_extract_technical', 'meta_extract_xmp', 'meta_extract_iptc',
             'meta_overwrite_existing', 'meta_create_access_points', 'meta_field_mappings',

@@ -1,0 +1,18 @@
+# SECURITY (catalogue#322): versioned releases register permanent DOIs, hold
+# repository credentials and send packages off site, so the staff pages are for
+# administrators only (each action also checks isAdministrator first).
+#
+# Double-bracket (OR) form, as elsewhere: a single-item list requires that group.
+all:
+  is_secure:   true
+  credentials: [[ administrator ]]
+
+# The public citation pages a DOI resolves to. They show a version only once it
+# is released (or its DOI is already public), and re-check every record's
+# disclosure on each request before offering the package.
+concept:
+  is_secure:   false
+landing:
+  is_secure:   false
+file:
+  is_secure:   false
