@@ -118,26 +118,43 @@ class Model3DProvider implements Model3DProviderInterface
             ];
         }
 
-        // Check for existing thumbnail
-        $existingThumb = DB::table('object_3d_thumbnail')
-            ->where('digital_object_id', $digitalObjectId)
-            ->first();
-
-        if ($existingThumb && file_exists($existingThumb->path)) {
-            return [
-                'success' => true,
-                'path' => $existingThumb->path,
-                'error' => null,
-            ];
+        // An existing thumbnail derivative is the answer unless a new one is asked for.
+        $thumb = $this->thumbnailPath($digitalObjectId);
+        if ($thumb && empty($options['force'])) {
+            return ['success' => true, 'path' => $thumb, 'error' => null];
         }
 
-        // Thumbnail generation would require WebGL rendering
-        // This is typically done via a Python script or headless browser
-        return [
-            'success' => false,
-            'path' => null,
-            'error' => 'Thumbnail generation not yet implemented in provider',
-        ];
+        // The framework's renderer (Blender, then the headless browser) makes the
+        // reference image and thumbnail derivatives, as `php bin/atom 3d:derivatives` does.
+        $service = new \AtomExtensions\Services\ThreeDThumbnailService();
+        if (!$service->is3DModel((string) $digitalObject->name)) {
+            return ['success' => false, 'path' => null, 'error' => 'Not a 3D model'];
+        }
+        // createDerivatives() updates existing derivative rows in place, so force needs nothing more.
+        if (!$service->createDerivatives($digitalObjectId)) {
+            return ['success' => false, 'path' => null, 'error' => 'The 3D renderer made no image; see log/3d-thumbnail.log'];
+        }
+
+        $thumb = $this->thumbnailPath($digitalObjectId);
+
+        return $thumb
+            ? ['success' => true, 'path' => $thumb, 'error' => null]
+            : ['success' => false, 'path' => null, 'error' => 'No thumbnail derivative after rendering'];
+    }
+
+    /** Full path of the record's thumbnail derivative, or null. */
+    private function thumbnailPath(int $digitalObjectId): ?string
+    {
+        $row = DB::table('digital_object')
+            ->where('parent_id', $digitalObjectId)
+            ->where('usage_id', \QubitTerm::THUMBNAIL_ID)
+            ->first(['path', 'name']);
+        if (!$row) {
+            return null;
+        }
+        $path = rtrim(\sfConfig::get('sf_web_dir', \sfConfig::get('sf_root_dir')), '/').'/'.ltrim((string) $row->path, '/').$row->name;
+
+        return is_file($path) ? $path : null;
     }
 
     /**

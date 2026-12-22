@@ -57,15 +57,25 @@ foreach ($i18nKeys as $k) {
 
 $wtConfig = [
     'slug' => $space->slug,
-    'csrf' => '',
+    'csrf' => class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '',
     'auth' => $sf_user->isAuthenticated(),
     'building' => $buildingArr,
     'stops' => $stopsFallback,
     'walls' => isset($walls) ? $walls : [],
     'floorplan' => $space->floorplan_image_path ?? null,
     'guidedTour' => isset($guidedTour) ? $guidedTour : [],
-    'annotations' => [],            // TODO(parity-phase-2): persisted wall annotations not ported
-    'describeUrl' => null,          // TODO(parity-phase-2): AI object-describe endpoint not ported
+    // catalogue#323: the visitor endpoints (WalkthroughVisitorService).
+    'annotations' => isset($annotations) ? $sf_data->getRaw('annotations') : [],
+    'describeUrl' => preg_replace('#0/describe$#', '', url_for('@exhibition_space_walk_describe?io=0')),
+    'askTmpl' => preg_replace('#/0/ask$#', '/__IO__/ask', url_for('@exhibition_space_walk_ask?io=0')),
+    'recommendUrl' => url_for('@exhibition_space_walk_recommend?slug='.$space->slug),
+    'ttsUrl' => url_for('@exhibition_space_walk_tts'),
+    'presenceBeat' => url_for('@exhibition_space_walk_beat?slug='.$space->slug),
+    'presenceLeave' => url_for('@exhibition_space_walk_leave?slug='.$space->slug),
+    'visitEvent' => url_for('@exhibition_space_walk_visit?slug='.$space->slug),
+    'annotUrl' => url_for('@exhibition_space_walk_annotation?slug='.$space->slug),
+    'annotDelUrl' => str_replace('/999999999/', '/__ID__/', url_for('@exhibition_space_walk_annotation_delete?slug='.$space->slug.'&id=999999999')),
+    'canDocent' => $sf_user->hasCredential(['administrator', 'editor'], false),
     'i18n' => $i18n,
 ];
 
@@ -159,6 +169,10 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
             <input id="wtNameInput" class="form-control form-control-sm mb-2" placeholder="<?php echo __('Your name') ?>" maxlength="40">
             <div id="wtPeopleList"></div>
             <button id="wtFollowBtn" type="button" class="btn btn-sm btn-warning w-100 mt-2" data-ahg-style="display:none;"><i class="fas fa-shoe-prints me-1"></i><?php echo __('Follow the docent') ?></button>
+            <?php if ($sf_user->hasCredential(['administrator', 'editor'], false)): ?>
+            <button id="wtTourBtn" type="button" class="btn btn-sm btn-success w-100 mt-2"><i class="fas fa-chalkboard-user me-1"></i><?php echo __('Start guided tour') ?></button>
+            <input id="wtDocentMsg" class="form-control form-control-sm mt-2" data-ahg-style="display:none;" maxlength="200" placeholder="<?php echo __('Message to your group') ?>" aria-label="<?php echo __('Message to your group') ?>">
+            <?php endif ?>
           </div>
           <div id="wtHereNow" class="bg-dark text-white px-2 py-1 rounded-pill small" data-ahg-style="position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:7;opacity:.9;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer;" title="<?php echo __('People in this exhibition right now') ?>"><i class="fas fa-users me-1"></i><span id="wtHereNowN">1</span> <span id="wtHereNowLbl"><?php echo __('here now') ?></span></div>
           <div id="wtDocentBanner" class="bg-primary text-white px-3 py-2 rounded small" data-ahg-style="position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:7;display:none;max-width:80%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.5);"></div>

@@ -46,7 +46,9 @@
         "ahg_exhibition_reading",
         "ahg_exhibition_visit",
         "ahg_exhibition_visit_event",
-        "ahg_exhibition_alert"
+        "ahg_exhibition_alert",
+        "ahg_exhibition_presence",
+        "ahg_exhibition_annotation"
     ],
     "vendor": {
         "three": {

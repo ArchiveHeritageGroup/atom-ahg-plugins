@@ -17,6 +17,13 @@ use Illuminate\Database\Capsule\Manager as DB;
 class KnowledgeGraphService
 {
     private const CAP = 60; // max nodes per relation kind, keeps the graph legible
+
+    /** Stratigraphic relations as ahgArchaeologyPlugin words them (its REL_TYPES labels). */
+    private const STRATA_WORDS = [
+        'above' => 'is above', 'below' => 'is below', 'cuts' => 'cuts', 'cut_by' => 'is cut by',
+        'fills' => 'fills', 'filled_by' => 'is filled by', 'same_as' => 'is the same as',
+        'bonds_with' => 'bonds with', 'abuts' => 'abuts',
+    ];
     private const PUBLICATION_STATUS_TYPE_ID = 158;
     private const PUBLISHED_ID = 160;
     private const CORPORATE_BODY_ID = 131;
@@ -96,7 +103,7 @@ class KnowledgeGraphService
      */
     public function build(int $ioId): array
     {
-        $counts = ['creators' => 0, 'subjects' => 0, 'related' => 0, 'repository' => 0];
+        $counts = ['creators' => 0, 'subjects' => 0, 'related' => 0, 'repository' => 0, 'strata' => 0];
 
         try {
             if (!isset($this->visibleIds([$ioId])[$ioId])) {
@@ -274,6 +281,37 @@ class KnowledgeGraphService
             $counts['related']++;
         }
 
+        // Archaeology: the context's stratigraphic neighbours (catalogue#255, option A), in the
+        // relation's own words ("cuts", "is filled by"), read from the edges the Harris matrix
+        // is drawn from. Only when that plugin's table exists; capped like the other kinds.
+        if ($this->hasTable('archaeology_context_relationship')) {
+            // Relations join context rows; each context points at its record. A context with no
+            // record of its own is left out (ponytail: the Harris matrix page shows those).
+            $strata = DB::table('archaeology_context as c')
+                ->join('archaeology_context_relationship as r', 'r.context_id', '=', 'c.id')
+                ->join('archaeology_context as o', 'o.id', '=', 'r.related_context_id')
+                ->where('c.information_object_id', $ioId)->whereNotNull('o.information_object_id')
+                ->orderBy('r.id')->get(['o.information_object_id as other', 'o.context_number', 'r.relationship_type']);
+            $visibleStrata = $this->visibleIds(array_map(static fn ($r) => (int) $r->other, $strata->all()));
+            $have = array_flip(array_column($nodes, 'id'));
+            foreach ($strata as $r) {
+                if ($counts['strata'] >= self::CAP) {
+                    break;
+                }
+                $other = (int) $r->other;
+                if ($other === $ioId || !isset($visibleStrata[$other]) || !isset(self::STRATA_WORDS[$r->relationship_type])) {
+                    continue;
+                }
+                if (!isset($have['io-' . $other])) {
+                    $on = DB::table('information_object_i18n')->where('id', $other)->where('culture', 'en')->value('title');
+                    $nodes[] = ['id' => 'io-' . $other, 'label' => (string) ($on ?: 'Context ' . $r->context_number), 'type' => 'related'];
+                    $have['io-' . $other] = true;
+                }
+                $edges[] = ['source' => 'io-' . $ioId, 'target' => 'io-' . $other, 'label' => self::STRATA_WORDS[$r->relationship_type]];
+                $counts['strata']++;
+            }
+        }
+
         // Donor (from provenance_record, if present).
         $prov = DB::table('provenance_record')->where('information_object_id', $ioId)->first();
         if (null !== $this->mayViewDraft && $prov && !empty($prov->donor_id) && !isset($hidden[(int) $prov->donor_id])) { // donor names are staff-only
@@ -343,6 +381,20 @@ class KnowledgeGraphService
         }
 
         return $graph;
+    }
+
+    private function hasTable(string $table): bool
+    {
+        static $known = [];
+        if (!isset($known[$table])) {
+            try {
+                $known[$table] = DB::schema()->hasTable($table);
+            } catch (\Throwable $e) {
+                $known[$table] = false;
+            }
+        }
+
+        return $known[$table];
     }
 
     /** Resolve a term id to its label (relation/event type), cached per-request. */

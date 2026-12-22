@@ -94,6 +94,65 @@ class accessibilityActions extends AhgController
         return;
     }
 
+    /**
+     * POST /accessibility/alt-text/draft/:id - an English alt text draft from the AI
+     * gateway's vision model (catalogue#240). Returns the text only; a person checks it
+     * and saves. Refused at night (GPU hours 06:00-18:00 SAST) and for records excluded from AI.
+     */
+    public function executeDraft($request)
+    {
+        if (!$this->getUser()->isAuthenticated() || !$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
+        $out = function (array $a) {
+            $this->getResponse()->setContentType('application/json');
+
+            return $this->renderText(json_encode($a));
+        };
+        if (!$request->isMethod('post')) {
+            return $out(['ok' => false, 'error' => 'Not allowed.']);
+        }
+        $hour = (int) (new \DateTime('now', new \DateTimeZone('Africa/Johannesburg')))->format('G');
+        if ($hour < 6 || $hour >= 18) {
+            return $out(['ok' => false, 'error' => 'AI drafts are available between 06:00 and 18:00.']);
+        }
+        $do = \Illuminate\Database\Capsule\Manager::table('digital_object')
+            ->where('id', (int) $request->getParameter('id'))
+            ->where('usage_id', \AhgAccessibility\Service\AltTextService::USAGE_MASTER)
+            ->first(['id', 'object_id', 'path', 'name', 'mime_type']);
+        if (!$do) {
+            return $out(['ok' => false, 'error' => 'Image not found.']);
+        }
+        if (class_exists('\AtomFramework\Services\AI\AiExclusionService') && \AtomFramework\Services\AI\AiExclusionService::isExcluded((int) $do->object_id)) {
+            return $out(['ok' => false, 'error' => 'This record is excluded from AI. Write the alt text yourself.']);
+        }
+        // The reference copy (smaller) if there is one, else a plain-image master.
+        $root = rtrim((string) \sfConfig::get('sf_web_dir', \sfConfig::get('sf_root_dir')), '/');
+        $ref = \Illuminate\Database\Capsule\Manager::table('digital_object')->where('parent_id', $do->id)->where('usage_id', 141)->first(['path', 'name']);
+        $file = null;
+        foreach ([$ref, in_array($do->mime_type, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true) ? $do : null] as $f) {
+            if ($f && is_file($p = $root.'/'.ltrim((string) $f->path, '/').$f->name) && filesize($p) < 8 * 1024 * 1024) {
+                $file = $p;
+                break;
+            }
+        }
+        if (!$file) {
+            return $out(['ok' => false, 'error' => 'No image file to look at.']);
+        }
+        $title = (string) \Illuminate\Database\Capsule\Manager::table('information_object_i18n')->where('id', $do->object_id)->where('culture', 'en')->value('title');
+        $prompt = 'Write alternative text for this image for a blind reader of an archive catalogue. '
+            .'One or two plain sentences, at most 250 characters. Describe what is visible; do not start with "Image of" or "Picture of"; '
+            .'do not guess names, dates or places that are not visible. Catalogue title, for context only: '.mb_substr($title, 0, 200);
+        $model = (string) (\AtomExtensions\Services\AhgSettingsService::get('voice_local_llm_model') ?: 'llava:7b');
+        $res = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->visionGenerate($prompt, [base64_encode((string) file_get_contents($file))], $model, ['temperature' => 0, 'timeout' => 90]);
+        $text = trim(preg_replace('/\s+/u', ' ', (string) ($res['text'] ?? '')), " \"'");
+        if (empty($res['success']) || '' === $text) {
+            return $out(['ok' => false, 'error' => 'The AI gateway gave no draft ('.($res['error'] ?? 'empty answer').').']);
+        }
+
+        return $out(['ok' => true, 'draft' => mb_substr($text, 0, 1000)]);
+    }
+
     /** GET /accessibility/alt-text/api/object/:id - alt map for one digital object. */
     public function executeApiObject($request)
     {

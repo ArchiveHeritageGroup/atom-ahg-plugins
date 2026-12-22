@@ -175,6 +175,9 @@ class contractActions extends AhgController
 
         $this->documents = DB::table('ahg_contract_document')->where('contract_id', $id)->get()->toArray();
         $this->reminders = DB::table('ahg_contract_reminder')->where('contract_id', $id)->orderBy('reminder_date')->get()->toArray();
+        require_once dirname(__DIR__, 3).'/lib/Service/ContractReminderService.php';
+        $this->reminderTypes = \AtomFramework\Services\ContractReminderService::TYPES;
+        $this->reminderPriorities = \AtomFramework\Services\ContractReminderService::PRIORITIES;
         $this->history = DB::table('ahg_contract_history')->where('contract_id', $id)->orderBy('created_at', 'desc')->limit(20)->get()->toArray();
     }
 
@@ -189,6 +192,7 @@ class contractActions extends AhgController
             ->leftJoin('ahg_contract_type as ct', 'c.contract_type_id', '=', 'ct.id')
             ->where('r.status', 'active')
             ->orderBy('r.reminder_date')
+            ->limit(500)
             ->select(
                 'r.*',
                 'c.title as contract_title',
@@ -198,6 +202,48 @@ class contractActions extends AhgController
             )
             ->get()
             ->toArray();
+    }
+
+    /**
+     * Add a reminder to a contract (POST from the contract page).
+     */
+    public function executeAddReminder($request)
+    {
+        $id = (int) $request->getParameter('id');
+        if ($request->isMethod('post')) {
+            require_once dirname(__DIR__, 3).'/lib/Service/ContractReminderService.php';
+            $r = \AtomFramework\Services\ContractReminderService::add($id, (array) $request->getParameter('reminder'), $this->currentUserId());
+            $this->getUser()->setFlash(is_int($r) ? 'notice' : 'error', is_int($r) ? 'Reminder added.' : $r);
+        }
+        $this->redirect('@ahg_contract_view?id='.$id);
+    }
+
+    /**
+     * Mark a reminder done; a recurring one moves to its next date.
+     */
+    public function executeReminderDone($request)
+    {
+        require_once dirname(__DIR__, 3).'/lib/Service/ContractReminderService.php';
+        $rid = (int) $request->getParameter('rid');
+        $r = null;
+        if ($request->isMethod('post')) {
+            $r = \AtomFramework\Services\ContractReminderService::done($rid, $this->currentUserId(), (string) $request->getParameter('notes', ''));
+            if ($r) {
+                $this->getUser()->setFlash('notice', 'active' === $r->status ? 'Reminder moved to '.$r->reminder_date.'.' : 'Reminder marked done.');
+            }
+        }
+        $r = $r ?: DB::table('ahg_contract_reminder')->where('id', $rid)->first();
+        if ('reminders' === $request->getParameter('back') || !$r) {
+            $this->redirect('@ahg_contract_reminders');
+        }
+        $this->redirect('@ahg_contract_view?id='.$r->contract_id);
+    }
+
+    private function currentUserId(): ?int
+    {
+        $id = (int) $this->getUser()->getAttribute('user_id');
+
+        return $id > 0 ? $id : null;
     }
 
     /**

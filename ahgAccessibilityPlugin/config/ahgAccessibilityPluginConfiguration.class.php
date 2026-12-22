@@ -63,6 +63,7 @@ class ahgAccessibilityPluginConfiguration extends sfPluginConfiguration
         $r->any('accessibility_index', '/accessibility/alt-text', 'index');
         $r->any('accessibility_edit', '/accessibility/alt-text/edit/:id', 'edit', ['id' => '\d+']);
         $r->any('accessibility_save', '/accessibility/alt-text/save', 'save');
+        $r->any('accessibility_draft', '/accessibility/alt-text/draft/:id', 'draft', ['id' => '\d+']);   // catalogue#240 AI draft
 
         // Consumer API for the front-end enhancer + IIIF/other consumers.
         $r->any('accessibility_api_object', '/accessibility/alt-text/api/object/:id', 'apiObject', ['id' => '\d+']);

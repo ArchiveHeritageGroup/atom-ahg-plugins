@@ -18,11 +18,18 @@ class ahgVendorPluginConfiguration extends sfPluginConfiguration
                 'credentials' => ['editor', 'administrator'],
                 'weight' => 70,
             ]);
+            AhgNav::register('manage', 'Contracts', [
+                'url' => '/index.php/contract',
+                'label' => 'Contracts',
+                'credentials' => ['editor', 'administrator'],
+                'weight' => 71,
+            ]);
         }
 
         $this->dispatcher->connect('routing.load_configuration', [$this, 'loadRoutes']);
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'vendor';
+        $enabledModules[] = 'contract';
         sfConfig::set('sf_enabled_modules', $enabledModules);
     }
     
@@ -56,5 +63,18 @@ class ahgVendorPluginConfiguration extends sfPluginConfiguration
         $router->any('ahg_vend_index', '/vendor', 'index');
 
         $router->register($event->getSubject());
+
+        // Contracts and their reminders (#326). Routes are prepended, so the ones
+        // with a parameter go first and the fixed addresses last.
+        $contracts = new \AtomFramework\Routing\RouteLoader('contract');
+        $contracts->any('ahg_contract_view', '/contract/:id', 'view', ['id' => '\d+']);
+        $contracts->any('ahg_contract_edit', '/contract/:id/edit', 'edit', ['id' => '\d+']);
+        $contracts->any('ahg_contract_delete', '/contract/:id/delete', 'delete', ['id' => '\d+']);
+        $contracts->any('ahg_contract_reminder_add', '/contract/:id/reminder/add', 'addReminder', ['id' => '\d+']);
+        $contracts->any('ahg_contract_reminder_done', '/contract/reminder/:rid/done', 'reminderDone', ['rid' => '\d+']);
+        $contracts->any('ahg_contract_add', '/contract/add', 'add');
+        $contracts->any('ahg_contract_reminders', '/contract/reminders', 'reminders');
+        $contracts->any('ahg_contract_browse', '/contract', 'browse');
+        $contracts->register($event->getSubject());
     }
 }

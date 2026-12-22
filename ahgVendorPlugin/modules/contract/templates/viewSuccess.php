@@ -224,6 +224,7 @@
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="card-title mb-0"><?php echo __('Reminders') ?></h5>
+          <a href="<?php echo url_for('@ahg_contract_reminders') ?>" class="small"><?php echo __('All reminders') ?></a>
         </div>
         <div class="card-body">
           <?php if (empty($reminders)): ?>
@@ -238,12 +239,51 @@
             <div class="flex-shrink-0">
               <span class="badge bg-<?php echo $priorityColors[$reminder->priority] ?? 'secondary' ?>"><?php echo date('d M', strtotime($reminder->reminder_date)) ?></span>
             </div>
-            <div class="ms-2 <?php echo $isOverdue ? 'text-danger' : '' ?>">
+            <div class="ms-2 flex-grow-1 <?php echo $isOverdue ? 'text-danger' : '' ?>">
               <?php echo esc_entities($reminder->subject) ?>
+              <?php if ('active' !== $reminder->status): ?><span class="text-muted small">(<?php echo __('done') ?>)</span><?php endif; ?>
+              <?php if ($reminder->is_recurring): ?><span class="text-muted small">(<?php echo __($reminder->recurrence_pattern) ?>)</span><?php endif; ?>
             </div>
+            <?php if ('active' === $reminder->status): ?>
+            <form method="post" action="<?php echo url_for('@ahg_contract_reminder_done?rid='.$reminder->id) ?>" class="ms-2">
+              <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
+              <button type="submit" class="btn btn-sm btn-outline-success py-0"><?php echo __('Done') ?></button>
+            </form>
+            <?php endif; ?>
           </div>
           <?php endforeach; ?>
           <?php endif; ?>
+          <details class="mt-3">
+            <summary><?php echo __('Add a reminder') ?></summary>
+            <form method="post" action="<?php echo url_for('@ahg_contract_reminder_add?id='.$contract->id) ?>" class="mt-2">
+              <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
+              <div class="mb-2"><label class="form-label" for="rem-subject"><?php echo __('Subject') ?></label>
+                <input class="form-control form-control-sm" id="rem-subject" name="reminder[subject]" required maxlength="255"></div>
+              <div class="row g-2 mb-2">
+                <div class="col-7"><label class="form-label" for="rem-date"><?php echo __('Date') ?></label>
+                  <input type="date" class="form-control form-control-sm" id="rem-date" name="reminder[reminder_date]" required value="<?php echo esc_entities($contract->expiry_date ?? '') ?>"></div>
+                <div class="col-5"><label class="form-label" for="rem-advance"><?php echo __('Days of notice') ?></label>
+                  <input type="number" min="0" max="365" class="form-control form-control-sm" id="rem-advance" name="reminder[advance_days]" value="<?php echo (int) ($contract->renewal_notice_days ?? 30) ?>"></div>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-6"><label class="form-label" for="rem-type"><?php echo __('Type') ?></label>
+                  <select class="form-select form-select-sm" id="rem-type" name="reminder[reminder_type]"><?php foreach ($reminderTypes as $k => $v): ?><option value="<?php echo $k ?>"><?php echo __($v) ?></option><?php endforeach; ?></select></div>
+                <div class="col-6"><label class="form-label" for="rem-priority"><?php echo __('Priority') ?></label>
+                  <select class="form-select form-select-sm" id="rem-priority" name="reminder[priority]"><?php foreach ($reminderPriorities as $k => $v): ?><option value="<?php echo $k ?>"<?php echo 'normal' === $k ? ' selected' : '' ?>><?php echo __($v) ?></option><?php endforeach; ?></select></div>
+              </div>
+              <div class="mb-2"><label class="form-label" for="rem-repeat"><?php echo __('Repeat') ?></label>
+                <select class="form-select form-select-sm" id="rem-repeat" name="reminder[recurrence_pattern]">
+                  <option value=""><?php echo __('No') ?></option><option value="monthly"><?php echo __('Monthly') ?></option><option value="quarterly"><?php echo __('Quarterly') ?></option><option value="yearly"><?php echo __('Yearly') ?></option>
+                </select></div>
+              <div class="mb-2"><label class="form-label" for="rem-to"><?php echo __('Email to (blank: you)') ?></label>
+                <input class="form-control form-control-sm" id="rem-to" name="reminder[notification_recipients]" placeholder="name@example.org, other@example.org"></div>
+              <div class="mb-2"><label class="form-label" for="rem-desc"><?php echo __('Notes') ?></label>
+                <textarea class="form-control form-control-sm" id="rem-desc" name="reminder[description]" rows="2"></textarea></div>
+              <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="rem-email" name="reminder[notify_email]" value="1" checked>
+                <label class="form-check-label" for="rem-email"><?php echo __('Send an email when the notice period starts') ?></label></div>
+              <button type="submit" class="btn btn-sm btn-primary"><?php echo __('Add reminder') ?></button>
+            </form>
+          </details>
         </div>
       </div>
 
@@ -315,6 +355,7 @@
               <i class="fas fa-edit me-1"></i> <?php echo __('Edit Contract') ?>
             </a>
             <form method="post" action="<?php echo url_for(['module' => 'contract', 'action' => 'delete', 'id' => $contract->id]) ?>" data-ahg-confirm="<?php echo __('Are you sure you want to delete this contract?') ?>">
+              <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
               <button type="submit" class="btn btn-outline-danger w-100">
                 <i class="fas fa-trash me-1"></i> <?php echo __('Delete') ?>
               </button>

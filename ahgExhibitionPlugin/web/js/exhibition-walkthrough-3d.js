@@ -11,11 +11,10 @@
  * Reads its data + i18n + (optional) endpoint URLs from window.EXH_WT, injected
  * by walkthroughSuccess.php as a nonce'd JSON block.
  *
- * Parity-phase-2 stubs (no PSIS backend endpoint ported): neural TTS, AI "describe"
- * + docent Q&A, related-object recommend, multi-user presence avatars, visit-event
- * logging and persisted wall annotations. Their UI controls render; the network
- * calls are guarded to no-op (browser speechSynthesis still narrates locally;
- * graffiti stays client-side for the session). Look for TODO(parity-phase-2).
+ * Visitor endpoints (catalogue#323, WalkthroughVisitorService): neural voice, AI
+ * describe + docent questions, related objects, shared visits, visit events and wall
+ * notes. Each URL comes from EXH_WT; a missing one falls back as before (browser
+ * voice, the record's own text, notes kept in the browser session).
  */
 (function () {
   var CFG = window.EXH_WT || {};
@@ -1485,13 +1484,13 @@
       var inlay = document.getElementById('wtInlay');
       var panelOpen = false;
       var currentStop = null;
-      var RECOMMEND_URL = null;
+      var RECOMMEND_URL = CFG.recommendUrl || null;
       function loadRelated(s) {
         var box = document.getElementById('wtRelated'), items = document.getElementById('wtRelatedItems');
         if (!box || !items) return;
         box.style.display = 'none'; items.innerHTML = '';
         if (!s.information_object_id) return;
-        if (!RECOMMEND_URL) return;   // TODO(parity-phase-2): recommend endpoint not ported
+        if (!RECOMMEND_URL) return;
         fetch(RECOMMEND_URL + '?io=' + s.information_object_id).then(function (r) { return r.json(); }).then(function (d) {
           if (!d.ok || !d.items || !d.items.length || s !== currentStop) return;
           d.items.forEach(function (it) {
@@ -1516,7 +1515,7 @@
       }
       function setNarrLabel(html) { var n = document.getElementById('wtNarr'); if (n) { n.innerHTML = html; n.style.display = 'block'; } }
       var WT_VOICE = null;   // selected SpeechSynthesisVoice (fallback path only)
-      var TTS_URL = null;   // #1168 neural TTS via the gateway
+      var TTS_URL = CFG.ttsUrl || null;   // #1168 neural TTS via the gateway
       // Browser speech-synthesis fallback (used if the neural gateway TTS is unavailable).
       function speakBrowser(text, onDone) {
         try {
@@ -1536,9 +1535,9 @@
       function speakText(text, onDone) {
         stopNarrate();
         try {
-          if (!TTS_URL) { speakBrowser(text, onDone); return; }   // TODO(parity-phase-2): neural TTS not ported; browser voice only
+          if (!TTS_URL) { speakBrowser(text, onDone); return; }
           setNarrLabel('<i class="fas fa-volume-high me-1"></i>' + T('Narrating... (Esc to stop)') + '');
-          var fd = new FormData(); fd.append('text', text); fd.append('_token', WT_CSRF);
+          var fd = new FormData(); fd.append('text', text); fd.append('_ahg_csrf_token', WT_CSRF);
           fetch(TTS_URL, { method: 'POST', headers: { 'X-CSRF-TOKEN': WT_CSRF }, body: fd })
             .then(function (r) { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); })
             .then(function (blob) {
@@ -1555,7 +1554,7 @@
       function narrate(s, force) {
         var desc = (s.description || '').trim();
         if (desc && !force) { speakText((s.title ? s.title + '. ' : '') + desc); return; }
-        // No metadata (or force=G): AI-describe backend not ported (parity-phase-2). Read what we have.
+        // No metadata (or force=G): ask the AI describe endpoint; without one, read what we have.
         if (!CFG.describeUrl) { speakText((s.title ? s.title + '. ' : '') + (desc || T('No description available for this object.') + '')); return; }
         setNarrLabel('<i class="fas fa-wand-magic-sparkles me-1"></i>' + T('Generating AI description...') + '');
         fetch(CFG.describeUrl + s.information_object_id + '/describe' + (force ? '?fresh=1' : ''), { headers: { 'Accept': 'application/json' } })
@@ -1570,14 +1569,14 @@
           .catch(function () { stopNarrate(); });
       }
       // #1185 AI docent: ask a grounded question about the current object; answer is shown + spoken.
-      var ASK_TMPL = null;
+      var ASK_TMPL = CFG.askTmpl || null;
       var ASK_CHIPS = ['' + T('Tell me about this') + '', '' + T('Who made it?') + '', '' + T('When is it from?') + '', '' + T('Why does it matter?') + ''];
       function askDocent(s, q) {
         if (!s || !s.information_object_id || !q) return;
         var ansEl = document.getElementById('wtAskAnswer'), btn = document.getElementById('wtAskBtn');
         if (ansEl) { ansEl.style.display = 'block'; ansEl.innerHTML = '<i class="fas fa-circle-notch fa-spin me-1"></i>' + T('The docent is thinking…') + ''; }
         if (btn) btn.disabled = true;
-        if (!ASK_TMPL) { if (btn) btn.disabled = false; if (ansEl) ansEl.textContent = T('Sorry, the record does not let me answer that right now.') + ''; return; }   // TODO(parity-phase-2)
+        if (!ASK_TMPL) { if (btn) btn.disabled = false; if (ansEl) ansEl.textContent = T('Sorry, the record does not let me answer that right now.') + ''; return; }
         fetch(ASK_TMPL.replace('__IO__', s.information_object_id) + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
           .then(function (r) { return r.json(); })
           .then(function (d) {
@@ -2121,11 +2120,11 @@
       }
   
       // ===== heratio#1150 - multi-user presence + live docent (HTTP polling) =====
-      var PRESENCE_BEAT = null;
-      var PRESENCE_LEAVE = null;
-      var VISIT_EVENT = null;   // #1173
+      var PRESENCE_BEAT = CFG.presenceBeat || null;
+      var PRESENCE_LEAVE = CFG.presenceLeave || null;
+      var VISIT_EVENT = CFG.visitEvent || null;   // #1173
       var WT_CSRF = CFG.csrf;
-      var CAN_DOCENT = false;
+      var CAN_DOCENT = !!CFG.canDocent;
       var MY_TOKEN = sessionStorage.getItem('wt_token');
       if (!MY_TOKEN) { MY_TOKEN = 'p' + Math.random().toString(36).slice(2, 12); sessionStorage.setItem('wt_token', MY_TOKEN); }
       function wtHashHue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
@@ -2179,7 +2178,7 @@
         if (CAN_DOCENT && myTourActive && banner) { banner.textContent = '' + T('You are leading a tour') + '' + (myDocentMsg ? (' - ' + myDocentMsg) : ''); banner.style.display = 'block'; }
       }
       function wtBeat() {
-        if (!PRESENCE_BEAT) return;   // TODO(parity-phase-2): multi-user presence not ported
+        if (!PRESENCE_BEAT) return;
         var pos = controls.getObject().position, rm = findRoomAtWorld(pos.x, pos.z, null);
         var dir = new THREE.Vector3(); camera.getWorldDirection(dir);
         var device = (renderer.xr && renderer.xr.isPresenting) ? 'vr' : (isTouch ? 'mobile' : 'desktop');
@@ -2212,7 +2211,7 @@
         if (dm) dm.addEventListener('input', function () { myDocentMsg = (this.value || '').slice(0, 200); });
       })();
       setInterval(wtBeat, 450); wtBeat();
-      window.addEventListener('pagehide', function () { if (!PRESENCE_LEAVE) return; try { var fd = new FormData(); fd.append('_token', WT_CSRF); fd.append('token', MY_TOKEN); navigator.sendBeacon(PRESENCE_LEAVE, fd); } catch (e) {} });
+      window.addEventListener('pagehide', function () { if (!PRESENCE_LEAVE) return; try { var fd = new FormData(); fd.append('_ahg_csrf_token', WT_CSRF); fd.append('token', MY_TOKEN); navigator.sendBeacon(PRESENCE_LEAVE, fd); } catch (e) {} });
   
       // ===== heratio#1163/#1164/#1165 - zoom, torch, wall graffiti =====
       // #1163 Zoom: Z toggles a telephoto FOV so you can inspect detail from where you stand.
@@ -2261,8 +2260,8 @@
       if (nBtn) nBtn.addEventListener('click', function (e) { e.stopPropagation(); setNight(!nightMode); });
       // #1165 Wall graffiti / annotations.
       var ANNOTATIONS = (CFG.annotations || []);
-      var ANNOT_URL = null;
-      var ANNOT_DEL_URL = null;
+      var ANNOT_URL = CFG.annotUrl || null;
+      var ANNOT_DEL_URL = CFG.annotDelUrl || null;
       var WT_AUTH = (!!CFG.auth);   // logged-in users persist graffiti to the DB; guests keep it client-side for the session only
       var WT_GRAFFITI_SS_KEY = ('wt_graffiti_' + CFG.slug);
       function loadSessionGraffiti() { try { return JSON.parse(sessionStorage.getItem(WT_GRAFFITI_SS_KEY) || '[]'); } catch (e) { return []; } }
@@ -2329,7 +2328,7 @@
         var rm = findRoomAtWorld(p.x, p.z, null);
         var a = { x: p.x, y: p.y, z: p.z, text: txt.slice(0, 160), room_id: (rm ? rm.id : null), color: '#e23b3b',
           author: (typeof MY_NAME !== 'undefined' ? MY_NAME : ''), yaw: yaw };
-        if (!WT_AUTH || !ANNOT_URL) {   // no annotation backend (parity-phase-2): client-side session only
+        if (!WT_AUTH || !ANNOT_URL) {   // guests: kept in this browser session only
           // Guest: keep graffiti client-side for this browser session only - no DB write.
           a.sid = 's' + MY_TOKEN + '_' + graffitiSprites.length + '_' + txt.length;
           addGraffiti(a);
@@ -2477,7 +2476,7 @@
         if (s.audio) { playStopAudio(s.audio, advance); }
         else if (s.narration) { speakText((st ? st.title + '. ' : '') + s.narration, advance); }
         else if (CFG.describeUrl) { fetch(CFG.describeUrl + s.io_id + '/describe', { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) { speakText((st ? st.title + '. ' : '') + ((d && d.description) || ''), advance); }).catch(advance); }
-        else { var d2 = st ? (st.description || '') : ''; if (d2 || (st && st.title)) { speakText((st && st.title ? st.title + '. ' : '') + d2, advance); } else { advance(); } }   // no AI-describe backend (parity-phase-2)
+        else { var d2 = st ? (st.description || '') : ''; if (d2 || (st && st.title)) { speakText((st && st.title ? st.title + '. ' : '') + d2, advance); } else { advance(); } }   // without the describe endpoint: read the record text
       }
       // Pre-recorded narration clip for a stop (curator-uploaded). Falls back to the
       // advance callback if the file can't load, so the tour never stalls.

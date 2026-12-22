@@ -394,6 +394,38 @@ function iiif_image_server_probe(string $key, float $timeout): bool
 /**
  * Render standard AtoM digital object viewer (fallback when IIIF not available)
  */
+/**
+ * The digital object's own alt text (AtoM's digitalObjectAltText field), or ''.
+ * Read from the tables, since the object handed in is not always a Propel object;
+ * falls back to ahgAccessibilityPlugin's image_alt_text.
+ */
+function ahg_iiif_alt_text($digitalObject): string
+{
+    $id = (int) ($digitalObject->id ?? 0);
+    if ($id <= 0 || !class_exists('Illuminate\Database\Capsule\Manager')) {
+        return '';
+    }
+    $db = '\\Illuminate\\Database\\Capsule\\Manager';
+    try {
+        $alt = (string) $db::table('property as p')
+            ->join('property_i18n as pi', function ($j) {
+                $j->on('pi.id', '=', 'p.id')->on('pi.culture', '=', 'p.source_culture');
+            })
+            ->where('p.object_id', $id)->where('p.name', 'digitalObjectAltText')
+            ->value('pi.value');
+        if ('' === $alt && $db::schema()->hasTable('image_alt_text')) {
+            // ahgAccessibilityPlugin's alt text page keeps its own table.
+            $culture = (class_exists('sfContext', false) && \sfContext::hasInstance()) ? ((string) \sfContext::getInstance()->getUser()->getCulture() ?: 'en') : 'en';
+            $alt = (string) ($db::table('image_alt_text')->where('digital_object_id', $id)->whereIn('lang', array_unique([$culture, 'en']))
+                ->orderByRaw('lang = ? desc', [$culture])->value('alt_text'));
+        }
+
+        return $alt;
+    } catch (\Throwable $e) {
+        return '';
+    }
+}
+
 function render_standard_viewer($resource, $options = [])
 {
     $digitalObjects = $resource->digitalObjectsRelatedByobjectId;
@@ -421,7 +453,9 @@ function render_standard_viewer($resource, $options = [])
     $html = '<div class="digital-object-viewer">';
     if (strpos($mimeType, 'image') !== false) {
         $html .= '<a href="' . $displayPath . '" target="_blank">';
-        $html .= '<img src="' . $displayPath . '" alt="' . esc_entities($name) . '" class="img-fluid ahg-media-capped">';
+        // The object's own alt text (catalogue#240), else the record title, never the file name.
+        $alt = ahg_iiif_alt_text($primaryDo) ?: (string) ($resource->title ?? '') ?: $name;
+        $html .= '<img src="' . $displayPath . '" alt="' . esc_entities($alt) . '" class="img-fluid ahg-media-capped">';
         $html .= '</a>';
     } elseif (strpos($mimeType, 'video') !== false) {
         $html .= '<video controls class="w-100 ahg-media-capped">';
@@ -600,7 +634,7 @@ function render_iiif_viewer($resource, $options = [])
             $html .= '<div class="pdf-viewer-container text-center">';
             if ($reference) {
                 $html .= '<img src="' . htmlspecialchars((string) $reference->getFullPath()) . '" alt="'
-                    . htmlspecialchars((string) ($resource->title ?? '')) . '" class="img-fluid ahg-media-capped">';
+                    . htmlspecialchars((string) (ahg_iiif_alt_text($primaryDo) ?: ($resource->title ?? ''))) . '" class="img-fluid ahg-media-capped">';
             }
             $html .= '<p class="text-muted small mt-2">' . htmlspecialchars(function_exists('__') ? __('The full document is available to staff. Use Request this item to ask for a copy.') : 'The full document is available to staff. Use Request this item to ask for a copy.') . '</p>';
             $html .= '</div>';

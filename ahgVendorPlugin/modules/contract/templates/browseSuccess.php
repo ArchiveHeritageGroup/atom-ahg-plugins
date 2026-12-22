@@ -3,6 +3,7 @@
 <div class="container-xxl py-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h2 mb-0"><?php echo __('Contract Management') ?></h1>
+    <a href="<?php echo url_for('@ahg_contract_reminders') ?>" class="btn btn-outline-secondary me-2"><?php echo __('Reminders') ?></a>
     <a href="<?php echo url_for(['module' => 'contract', 'action' => 'add']) ?>" class="btn btn-primary">
       <i class="fas fa-plus me-1"></i> <?php echo __('New Contract') ?>
     </a>

@@ -29,6 +29,7 @@ $recordSlug = $sf_data->getRaw('recordSlug');
 
   <form method="post" action="<?php echo url_for(['module' => 'accessibility', 'action' => 'save']) ?>">
     <input type="hidden" name="digital_object_id" value="<?php echo (int) $do->id ?>">
+    <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES); ?>">
     <?php foreach ($languages as $lang): ?>
       <div class="mb-3">
         <label class="form-label" for="alt_<?php echo esc_entities($lang) ?>"><?php echo __('Alt text') ?> <span class="badge bg-secondary text-uppercase"><?php echo esc_entities($lang) ?></span></label>
@@ -37,7 +38,29 @@ $recordSlug = $sf_data->getRaw('recordSlug');
     <?php endforeach ?>
     <div class="d-flex gap-2">
       <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i><?php echo __('Save') ?></button>
+      <?php if (in_array('en', $languages, true)): ?>
+      <button type="button" class="btn btn-outline-secondary" id="alt-draft" data-url="<?php echo url_for('@accessibility_draft?id='.(int) $do->id) ?>"><i class="fas fa-wand-magic-sparkles me-1"></i><?php echo __('Draft with AI (English)') ?></button>
+      <?php endif ?>
       <a href="<?php echo url_for(['module' => 'accessibility', 'action' => 'index']) ?>" class="btn btn-outline-secondary"><?php echo __('Cancel') ?></a>
     </div>
   </form>
+  <p class="small text-muted mt-2" id="alt-draft-msg" role="status" aria-live="polite"><?php echo __('An AI draft is only a suggestion: check it against the image, correct it, then save. Drafts are available between 06:00 and 18:00.') ?></p>
 </div>
+<script <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>>
+(function () {
+  var b = document.getElementById('alt-draft'); if (!b) return;
+  var msg = document.getElementById('alt-draft-msg'), box = document.getElementById('alt_en');
+  var tok = document.querySelector('input[name=_ahg_csrf_token]');
+  b.addEventListener('click', function () {
+    b.disabled = true; msg.textContent = <?php echo json_encode(__('Asking the AI gateway...')) ?>;
+    fetch(b.dataset.url, {method: 'POST', credentials: 'same-origin', headers: {'X-CSRF-TOKEN': tok ? tok.value : '', 'X-Requested-With': 'XMLHttpRequest'}})
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        b.disabled = false;
+        if (j.ok) { box.value = j.draft; box.focus(); msg.textContent = <?php echo json_encode(__('AI draft: check it against the image, then Save.')) ?>; }
+        else { msg.textContent = j.error || ''; }
+      })
+      .catch(function () { b.disabled = false; msg.textContent = <?php echo json_encode(__('The AI gateway did not answer.')) ?>; });
+  });
+})();
+</script>

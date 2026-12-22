@@ -39,6 +39,7 @@ $nonce = $n ? ' ' . preg_replace('/^nonce=/', 'nonce="', $n) . '"' : '';
       <span class="badge bg-secondary me-1"><?php echo (int) ($s['creators'] ?? 0) ?> <?php echo __('creators') ?></span>
       <span class="badge bg-info text-dark me-1"><?php echo (int) ($s['subjects'] ?? 0) ?> <?php echo __('subjects') ?></span>
       <span class="badge bg-success me-1"><?php echo (int) ($s['related'] ?? 0) ?> <?php echo __('related') ?></span>
+      <?php if (!empty($s['strata'])): ?><span class="badge bg-warning text-dark me-1"><?php echo (int) $s['strata'] ?> <?php echo __('stratigraphic') ?></span><?php endif ?>
     </div>
     <?php include_partial('ricExplorer/specGraph', ['graph' => $sf_data->getRaw('graph'), 'chain' => false]) ?>
     <div class="form-text"><?php echo __('Drag an entity to move it. The larger one is the record you opened.') ?></div>

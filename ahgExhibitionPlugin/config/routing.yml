@@ -41,6 +41,46 @@ exhibition_space_builder_layout:
   url: /exhibition-space/:slug/builder/layout
   param: { module: exhibitionSpace, action: saveLayout }
 
+# catalogue#323 walkthrough visitor endpoints (literal segments, so ahead of /:slug).
+exhibition_space_walk_tts:
+  url: /exhibition-space/tts
+  param: { module: exhibitionSpace, action: walkTts }
+
+exhibition_space_walk_describe:
+  url: /exhibition-space/object/:io/describe
+  param: { module: exhibitionSpace, action: walkDescribe }
+  requirements: { io: '\d+' }
+
+exhibition_space_walk_ask:
+  url: /exhibition-space/object/:io/ask
+  param: { module: exhibitionSpace, action: walkAsk }
+  requirements: { io: '\d+' }
+
+exhibition_space_walk_beat:
+  url: /exhibition-space/:slug/presence/beat
+  param: { module: exhibitionSpace, action: walkPresence }
+
+exhibition_space_walk_leave:
+  url: /exhibition-space/:slug/presence/leave
+  param: { module: exhibitionSpace, action: walkPresence, op: leave }
+
+exhibition_space_walk_visit:
+  url: /exhibition-space/:slug/visit-event
+  param: { module: exhibitionSpace, action: walkVisitEvent }
+
+exhibition_space_walk_recommend:
+  url: /exhibition-space/:slug/recommend
+  param: { module: exhibitionSpace, action: walkRecommend }
+
+exhibition_space_walk_annotation_delete:
+  url: /exhibition-space/:slug/annotation/:id/delete
+  param: { module: exhibitionSpace, action: walkAnnotation }
+  requirements: { id: '\d+' }
+
+exhibition_space_walk_annotation:
+  url: /exhibition-space/:slug/annotation
+  param: { module: exhibitionSpace, action: walkAnnotation }
+
 exhibition_space_walkthrough:
   url: /exhibition-space/:slug/walkthrough
   param: { module: exhibitionSpace, action: walkthrough }

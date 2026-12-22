@@ -287,6 +287,130 @@ class exhibitionSpaceActions extends AhgController
         $this->doors = $svc->getDoors((int) $space->id);
         $this->windows = $svc->getWindows((int) $space->id);
         $this->shape = $svc->getShape((int) $space->id);
+        $this->annotations = $this->visitors()->annotations($space);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  Walkthrough visitor endpoints (catalogue#323). Public like the walkthrough;
+    //  JSON at HTTP 200 as elsewhere here. POSTs carry the page's CSRF token.
+    // ════════════════════════════════════════════════════════════════════════
+
+    private function visitors(): WalkthroughVisitorService
+    {
+        require_once $this->config('sf_root_dir').'/plugins/ahgExhibitionPlugin/lib/Services/WalkthroughVisitorService.php';
+
+        return new WalkthroughVisitorService();
+    }
+
+    private function spaceOr404($request)
+    {
+        $space = $this->getService()->getBySlug((string) $request->getParameter('slug'));
+        if (!$space) {
+            $this->forward404('Exhibition space not found');
+        }
+
+        return $space;
+    }
+
+    /** AI calls a session may make in an hour: a visitor cannot turn the page into an open AI service. */
+    private function aiBudget(): bool
+    {
+        $u = $this->getUser();
+        $log = array_filter((array) $u->getAttribute('exh_ai_calls', []), static fn ($t) => $t > time() - 3600);
+        if (count($log) >= 40) {
+            return false;
+        }
+        $log[] = time();
+        $u->setAttribute('exh_ai_calls', array_values($log));
+
+        return true;
+    }
+
+    public function executeWalkPresence($request)
+    {
+        if (!$request->isMethod('post')) {
+            return $this->json(['ok' => false]);
+        }
+        $space = $this->spaceOr404($request);
+        $svc = $this->visitors();
+        if ('leave' === $request->getParameter('op')) {
+            $svc->presenceLeave($space, (string) $request->getParameter('token', ''));
+
+            return $this->json(['ok' => true]);
+        }
+        $may = $this->canEdit();
+
+        return $this->json(['ok' => true, 'can_docent' => $may] + $svc->presenceBeat($space, $this->jsonBody($request), $may));
+    }
+
+    public function executeWalkVisitEvent($request)
+    {
+        if ($request->isMethod('post')) {
+            $this->visitors()->visitEvent($this->spaceOr404($request), $this->jsonBody($request));
+        }
+
+        return $this->json(['ok' => true]);
+    }
+
+    public function executeWalkAnnotation($request)
+    {
+        if (!$request->isMethod('post') || !$this->getUser()->isAuthenticated()) {
+            return $this->json(['ok' => false, 'error' => 'Sign in to leave a note on the wall.']);
+        }
+        $space = $this->spaceOr404($request);
+        $svc = $this->visitors();
+        if ($request->getParameter('id')) {
+            return $this->json(['ok' => $svc->deleteAnnotation($space, (int) $request->getParameter('id'), (int) $this->userId(), $this->canEdit())]);
+        }
+        $saved = $svc->addAnnotation($space, $this->jsonBody($request), (int) $this->userId());
+
+        return $this->json(['ok' => null !== $saved, 'annotation' => $saved]);
+    }
+
+    public function executeWalkRecommend($request)
+    {
+        $space = $this->spaceOr404($request);
+
+        return $this->json(['ok' => true, 'items' => $this->visitors()->recommendations($space, (int) $request->getParameter('io'))]);
+    }
+
+    public function executeWalkDescribe($request)
+    {
+        $svc = $this->visitors();
+        $io = (int) $request->getParameter('io');
+        $no = $svc->aiRefusal($io);
+        if (null !== $no || !$this->aiBudget()) {
+            return $this->json(['ok' => false, 'description' => null, 'error' => $no ?? 'limit']);
+        }
+        $d = $svc->describe($io, $this->canEdit() && $request->getParameter('fresh'));
+
+        return $this->json(['ok' => null !== $d, 'description' => $d]);
+    }
+
+    public function executeWalkAsk($request)
+    {
+        $svc = $this->visitors();
+        $io = (int) $request->getParameter('io');
+        $no = $svc->aiRefusal($io);
+        if (null !== $no || !$this->aiBudget()) {
+            return $this->json(['ok' => false, 'answer' => null, 'error' => $no ?? 'limit']);
+        }
+        $a = $svc->ask($io, (string) $request->getParameter('q', ''));
+
+        return $this->json(['ok' => null !== $a, 'answer' => $a]);
+    }
+
+    /** Neural voice for the narration; an empty 200 makes the page use the browser's voice. */
+    public function executeWalkTts($request)
+    {
+        $audio = ($request->isMethod('post') && $this->aiBudget()) ? $this->visitors()->speech((string) $request->getParameter('text', '')) : null;
+        if (null === $audio) {
+            return $this->renderText('');
+        }
+        $this->getResponse()->setContentType('audio/wav');
+        $this->getResponse()->setHttpHeader('Cache-Control', 'private, max-age=86400');
+
+        return $this->renderText($audio);
     }
 
     // ════════════════════════════════════════════════════════════════════════
