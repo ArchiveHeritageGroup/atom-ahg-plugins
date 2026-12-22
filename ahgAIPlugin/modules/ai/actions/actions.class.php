@@ -2904,6 +2904,7 @@ class aiActions extends AhgController
         $this->stats      = $this->governanceStats();
         $this->models     = $this->governanceModelRows();
         $this->inferences = $this->governanceInferenceRows(50);
+        $this->energy     = $this->governanceEnergy();
     }
 
     /** GET /ai/governance/models - LLM configs as JSON. */
@@ -2919,7 +2920,7 @@ class aiActions extends AhgController
     {
         $this->getResponse()->setContentType('application/json');
 
-        return $this->renderText(json_encode(array('data' => $this->governanceInferenceRows(50))));
+        return $this->renderText(json_encode(array('data' => $this->governanceInferenceRows(50), 'energy' => $this->governanceEnergy())));
     }
 
     /**
@@ -2978,9 +2979,11 @@ class aiActions extends AhgController
                 'target_field', 'elapsed_ms', 'occurred_at', 'signer_key_id',
             ));
 
+        $watts = $this->energyWatts();
         $out = array();
         foreach ($rows as $row) {
             $row->signed = !empty($row->signer_key_id); // heratio#136
+            $row->energy_wh = null === $row->elapsed_ms ? null : self::energyWh((int) $row->elapsed_ms, $watts); // #335
             $out[] = $row;
         }
 
@@ -3001,6 +3004,68 @@ class aiActions extends AhgController
         );
     }
 
+    /**
+     * Estimated energy per AI service (#335, AI4LAM principle 9).
+     *
+     * An ESTIMATE in watt-hours: each call's recorded time x one site-wide
+     * watts figure (AI settings, energy_watts; default 350 W, the board power
+     * of an RTX 3090, the strongest GPU node). Never a measurement: the time
+     * is the wall-clock call (network and queue included), the watts figure a
+     * ceiling for the GPU alone, and calls without a recorded time count as
+     * zero, which is why the timed count is shown beside the total.
+     * ponytail: one figure for every call; per-node figures need the AI
+     * gateway to report which node served each call, which it does not today.
+     */
+    private function governanceEnergy()
+    {
+        $watts = $this->energyWatts();
+        $rows = Illuminate\Database\Capsule\Manager::table('ahg_ai_inference')
+            ->selectRaw('service_name, COUNT(*) AS calls, COUNT(elapsed_ms) AS timed_calls, COALESCE(SUM(elapsed_ms), 0) AS elapsed_ms')
+            ->groupBy('service_name')
+            ->orderByRaw('SUM(elapsed_ms) DESC')
+            ->get();
+
+        $services = array();
+        $total = array('calls' => 0, 'timed_calls' => 0, 'elapsed_ms' => 0, 'energy_wh' => 0.0);
+        foreach ($rows as $r) {
+            $row = array(
+                'service'     => (string) $r->service_name,
+                'calls'       => (int) $r->calls,
+                'timed_calls' => (int) $r->timed_calls,
+                'elapsed_ms'  => (int) $r->elapsed_ms,
+                'energy_wh'   => self::energyWh((int) $r->elapsed_ms, $watts),
+            );
+            $services[] = $row;
+            foreach (array('calls', 'timed_calls', 'elapsed_ms') as $k) {
+                $total[$k] += $row[$k];
+            }
+        }
+        $total['energy_wh'] = self::energyWh($total['elapsed_ms'], $watts);
+
+        return array('watts' => $watts, 'estimate' => true, 'services' => $services, 'total' => $total);
+    }
+
+    /** The watts figure from AI settings, or 350 when unset or out of range. */
+    private function energyWatts()
+    {
+        try {
+            $v = Illuminate\Database\Capsule\Manager::table('ahg_ner_settings')->where('setting_key', 'energy_watts')->value('setting_value');
+            if (is_numeric($v) && (float) $v > 0 && (float) $v <= 5000) {
+                return (float) $v;
+            }
+        } catch (\Throwable $e) {
+            // fall through to the default
+        }
+
+        return 350.0;
+    }
+
+    /** Watt-hours for a duration at a power draw: ms / 3,600,000 x W. */
+    public static function energyWh($elapsedMs, $watts)
+    {
+        return round(max(0, (int) $elapsedMs) / 3600000 * max(0.0, (float) $watts), 4);
+    }
+
     // ─── Collection chatbot (RAG over the catalogue, #121) ──────────────────
 
     public function executeAssistant($request)
@@ -3010,6 +3075,34 @@ class aiActions extends AhgController
         }
         require_once dirname(__FILE__) . '/../../../lib/Services/CollectionChatbotService.php';
         $this->aiAvailable = \CollectionChatbotService::isAvailable();
+    }
+
+    /**
+     * POST /ai/assistant/cite - cite one of your own assistant answers
+     * (catalogue#321). The chat session id proves the answer is yours.
+     */
+    public function executeAssistantCite($request)
+    {
+        $this->setLayout(false);
+        $this->getResponse()->setHttpHeader('Content-Type', 'application/json; charset=utf-8');
+        $payload = json_decode((string) $request->getContent(), true) ?: [];
+        $token = (string) ($payload['_ahg_csrf_token'] ?? $request->getParameter('_ahg_csrf_token', ''));
+        if (!$request->isMethod('post') || !$this->getUser()->isAuthenticated()
+            || !class_exists('\\AtomFramework\\Services\\ResultCitationService') || !\AtomFramework\Services\ResultCitationService::tableReady()
+            || (class_exists('\\AtomFramework\\Services\\CsrfService') && !\AtomFramework\Services\CsrfService::validateToken($token))) {
+            $this->getResponse()->setStatusCode(403);
+
+            return $this->renderText(json_encode(['error' => 'refused']));
+        }
+        $userId = (int) $this->getUser()->getAttribute('user_id');
+        $cite = \AtomFramework\Services\ResultCitationService::citeAnswer((int) ($payload['message_id'] ?? 0), (string) ($payload['session_id'] ?? ''), $userId ?: null);
+        if (null === $cite) {
+            $this->getResponse()->setStatusCode(404);
+
+            return $this->renderText(json_encode(['error' => 'not_found']));
+        }
+
+        return $this->renderText(json_encode(['code' => $cite->code, 'url' => $this->getController()->genUrl('@glam_cite_show?code='.$cite->code)], JSON_UNESCAPED_SLASHES));
     }
 
     public function executeAssistantAsk($request)
@@ -3047,14 +3140,36 @@ class aiActions extends AhgController
 
         // The user id drives the visibility filter: what this person may see.
         $userId = $this->getUser()->getAttribute('user_id');
+        $started = microtime(true);
         $result = \CollectionChatbotService::chat($message, $history, $this->getUserCulture(), $userId ? (int) $userId : null);
+        $elapsedMs = (int) round((microtime(true) - $started) * 1000);
 
-        \CollectionChatbotService::persistTurn($sessionId, 'assistant', (string) ($result['answer'] ?? ''), [
+        $messageId = \CollectionChatbotService::persistTurn($sessionId, 'assistant', (string) ($result['answer'] ?? ''), [
             'sources' => $result['sources'] ?? [],
             'model' => $result['model'] ?? null,
             'tokens_out' => $result['tokens_used'] ?? null,
         ]);
+        // #321 / #335: a generated answer is recorded as an inference, which gives
+        // its citation a receipt and the governance page its time.
+        if ($messageId && 'ai' === ($result['mode'] ?? '')) {
+            [$inHash, $inExcerpt] = $this->aiHashExcerpt($message);
+            [$outHash, $outExcerpt] = $this->aiHashExcerpt((string) $result['answer']);
+            $this->recordAiInference([
+                'serviceName' => 'LLM',
+                'modelName' => $result['model'] ?? 'unknown',
+                'inputHash' => $inHash,
+                'inputExcerpt' => $inExcerpt,
+                'outputHash' => $outHash,
+                'outputExcerpt' => $outExcerpt,
+                'targetEntityType' => 'ai_chatbot_message',
+                'targetEntityId' => $messageId,
+                'targetField' => 'answer',
+                'elapsedMs' => $elapsedMs,
+                'userId' => $userId ?: null,
+            ]);
+        }
         $result['session_id'] = $sessionId;
+        $result['message_id'] = $messageId;
 
         return $this->renderText(json_encode($result, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }

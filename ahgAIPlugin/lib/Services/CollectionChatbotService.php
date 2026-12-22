@@ -61,6 +61,7 @@ class CollectionChatbotService
                     'sources' => $sources,
                     'mode' => 'ai',
                     'tokens_used' => $result['tokens_used'] ?? 0,
+                    'model' => $result['model'] ?? null,
                 ];
             }
 
@@ -358,16 +359,16 @@ class CollectionChatbotService
      *
      * @param array{sources?:array,grounding_score?:float,model?:string,tokens_in?:int,tokens_out?:int} $meta
      */
-    public static function persistTurn(string $sessionId, string $role, string $content, array $meta = []): void
+    public static function persistTurn(string $sessionId, string $role, string $content, array $meta = []): ?int
     {
         $sessionId = trim($sessionId);
         $content = trim($content);
         if ('' === $sessionId || '' === $content) {
-            return;
+            return null;
         }
 
         try {
-            DB::table('ahg_ai_chatbot_message')->insert([
+            return (int) DB::table('ahg_ai_chatbot_message')->insertGetId([
                 'session_id' => mb_substr($sessionId, 0, 64),
                 'role' => in_array($role, ['user', 'assistant', 'system'], true) ? $role : 'user',
                 'content' => $content,
@@ -381,6 +382,7 @@ class CollectionChatbotService
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
             // persistence is non-essential; never surface to the user.
+            return null;
         }
     }
 

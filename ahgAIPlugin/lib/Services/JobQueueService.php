@@ -759,27 +759,14 @@ class JobQueueService
             $settings[$row->setting_key] = $row->setting_value;
         }
 
-        $apiUrl = rtrim($settings['api_url'] ?? 'https://ai.theahg.co.za/ai/v1', '/') . '/translate';
-
-        $ch = curl_init($apiUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode([
+        // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
+        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/translate', [
                 'text' => $text,
                 'source' => $from,
                 'target' => $to,
-            ]),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'X-API-Key: ' . ($settings['api_key'] ?? ''),
-            ],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 60,
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+            ], 60);
+        $response = null === $gw['data'] ? '' : json_encode($gw['data']);
+        $httpCode = $gw['status'];
 
         if ($httpCode !== 200) {
             return ['success' => false, 'error' => "HTTP {$httpCode}"];

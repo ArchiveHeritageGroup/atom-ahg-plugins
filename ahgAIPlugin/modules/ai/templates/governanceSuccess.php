@@ -77,6 +77,39 @@ if (!function_exists('ahg_gov_dt')) {
     </div>
   </div>
 
+  <?php $energy = $sf_data->getRaw('energy'); ?>
+  <div class="card mb-4">
+    <div class="card-header fw-bold">
+      <i class="fas fa-leaf me-1"></i>Estimated energy by service
+    </div>
+    <div class="card-body py-2 small text-muted">
+      An estimate, not a measurement: each call's recorded time multiplied by <?php echo htmlspecialchars(rtrim(rtrim(number_format($energy['watts'], 1, '.', ''), '0'), '.')); ?> W, the GPU power set under AI Services settings. Calls without a recorded time are not counted.
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Service</th><th class="text-end">Calls</th><th class="text-end">Calls timed</th>
+            <th class="text-end">Total time</th><th class="text-end">Estimated energy</th>
+          </tr>
+        </thead>
+        <tbody>
+        <?php if (empty($energy['services'])): ?>
+          <tr><td colspan="5" class="text-muted text-center">No inferences recorded yet.</td></tr>
+        <?php else: foreach (array_merge($energy['services'], array(array('service' => 'Total') + $energy['total'])) as $e): ?>
+          <tr<?php echo 'Total' === $e['service'] ? ' class="fw-bold"' : ''; ?>>
+            <td><?php echo htmlspecialchars($e['service']); ?></td>
+            <td class="text-end"><?php echo number_format($e['calls']); ?></td>
+            <td class="text-end"><?php echo number_format($e['timed_calls']); ?></td>
+            <td class="text-end"><?php echo number_format($e['elapsed_ms'] / 1000, 1); ?> s</td>
+            <td class="text-end"><?php echo number_format($e['energy_wh'], 2); ?> Wh</td>
+          </tr>
+        <?php endforeach; endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="card mb-3">
     <div class="card-header fw-bold">
       <i class="fas fa-stream me-1"></i>Recent Inferences
@@ -87,12 +120,12 @@ if (!function_exists('ahg_gov_dt')) {
         <thead>
           <tr>
             <th>When</th><th>Service</th><th>Model</th><th>Target</th><th>Field</th>
-            <th class="text-end">Confidence</th><th class="text-end">Elapsed</th><th>Signed</th>
+            <th class="text-end">Confidence</th><th class="text-end">Elapsed</th><th class="text-end">Est. energy</th><th>Signed</th>
           </tr>
         </thead>
         <tbody>
         <?php if (empty($inferences)): ?>
-          <tr><td colspan="8" class="text-center text-muted py-3">No inference activity recorded yet.</td></tr>
+          <tr><td colspan="9" class="text-center text-muted py-3">No inference activity recorded yet.</td></tr>
         <?php else: foreach ($inferences as $i): ?>
           <tr>
             <td class="small"><?php echo ahg_gov_dt($i->occurred_at); ?></td>
@@ -108,6 +141,7 @@ if (!function_exists('ahg_gov_dt')) {
               <?php endif; ?>
             </td>
             <td class="text-end small"><?php echo $i->elapsed_ms !== null ? (int) $i->elapsed_ms . ' ms' : '-'; ?></td>
+            <td class="text-end small"><?php echo null !== $i->energy_wh ? number_format($i->energy_wh, 3) . ' Wh' : '-'; ?></td>
             <td>
               <?php if ($i->signed): ?>
                 <span class="badge bg-success">signed</span>

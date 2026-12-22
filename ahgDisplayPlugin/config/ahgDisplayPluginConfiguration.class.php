@@ -39,6 +39,7 @@ class ahgDisplayPluginConfiguration extends sfPluginConfiguration
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'display';
         $enabledModules[] = 'displaySearch';
+        $enabledModules[] = 'displayCite';
         $enabledModules[] = 'treeview';
         sfConfig::set('sf_enabled_modules', $enabledModules);
     }
@@ -107,6 +108,14 @@ class ahgDisplayPluginConfiguration extends sfPluginConfiguration
         $displaySearch->any('glam_search', '/glam/search', 'search');
         $displaySearch->any('glam_search_results', '/glam/search/results', 'browse');
         $displaySearch->register($routing);
+
+        // Cite these results (catalogue#321)
+        $cite = new \AtomFramework\Routing\RouteLoader('displayCite');
+        $code = ['code' => '[a-z0-9]{8}'];
+        $cite->post('glam_cite', '/glam/cite', 'create');
+        $cite->any('glam_cite_format', '/glam/cite/:code/:format', 'format', $code + ['format' => 'chicago|apa|bibtex|ris']);
+        $cite->any('glam_cite_show', '/glam/cite/:code', 'show', $code);
+        $cite->register($routing);
 
         // Treeview routes (QubitResourceRoute - registered directly)
         $routing->prependRoute('treeview_override', new \QubitResourceRoute(

@@ -52,6 +52,7 @@ class AhgSettingsAiServicesAction extends AhgController
             'translation_field_mappings' => '{}',
             'qdrant_enabled' => '1',
             'public_ai_marker' => '1',
+            'energy_watts' => '350', // #335: GPU board power for the energy estimate (RTX 3090)
             'qdrant_url' => 'http://localhost:6333',
             'qdrant_collection' => '',
             'qdrant_model' => 'all-MiniLM-L6-v2',
@@ -292,6 +293,7 @@ class AhgSettingsAiServicesAction extends AhgController
     {
         $fieldsToSave = [
             'public_ai_marker',
+            'energy_watts',
             'ner_enabled',
             'summarizer_enabled',
             'spellcheck_enabled',
@@ -326,6 +328,10 @@ class AhgSettingsAiServicesAction extends AhgController
                 // Handle checkboxes
                 if (in_array($field, ['ner_enabled', 'summarizer_enabled', 'spellcheck_enabled', 'translation_enabled', 'auto_extract_on_upload', 'translation_overwrite', 'translation_save_culture', 'qdrant_enabled', 'public_ai_marker'])) {
                     $value = $request->getParameter($field) ? '1' : '0';
+                }
+                // #335: watts for the energy estimate; out of range keeps the default.
+                if ('energy_watts' === $field) {
+                    $value = is_numeric($value) && (float) $value > 0 && (float) $value <= 5000 ? (string) (float) $value : '350';
                 }
 
                 DB::table('ahg_ner_settings')

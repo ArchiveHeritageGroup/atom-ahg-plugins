@@ -4,15 +4,18 @@
  */
 class ahgNerService
 {
-    private $apiUrl;
-    private $apiKey;
     private $timeout;
 
     public function __construct()
     {
-        $this->apiUrl = $this->loadSetting('api_url', 'https://ai.theahg.co.za/ai/v1'); // gateway, not direct node (2026-06-15)
-        $this->apiKey = $this->loadSetting('api_key', '');
+        // URL and key come from the AI gateway client (#242), which reads the
+        // same settings this class used to (AI settings, then AI Services).
         $this->timeout = (int) $this->loadSetting('api_timeout', '300');
+    }
+
+    private function gateway(): \AtomFramework\Services\AI\AiGatewayClient
+    {
+        return \AtomFramework\Services\AI\AiGatewayClient::fromSettings();
     }
 
     /**
@@ -135,37 +138,13 @@ class ahgNerService
             return ['success' => false, 'error' => 'File not found'];
         }
 
-        $ch = curl_init();
-        $postFields = [
-            'file' => new CURLFile($filePath, 'application/pdf', basename($filePath))
-        ];
-
-        curl_setopt_array($ch, [
-            CURLOPT_URL => $this->apiUrl . '/ner/extract-pdf',
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $postFields,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_HTTPHEADER => [
-                'X-API-Key: ' . $this->apiKey
-            ]
-        ]);
-
-        $response = curl_exec($ch);
-        $error = curl_error($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($error) {
-            error_log("NER PDF API error: $error");
-            return ['success' => false, 'error' => $error];
+        $res = $this->gateway()->serviceFile('/ner/extract-pdf', $filePath, 'file', [], $this->timeout);
+        if (null !== $res['error']) {
+            error_log("NER PDF API error: " . $res['error']);
+            return ['success' => false, 'error' => $res['error']];
         }
 
-        if ($httpCode !== 200) {
-            return ['success' => false, 'error' => 'API returned ' . $httpCode];
-        }
-
-        return json_decode($response, true) ?? ['success' => false, 'error' => 'Invalid JSON'];
+        return $res['data'];
     }
 
     /**
@@ -196,39 +175,13 @@ class ahgNerService
             return ['success' => false, 'error' => 'File not found'];
         }
 
-        $ch = curl_init();
-        $postFields = [
-            'file' => new CURLFile($filePath, 'application/pdf', basename($filePath)),
-            'max_length' => $maxLength,
-            'min_length' => $minLength
-        ];
-
-        curl_setopt_array($ch, [
-            CURLOPT_URL => $this->apiUrl . '/summarize-pdf',
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $postFields,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_HTTPHEADER => [
-                'X-API-Key: ' . $this->apiKey
-            ]
-        ]);
-
-        $response = curl_exec($ch);
-        $error = curl_error($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($error) {
-            error_log("Summarize PDF API error: $error");
-            return ['success' => false, 'error' => $error];
+        $res = $this->gateway()->serviceFile('/summarize-pdf', $filePath, 'file', ['max_length' => $maxLength, 'min_length' => $minLength], $this->timeout);
+        if (null !== $res['error']) {
+            error_log("Summarize PDF API error: " . $res['error']);
+            return ['success' => false, 'error' => $res['error']];
         }
 
-        if ($httpCode !== 200) {
-            return ['success' => false, 'error' => 'API returned ' . $httpCode];
-        }
-
-        return json_decode($response, true) ?? ['success' => false, 'error' => 'Invalid JSON'];
+        return $res['data'];
     }
 
     /**
@@ -258,37 +211,13 @@ class ahgNerService
 
     private function request($method, $endpoint, $data = [], $auth = true)
     {
-        $ch = curl_init();
-        $url = $this->apiUrl . $endpoint;
-
-        $headers = ['Content-Type: application/json'];
-        if ($auth) {
-            $headers[] = 'X-API-Key: ' . $this->apiKey;
-        }
-
-        $options = [
-            CURLOPT_URL => $url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_HTTPHEADER => $headers
-        ];
-
-        if ($method === 'POST') {
-            $options[CURLOPT_POST] = true;
-            $options[CURLOPT_POSTFIELDS] = json_encode($data);
-        }
-
-        curl_setopt_array($ch, $options);
-
-        $response = curl_exec($ch);
-        $error = curl_error($ch);
-        curl_close($ch);
-
-        if ($error) {
-            error_log("AI API error: $error");
+        $res = $this->gateway()->service($endpoint, 'POST' === $method ? (array) $data : null, $this->timeout);
+        if (0 === $res['status']) {
+            error_log('AI API error: ' . $res['error']);
             return null;
         }
 
-        return json_decode($response, true);
+        // As before: the decoded body, also for a non-200 answer that carries one.
+        return $res['data'];
     }
 }

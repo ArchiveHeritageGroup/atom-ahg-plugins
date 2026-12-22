@@ -25,8 +25,6 @@ class ahgDonutService
     /** @var int HTTP timeout for extraction calls (seconds). */
     private $timeout;
 
-    /** @var string Optional API key forwarded as X-API-Key. */
-    private $apiKey;
 
     /** @var int HTTP status of the last call (0 when the gateway was unreachable). */
     private $lastStatus = 0;
@@ -39,12 +37,19 @@ class ahgDonutService
     public function __construct()
     {
         // The gateway's Donut route (a shim on qwen2.5vl since workhorse-115 retired).
-        $this->baseUrl = rtrim($this->loadSetting('donut_service_url', 'https://ai.theahg.co.za/ai/v1/donut'), '/');
+        // #242: always the AI gateway client's own URL plus /donut. The old
+        // donut_service_url setting is no longer read: sites were seeded with a
+        // GPU node's address there, which bypassed the gateway.
+        $this->baseUrl = $this->gateway()->getBaseUrl().'/donut';
         $this->timeout = (int) $this->loadSetting('donut_timeout', '60');
         if ($this->timeout <= 0) {
             $this->timeout = 60;
         }
-        $this->apiKey = $this->loadSetting('api_key', '');
+    }
+
+    private function gateway(): \AtomFramework\Services\AI\AiGatewayClient
+    {
+        return \AtomFramework\Services\AI\AiGatewayClient::fromSettings();
     }
 
     /**
@@ -344,104 +349,29 @@ class ahgDonutService
 
     private function getJson(string $path, array $query = [], int $timeout = 0): ?array
     {
-        $url = $this->baseUrl . $path;
-        if (!empty($query)) {
-            $url .= '?' . http_build_query($query);
-        }
-
-        return $this->exec($url, null, $timeout ?: $this->timeout);
+        return $this->done($path, $this->gateway()->service('/donut'.$path.($query ? '?'.http_build_query($query) : ''), null, $timeout ?: $this->timeout));
     }
 
     private function postJson(string $path, array $payload, int $timeout = 0): ?array
     {
-        return $this->exec(
-            $this->baseUrl . $path,
-            json_encode($payload),
-            $timeout ?: $this->timeout,
-            ['Content-Type: application/json']
-        );
+        return $this->done($path, $this->gateway()->service('/donut'.$path, $payload, $timeout ?: $this->timeout));
     }
 
     private function postFile(string $path, string $filePath, int $timeout = 0): ?array
     {
-        if (!class_exists('CURLFile')) {
-            return null;
-        }
-        $mime = $this->guessMime($filePath);
-        $postFields = ['file' => new \CURLFile($filePath, $mime, basename($filePath))];
-
-        return $this->exec(
-            $this->baseUrl . $path,
-            $postFields,
-            $timeout ?: $this->timeout
-        );
+        return $this->done($path, $this->gateway()->serviceFile('/donut'.$path, $filePath, 'file', [], $timeout ?: $this->timeout));
     }
 
-    /**
-     * @param mixed $body Raw string body, array (multipart), or null (GET).
-     */
-    private function exec(string $url, $body, int $timeout, array $extraHeaders = []): ?array
+    /** @param array{status:int, data:?array, error:?string} $res */
+    private function done(string $path, array $res): ?array
     {
-        if (!function_exists('curl_init')) {
+        $this->lastStatus = (int) $res['status'];
+        if (null !== $res['error']) {
+            error_log('ahgDonutService: '.$res['error'].' for /donut'.$path);
+
             return null;
         }
 
-        $ch = curl_init();
-        $headers = $extraHeaders;
-        if ($this->apiKey !== '') {
-            $headers[] = 'X-API-Key: ' . $this->apiKey;
-        }
-
-        $opts = [
-            CURLOPT_URL            => $url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => $timeout,
-            CURLOPT_CONNECTTIMEOUT => 10,
-        ];
-        if ($body !== null) {
-            $opts[CURLOPT_POST] = true;
-            $opts[CURLOPT_POSTFIELDS] = $body;
-        }
-        if (!empty($headers)) {
-            $opts[CURLOPT_HTTPHEADER] = $headers;
-        }
-
-        curl_setopt_array($ch, $opts);
-        $response = curl_exec($ch);
-        $error = curl_error($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        $this->lastStatus = (int) $httpCode;
-
-        if ($error !== '' || $response === false) {
-            error_log('ahgDonutService: gateway unreachable (' . $url . '): ' . $error);
-            return null;
-        }
-        if ($httpCode < 200 || $httpCode >= 300) {
-            error_log('ahgDonutService: gateway returned HTTP ' . $httpCode . ' for ' . $url);
-            return null;
-        }
-
-        $decoded = json_decode((string) $response, true);
-
-        return is_array($decoded) ? $decoded : null;
-    }
-
-    private function guessMime(string $filePath): string
-    {
-        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        switch ($ext) {
-            case 'pdf':
-                return 'application/pdf';
-            case 'png':
-                return 'image/png';
-            case 'tif':
-            case 'tiff':
-                return 'image/tiff';
-            case 'jpg':
-            case 'jpeg':
-            default:
-                return 'image/jpeg';
-        }
+        return $res['data'];
     }
 }

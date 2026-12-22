@@ -25,10 +25,13 @@ $available = !empty($aiAvailable);
     <div class="form-text"><?php echo __('Only published descriptions are searched. The assistant can be wrong - always verify against the record.'); ?></div>
 </div>
 
-<script src="/plugins/ahgAIPlugin/web/js/collection-chatbot.js"></script>
+<script src="/plugins/ahgAIPlugin/web/js/collection-chatbot.js?v=<?php echo (int) @filemtime(sfConfig::get('sf_plugins_dir').'/ahgAIPlugin/web/js/collection-chatbot.js'); ?>"></script>
 <script<?php echo $nonce; ?>>
   window.AhgCollectionChatbot && window.AhgCollectionChatbot.init({
     askUrl: '/ai/assistant/ask',
-    recordBase: '/index.php/'
+    recordBase: '/index.php/',
+    citeUrl: <?php echo json_encode(url_for('@ahg_ai_assistant_cite')); ?>,
+    citeLabel: <?php echo json_encode(__('Cite this answer')); ?>,
+    csrf: <?php echo json_encode(class_exists('\\AtomFramework\\Services\\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : ''); ?>
   });
 </script>

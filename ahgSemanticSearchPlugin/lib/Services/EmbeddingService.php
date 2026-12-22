@@ -25,7 +25,6 @@ class EmbeddingService
     private Logger $logger;
     private ThesaurusService $thesaurus;
     private array $config;
-    private ?string $ollamaEndpoint = null;
 
     // Default embedding models
     public const MODEL_NOMIC = 'nomic-embed-text';
@@ -40,7 +39,6 @@ class EmbeddingService
 
         $this->config = array_merge([
             'log_path' => $logDir . '/embeddings.log',
-            'ollama_endpoint' => 'http://localhost:11434',
             'model' => self::MODEL_NOMIC,
             'timeout' => 30,
             'batch_size' => 10,
@@ -52,7 +50,20 @@ class EmbeddingService
         }
 
         $this->thesaurus = $thesaurus ?? new ThesaurusService();
-        $this->ollamaEndpoint = $this->thesaurus->getSetting('ollama_endpoint', $this->config['ollama_endpoint']);
+    }
+
+    /**
+     * Embeddings go through the AHG AI gateway only (#242): no direct call to
+     * an Ollama port, which the old ollama_endpoint setting allowed.
+     */
+    private function gateway(): ?\AtomFramework\Services\AI\AiGatewayClient
+    {
+        if (!class_exists('\\AtomFramework\\Services\\AI\\AiGatewayClient')) {
+            return null;
+        }
+        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings();
+
+        return $gw->isConfigured() ? $gw : null;
     }
 
     // ========================================================================
@@ -60,49 +71,24 @@ class EmbeddingService
     // ========================================================================
 
     /**
-     * Check if Ollama is available
+     * Check if the AI gateway is configured and answering
      */
     public function isAvailable(): bool
     {
-        try {
-            $url = rtrim($this->ollamaEndpoint, '/') . '/api/tags';
+        $gw = $this->gateway();
 
-            $context = stream_context_create([
-                'http' => [
-                    'timeout' => 5,
-                    'method' => 'GET',
-                ],
-            ]);
-
-            $response = @file_get_contents($url, false, $context);
-
-            return $response !== false;
-        } catch (\Exception $e) {
-            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-            return false;
-        }
+        return null !== $gw && $gw->isAvailable();
     }
 
     /**
-     * Get list of available models
+     * Models the gateway offers
      */
     public function getAvailableModels(): array
     {
-        try {
-            $url = rtrim($this->ollamaEndpoint, '/') . '/api/tags';
+        $gw = $this->gateway();
+        $res = null !== $gw ? $gw->service('/ollama/api/tags', null, 5) : ['data' => null];
 
-            $response = @file_get_contents($url);
-
-            if ($response === false) {
-                return [];
-            }
-
-            $data = json_decode($response, true);
-
-            return array_column($data['models'] ?? [], 'name');
-        } catch (\Exception $e) {
-            return [];
-        }
+        return array_column($res['data']['models'] ?? [], 'name');
     }
 
     // ========================================================================
@@ -116,67 +102,22 @@ class EmbeddingService
     {
         $model = $model ?? $this->config['model'];
 
-        // Gateway-first (host-wide rule: route AI through ai.theahg.co.za, never
-        // direct to a node port). Only when a gateway key is provisioned; until
-        // then we fall through to the legacy Ollama-direct path below so nothing
-        // breaks before the key lands.
-        if (class_exists('\AtomFramework\Services\AI\AiGatewayClient')) {
-            try {
-                $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings();
-                if ($gw->isConfigured()) {
-                    $vec = $gw->embed($text, $model);
-                    if (is_array($vec) && $vec !== []) {
-                        return $vec;
-                    }
-                    // Configured but failed: log and fall through to legacy path.
-                    $this->logger->warning('Gateway embed returned empty; falling back to Ollama-direct');
-                }
-            } catch (\Throwable $e) {
-                $this->logger->warning('Gateway embed threw; falling back', ['error' => $e->getMessage()]);
-            }
+        $gw = $this->gateway();
+        if (null === $gw) {
+            $this->logger->error('Embedding skipped: the AI gateway key is not configured');
+            return null;
         }
-
         try {
-            $url = rtrim($this->ollamaEndpoint, '/') . '/api/embeddings';
-
-            $payload = json_encode([
-                'model' => $model,
-                'prompt' => $text,
-            ]);
-
-            $context = stream_context_create([
-                'http' => [
-                    'method' => 'POST',
-                    'timeout' => $this->config['timeout'],
-                    'header' => [
-                        'Content-Type: application/json',
-                        'Content-Length: ' . strlen($payload),
-                    ],
-                    'content' => $payload,
-                ],
-            ]);
-
-            $response = @file_get_contents($url, false, $context);
-
-            if ($response === false) {
-                $error = error_get_last();
-                $this->logger->error('Ollama request failed', ['error' => $error['message'] ?? 'Unknown']);
-                return null;
+            $vec = $gw->embed($text, $model);
+            if (is_array($vec) && $vec !== []) {
+                return $vec;
             }
-
-            $data = json_decode($response, true);
-
-            if (isset($data['embedding'])) {
-                return $data['embedding'];
-            }
-
-            $this->logger->error('Invalid Ollama response', ['response' => $data]);
-            return null;
-
-        } catch (\Exception $e) {
+            $this->logger->error('Gateway embedding returned nothing', ['model' => $model]);
+        } catch (\Throwable $e) {
             $this->logger->error('Embedding generation failed', ['error' => $e->getMessage()]);
-            return null;
         }
+
+        return null;
     }
 
     /**

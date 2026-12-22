@@ -104,6 +104,23 @@ $router->match(['GET', 'POST'], '/glam/resetBrowseSettings', $bridge)
     ->name('glam_reset_browse_settings');
 
 // ---------------------------------------------------------------------------
+// Cite these results (catalogue#321)
+// ---------------------------------------------------------------------------
+$router->post('/glam/cite', $bridge)
+    ->setDefaults(['_module' => 'displayCite', '_action' => 'create'])
+    ->name('glam_cite');
+
+$router->get('/glam/cite/{code}/{format}', $bridge)
+    ->setDefaults(['_module' => 'displayCite', '_action' => 'format'])
+    ->where(['code' => '[a-z0-9]{8}', 'format' => 'chicago|apa|bibtex|ris'])
+    ->name('glam_cite_format');
+
+$router->get('/glam/cite/{code}', $bridge)
+    ->setDefaults(['_module' => 'displayCite', '_action' => 'show'])
+    ->where('code', '[a-z0-9]{8}')
+    ->name('glam_cite_show');
+
+// ---------------------------------------------------------------------------
 // Treeview overrides (with slug regex constraint)
 // ---------------------------------------------------------------------------
 $router->match(['GET', 'POST'], '/{slug}/treeView', $bridge)

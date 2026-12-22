@@ -22,7 +22,8 @@
         input = document.getElementById('chat-input'),
         send = document.getElementById('chat-send'),
         empty = document.getElementById('chat-empty'),
-        history = [];
+        history = [],
+        sessionId = '';
 
     if (!log || !form) return;
 
@@ -61,7 +62,7 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg, history: history.slice(-6) })
+        body: JSON.stringify({ message: msg, history: history.slice(-6), session_id: sessionId })
       })
         .then(function (r) { return r.json(); })
         .then(function (data) {
@@ -69,6 +70,27 @@
           thinking.innerHTML = mdToHtml(data.answer || 'No answer.') + sourcesHtml(data.sources);
           if (data.error) {
             thinking.innerHTML += '<div class="small text-warning mt-1">' + esc(data.error) + '</div>';
+          }
+          if (data.session_id) sessionId = data.session_id;
+          // #321: a generated answer can be cited (a stable link plus Chicago, APA, BibTeX, RIS).
+          if (data.mode === 'ai' && data.message_id && opts.citeUrl) {
+            var cite = document.createElement('button');
+            cite.type = 'button';
+            cite.className = 'btn btn-sm btn-outline-secondary mt-2';
+            cite.innerHTML = '<i class="fas fa-quote-right me-1" aria-hidden="true"></i>' + esc(opts.citeLabel || 'Cite this answer');
+            cite.addEventListener('click', function () {
+              cite.disabled = true;
+              fetch(opts.citeUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message_id: data.message_id, session_id: sessionId, _ahg_csrf_token: opts.csrf || '' })
+              })
+                .then(function (r) { return r.json(); })
+                .then(function (c) { if (c.url) { w.location.href = c.url; } else { cite.disabled = false; } })
+                .catch(function () { cite.disabled = false; });
+            });
+            thinking.appendChild(cite);
           }
           history.push({ role: 'user', content: msg });
           history.push({ role: 'assistant', content: data.answer || '' });

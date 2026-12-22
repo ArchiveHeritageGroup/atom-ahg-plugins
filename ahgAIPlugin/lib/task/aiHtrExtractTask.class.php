@@ -58,12 +58,12 @@ EOD;
         $this->logSection('ai', "Mode: $mode");
 
         $settings = $this->getSettings();
-        $apiUrl = rtrim($settings['api_url'] ?? 'https://ai.theahg.co.za/ai/v1', '/');
-        $apiKey = $settings['api_key'] ?? '';
+        // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
+        $gateway = \AtomFramework\Services\AI\AiGatewayClient::fromSettings();
 
         // Check API availability
-        if (!$this->checkApi($apiUrl, $apiKey)) {
-            $this->logSection('ai', 'AI service not reachable at ' . $apiUrl, null, 'ERROR');
+        if (!$gateway->isConfigured() || !$gateway->isAvailable()) {
+            $this->logSection('ai', 'AI service not reachable at ' . $gateway->getBaseUrl(), null, 'ERROR');
             return 1;
         }
 
@@ -101,7 +101,7 @@ EOD;
                     continue;
                 }
 
-                $result = $this->callHtrApi($apiUrl, $apiKey, $imagePath, $mode, $useZones);
+                $result = $this->callHtrApi($gateway, $imagePath, $mode, $useZones);
                 if (empty($result['text'])) {
                     $this->logSection('ai', "No text extracted: $objectId");
                     $skipped++;
@@ -237,38 +237,18 @@ EOD;
     /**
      * Call the AI service HTR endpoint.
      */
-    protected function callHtrApi(string $apiUrl, string $apiKey, string $imagePath, string $mode, bool $useZones): array
+    protected function callHtrApi(\AtomFramework\Services\AI\AiGatewayClient $gateway, string $imagePath, string $mode, bool $useZones): array
     {
-        $url = $apiUrl . '/htr';
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode([
-                'image_path' => $imagePath,
-                'mode' => $mode,
-                'use_zones' => $useZones,
-            ]),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'X-API-Key: ' . $apiKey,
-            ],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 120,
-            CURLOPT_CONNECTTIMEOUT => 5,
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlError = curl_error($ch);
-        curl_close($ch);
-
-        if ($httpCode !== 200 || empty($response)) {
-            throw new Exception("HTR API error: HTTP $httpCode" . ($curlError ? " ($curlError)" : ''));
+        $res = $gateway->service('/htr', [
+            'image_path' => $imagePath,
+            'mode' => $mode,
+            'use_zones' => $useZones,
+        ], 120);
+        if (null !== $res['error']) {
+            throw new Exception('HTR API error: ' . $res['error']);
         }
-
-        $data = json_decode($response, true);
-        if (!$data || empty($data['success'])) {
+        $data = $res['data'];
+        if (empty($data['success'])) {
             throw new Exception('HTR API error: ' . ($data['error'] ?? 'unknown'));
         }
 
@@ -321,27 +301,5 @@ EOD;
                 'value' => $text,
             ]);
         }
-    }
-
-    /**
-     * Check if the AI service is reachable.
-     */
-    protected function checkApi(string $apiUrl, string $apiKey): bool
-    {
-        $url = rtrim(dirname($apiUrl), '/') . '/v1/health';
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 5,
-            CURLOPT_CONNECTTIMEOUT => 3,
-            CURLOPT_HTTPHEADER => ['X-API-Key: ' . $apiKey],
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        return $httpCode === 200;
     }
 }

@@ -128,10 +128,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="semantic_ollama_endpoint"><?php echo __('Ollama Endpoint'); ?></label>
-                            <input type="url" class="form-control" id="semantic_ollama_endpoint"
-                                   name="settings[semantic_ollama_endpoint]"
-                                   value="<?php echo htmlspecialchars($settings['semantic_ollama_endpoint'] ?? 'http://localhost:11434'); ?>">
+                            <div class="form-text"><?php echo __('Embeddings go through the AI gateway set under AI Services settings (API URL and key). There is no separate Ollama address.'); ?></div>
                         </div>
 
                         <div class="mb-3">

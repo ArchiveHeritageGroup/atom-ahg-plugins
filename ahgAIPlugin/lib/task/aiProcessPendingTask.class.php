@@ -181,24 +181,11 @@ EOF;
         // Get settings
         $settings = $this->getSettings();
 
-        $apiUrl = rtrim($settings['api_url'] ?? 'https://ai.theahg.co.za/ai/v1', '/') . '/ner/extract';
-
-        $ch = curl_init($apiUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode(['text' => substr($text, 0, 100000)]),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'X-API-Key: ' . ($settings['api_key'] ?? ''),
-            ],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => (int) ($settings['api_timeout'] ?? 60),
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
-        curl_close($ch);
+        // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
+        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/ner/extract', ['text' => substr($text, 0, 100000)], (int) ($settings['api_timeout'] ?? 60));
+        $response = null === $gw['data'] ? '' : json_encode($gw['data']);
+        $httpCode = $gw['status'];
+        $error = 0 === $gw['status'] ? (string) $gw['error'] : '';
 
         if ($error) {
             return ['success' => false, 'error' => "CURL error: {$error}"];
@@ -242,27 +229,14 @@ EOF;
         }
 
         $settings = $this->getSettings();
-        $apiUrl = rtrim($settings['api_url'] ?? 'https://ai.theahg.co.za/ai/v1', '/') . '/summarize';
-
-        $ch = curl_init($apiUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode([
+        // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
+        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/summarize', [
                 'text' => $text,
                 'max_length' => (int) ($settings['summarizer_max_length'] ?? 500),
                 'min_length' => (int) ($settings['summarizer_min_length'] ?? 100),
-            ]),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'X-API-Key: ' . ($settings['api_key'] ?? ''),
-            ],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 120,
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+            ], 120);
+        $response = null === $gw['data'] ? '' : json_encode($gw['data']);
+        $httpCode = $gw['status'];
 
         if ($httpCode !== 200) {
             return ['success' => false, 'error' => "API returned HTTP {$httpCode}"];

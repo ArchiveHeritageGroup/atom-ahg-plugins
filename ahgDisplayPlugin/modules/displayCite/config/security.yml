@@ -1,0 +1,5 @@
+# Cite these results (catalogue#321). Anyone may cite a browse view they can
+# see and open a citation; what a citation shows is re-checked against the
+# reader's own rights in the action.
+all:
+  is_secure: false

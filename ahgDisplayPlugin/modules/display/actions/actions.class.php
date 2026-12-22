@@ -378,6 +378,11 @@ class displayActions extends AhgController
         // Diagnostic: live (counted, not cached), stored (counted, now cached), cached.
         $this->getResponse()->setHttpHeader('X-Display-Counts', $countsSource);
 
+        // #321: remember this view and its total for "Cite these results". The
+        // count is the one worked out here for this viewer, never sent back by
+        // the browser; the Cite button posts only the key.
+        $this->citeKey = $this->rememberCiteView($request);
+
         // The records of this page first, with nothing but what the sort needs; the
         // columns to show are read for those few only. Sorting every match with all its
         // columns took over 60 s on 292,000 records (RARI, 14 Dec 2026).
@@ -2359,6 +2364,25 @@ class displayActions extends AhgController
      * AJAX endpoint for embedded GLAM browser (landing page block)
      * Returns just the browse content without full page layout
      */
+    /**
+     * Keep the last few browse views of this session (parameters and total) so
+     * one can be cited. Returns the key, or null when citations are unavailable.
+     */
+    private function rememberCiteView($request): ?string
+    {
+        if (!class_exists('\\AtomFramework\\Services\\ResultCitationService') || !\AtomFramework\Services\ResultCitationService::tableReady()) {
+            return null;
+        }
+        $params = \AtomFramework\Services\ResultCitationService::cleanParams($request->getGetParameters() + $request->getPostParameters());
+        $key = \AtomFramework\Services\ResultCitationService::browseKey($params);
+        $views = (array) $this->getUser()->getAttribute('cite_views', []);
+        unset($views[$key]);
+        $views[$key] = ['params' => $params, 'total' => (int) $this->total];
+        $this->getUser()->setAttribute('cite_views', array_slice($views, -10, null, true));
+
+        return $key;
+    }
+
     public function executeBrowseAjax($request)
     {
         // Reuse browse logic

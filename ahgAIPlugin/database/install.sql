@@ -583,9 +583,10 @@ INSERT IGNORE INTO ahg_ner_settings (id, setting_key, setting_value) VALUES
 -- SECTION 10: DEFAULT SEED DATA - ahg_llm_config
 -- ============================================================================
 
--- Default Ollama configuration (local)
+-- Default: the AHG AI gateway (#242). AI calls go through the gateway, never
+-- straight to an Ollama port; the key is the one set under AI Services.
 INSERT IGNORE INTO ahg_llm_config (id, provider, name, is_active, is_default, endpoint_url, api_key_encrypted, model, max_tokens, temperature, timeout_seconds)
-VALUES (1, 'ollama', 'Local Ollama (llama3.1:8b)', 1, 1, 'http://localhost:11434', NULL, 'llama3.1:8b', 2000, 0.70, 120);
+VALUES (1, 'gateway', 'AHG AI gateway', 1, 1, 'https://ai.theahg.co.za/ai/v1', NULL, 'qwen3:14b', 2000, 0.70, 120);
 
 -- OpenAI placeholder (disabled by default, needs API key)
 INSERT IGNORE INTO ahg_llm_config (id, provider, name, is_active, is_default, endpoint_url, api_key_encrypted, model, max_tokens, temperature, timeout_seconds)
@@ -753,7 +754,7 @@ CREATE TABLE IF NOT EXISTS ahg_donut_extraction (
 INSERT INTO ahg_ai_settings (feature, setting_key, setting_value)
 VALUES
     ('donut', 'enabled', '1'),
-    ('donut', 'donut_service_url', 'http://192.168.0.115:5008'),
+    ('donut', 'donut_service_url', 'https://ai.theahg.co.za/ai/v1/donut'),
     ('donut', 'donut_timeout', '60')
 ON DUPLICATE KEY UPDATE setting_key = setting_key;
 
@@ -848,7 +849,7 @@ CREATE TABLE IF NOT EXISTS ahg_donut_extraction (
 INSERT IGNORE INTO ahg_ai_settings (feature, setting_key, setting_value)
 VALUES
     ('donut', 'enabled', '1'),
-    ('donut', 'donut_service_url', 'http://192.168.0.115:5008'),
+    ('donut', 'donut_service_url', 'https://ai.theahg.co.za/ai/v1/donut'),
     ('donut', 'donut_timeout', '60')
 ON DUPLICATE KEY UPDATE setting_key = setting_key;
 

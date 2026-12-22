@@ -93,6 +93,15 @@ $settings = $rawSettings;
                 <div class="form-text">Shows readers a note on the public record page for each field whose current text came from an AI tool (summary, machine translation, description suggestion), naming the tool and whether staff reviewed it. The note goes once a person rewrites the field.</div>
             </div>
         </div>
+
+        <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="energy_watts">GPU power for energy estimate (watts)</label>
+            <div class="col-sm-3">
+                <input type="number" class="form-control" name="energy_watts" id="energy_watts" min="1" max="5000" step="1"
+                    value="<?php echo htmlspecialchars($settings['energy_watts'] ?? '350') ?>">
+            </div>
+            <div class="col-sm-9 offset-sm-3 form-text">Used for the estimated energy on the AI Governance page: each call's recorded time multiplied by this figure. The default, 350 W, is the board power of the strongest GPU the AI gateway uses. It is an estimate, not a measurement.</div>
+        </div>
     </div>
 </div>
 

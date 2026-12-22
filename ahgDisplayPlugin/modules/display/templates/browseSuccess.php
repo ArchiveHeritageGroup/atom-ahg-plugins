@@ -741,6 +741,13 @@ function getItemUrl($obj) {
     <a href="<?php echo url_for(array_merge(['module' => 'display', 'action' => 'print'], array_filter($fp))) ?>" target="_blank" class="btn btn-success btn-sm"><i class="fas fa-print"></i> <?php echo __('Print'); ?></a>
     <a href="<?php echo url_for(array_merge(['module' => 'display', 'action' => 'exportCsv'], array_filter($fp))) ?>" class="btn btn-success btn-sm"><i class="fas fa-download"></i> <?php echo __('CSV'); ?></a>
     <?php endif; ?>
+    <?php if (!empty($citeKey)): ?>
+    <form method="post" action="<?php echo url_for('@glam_cite') ?>" class="d-inline">
+      <input type="hidden" name="key" value="<?php echo htmlspecialchars($citeKey, ENT_QUOTES) ?>">
+      <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(\AtomFramework\Services\CsrfService::generateToken(), ENT_QUOTES) ?>">
+      <button type="submit" class="btn btn-outline-success btn-sm" title="<?php echo __('A stable link and a citation for these results'); ?>"><i class="fas fa-quote-right" aria-hidden="true"></i> <?php echo __('Cite'); ?></button>
+    </form>
+    <?php endif; ?>
     <a href="<?php echo buildUrl($fp, ['view' => 'card']) ?>" class="btn btn-sm <?php echo $viewMode === 'card' ? 'btn-success' : 'btn-outline-success' ?>" title="<?php echo __('Card view'); ?>" aria-label="<?php echo __('Card view'); ?>"><i class="fas fa-th-large"></i></a>
     <a href="<?php echo buildUrl($fp, ['view' => 'grid']) ?>" class="btn btn-sm <?php echo $viewMode === 'grid' ? 'btn-success' : 'btn-outline-success' ?>" title="<?php echo __('Grid view'); ?>" aria-label="<?php echo __('Grid view'); ?>"><i class="fas fa-th"></i></a>
     <a href="<?php echo buildUrl($fp, ['view' => 'table']) ?>" class="btn btn-sm <?php echo $viewMode === 'table' ? 'btn-success' : 'btn-outline-success' ?>" title="<?php echo __('Table view'); ?>" aria-label="<?php echo __('Table view'); ?>"><i class="fas fa-list"></i></a>

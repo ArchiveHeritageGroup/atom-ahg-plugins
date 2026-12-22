@@ -14,7 +14,6 @@ use Illuminate\Database\Capsule\Manager as DB;
  */
 class ConditionAIService
 {
-    private string $ollamaUrl;
     private string $model;
     private int $timeout;
 
@@ -38,7 +37,6 @@ class ConditionAIService
     public function __construct()
     {
         // Load from voice/AI settings or defaults
-        $this->ollamaUrl = $this->getSetting('voice_local_llm_url', 'http://localhost:11434');
         $this->model = $this->getSetting('voice_local_llm_model', 'llava:7b');
         $this->timeout = (int) $this->getSetting('voice_local_llm_timeout', 60);
     }

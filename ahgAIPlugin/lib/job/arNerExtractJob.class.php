@@ -107,24 +107,14 @@ class arNerExtractJob extends arBaseJob
      */
     protected function runNer($objectId, $text, $settings)
     {
-        $apiUrl = rtrim($settings['api_url'], '/') . '/ner/extract';
-        
         // Adjust timeout based on processing_mode
         $mode = $settings['processing_mode'] ?? 'job';
         $timeout = ($mode === 'hybrid') ? 30 : 60;
 
-        $ch = curl_init($apiUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode(['text' => substr($text, 0, 100000)]),
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-API-Key: ' . ($settings['api_key'] ?? '')],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $timeout
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
+        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/ner/extract', ['text' => substr($text, 0, 100000)], $timeout);
+        $response = null === $gw['data'] ? '' : json_encode($gw['data']);
+        $httpCode = $gw['status'];
 
         if ($httpCode !== 200) {
             $this->error("NER API error: HTTP $httpCode");
@@ -258,24 +248,14 @@ class arNerExtractJob extends arBaseJob
             return true;
         }
 
-        $apiUrl = rtrim($settings['api_url'], '/') . '/summarize';
-        
-        $ch = curl_init($apiUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode([
+        // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
+        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/summarize', [
                 'text' => $text,
                 'max_length' => (int)($settings['summarizer_max_length'] ?? 500),
                 'min_length' => (int)($settings['summarizer_min_length'] ?? 100)
-            ]),
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-API-Key: ' . ($settings['api_key'] ?? '')],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 120
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+            ], 60);
+        $response = null === $gw['data'] ? '' : json_encode($gw['data']);
+        $httpCode = $gw['status'];
 
         if ($httpCode !== 200) {
             $this->error("Summarize API error: HTTP $httpCode");

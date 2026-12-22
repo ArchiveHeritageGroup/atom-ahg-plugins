@@ -158,6 +158,10 @@ ahg_ai_assistant_ask:
   url: /ai/assistant/ask
   param: { module: ai, action: assistantAsk }
 
+ahg_ai_assistant_cite:
+  url: /ai/assistant/cite
+  param: { module: ai, action: assistantCite }
+
 # ============================================================================
 # AI Cataloguer (#149) - full-record AI draft + review/apply
 # ============================================================================
