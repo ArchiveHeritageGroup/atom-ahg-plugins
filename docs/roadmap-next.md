@@ -14,6 +14,10 @@ Dr Pieterse decided on 23 December 2026, as relayed by the Heratio session:
 5. Added on approval (Dr Pieterse, 23 Dec 2026): the repositories are public, so we do not know who else has pulled and installed these plugins. A usage check on our own sites cannot prove a feature is unused, and no further site checks are run. See 2.5.
 4. Once this roadmap is approved, features inside it are built on `next` without a separate yes for each. Anything outside it still needs his yes.
 
+### 1.1 Branch names (23 Dec 2026)
+
+Approved by Dr Pieterse the same day: the development branch is named after the product and its major version instead of `next`. Plugins `atom-plugins-4`, framework `atom-framework-3`, catalogue `atom-catalogue-1.14`. Pre-releases are tagged `v4.0.0-dev.N`, `v3.0.0-dev.N` and `v1.14.0-dev.N`. Below, "next" means the major branch. Only `main` and the major branch exist on GitHub; feature and fix branches stay local. Feature issues belong to the major branch; defect issues are fixed on `main` and copied forward.
+
 ## 2. Stable-line statement
 
 ### 2.1 Version
