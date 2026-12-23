@@ -295,6 +295,23 @@ if ($users->isEmpty()) {
                         </a>
                     </p>
                     <?php endif; ?>
+                    <?php
+                    // Procedure record forms (23 Dec 2026): object exit, conservation, loss and damage, insurance.
+                    $recordForms = [
+                        'object_exit' => ['fa-sign-out-alt', __('Record or review object exits')],
+                        'conservation' => ['fa-tools', __('Record or review conservation treatments')],
+                        'loss_damage' => ['fa-exclamation-triangle', __('Report or review loss and damage')],
+                        'insurance' => ['fa-shield-alt', __('Record or review insurance and indemnity')],
+                    ];
+                    ?>
+                    <?php if (isset($recordForms[$procedureType])): ?>
+                    <p class="mt-2 mb-0">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $procedureType]); ?>">
+                            <i class="fas <?php echo $recordForms[$procedureType][0]; ?> me-1" aria-hidden="true"></i><?php echo $recordForms[$procedureType][1]; ?>
+                        </a>
+                    </p>
+                    <?php endif; ?>
 
                     <?php
                     // Attach supporting evidence to a step.

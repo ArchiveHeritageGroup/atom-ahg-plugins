@@ -1,0 +1,258 @@
+<?php
+
+use Illuminate\Database\Capsule\Manager as DB;
+
+/**
+ * Procedure record forms (23 Dec 2026): object exit (#245), conservation treatment (#240),
+ * loss and damage (#242), insurance and indemnity (#239).
+ *
+ * One screen serves all four; what differs is the table and the fields, listed here.
+ * Each record belongs to one description (object_id) and is written to the
+ * procedure history when it is created or changed.
+ */
+class SpectrumProcedureRecordService
+{
+    /** Procedure type => table, title, number field, list columns and fields. */
+    public static function forms(): array
+    {
+        return [
+            'object_exit' => [
+                'table' => 'spectrum_object_exit',
+                'title' => 'Object exit',
+                'number' => ['exit_number', 'EX'],
+                'date' => 'exit_date',
+                'list' => ['exit_number', 'exit_date', 'exit_reason', 'exit_destination', 'recipient_name'],
+                'fields' => [
+                    'exit_number' => ['Exit number', 'text'],
+                    'exit_date' => ['Exit date', 'date', 'required'],
+                    'exit_reason' => ['Reason', 'select', 'required', [
+                        'loan_out' => 'Loan out', 'return_to_owner' => 'Return to owner', 'conservation' => 'Conservation',
+                        'exhibition' => 'Exhibition elsewhere', 'transfer' => 'Transfer', 'disposal' => 'Disposal', 'other' => 'Other',
+                    ]],
+                    'exit_destination' => ['Destination', 'text'],
+                    'recipient_name' => ['Recipient', 'text'],
+                    'recipient_contact' => ['Recipient contact', 'textarea'],
+                    'recipient_address' => ['Recipient address', 'textarea'],
+                    'authorization_name' => ['Authorised by', 'text', 'required'],
+                    'authorization_date' => ['Authorisation date', 'date'],
+                    'courier_name' => ['Courier', 'text'],
+                    'expected_return_date' => ['Expected return', 'date'],
+                    'packing_note' => ['Packing', 'textarea'],
+                    'dispatch_note' => ['Dispatch', 'textarea'],
+                    'exit_note' => ['Note', 'textarea'],
+                    'workflow_state' => ['State', 'select', '', ['pending' => 'Pending', 'authorised' => 'Authorised', 'dispatched' => 'Dispatched', 'returned' => 'Returned']],
+                ],
+            ],
+            'conservation' => [
+                'table' => 'spectrum_conservation',
+                'title' => 'Conservation treatment',
+                'number' => ['conservation_reference', 'CT'],
+                'date' => 'treatment_date',
+                'list' => ['conservation_reference', 'treatment_date', 'treatment_type', 'conservator_name', 'workflow_state'],
+                'fields' => [
+                    'conservation_reference' => ['Reference', 'text'],
+                    'treatment_type' => ['Treatment type', 'text'],
+                    'treatment_date' => ['Start date', 'date', 'required'],
+                    'treatment_end_date' => ['End date', 'date'],
+                    'conservator_name' => ['Conservator', 'text', 'required'],
+                    'conservator_organization' => ['Organisation', 'text'],
+                    'condition_before' => ['Condition before', 'textarea'],
+                    'treatment_proposal' => ['Proposal', 'textarea'],
+                    'treatment_performed' => ['Treatment carried out', 'textarea'],
+                    'materials_used' => ['Materials', 'textarea'],
+                    'condition_after' => ['Condition after', 'textarea'],
+                    'recommendations' => ['Recommendations', 'textarea'],
+                    'treatment_cost' => ['Cost', 'decimal'],
+                    'cost_currency' => ['Currency', 'text'],
+                    'next_treatment_date' => ['Next treatment', 'date'],
+                    'workflow_state' => ['State', 'select', '', ['proposed' => 'Proposed', 'approved' => 'Approved', 'in_progress' => 'In progress', 'completed' => 'Completed']],
+                ],
+            ],
+            'loss_damage' => [
+                'table' => 'spectrum_loss_damage',
+                'title' => 'Loss and damage',
+                'number' => ['report_number', 'LD'],
+                'date' => 'discovered_date',
+                'list' => ['report_number', 'discovered_date', 'incident_type', 'claim_status', 'workflow_state'],
+                'fields' => [
+                    'report_number' => ['Report number', 'text'],
+                    'incident_type' => ['What happened', 'select', 'required', ['damage' => 'Damage', 'loss' => 'Loss', 'theft' => 'Theft', 'destruction' => 'Destruction']],
+                    'incident_date' => ['Date it happened', 'date'],
+                    'discovered_date' => ['Date discovered', 'date', 'required'],
+                    'incident_location' => ['Where', 'text'],
+                    'description' => ['Description', 'textarea', 'required'],
+                    'cause' => ['Cause', 'textarea'],
+                    'reported_by' => ['Reported by', 'text', 'required'],
+                    'reported_date' => ['Date reported', 'date'],
+                    'police_reference' => ['Police reference', 'text'],
+                    'insurance_claim_reference' => ['Insurance claim reference', 'text'],
+                    'claim_amount' => ['Claim amount', 'decimal'],
+                    'claim_currency' => ['Currency', 'text'],
+                    'claim_status' => ['Claim', 'select', '', ['none' => 'No claim', 'lodged' => 'Lodged', 'settled' => 'Settled', 'rejected' => 'Rejected']],
+                    'action_taken' => ['Action taken', 'textarea'],
+                    'outcome' => ['Outcome', 'textarea'],
+                    'workflow_state' => ['State', 'select', '', ['reported' => 'Reported', 'investigating' => 'Investigating', 'closed' => 'Closed']],
+                ],
+            ],
+            'insurance' => [
+                'table' => 'spectrum_insurance_policy',
+                'title' => 'Insurance and indemnity',
+                'number' => null,
+                'date' => 'cover_start',
+                'list' => ['cover_type', 'policy_number', 'insurer', 'insured_value', 'cover_end', 'renewal_date'],
+                'fields' => [
+                    'cover_type' => ['Cover', 'select', 'required', ['insurance' => 'Insurance', 'indemnity' => 'Government indemnity', 'self_insured' => 'Self-insured']],
+                    'policy_number' => ['Policy number', 'text'],
+                    'insurer' => ['Insurer', 'text'],
+                    'broker' => ['Broker', 'text'],
+                    'indemnity_scheme' => ['Indemnity scheme', 'text'],
+                    'insured_value' => ['Insured value', 'decimal'],
+                    'currency' => ['Currency', 'text'],
+                    'cover_start' => ['Cover from', 'date', 'required'],
+                    'cover_end' => ['Cover to', 'date'],
+                    'renewal_date' => ['Renewal date', 'date'],
+                    'loan_out_id' => ['For loan out', 'loan_out'],
+                    'valuation_id' => ['Based on valuation', 'valuation'],
+                    'conditions' => ['Conditions', 'textarea'],
+                    'policy_note' => ['Note', 'textarea'],
+                ],
+            ],
+        ];
+    }
+
+    public static function form(string $type): ?array
+    {
+        return self::forms()[$type] ?? null;
+    }
+
+    public static function records(string $type, int $objectId): array
+    {
+        $f = self::form($type);
+
+        return DB::table($f['table'])->where('object_id', $objectId)
+            ->orderByDesc($f['date'])->orderByDesc('id')->get()->all();
+    }
+
+    public static function find(string $type, int $objectId, int $id): ?object
+    {
+        $f = self::form($type);
+
+        return DB::table($f['table'])->where('object_id', $objectId)->where('id', $id)->first();
+    }
+
+    /** Choices for the link fields: this object's loans out and valuations. */
+    public static function linkOptions(int $objectId): array
+    {
+        $loans = [];
+        foreach (DB::table('spectrum_loan_out')->where('object_id', $objectId)->orderByDesc('id')->get() as $l) {
+            $loans[$l->id] = trim(($l->loan_number ?? '') ?: ('#'.$l->id));
+        }
+        $vals = [];
+        foreach (DB::table('spectrum_valuation')->where('object_id', $objectId)->orderByDesc('valuation_date')->get() as $v) {
+            $vals[$v->id] = $v->valuation_date.' - '.($v->valuation_currency ?: 'ZAR').' '.number_format((float) $v->valuation_amount, 2);
+        }
+
+        return ['loan_out' => $loans, 'valuation' => $vals];
+    }
+
+    /**
+     * Check and save one record. Returns [errors, id]; errors are field labels left empty
+     * or values that do not parse. Nothing is written when there are errors.
+     */
+    public static function save(string $type, int $objectId, array $input, ?int $id, ?int $userId): array
+    {
+        $f = self::form($type);
+        $links = self::linkOptions($objectId);
+        $values = [];
+        $errors = [];
+
+        foreach ($f['fields'] as $name => $spec) {
+            [$label, $kind] = $spec;
+            $required = 'required' === ($spec[2] ?? '');
+            $raw = trim((string) ($input[$name] ?? ''));
+
+            if ('' === $raw) {
+                if ($required) {
+                    $errors[] = $label;
+                }
+                $values[$name] = null;
+
+                continue;
+            }
+
+            switch ($kind) {
+                case 'date':
+                    $d = \DateTime::createFromFormat('Y-m-d', $raw);
+                    if (!$d || $d->format('Y-m-d') !== $raw) {
+                        $errors[] = $label;
+
+                        continue 2;
+                    }
+                    break;
+                case 'decimal':
+                    $raw = str_replace([' ', ','], ['', '.'], $raw);
+                    if (!is_numeric($raw)) {
+                        $errors[] = $label;
+
+                        continue 2;
+                    }
+                    break;
+                case 'select':
+                    if (!array_key_exists($raw, $spec[3])) {
+                        $errors[] = $label;
+
+                        continue 2;
+                    }
+                    break;
+                case 'loan_out':
+                case 'valuation':
+                    // Only this object's own loans and valuations can be linked.
+                    if (!array_key_exists((int) $raw, $links[$kind])) {
+                        $errors[] = $label;
+
+                        continue 2;
+                    }
+                    $raw = (int) $raw;
+                    break;
+            }
+            $values[$name] = $raw;
+        }
+
+        if ($errors) {
+            return [$errors, null];
+        }
+
+        // A number field left blank gets one, as object entry does: PREFIX-date-object.
+        if ($f['number'] && empty($values[$f['number'][0]])) {
+            $values[$f['number'][0]] = $f['number'][1].'-'.date('Ymd').'-'.$objectId;
+        }
+
+        $now = date('Y-m-d H:i:s');
+        if ($id) {
+            if (in_array($f['table'], ['spectrum_loss_damage', 'spectrum_insurance_policy', 'spectrum_conservation'], true)) {
+                $values['updated_by'] = $userId;
+                $values['updated_at'] = $now;
+            }
+            DB::table($f['table'])->where('object_id', $objectId)->where('id', $id)->update($values);
+            $action = 'updated';
+        } else {
+            $values['object_id'] = $objectId;
+            $values['created_by'] = $userId;
+            $values['created_at'] = $now;
+            $id = (int) DB::table($f['table'])->insertGetId($values);
+            $action = 'created';
+        }
+
+        DB::table('spectrum_procedure_history')->insert([
+            'object_id' => $objectId,
+            'procedure_type' => $type,
+            'procedure_id' => $id,
+            'action' => $action,
+            'description' => $f['title'].' record '.$action,
+            'user_id' => $userId,
+            'created_at' => $now,
+        ]);
+
+        return [[], $id];
+    }
+}

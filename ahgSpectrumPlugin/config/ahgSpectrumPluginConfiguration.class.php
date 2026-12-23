@@ -88,6 +88,7 @@ class ahgSpectrumPluginConfiguration extends sfPluginConfiguration
         $spectrum->any('spectrum_label', '/:slug/spectrum/label', 'label');
         $spectrum->any('spectrum_object_entry', '/:slug/spectrum/object-entry', 'objectEntry');
         $spectrum->any('spectrum_valuation', '/:slug/spectrum/valuation', 'valuation');
+        $spectrum->any('spectrum_procedure_record', '/:slug/spectrum/record/:type', 'procedureRecord');
         $spectrum->any('spectrum_label_png', '/:slug/spectrum/label.png', 'labelPng');
         $spectrum->any('spectrum_workflow', '/spectrum/:slug/workflow', 'workflow');
         $spectrum->any('spectrum_workflow_update', '/spectrum/:slug/workflow/update', 'workflowUpdate');

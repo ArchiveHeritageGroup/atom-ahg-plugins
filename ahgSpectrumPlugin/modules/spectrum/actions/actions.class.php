@@ -1981,6 +1981,63 @@ class spectrumActions extends AhgController
         ];
     }
 
+    /**
+     * Procedure records (23 Dec 2026): object exit, conservation treatment, loss and
+     * damage, insurance and indemnity. One screen; the fields per procedure are in
+     * SpectrumProcedureRecordService. Lists the record's entries and adds or edits one.
+     */
+    public function executeProcedureRecord($request)
+    {
+        require_once sfConfig::get('sf_plugins_dir').'/ahgSpectrumPlugin/lib/SpectrumProcedureRecordService.class.php';
+
+        $slug = $request->getParameter('slug');
+        $this->resource = $this->getResourceBySlug($slug);
+        $this->type = (string) $request->getParameter('type');
+        $this->form = SpectrumProcedureRecordService::form($this->type);
+
+        if (!$this->resource || !$this->form) {
+            $this->forward404();
+        }
+
+        $this->requireProcedureEditor();
+        $i18n = $this->context->i18n;
+        $objectId = (int) $this->resource->id;
+        $editId = (int) $request->getParameter('id');
+        $this->editing = $editId ? SpectrumProcedureRecordService::find($this->type, $objectId, $editId) : null;
+        if ($editId && !$this->editing) {
+            $this->forward404();
+        }
+
+        $this->input = $this->editing ? (array) $this->editing : [];
+        $this->errors = [];
+
+        if ($request->isMethod('post')) {
+            $input = [];
+            foreach (array_keys($this->form['fields']) as $name) {
+                $input[$name] = $request->getParameter($name);
+            }
+            [$errors, $id] = SpectrumProcedureRecordService::save(
+                $this->type, $objectId, $input, $this->editing ? (int) $this->editing->id : null,
+                $this->getUser()->getAttribute('user_id')
+            );
+
+            if (!$errors) {
+                $this->getUser()->setFlash('success', $i18n->__('%1% saved.', ['%1%' => $i18n->__($this->form['title'])]));
+                $this->redirect(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $slug, 'type' => $this->type]);
+
+                return;
+            }
+
+            // Keep what was typed so nothing is lost; say which fields need attention.
+            $this->errors = $errors;
+            $this->input = $input;
+            $this->getUser()->setFlash('error', $i18n->__('Please check: %1%', ['%1%' => implode(', ', array_map([$i18n, '__'], $errors))]), false);
+        }
+
+        $this->records = SpectrumProcedureRecordService::records($this->type, $objectId);
+        $this->links = SpectrumProcedureRecordService::linkOptions($objectId);
+    }
+
     public function executeGrapDashboard($request)
     {
         // Heritage accounting is a separate, optional plugin, and this screen

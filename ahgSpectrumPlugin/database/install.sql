@@ -1222,3 +1222,63 @@ CREATE TABLE IF NOT EXISTS spectrum_outcome_proposal (
     KEY idx_record (procedure_type, record_id),
     KEY idx_handler (procedure_type, record_id, handler, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Loss and damage reports (#242, 23 Dec 2026): what happened, when, who reported it, police and insurance.
+CREATE TABLE IF NOT EXISTS `spectrum_loss_damage` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `object_id` int NOT NULL,
+  `report_number` varchar(50) NOT NULL,
+  `incident_type` varchar(30) NOT NULL DEFAULT 'damage' COMMENT 'damage, loss, theft, destruction',
+  `incident_date` date DEFAULT NULL,
+  `discovered_date` date NOT NULL,
+  `incident_location` varchar(255) DEFAULT NULL,
+  `description` text,
+  `cause` text,
+  `reported_by` varchar(255) DEFAULT NULL,
+  `reported_date` date DEFAULT NULL,
+  `police_reference` varchar(100) DEFAULT NULL,
+  `insurance_claim_reference` varchar(100) DEFAULT NULL,
+  `claim_amount` decimal(15,2) DEFAULT NULL,
+  `claim_currency` varchar(10) DEFAULT NULL,
+  `claim_status` varchar(20) DEFAULT 'none' COMMENT 'none, lodged, settled, rejected',
+  `action_taken` text,
+  `outcome` text,
+  `workflow_state` varchar(50) DEFAULT 'reported',
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_object` (`object_id`),
+  KEY `idx_report_number` (`report_number`),
+  CONSTRAINT `spectrum_loss_damage_ibfk_1` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Insurance and indemnity cover (#239, 23 Dec 2026), linked to a loan out and the valuation it rests on.
+CREATE TABLE IF NOT EXISTS `spectrum_insurance_policy` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `object_id` int NOT NULL,
+  `cover_type` varchar(30) NOT NULL DEFAULT 'insurance' COMMENT 'insurance, indemnity, self_insured',
+  `policy_number` varchar(100) DEFAULT NULL,
+  `insurer` varchar(255) DEFAULT NULL,
+  `broker` varchar(255) DEFAULT NULL,
+  `indemnity_scheme` varchar(255) DEFAULT NULL,
+  `insured_value` decimal(15,2) DEFAULT NULL,
+  `currency` varchar(10) DEFAULT 'ZAR',
+  `cover_start` date NOT NULL,
+  `cover_end` date DEFAULT NULL,
+  `renewal_date` date DEFAULT NULL,
+  `loan_out_id` int DEFAULT NULL COMMENT 'spectrum_loan_out.id this cover is for, if any',
+  `valuation_id` int DEFAULT NULL COMMENT 'spectrum_valuation.id the insured value rests on, if any',
+  `conditions` text,
+  `policy_note` text,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_object` (`object_id`),
+  KEY `idx_renewal` (`renewal_date`),
+  KEY `idx_loan_out` (`loan_out_id`),
+  CONSTRAINT `spectrum_insurance_policy_ibfk_1` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
