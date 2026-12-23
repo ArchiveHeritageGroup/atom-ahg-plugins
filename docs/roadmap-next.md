@@ -1,0 +1,224 @@
+# AHG Extensions for AtoM (PSIS): stable line and roadmap for next
+
+Prepared 23 December 2026. Status: APPROVED by Dr Johan Pieterse on 23 December 2026. The `next` branch was created the same day.
+
+Covers the plugins (atom-ahg-plugins), the framework (atom-framework) and the help catalogue (atom-extensions-catalog). The base stays stock AtoM and permanently locked: nothing in this roadmap patches or shadows it.
+
+## 1. Decisions this follows
+
+Dr Pieterse decided on 23 December 2026, as relayed by the Heratio session:
+
+1. `main` is the stable line. Production (PSIS) and the client sites (WDB, Archaeology, RARI) run it. Only defect, security, hardening and conformance fixes go there, under the existing freeze gate.
+2. All new work goes on `next`, which releases at the end of March 2027 as plugins 4.0.0 with framework 3.0.0. Nothing from `next` reaches production or a client before then. Every fix on `main` is merged forward into `next`.
+3. Hide, don't remove: shipped features are sorted into Stable, Preview (off by default, switched on per site) and Deprecated (removed in the next major, with notice). Nothing a site uses is marked Preview or Deprecated.
+5. Added on approval (Dr Pieterse, 23 Dec 2026): the repositories are public, so we do not know who else has pulled and installed these plugins. A usage check on our own sites cannot prove a feature is unused, and no further site checks are run. See 2.5.
+4. Once this roadmap is approved, features inside it are built on `next` without a separate yes for each. Anything outside it still needs his yes.
+
+## 2. Stable-line statement
+
+### 2.1 Version
+
+The freeze point was relayed as plugins v3.121.325 with framework v2.19.79. Dr Pieterse asked on 23 December 2026 for the statement to use the current versions. Every release after .325 is a defect or CI fix, which the stable line allows:
+
+| Component | Stable version | Released after the relayed point |
+|-----------|----------------|----------------------------------|
+| Plugins | v3.121.328 | .326 museum CCO install fix; .327 template-term slugs (DAM, Gallery, Library installs); .328 ingest creation dates |
+| Framework | v2.19.80 | .80 release CI gate (`bin/release-ci-check`) |
+| Catalogue | v1.13.126 | .126 help for the CI gate |
+| Base | stock AtoM 2.10.2 on Archaeology; WDB on 2.9.2; PSIS and RARI per the private upstream security table | unchanged |
+
+: Stable versions
+
+The stable line keeps its version numbers: v3.121.x, v2.19.x and v1.13.x continue as patches.
+
+### 2.2 Stable
+
+Everything shipped and in use stays Stable and on, as it is today. That covers:
+
+- the 15 locked core and browse plugins and the four sector plugins (Library, Museum, Gallery, DAM);
+- the descriptive standard editors, ingest, export and import;
+- rights, privacy and the regional compliance plugins;
+- preservation, integrity and backup;
+- research and public access;
+- AI with its controls (review before write, opt-out, public marker, energy estimate, gateway-only calls);
+- RiC Explorer, IIIF and its viewers;
+- reports, workflow, settings and help;
+- every other plugin not listed in 2.3 or 2.4.
+
+### 2.3 Proposed Preview
+
+Each is a shipped plugin with no record of use on a production or client site, or one never run against a real outside service. Preview means: new installs leave it off, the Plugin Manager labels it Preview, and an administrator switches it on per site. A site where it is already on keeps it on.
+
+| Plugin | Why Preview | Usage evidence so far |
+|--------|-------------|-----------------------|
+| ahgSharePointPlugin | Never run against a real Microsoft 365 tenant (4 Nov 2026) | PSIS: see 2.5.1 |
+| ahgMultiTenantPlugin | Disabled on PSIS; no tenant in use recorded | PSIS: see 2.5.1 |
+| ahgFederationPlugin | OAI-PMH federation; no peer recorded | PSIS: see 2.5.1 |
+| ahgGraphQLPlugin | API endpoint; no client recorded | PSIS: see 2.5.1 |
+| ahgMarketplacePlugin | Online sales; no site sells through it | PSIS: see 2.5.1 |
+| ahgChatbotPlugin | Public assistant; not switched on for a client | PSIS: see 2.5.1 |
+| ahgImageArPlugin | Augmented reality view; demo only | PSIS: see 2.5.1 |
+| ahgOcflPlugin | OCFL storage root; no site stores in it | PSIS: see 2.5.1 |
+| ahgRdmPlugin | Research data deposit; no dataset recorded | PSIS: see 2.5.1 |
+| ahgScanPlugin | Watched-folder ingest; no folder recorded | PSIS: see 2.5.1 |
+| ahgObservabilityPlugin | Metrics exporter; no scraper recorded | PSIS: see 2.5.1 |
+| ahgAiConditionPlugin | Image damage detection; needs a GPU model service not deployed for clients | PSIS: see 2.5.1 |
+
+: Proposed Preview plugins
+
+### 2.4 Proposed Deprecated (notice from now, removed no earlier than 5.0)
+
+| Feature | Why | Replacement | Usage evidence so far |
+|---------|-----|-------------|-----------------------|
+| ahgFtpPlugin (browser FTP/SFTP upload) | Duplicates Data Ingest's upload and server-folder steps; it was the subject of a critical finding in the 4 Dec 2026 audit | Data Ingest (upload, ZIP or server directory) | PSIS: see 2.5.1 |
+| Heratio standalone page rendering in the framework (`.heratio_enabled`, WP7) | Parked since 2026; Heratio is now its own product and AtoM pages are served by AtoM | none needed | PSIS: see 2.5.1 |
+
+: Proposed Deprecated features
+
+### 2.5 Usage: what we can and cannot know
+
+The plugins are public on GitHub, so other institutions may have pulled and installed them without telling us. Usage on our own sites therefore cannot show that a feature is unused anywhere. The rules follow from that:
+
+- **Preview never switches anything off.** It changes only what a new install enables. On upgrade, every plugin that is on stays on, and its data and settings are kept.
+- **Deprecated is a notice, not a removal in 4.0.0.** A Deprecated feature is announced in the help and in every release note from now on, stays in 4.x with a warning on its admin page, and is removed no earlier than 5.0. That gives unknown users at least one major version of notice.
+- **No further site checks.** The read-only check was run once on PSIS (results below). It is not run on the client sites.
+
+### 2.5.1 PSIS check (23 Dec 2026)
+**PSIS (theahg), 23 Dec 2026.** Database `archive`; PSIS site nginx logs from 10 Dec 2026 only (13 days).
+
+| Plugin | Enabled | Rows | Page requests | Verdict |
+|--------|---------|------|---------------|---------|
+| ahgSharePointPlugin | yes | 5 | 4 | used |
+| ahgMultiTenantPlugin | no | 2 | 0 | used |
+| ahgFederationPlugin | yes | 14 | 0 | used |
+| ahgGraphQLPlugin | yes | 24 | 1 | used |
+| ahgMarketplacePlugin | yes | 0 | 5 | used |
+| ahgChatbotPlugin | yes | 120 | 0 | used |
+| ahgImageArPlugin | yes | 0 | 0 | unused |
+| ahgC2paPlugin | yes | 740 | 4629 | used |
+| ahgOcflPlugin | yes | 3 | 0 | used |
+| ahgRdmPlugin | yes | 7 | 0 | used |
+| ahgScanPlugin | yes | 6 | 0 | used |
+| ahgObservabilityPlugin | yes | 0 | 0 | unused |
+| ahgAiConditionPlugin | yes | 11 | 7 | used |
+| ahgFtpPlugin | yes | 0 | 0 | unused |
+| Heratio standalone mode | - | - | - | not present |
+
+: Usage check, PSIS
+
+Reading: PSIS is the feature demonstration site, so most rows are showcase and test records, not production use. Every Preview candidate stays on at PSIS whatever its mark, because a site where a plugin is on keeps it on. C2PA is different in kind: 740 manifests and 4,629 requests in 13 days show it working in normal page traffic, so it moves to Stable. Neither Deprecated candidate is in use at PSIS.
+
+### 2.6 What changes on the stable line
+
+Nothing for a running site. The marks are recorded on `main` only as metadata and documentation (see tooling item T6). The install default for Preview plugins changes on `next`, not on `main`. Deprecation notices go into the help and the release notes on `main`; nothing is removed in 4.0.0.
+
+## 3. Roadmap for next, to end March 2027
+
+### 3.1 What makes it a major version
+
+- Framework 3.0.0 and plugins 4.0.0 support stock AtoM 2.10.2 and, if it ships in time, 2.11 (Elasticsearch 8, MySQL 8.4) with no base patches. The older base patches are not carried forward.
+- Preview plugins are off on new installs (upgrades keep what is on); Deprecated features carry warnings.
+- New features from the approved scope below.
+
+### 3.2 Monthly objectives
+
+**Late December 2026 (from approval)**
+
+- Create `next` from `main` in all three repositories; set the version to 4.0.0-dev, 3.0.0-dev and 1.14.0-dev.
+- Tooling T1 to T5 (section 5) in place before the first feature commit.
+- Finalise 2.3 and 2.4 (no further site checks, see 2.5).
+- Merge the finished dcterms import (`ingest-dcterms-20261223`) into `next`.
+
+**January 2027: foundations and museum procedures**
+
+- 2.11 readiness on a test VM: #316 (Elasticsearch 8, imagick, MySQL, base patches) and #317 (2.11 fixes that touch our overrides).
+- Museum collection procedures, first half: #239 insurance and indemnity, #240 conservation treatment, #242 loss and damage, #245 object exit. These close gaps found in the 23 Dec 2026 museum assessment.
+- Preview mechanics (T6): Preview label in the Plugin Manager; new installs leave Preview plugins off.
+
+**February 2027: procedures, sign-on, platform**
+
+- Museum collection procedures, second half: #241 emergency plan, #243 documentation planning, #244 collections review, #246 inventory not-found flag, #247 use of collections, and #248 automated tests for the procedures plugin.
+- Single sign-on, SAML and OIDC (#200), tested against a real test identity provider.
+- GLAM MCP: PSIS API readiness (#218).
+- Language lists limited to the 12 official South African languages, as a site setting (#235).
+
+**March 2027: AI, discovery and release**
+
+- Vision-model OCR through the AI gateway, Tesseract as cross-check (#194).
+- Collection cross-referencing (#196) and the gap items from the AGM wish list that remain after the above (#193: nested storage locations, CAAIS).
+- Deprecation warnings on the admin pages of Deprecated features.
+- Release readiness, from mid March:
+  - feature cut-off on 12 March;
+  - two clean installs on stock 2.10.2 (and 2.11 if out);
+  - role tests for every plugin;
+  - upgrade rehearsal from v3.121.x on the training VM and a copy of each client site;
+  - help complete in md and docx, and release notes.
+- Release plugins 4.0.0, framework 3.0.0 and catalogue 1.14.0 at the end of March 2027, with Dr Pieterse's 1/Y/y. Client rollout after that is a separate decision.
+
+### 3.3 In scope (approved with this roadmap)
+
+#194, #196, #200, #218, #235, #239 to #248, #316, #317, the dcterms import, the Preview and Deprecated work, and the #193 items listed above.
+
+### 3.4 Out of scope (needs a separate yes)
+
+#236 Contextual Lens (marked a later enhancement), #307 and #308 mobile field work, #310 site catalogue names (needs a client decision), and every parked issue (#42, #47, #77, #124, #168, #252, #253).
+
+### 3.5 Stays on main (defect and conformance work)
+
+- #213, the WCAG 2.1 AA findings.
+- The Dublin Core standard's extra fields that the ingest offers at the Map step but never saves (found 23 Dec 2026).
+- Anything found by the clean-install, role and function tests.
+
+Each is fixed on `main` and merged forward.
+
+### 3.6 Risks
+
+| Risk | Effect | Mitigation |
+|------|--------|------------|
+| AtoM 2.11 not released by March | No 2.11 target to test | 4.0.0 targets stock 2.10.2; 2.11 support follows as a 4.x patch |
+| Main and next drift apart | Hard merges; fixes lost | Merge forward after every main release (section 4) |
+| PSIS runs from the live checkout | A `next` checkout on PSIS would put unreleased work into production | `next` only in worktrees and on VMs; T4 refuses a next release from a live checkout |
+| Scope is large for three months | Late release | Monthly review; items not ready by 12 March move to 4.1 |
+| A Preview mark hides a feature a client uses | Lost function | Usage check first; existing sites keep their setting |
+| Removing the base patches reopens a hole | Security regression on upgrade | Each patched item covered from the plugin or framework side and shown in the private security table before 4.0.0 |
+| Shared NAS with Heratio | Test data or clean-up touching PSIS files | No next work writes to `/mnt/nas/heratio/archive` |
+
+: Risks
+
+## 4. Rule for merging main into next
+
+1. After every release on `main` (plugins, framework or catalogue), merge `main` into `next` within one working day, as a merge commit (no rebase, no squash), and run the tests on `next`.
+2. Conflicts are resolved on `next`. The fix on `main` is the reference; `next` adapts to it.
+3. `next` is never merged into `main`. If a defect found while working on `next` also affects `main`, it is fixed on `main` first (released under the freeze gate) and then merged forward.
+4. A merge forward is not a release: it is committed and pushed to `next` without a version bump.
+5. At the 4.0.0 release, `next` becomes `main` by a fast-forward merge after the last merge forward. The v3.121.x line then gets security fixes only, for 90 days, on a `release-3.121` branch.
+
+## 5. Tooling changes needed
+
+Shared workbench tooling is not changed without Dr Pieterse's yes; the item marked shared needs it.
+
+| No | Tool | Change | Owner |
+|----|------|--------|-------|
+| T1 | `workbench/bin/release-freeze-check` (shared) | Take the branch as an argument. On `main`: as today, block features. On `next`: allow features that name an in-scope issue or roadmap item; refuse anything for production. | shared, needs his yes |
+| T2 | `bin/release` in plugins, framework and catalogue | Push the current branch instead of `main`; on `next` make pre-release tags (4.0.0-next.N) and no GitHub "latest" release | this session |
+| T3 | `atom-framework/bin/release-ci-check` | Check CI for the branch being released, not only `main` | this session |
+| T4 | `bin/release` guard | Refuse a `next` release from a live checkout (PSIS `/usr/share/nginx/archive`) | this session |
+| T5 | GitHub workflows (`tests.yml`, `security.yml`) | Run on `next` as well as `main` | this session |
+| T6 | Plugin metadata and Plugin Manager | `"status": "stable"`, `"preview"` or `"deprecated"` in `extension.json`; a label in the Plugin Manager; install leaves Preview off (install default on `next` only) | this session |
+| T7 | Client rollout scripts and `bin/auto-update` | Refuse any 4.x or 3.x tag and the `next` branch until the release | this session |
+
+: Tooling changes
+
+## 6. Wish list: how new features are asked for
+
+New feature wishes go in GitHub, in the public tracker `ArchiveHeritageGroup/atom-extensions-catalog`, as an issue made with the **Feature wish** form (New issue, then Feature wish). The form asks who needs it, the problem, what would solve it, the sector and the priority, and labels it `wishlist`.
+
+- Anyone can add a wish: staff, clients (through Dr Pieterse) or the community. Defects use a normal issue, not this form.
+- The list is the open issues labelled `wishlist`.
+- A wish is not approved work. At each monthly review a wish is either added to the roadmap (it then needs Dr Pieterse's yes, since it is outside the approved scope), left on the list, or closed with a reason.
+- Wishes added to the roadmap go into section 3.3 with their issue number and are built on `next` only.
+
+## 7. Records
+
+- In KM as "PSIS stable line and roadmap for next" (23 Dec 2026), and in this file on the `next` branch.
+- Approved 23 Dec 2026; `next` created in atom-ahg-plugins, atom-framework and atom-extensions-catalog. The 06:15 plan job takes its objectives from section 3.2.
