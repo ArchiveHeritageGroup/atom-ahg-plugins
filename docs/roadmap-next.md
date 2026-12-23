@@ -58,6 +58,68 @@ The ten museum issues stay open until 4.0.0 is released, in the 4.0.0 milestone.
 
 : Outstanding for 4.0.0
 
+## Issues in this roadmap
+
+Every issue the roadmap names, with a link to it on GitHub. The Status badge is read live from GitHub each time this page is shown, so it always says whether the issue is open or closed. Work column as of 23 December 2026.
+
+### In scope for 4.0.0
+
+| Issue | Title | Repository | Status | Work |
+|---|---|---|---|---|
+| [#239](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/239) | Museum procedures: insurance and indemnity form (twin of heratio#1822) | plugins | [![#239 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/239)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/239) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#240](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/240) | Museum procedures: conservation treatment form (twin of heratio#1823) | plugins | [![#240 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/240)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/240) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#241](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/241) | Museum procedures: emergency plan (twin of heratio#1824) | plugins | [![#241 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/241)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/241) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#242](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/242) | Museum procedures: loss and damage report (twin of heratio#1825) | plugins | [![#242 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/242)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/242) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#243](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/243) | Museum procedures: documentation planning record (twin of heratio#1826) | plugins | [![#243 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/243)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/243) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#244](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/244) | Museum procedures: collections review (twin of heratio#1827) | plugins | [![#244 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/244)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/244) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#245](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/245) | Museum procedures: object exit record | plugins | [![#245 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/245)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/245) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#246](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/246) | Museum procedures: inventory not-found flag and inventory round | plugins | [![#246 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/246)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/246) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#247](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/247) | Museum procedures: use of collections workflow and record | plugins | [![#247 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/247)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/247) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#248](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/248) | Museum procedures plugin: automated tests | plugins | [![#248 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/248)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/248) | Built on atom-plugins-4; closes when 4.0.0 is released |
+| [#316](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/316) | AtoM 2.11 readiness: Elasticsearch 8, imagick, MySQL and the base patches | catalogue | [![#316 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/316)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/316) | In progress |
+| [#317](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/317) | Upstream AtoM 2.11 fixes to port into our overrides | catalogue | [![#317 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/317)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/317) | In progress |
+| [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200) | Single sign-on: SAML / OIDC login (LDAP already exists) | plugins | [![#200 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/200)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200) | Built; live test with a real identity provider waiting |
+| [#218](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/218) | GLAM MCP: PSIS API readiness (parity twin of Heratio GLAM MCP issue) | plugins | [![#218 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/218)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/218) | Not started |
+| [#235](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/235) | Restrict language/culture lists to the 12 official South African languages | catalogue | [![#235 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/235)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/235) | Not started |
+| [#194](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/194) | ahgAIPlugin: vision-model OCR engine via the AI gateway, Tesseract as cross-check (parity twin of heratio#1522) | plugins | [![#194 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/194)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/194) | Not started |
+| [#196](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196) | Collection cross-referencing: same-story detection, grounded entities, gazetteer check, offline explorer export, duplicate-leaf QA (parity twin of heratio#1524) | plugins | [![#196 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/196)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196) | Not started |
+| [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193) | AtoM Foundation AGM 2026 wish list - gap review (parity twin of heratio#1514): nested storage locations, CAAIS, SSO, accessibility | plugins | [![#193 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/193)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193) | Not started |
+
+: Issues - in scope for 4.0.0
+
+### Stays on main (defect and conformance work)
+
+| Issue | Title | Repository | Status | Work |
+|---|---|---|---|---|
+| [#213](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213) | WCAG 2.1 AA: findings from the 8 Oct 2026 audit (F-02 to F-30) | plugins | [![#213 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/213)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213) | Fixed on main as found |
+
+: Issues - stays on main (defect and conformance work)
+
+### Out of scope (needs a separate yes)
+
+| Issue | Title | Repository | Status | Work |
+|---|---|---|---|---|
+| [#236](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/236) | CDKR: Contextual Lens (parity twin of heratio#1798), later enhancement | plugins | [![#236 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/236)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/236) | Not started |
+| [#307](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/307) | Mobile field cataloguing: photo capture on site, attach to artifact/context, upload with phone GPS | catalogue | [![#307 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/307)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/307) | Not started |
+| [#308](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/308) | Native mobile app for archaeological and rock art field work | catalogue | [![#308 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/308)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/308) | Not started |
+| [#310](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) | Site catalogue: 31% of named sites share a name with another site, so the authority record does not identify the site | catalogue | [![#310 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/310)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) | Not started |
+
+: Issues - out of scope (needs a separate yes)
+
+### Parked
+
+| Issue | Title | Repository | Status | Work |
+|---|---|---|---|---|
+| [#42](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | [PARKED] Archivematica Integration | catalogue | [![#42 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/42)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | Not started |
+| [#47](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | [PARKED] Mobile PWA | catalogue | [![#47 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/47)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | Not started |
+| [#77](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77) | [PARKED] Standalone Preservica Converter Tool | catalogue | [![#77 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/77)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77) | Not started |
+| [#124](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124) | [PARKED] Scan into AtoM with Active Directory Integration | catalogue | [![#124 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/124)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124) | Not started |
+| [#168](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168) | [PARKED] HTR Vital Records Extraction POC | catalogue | [![#168 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/168)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168) | Not started |
+| [#252](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252) | [PARKED] Full embargo enforcement | catalogue | [![#252 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/252)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252) | Not started |
+| [#253](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253) | [PARKED] Heratio standalone full-page rendering (WP7) | catalogue | [![#253 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/253)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253) | Not started |
+
+: Issues - parked
+
 ## 1. Decisions this follows
 
 Dr Pieterse decided on 23 December 2026, as relayed by the Heratio session:
