@@ -6,34 +6,34 @@ Covers the plugins (atom-ahg-plugins), the framework (atom-framework) and the he
 
 ## Progress (updated 23 December 2026)
 
-Issue numbers are in atom-ahg-plugins unless marked "catalogue" (atom-extensions-catalog). "Done" means built and tested on the major branch `atom-plugins-4`; nothing here reaches PSIS or a client site before the 4.0.0 release at the end of March 2027.
+Each item links to the issue that holds its requirements: [atom-ahg-plugins](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) unless marked "catalogue" ([atom-extensions-catalog](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues)). Items with no issue link to the section of this roadmap that sets them out. "Done" means built and tested on the major branch `atom-plugins-4`; nothing here reaches PSIS or a client site before the 4.0.0 release at the end of March 2027.
 
 ### Completed new functionality
 
 #### Release line and Dublin Core import
 
-| Item | Issue | Where | Done |
+| Item | Requirements | Where | Done |
 |------|-------|-------|------|
-| Major branches and release tooling T1 to T5 | roadmap | all three repositories | 23 Dec 2026 |
-| Dublin Core XML upload in Data Ingest | dcterms import | ahgIngestPlugin | 23 Dec 2026 |
-| dcterms and dc column headers in CSV and Excel mapped through the dcterms crosswalk | dcterms import | ahgIngestPlugin | 23 Dec 2026 |
+| Major branches and release tooling T1 to T5 | [section 5](#5-tooling-changes-needed) | all three repositories | 23 Dec 2026 |
+| Dublin Core XML upload in Data Ingest | [section 3.2](#32-monthly-objectives) | ahgIngestPlugin | 23 Dec 2026 |
+| dcterms and dc column headers in CSV and Excel mapped through the dcterms crosswalk | [section 3.2](#32-monthly-objectives) | ahgIngestPlugin | 23 Dec 2026 |
 
 : Completed: release line and Dublin Core import
 
 #### Museum procedures (gaps from the Mimsy XG assessment)
 
-| Item | Issue | Where | Done |
+| Item | Requirements | Where | Done |
 |------|-------|-------|------|
-| Insurance and indemnity form, with renewals on the dashboard | #239 | museum procedures plugin | 23 Dec 2026 |
-| Conservation treatment form, started from a condition check | #240 | museum procedures plugin | 23 Dec 2026 |
-| Emergency plan: salvage priorities by location, contacts, printable plan | #241 | museum procedures plugin | 23 Dec 2026 |
-| Loss and damage form | #242 | museum procedures plugin | 23 Dec 2026 |
-| Documentation planning form and backlog | #243 | museum procedures plugin | 23 Dec 2026 |
-| Collections review with scores, feeding deaccession | #244 | museum procedures plugin | 23 Dec 2026 |
-| Object exit form | #245 | museum procedures plugin | 23 Dec 2026 |
-| Inventory rounds and the not-found list | #246 | museum procedures plugin | 23 Dec 2026 |
-| Use of collections form | #247 | museum procedures plugin | 23 Dec 2026 |
-| Automated tests for the procedures plugin (134 checks in CI) | #248 | museum procedures plugin | 23 Dec 2026 |
+| Insurance and indemnity form, with renewals on the dashboard | [#239](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/239) | museum procedures plugin | 23 Dec 2026 |
+| Conservation treatment form, started from a condition check | [#240](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/240) | museum procedures plugin | 23 Dec 2026 |
+| Emergency plan: salvage priorities by location, contacts, printable plan | [#241](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/241) | museum procedures plugin | 23 Dec 2026 |
+| Loss and damage form | [#242](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/242) | museum procedures plugin | 23 Dec 2026 |
+| Documentation planning form and backlog | [#243](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/243) | museum procedures plugin | 23 Dec 2026 |
+| Collections review with scores, feeding deaccession | [#244](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/244) | museum procedures plugin | 23 Dec 2026 |
+| Object exit form | [#245](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/245) | museum procedures plugin | 23 Dec 2026 |
+| Inventory rounds and the not-found list | [#246](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/246) | museum procedures plugin | 23 Dec 2026 |
+| Use of collections form | [#247](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/247) | museum procedures plugin | 23 Dec 2026 |
+| Automated tests for the procedures plugin (134 checks in CI) | [#248](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/248) | museum procedures plugin | 23 Dec 2026 |
 
 : Completed: museum procedures
 
@@ -41,20 +41,20 @@ The ten museum issues stay open until 4.0.0 is released, in the 4.0.0 milestone.
 
 ### Still outstanding
 
-| Item | Issue | Planned | State |
+| Item | Requirements | Planned | State |
 |------|-------|---------|-------|
-| Finalise the Stable, Preview and Deprecated lists (2.3, 2.4) | roadmap | December 2026 | Proposed, not final |
-| 2.11 readiness: Elasticsearch 8, imagick, MySQL, base patches | catalogue #316 | January 2027 | In progress; connection helper done; upstream 2.11 still not tagged |
-| 2.11 fixes on screens we replace | catalogue #317 | January 2027 | In progress; 12 of 17 items ported or settled |
-| Preview mechanics in the Plugin Manager (T6) | roadmap | January 2027 | Not started |
-| Single sign-on, SAML and OIDC | #200 | February 2027 | Built earlier; live test against a real identity provider waiting |
-| GLAM MCP: PSIS API readiness | #218 | February 2027 | Not started |
-| Language lists limited to the 12 official South African languages | catalogue #235 | February 2027 | Not started |
-| Vision-model OCR through the AI gateway | #194 | March 2027 | Not started |
-| Collection cross-referencing | #196 | March 2027 | Not started |
-| AGM wish list gaps: nested storage locations, CAAIS | #193 | March 2027 | Not started |
-| Deprecation warnings on admin pages | roadmap | March 2027 | Not started |
-| Release readiness: cut-off 12 March, clean installs, role tests, upgrade rehearsal, help, notes | roadmap | March 2027 | Not started |
+| Finalise the Stable, Preview and Deprecated lists (2.3, 2.4) | [2.3](#23-proposed-preview), [2.4](#24-proposed-deprecated-notice-from-now-removed-no-earlier-than-50) | December 2026 | Proposed, not final |
+| 2.11 readiness: Elasticsearch 8, imagick, MySQL, base patches | catalogue [#316](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/316) | January 2027 | In progress; connection helper done; upstream 2.11 still not tagged |
+| 2.11 fixes on screens we replace | catalogue [#317](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/317) | January 2027 | In progress; 12 of 17 items ported or settled |
+| Preview mechanics in the Plugin Manager (T6) | [section 5](#5-tooling-changes-needed) (T6) | January 2027 | Not started |
+| Single sign-on, SAML and OIDC | [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200) | February 2027 | Built earlier; live test against a real identity provider waiting |
+| GLAM MCP: PSIS API readiness | [#218](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/218) | February 2027 | Not started |
+| Language lists limited to the 12 official South African languages | catalogue [#235](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/235) | February 2027 | Not started |
+| Vision-model OCR through the AI gateway | [#194](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/194) | March 2027 | Not started |
+| Collection cross-referencing | [#196](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196) | March 2027 | Not started |
+| AGM wish list gaps: nested storage locations, CAAIS | [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193) | March 2027 | Not started |
+| Deprecation warnings on admin pages | [2.4](#24-proposed-deprecated-notice-from-now-removed-no-earlier-than-50) | March 2027 | Not started |
+| Release readiness: cut-off 12 March, clean installs, role tests, upgrade rehearsal, help, notes | [section 3.2](#32-monthly-objectives) | March 2027 | Not started |
 
 : Outstanding for 4.0.0
 
@@ -189,21 +189,21 @@ Nothing for a running site. The marks are recorded on `main` only as metadata an
 
 **January 2027: foundations and museum procedures**
 
-- 2.11 readiness on a test VM: #316 (Elasticsearch 8, imagick, MySQL, base patches) and #317 (2.11 fixes that touch our overrides).
-- Museum collection procedures, first half: #239 insurance and indemnity, #240 conservation treatment, #242 loss and damage, #245 object exit. These close gaps found in the 23 Dec 2026 museum assessment.
+- 2.11 readiness on a test VM: [#316](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/316) (Elasticsearch 8, imagick, MySQL, base patches) and [#317](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/317) (2.11 fixes that touch our overrides).
+- Museum collection procedures, first half: [#239](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/239) insurance and indemnity, [#240](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/240) conservation treatment, [#242](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/242) loss and damage, [#245](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/245) object exit. These close gaps found in the 23 Dec 2026 museum assessment.
 - Preview mechanics (T6): Preview label in the Plugin Manager; new installs leave Preview plugins off.
 
 **February 2027: procedures, sign-on, platform**
 
-- Museum collection procedures, second half: #241 emergency plan, #243 documentation planning, #244 collections review, #246 inventory not-found flag, #247 use of collections, and #248 automated tests for the procedures plugin.
-- Single sign-on, SAML and OIDC (#200), tested against a real test identity provider.
-- GLAM MCP: PSIS API readiness (#218).
-- Language lists limited to the 12 official South African languages, as a site setting (#235).
+- Museum collection procedures, second half: [#241](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/241) emergency plan, [#243](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/243) documentation planning, [#244](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/244) collections review, [#246](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/246) inventory not-found flag, [#247](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/247) use of collections, and [#248](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/248) automated tests for the procedures plugin.
+- Single sign-on, SAML and OIDC ([#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200)), tested against a real test identity provider.
+- GLAM MCP: PSIS API readiness ([#218](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/218)).
+- Language lists limited to the 12 official South African languages, as a site setting ([#235](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/235)).
 
 **March 2027: AI, discovery and release**
 
-- Vision-model OCR through the AI gateway, Tesseract as cross-check (#194).
-- Collection cross-referencing (#196) and the gap items from the AGM wish list that remain after the above (#193: nested storage locations, CAAIS).
+- Vision-model OCR through the AI gateway, Tesseract as cross-check ([#194](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/194)).
+- Collection cross-referencing ([#196](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196)) and the gap items from the AGM wish list that remain after the above ([#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193): nested storage locations, CAAIS).
 - Deprecation warnings on the admin pages of Deprecated features.
 - Release readiness, from mid March:
   - feature cut-off on 12 March;
@@ -215,15 +215,15 @@ Nothing for a running site. The marks are recorded on `main` only as metadata an
 
 ### 3.3 In scope (approved with this roadmap)
 
-#194, #196, #200, #218, #235, #239 to #248, #316, #317, the dcterms import, the Preview and Deprecated work, and the #193 items listed above.
+[#194](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/194), [#196](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196), [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200), [#218](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/218), [#235](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/235), [#239](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/239) to [#248](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/248), [#316](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/316), [#317](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/317), the dcterms import, the Preview and Deprecated work, and the [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193) items listed above.
 
 ### 3.4 Out of scope (needs a separate yes)
 
-#236 Contextual Lens (marked a later enhancement), #307 and #308 mobile field work, #310 site catalogue names (needs a client decision), and every parked issue (#42, #47, #77, #124, #168, #252, #253).
+[#236](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/236) Contextual Lens (marked a later enhancement), [#307](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/307) and [#308](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/308) mobile field work, [#310](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) site catalogue names (needs a client decision), and every parked issue ([#42](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42), [#47](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47), [#77](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77), [#124](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124), [#168](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168), [#252](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252), [#253](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253)).
 
 ### 3.5 Stays on main (defect and conformance work)
 
-- #213, the WCAG 2.1 AA findings.
+- [#213](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213), the WCAG 2.1 AA findings.
 - The Dublin Core standard's extra fields that the ingest offers at the Map step but never saves (found 23 Dec 2026).
 - Anything found by the clean-install, role and function tests.
 
