@@ -90,7 +90,7 @@ class UserLoginAction extends sfAction
                 }
 
                 if (!$lockedOut) {
-                    if ($this->context->user->authenticate($email, $this->form->getValue('password'))) {
+                    if ($this->authenticate($email, (string) $this->form->getValue('password'))) {
                         // Move a legacy (sha1 + salt) or outdated hash to Argon2id while
                         // the plaintext is at hand (catalog #243). Never blocks sign-in.
                         $this->upgradePasswordHash((string) $this->form->getValue('password'));
@@ -224,6 +224,43 @@ class UserLoginAction extends sfAction
         } catch (\Throwable $e) {
             \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
         }
+    }
+
+    /**
+     * Sign in with a local AtoM account, checking the password here rather than
+     * in base QubitUser::checkCredentials.
+     *
+     * Base verifies only the legacy sha1(salt.plaintext) hash. Where base still
+     * carries the old QubitUser patch (PSIS), upgradePasswordHash() has moved
+     * signed-in users to Argon2id, so after any base upgrade (AtoM 2.11) every
+     * one of them would be locked out. Same rules as base: account found by
+     * email, active, password valid, then myUser::signIn().
+     *
+     * LDAP, CAS and OIDC sites use their own user class and authenticate(), so
+     * they keep it; so does a site without the framework's PasswordService.
+     * Base's basic-auth sign-in (DIP upload) still goes through base.
+     */
+    private function authenticate(string $email, string $password): bool
+    {
+        $user = $this->context->user;
+        if ('myUser' !== get_class($user) || !class_exists('\\AtomFramework\\Core\\Security\\PasswordService')) {
+            return $user->authenticate($email, $password);
+        }
+        if ('anonymous' === $email || '' === $password) {
+            return false;
+        }
+
+        $criteria = new Criteria();
+        $criteria->add(QubitUser::EMAIL, $email);
+        $account = QubitUser::getOne($criteria);
+        if (null === $account || !$account->active
+            || !\AtomFramework\Core\Security\PasswordService::verify($password, (string) $account->getPasswordHash(), $account->getSalt())) {
+            return false;
+        }
+
+        $user->signIn($account);
+
+        return true;
     }
 
     /**
