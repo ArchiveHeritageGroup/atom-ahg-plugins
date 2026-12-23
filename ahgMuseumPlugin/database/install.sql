@@ -299,9 +299,9 @@ START TRANSACTION;
 -- ============================================================================
 -- 1. CREATOR ROLE TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @creator_role_taxonomy_id = LAST_INSERT_ID();
+SET @creator_role_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Creator Role (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @creator_role_taxonomy_id IS NULL;
+SET @creator_role_taxonomy_id = IFNULL(@creator_role_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@creator_role_taxonomy_id, 'Creator roles for museum objects', 30, 'en');
@@ -310,135 +310,159 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@creator_role_taxonomy_id, 'en', 'Creator Role (CCO)', 'CCO/CDWA creator roles for museum cataloging');
 
 -- Root term for Creator Role
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_creator_role = LAST_INSERT_ID();
+SET @root_creator_role = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'root_creator_role');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_creator_role IS NULL;
+SET @root_creator_role = IFNULL(@root_creator_role, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_creator_role, @creator_role_taxonomy_id, NULL, 'en', 'root_creator_role');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_creator_role, 'en', 'Creator Role (root)');
 
 -- Creator Role Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'artist');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'artist');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Artist');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'architect');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'architect');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Architect');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'author');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'author');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Author');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'calligrapher');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'calligrapher');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Calligrapher');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'carver');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'carver');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Carver');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'ceramicist');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'ceramicist');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Ceramicist');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'designer');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'designer');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Designer');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'draftsman');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'draftsman');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Draftsman');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'embroiderer');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'embroiderer');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Embroiderer');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'engraver');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'engraver');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Engraver');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'goldsmith');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'goldsmith');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Goldsmith');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'illustrator');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'illustrator');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Illustrator');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'jeweler');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'jeweler');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Jeweler');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'maker');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'maker');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Maker');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'manufacturer');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'manufacturer');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Manufacturer');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'painter');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'painter');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Painter');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'photographer');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'photographer');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Photographer');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'potter');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'potter');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Potter');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'printmaker');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'printmaker');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Printmaker');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'sculptor');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'sculptor');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Sculptor');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'silversmith');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'silversmith');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Silversmith');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'weaver');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'weaver');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Weaver');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @creator_role_taxonomy_id AND code = 'workshop_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @creator_role_taxonomy_id, @root_creator_role, 'en', 'workshop_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Workshop of');
 
 -- ============================================================================
 -- 2. ATTRIBUTION QUALIFIER TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @attribution_taxonomy_id = LAST_INSERT_ID();
+SET @attribution_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Attribution Qualifier (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @attribution_taxonomy_id IS NULL;
+SET @attribution_taxonomy_id = IFNULL(@attribution_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@attribution_taxonomy_id, 'Attribution qualifiers for museum objects', 30, 'en');
@@ -447,80 +471,93 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@attribution_taxonomy_id, 'en', 'Attribution Qualifier (CCO)', 'CCO/CDWA attribution qualifiers');
 
 -- Root term for Attribution Qualifier
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_attribution = LAST_INSERT_ID();
+SET @root_attribution = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'root_attribution_qualifier');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_attribution IS NULL;
+SET @root_attribution = IFNULL(@root_attribution, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_attribution, @attribution_taxonomy_id, NULL, 'en', 'root_attribution_qualifier');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_attribution, 'en', 'Attribution Qualifier (root)');
 
 -- Attribution Qualifier Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'ascribed_to');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'ascribed_to');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Ascribed to');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'attributed_to');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'attributed_to');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Attributed to');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'circle_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'circle_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Circle of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'copy_after');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'copy_after');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Copy after');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'follower_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'follower_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Follower of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'manner_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'manner_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Manner of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'possibly');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'possibly');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Possibly');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'probably');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'probably');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Probably');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'school_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'school_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'School of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'studio_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'studio_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Studio of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'style_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'style_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Style of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @attribution_taxonomy_id AND code = 'workshop_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @attribution_taxonomy_id, @root_attribution, 'en', 'workshop_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Workshop of');
 
 -- ============================================================================
 -- 3. DATE QUALIFIER TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @date_qualifier_taxonomy_id = LAST_INSERT_ID();
+SET @date_qualifier_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Date Qualifier (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @date_qualifier_taxonomy_id IS NULL;
+SET @date_qualifier_taxonomy_id = IFNULL(@date_qualifier_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@date_qualifier_taxonomy_id, 'Date qualifiers for museum objects', 30, 'en');
@@ -529,70 +566,81 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@date_qualifier_taxonomy_id, 'en', 'Date Qualifier (CCO)', 'CCO/CDWA date qualifiers');
 
 -- Root term for Date Qualifier
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_date_qualifier = LAST_INSERT_ID();
+SET @root_date_qualifier = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'root_date_qualifier');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_date_qualifier IS NULL;
+SET @root_date_qualifier = IFNULL(@root_date_qualifier, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_date_qualifier, @date_qualifier_taxonomy_id, NULL, 'en', 'root_date_qualifier');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_date_qualifier, 'en', 'Date Qualifier (root)');
 
 -- Date Qualifier Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'about');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'about');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'About');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'approximately');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'approximately');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Approximately');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'before');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'before');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Before');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'after');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'after');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'After');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'circa');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'circa');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Circa');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'early');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'early');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Early');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'mid');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'mid');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Mid');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'late');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'late');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Late');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'probably');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'probably');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Probably');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @date_qualifier_taxonomy_id AND code = 'possibly');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @date_qualifier_taxonomy_id, @root_date_qualifier, 'en', 'possibly');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Possibly');
 
 -- ============================================================================
 -- 4. CONDITION TERM TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @condition_taxonomy_id = LAST_INSERT_ID();
+SET @condition_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Condition Term (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @condition_taxonomy_id IS NULL;
+SET @condition_taxonomy_id = IFNULL(@condition_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@condition_taxonomy_id, 'Condition terms for museum objects', 30, 'en');
@@ -601,60 +649,69 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@condition_taxonomy_id, 'en', 'Condition Term (CCO)', 'CCO/CDWA condition assessment terms');
 
 -- Root term for Condition Term
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_condition = LAST_INSERT_ID();
+SET @root_condition = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'root_condition_term');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_condition IS NULL;
+SET @root_condition = IFNULL(@root_condition, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_condition, @condition_taxonomy_id, NULL, 'en', 'root_condition_term');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_condition, 'en', 'Condition Term (root)');
 
 -- Condition Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'excellent');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'excellent');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Excellent');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'very_good');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'very_good');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Very good');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'good');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'good');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Good');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'fair');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'fair');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Fair');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'poor');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'poor');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Poor');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'fragmentary');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'fragmentary');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Fragmentary');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'damaged');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'damaged');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Damaged');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @condition_taxonomy_id AND code = 'restored');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @condition_taxonomy_id, @root_condition, 'en', 'restored');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Restored');
 
 -- ============================================================================
 -- 5. SUBJECT TYPE TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @subject_type_taxonomy_id = LAST_INSERT_ID();
+SET @subject_type_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Subject Type (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @subject_type_taxonomy_id IS NULL;
+SET @subject_type_taxonomy_id = IFNULL(@subject_type_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@subject_type_taxonomy_id, 'Subject types for museum objects', 30, 'en');
@@ -663,40 +720,45 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@subject_type_taxonomy_id, 'en', 'Subject Type (CCO)', 'CCO/CDWA subject indexing types');
 
 -- Root term for Subject Type
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_subject_type = LAST_INSERT_ID();
+SET @root_subject_type = (SELECT MIN(id) FROM term WHERE taxonomy_id = @subject_type_taxonomy_id AND code = 'root_subject_type');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_subject_type IS NULL;
+SET @root_subject_type = IFNULL(@root_subject_type, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_subject_type, @subject_type_taxonomy_id, NULL, 'en', 'root_subject_type');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_subject_type, 'en', 'Subject Type (root)');
 
 -- Subject Type Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @subject_type_taxonomy_id AND code = 'iconography');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @subject_type_taxonomy_id, @root_subject_type, 'en', 'iconography');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Iconography');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @subject_type_taxonomy_id AND code = 'narrative');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @subject_type_taxonomy_id, @root_subject_type, 'en', 'narrative');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Narrative');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @subject_type_taxonomy_id AND code = 'description');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @subject_type_taxonomy_id, @root_subject_type, 'en', 'description');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Description');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @subject_type_taxonomy_id AND code = 'interpretation');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @subject_type_taxonomy_id, @root_subject_type, 'en', 'interpretation');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Interpretation');
 
 -- ============================================================================
 -- 6. INSCRIPTION TYPE TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @inscription_taxonomy_id = LAST_INSERT_ID();
+SET @inscription_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Inscription Type (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @inscription_taxonomy_id IS NULL;
+SET @inscription_taxonomy_id = IFNULL(@inscription_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@inscription_taxonomy_id, 'Inscription types for museum objects', 30, 'en');
@@ -705,70 +767,81 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@inscription_taxonomy_id, 'en', 'Inscription Type (CCO)', 'CCO/CDWA inscription and mark types');
 
 -- Root term for Inscription Type
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_inscription = LAST_INSERT_ID();
+SET @root_inscription = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'root_inscription_type');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_inscription IS NULL;
+SET @root_inscription = IFNULL(@root_inscription, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_inscription, @inscription_taxonomy_id, NULL, 'en', 'root_inscription_type');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_inscription, 'en', 'Inscription Type (root)');
 
 -- Inscription Type Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'signature');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'signature');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Signature');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'date');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'date');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Date');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'title');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'title');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Title');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'dedication');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'dedication');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Dedication');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'inscription');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'inscription');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Inscription');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'label');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'label');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Label');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'stamp');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'stamp');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Stamp');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'watermark');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'watermark');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Watermark');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'monogram');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'monogram');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Monogram');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @inscription_taxonomy_id AND code = 'hallmark');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @inscription_taxonomy_id, @root_inscription, 'en', 'hallmark');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Hallmark');
 
 -- ============================================================================
 -- 7. RELATED WORK TYPE TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @related_work_taxonomy_id = LAST_INSERT_ID();
+SET @related_work_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Related Work Type (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @related_work_taxonomy_id IS NULL;
+SET @related_work_taxonomy_id = IFNULL(@related_work_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@related_work_taxonomy_id, 'Related work relationship types', 30, 'en');
@@ -777,75 +850,87 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@related_work_taxonomy_id, 'en', 'Related Work Type (CCO)', 'CCO/CDWA related work relationship types');
 
 -- Root term for Related Work Type
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_related_work = LAST_INSERT_ID();
+SET @root_related_work = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'root_related_work_type');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_related_work IS NULL;
+SET @root_related_work = IFNULL(@root_related_work, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_related_work, @related_work_taxonomy_id, NULL, 'en', 'root_related_work_type');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_related_work, 'en', 'Related Work Type (root)');
 
 -- Related Work Type Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'part_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'part_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Part of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'companion_to');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'companion_to');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Companion to');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'copy_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'copy_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Copy of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'derived_from');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'derived_from');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Derived from');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'model_for');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'model_for');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Model for');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'pendant_to');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'pendant_to');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Pendant to');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'preparatory_for');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'preparatory_for');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Preparatory for');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'related_to');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'related_to');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Related to');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'replica_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'replica_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Replica of');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'study_for');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'study_for');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Study for');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @related_work_taxonomy_id AND code = 'version_of');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @related_work_taxonomy_id, @root_related_work, 'en', 'version_of');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Version of');
 
 -- ============================================================================
 -- 8. RIGHTS TYPE TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @rights_taxonomy_id = LAST_INSERT_ID();
+SET @rights_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Rights Type (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @rights_taxonomy_id IS NULL;
+SET @rights_taxonomy_id = IFNULL(@rights_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@rights_taxonomy_id, 'Rights types for museum objects', 30, 'en');
@@ -854,50 +939,57 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@rights_taxonomy_id, 'en', 'Rights Type (CCO)', 'CCO/CDWA rights and licensing types');
 
 -- Root term for Rights Type
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_rights = LAST_INSERT_ID();
+SET @root_rights = (SELECT MIN(id) FROM term WHERE taxonomy_id = @rights_taxonomy_id AND code = 'root_rights_type');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_rights IS NULL;
+SET @root_rights = IFNULL(@root_rights, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_rights, @rights_taxonomy_id, NULL, 'en', 'root_rights_type');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_rights, 'en', 'Rights Type (root)');
 
 -- Rights Type Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @rights_taxonomy_id AND code = 'copyright');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @rights_taxonomy_id, @root_rights, 'en', 'copyright');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Copyright');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @rights_taxonomy_id AND code = 'trademark');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @rights_taxonomy_id, @root_rights, 'en', 'trademark');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Trademark');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @rights_taxonomy_id AND code = 'license');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @rights_taxonomy_id, @root_rights, 'en', 'license');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'License');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @rights_taxonomy_id AND code = 'public_domain');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @rights_taxonomy_id, @root_rights, 'en', 'public_domain');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Public domain');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @rights_taxonomy_id AND code = 'creative_commons');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @rights_taxonomy_id, @root_rights, 'en', 'creative_commons');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Creative Commons');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @rights_taxonomy_id AND code = 'unknown');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @rights_taxonomy_id, @root_rights, 'en', 'unknown');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Unknown');
 
 -- ============================================================================
 -- 9. WORK TYPE TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @work_type_taxonomy_id = LAST_INSERT_ID();
+SET @work_type_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Work Type (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @work_type_taxonomy_id IS NULL;
+SET @work_type_taxonomy_id = IFNULL(@work_type_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@work_type_taxonomy_id, 'Work types for museum objects', 30, 'en');
@@ -906,35 +998,39 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@work_type_taxonomy_id, 'en', 'Work Type (CCO)', 'CCO/CDWA work type classification');
 
 -- Root term for Work Type
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_work_type = LAST_INSERT_ID();
+SET @root_work_type = (SELECT MIN(id) FROM term WHERE taxonomy_id = @work_type_taxonomy_id AND code = 'root_work_type');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_work_type IS NULL;
+SET @root_work_type = IFNULL(@root_work_type, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_work_type, @work_type_taxonomy_id, NULL, 'en', 'root_work_type');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_work_type, 'en', 'Work Type (root)');
 
 -- Work Type Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @work_type_taxonomy_id AND code = 'visual_works');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @work_type_taxonomy_id, @root_work_type, 'en', 'visual_works');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Visual Works');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @work_type_taxonomy_id AND code = 'built_works');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @work_type_taxonomy_id, @root_work_type, 'en', 'built_works');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Built Works');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @work_type_taxonomy_id AND code = 'movable_works');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @work_type_taxonomy_id, @root_work_type, 'en', 'movable_works');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Movable Works');
 
 -- ============================================================================
 -- 10. MATERIAL TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @materials_taxonomy_id = LAST_INSERT_ID();
+SET @materials_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Material (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @materials_taxonomy_id IS NULL;
+SET @materials_taxonomy_id = IFNULL(@materials_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@materials_taxonomy_id, 'Materials used in museum objects', 30, 'en');
@@ -943,70 +1039,81 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@materials_taxonomy_id, 'en', 'Material (CCO)', 'CCO/CDWA materials vocabulary');
 
 -- Root term for Material
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_material = LAST_INSERT_ID();
+SET @root_material = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'root_material');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_material IS NULL;
+SET @root_material = IFNULL(@root_material, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_material, @materials_taxonomy_id, NULL, 'en', 'root_material');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_material, 'en', 'Material (root)');
 
 -- Material Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'oil_paint');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'oil_paint');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Oil paint');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'canvas');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'canvas');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Canvas');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'paper');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'paper');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Paper');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'wood');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'wood');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Wood');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'metal');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'metal');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Metal');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'stone');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'stone');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Stone');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'textile');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'textile');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Textile');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'ceramic');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'ceramic');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Ceramic');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'glass');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'glass');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Glass');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @materials_taxonomy_id AND code = 'plastic');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @materials_taxonomy_id, @root_material, 'en', 'plastic');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Plastic');
 
 -- ============================================================================
 -- 11. TECHNIQUE TAXONOMY
 -- ============================================================================
-INSERT IGNORE INTO object (class_name, created_at, updated_at) 
-VALUES ('QubitTaxonomy', NOW(), NOW());
-SET @techniques_taxonomy_id = LAST_INSERT_ID();
+SET @techniques_taxonomy_id = (SELECT MIN(ti.id) FROM taxonomy_i18n ti JOIN taxonomy t ON t.id = ti.id WHERE ti.culture = 'en' AND ti.name = 'Technique (CCO)');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTaxonomy', NOW(), NOW() FROM DUAL WHERE @techniques_taxonomy_id IS NULL;
+SET @techniques_taxonomy_id = IFNULL(@techniques_taxonomy_id, LAST_INSERT_ID());
 
 INSERT IGNORE INTO taxonomy (id, `usage`, parent_id, source_culture) 
 VALUES (@techniques_taxonomy_id, 'Techniques used in creating museum objects', 30, 'en');
@@ -1015,63 +1122,91 @@ INSERT IGNORE INTO taxonomy_i18n (id, culture, name, note)
 VALUES (@techniques_taxonomy_id, 'en', 'Technique (CCO)', 'CCO/CDWA techniques vocabulary');
 
 -- Root term for Technique
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @root_technique = LAST_INSERT_ID();
+SET @root_technique = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'root_technique');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @root_technique IS NULL;
+SET @root_technique = IFNULL(@root_technique, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) 
 VALUES (@root_technique, @techniques_taxonomy_id, NULL, 'en', 'root_technique');
 INSERT IGNORE INTO term_i18n (id, culture, name) 
 VALUES (@root_technique, 'en', 'Technique (root)');
 
 -- Technique Terms
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'painted');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'painted');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Painted');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'glazed');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'glazed');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Glazed');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'carved');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'carved');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Carved');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'etched');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'etched');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Etched');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'printed');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'printed');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Printed');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'woven');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'woven');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Woven');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'cast');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'cast');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Cast');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'molded');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'molded');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Molded');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'assembled');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'assembled');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Assembled');
 
-INSERT IGNORE INTO object (class_name, created_at, updated_at) VALUES ('QubitTerm', NOW(), NOW());
-SET @term_id = LAST_INSERT_ID();
+SET @term_id = (SELECT MIN(id) FROM term WHERE taxonomy_id = @techniques_taxonomy_id AND code = 'fired');
+INSERT INTO object (class_name, created_at, updated_at) SELECT 'QubitTerm', NOW(), NOW() FROM DUAL WHERE @term_id IS NULL;
+SET @term_id = IFNULL(@term_id, LAST_INSERT_ID());
 INSERT IGNORE INTO term (id, taxonomy_id, parent_id, source_culture, code) VALUES (@term_id, @techniques_taxonomy_id, @root_technique, 'en', 'fired');
 INSERT IGNORE INTO term_i18n (id, culture, name) VALUES (@term_id, 'en', 'Fired');
+-- ============================================================================
+-- SLUGS: every CCO vocabulary, its terms and the Museum template term need a slug, or
+-- search:populate stops with "Couldn't find term". Only objects without one get one, so
+-- this also repairs sites installed before; a name already taken gets the object id added.
+-- ============================================================================
+INSERT IGNORE INTO slug (object_id, slug)
+SELECT n.id, TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(n.name), '[^a-z0-9]+', '-')) FROM (SELECT t.id, ti.name FROM taxonomy t JOIN taxonomy_i18n ti ON ti.id = t.id AND ti.culture = 'en' WHERE ti.name LIKE '%(CCO)'
+  UNION SELECT te.id, tei.name FROM term te JOIN term_i18n tei ON tei.id = te.id AND tei.culture = 'en'
+    JOIN taxonomy_i18n x ON x.id = te.taxonomy_id AND x.culture = 'en' WHERE x.name LIKE '%(CCO)'
+  UNION SELECT te.id, tei.name FROM term te JOIN term_i18n tei ON tei.id = te.id AND tei.culture = 'en' WHERE te.taxonomy_id = 70 AND te.code = 'museum') n
+WHERE NOT EXISTS (SELECT 1 FROM slug s WHERE s.object_id = n.id);
+INSERT IGNORE INTO slug (object_id, slug)
+SELECT n.id, CONCAT(TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(n.name), '[^a-z0-9]+', '-')), '-', n.id) FROM (SELECT t.id, ti.name FROM taxonomy t JOIN taxonomy_i18n ti ON ti.id = t.id AND ti.culture = 'en' WHERE ti.name LIKE '%(CCO)'
+  UNION SELECT te.id, tei.name FROM term te JOIN term_i18n tei ON tei.id = te.id AND tei.culture = 'en'
+    JOIN taxonomy_i18n x ON x.id = te.taxonomy_id AND x.culture = 'en' WHERE x.name LIKE '%(CCO)'
+  UNION SELECT te.id, tei.name FROM term te JOIN term_i18n tei ON tei.id = te.id AND tei.culture = 'en' WHERE te.taxonomy_id = 70 AND te.code = 'museum') n
+WHERE NOT EXISTS (SELECT 1 FROM slug s WHERE s.object_id = n.id);
 
 -- ============================================================================
 -- COMMIT TRANSACTION
