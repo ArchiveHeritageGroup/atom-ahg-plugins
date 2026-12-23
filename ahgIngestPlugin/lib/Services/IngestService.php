@@ -9,6 +9,58 @@ require_once __DIR__.'/HierarchyPlanner.php';
 class IngestService
 {
     /**
+     * dcterms (and DC 1.1 elements) to the AtoM column each one is saved in. Follows
+     * the OpenRiC draft crosswalk dcterms to RiC-O 1.1 (openric.org/crosswalks/dcterms-rico.html,
+     * spec v0.64.0): a term is mapped where its RiC-O match is the property AtoM keeps for an
+     * ISAD(G) element, and only to columns IngestCommitService writes. Left out on purpose:
+     * publisher (DCMI's publisher is not AtoM's repository), contributor and the other terms with
+     * no RiC-O match, type (a DCMI content type, not a level), language and the dates other than
+     * creation, which the commit does not write. isPartOf builds the tree in a dcterms XML file.
+     */
+    public const DCTERMS_CROSSWALK = [
+        'title' => 'title',
+        'alternative' => 'alternateTitle',
+        'identifier' => 'identifier',
+        'creator' => 'creators',
+        'subject' => 'subjectAccessPoints',
+        'description' => 'scopeAndContent',
+        'abstract' => 'scopeAndContent',
+        'date' => 'creationDates',
+        'created' => 'creationDates',
+        'extent' => 'extentAndMedium',
+        'format' => 'extentAndMedium',
+        'medium' => 'extentAndMedium',
+        'relation' => 'relatedUnitsOfDescription',
+        'coverage' => 'placeAccessPoints',
+        'spatial' => 'placeAccessPoints',
+        'accessRights' => 'accessConditions',
+        'rights' => 'reproductionConditions',
+        'provenance' => 'archivalHistory',
+        'accrualMethod' => 'accruals',
+        'accrualPeriodicity' => 'accruals',
+        'accrualPolicy' => 'accruals',
+        'conformsTo' => 'rules',
+    ];
+
+    /** Columns that hold several values, joined with | as in an AtoM CSV; text columns join with a new line. */
+    private const DCTERMS_MULTI = ['creators', 'subjectAccessPoints', 'placeAccessPoints', 'creationDates'];
+
+    /** The crosswalk column for a header such as dcterms:title, dc.title or http://purl.org/dc/terms/title. */
+    public static function dctermsColumn(string $header): ?string
+    {
+        if (!preg_match('~^(?:dcterms|dct|dc)[:._](\w+)$|^https?://purl\.org/dc/(?:terms|elements/1\.1)/(\w+)$~i', trim($header), $m)) {
+            return null;
+        }
+        $term = strtolower($m[1] ?: $m[2]);
+        foreach (self::DCTERMS_CROSSWALK as $k => $col) {
+            if (strtolower($k) === $term) {
+                return $col;
+            }
+        }
+
+        return null;
+    }
+    /**
      * Private working storage: uploaded files, job logs, manifests and the
      * default SIP/AIP/DIP folders.
      *
@@ -1056,6 +1108,10 @@ class IngestService
                 $head = (string) file_get_contents($fileInfo['stored_path'], false, null, 0, 4096);
                 if (stripos($head, '<ONIXMessage') !== false) {
                     $fileType = 'onix';
+                } elseif (!preg_match('/<(\w+:)?ead[\s>]/i', $head)
+                    && preg_match('~purl\.org/dc/(terms|elements/1\.1)/~', $head)) {
+                    // Dublin Core records (dcterms, oai_dc, RDF/XML), read by the crosswalk.
+                    $fileType = 'dcterms';
                 }
             }
         }
@@ -1349,6 +1405,15 @@ class IngestService
             return $this->parseRowsFromOnix($sessionId, $onix);
         }
 
+        // Dublin Core / dcterms records
+        $dc = DB::table('ingest_file')
+            ->where('session_id', $sessionId)
+            ->where('file_type', 'dcterms')
+            ->first();
+        if ($dc && file_exists($dc->stored_path)) {
+            return $this->parseRowsFromDcterms($sessionId, $dc);
+        }
+
         // EAD 2002 or EAD3 finding aid
         $ead = DB::table('ingest_file')
             ->where('session_id', $sessionId)
@@ -1537,6 +1602,118 @@ class IngestService
         $text = preg_replace('/ ([.,;:!?)\]])/', '$1', $text);
 
         return trim(preg_replace("/[ \t]*\n\s*/", "\n", $text));
+    }
+
+    /**
+     * Dublin Core records as ingest_row entries, through DCTERMS_CROSSWALK: one row per element
+     * holding dcterms or DC 1.1 children (an oai_dc:dc, an rdf:Description, a <record>). A record
+     * whose isPartOf names another record's identifier goes under it. Rows use AtoM's column
+     * names, as the EAD reader's do, so the map step matches them without help.
+     */
+    public function parseRowsFromDcterms(int $sessionId, object $file): int
+    {
+        DB::table('ingest_row')->where('session_id', $sessionId)->delete();
+
+        $content = (string) @file_get_contents($file->stored_path);
+        // No entity substitution and no network: an uploaded file cannot pull in other files.
+        $dom = new \DOMDocument();
+        if ('' === $content || !@$dom->loadXML($content, LIBXML_NONET | LIBXML_NOCDATA) || !$dom->documentElement) {
+            return 0;
+        }
+        $ns = ['http://purl.org/dc/terms/', 'http://purl.org/dc/elements/1.1/'];
+        $rdf = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+        $terms = [];
+        foreach (self::DCTERMS_CROSSWALK as $k => $col) {
+            $terms[strtolower($k)] = $col;
+        }
+
+        // Each element with Dublin Core children is a record; other elements are walked into.
+        $records = [];
+        $find = function (\DOMElement $el) use (&$find, &$records, $ns, $rdf) {
+            $fields = [];
+            foreach ($el->childNodes as $c) {
+                if ($c instanceof \DOMElement && in_array($c->namespaceURI, $ns, true)) {
+                    $v = trim(preg_replace('/\s+/u', ' ', $c->textContent));
+                    $v = '' !== $v ? $v : trim($c->getAttributeNS($rdf, 'resource'));
+                    if ('' !== $v) {
+                        $fields[] = [strtolower($c->localName), $v];
+                    }
+                }
+            }
+            if ($fields) {
+                $records[] = $fields;
+
+                return;
+            }
+            foreach ($el->childNodes as $c) {
+                if ($c instanceof \DOMElement) {
+                    $find($c);
+                }
+            }
+        };
+        $find($dom->documentElement);
+        if (!$records) {
+            return 0;
+        }
+
+        $rows = [];
+        $byIdentifier = [];
+        foreach ($records as $i => $fields) {
+            $data = [];
+            $isPartOf = '';
+            foreach ($fields as [$term, $v]) {
+                if ('ispartof' === $term) {
+                    $isPartOf = $isPartOf ?: $v;
+                    continue;
+                }
+                if (!isset($terms[$term])) {
+                    continue;
+                }
+                $col = $terms[$term];
+                $sep = in_array($col, self::DCTERMS_MULTI, true) ? '|' : "\n";
+                $data[$col] = isset($data[$col]) && 'title' !== $col && 'identifier' !== $col ? $data[$col].$sep.$v : ($data[$col] ?? $v);
+            }
+            $legacy = ($data['identifier'] ?? '') ?: 'dc-'.($i + 1);
+            $byIdentifier[$legacy] ??= $legacy;
+            $rows[] = [$legacy, $isPartOf, ['legacyId' => $legacy] + $data];
+        }
+
+        $hasTree = false;
+        foreach ($rows as [, $isPartOf]) {
+            $hasTree = $hasTree || ('' !== $isPartOf && isset($byIdentifier[$isPartOf]));
+        }
+        if ($hasTree) {
+            DB::table('ingest_session')->where('id', $sessionId)
+                ->where(fn ($q) => $q->whereNull('parent_placement')->orWhereIn('parent_placement', ['top_level', 'existing', 'csv_hierarchy', '']))
+                ->update(['parent_placement' => 'csv_hierarchy']);
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $columns = [];
+        foreach ($rows as $n => [$legacy, $isPartOf, $data]) {
+            $parent = '' !== $isPartOf && isset($byIdentifier[$isPartOf]) && $isPartOf !== $legacy ? $isPartOf : null;
+            if ($parent) {
+                $data['parentId'] = $parent;
+            }
+            $columns += array_fill_keys(array_keys($data), true);
+            DB::table('ingest_row')->insert([
+                'session_id' => $sessionId,
+                'row_number' => $n + 1,
+                'legacy_id' => $legacy,
+                'parent_id_ref' => $parent,
+                'title' => ($data['title'] ?? '') ?: null,
+                'data' => json_encode($data),
+                'created_at' => $now,
+            ]);
+        }
+
+        // As for EAD: the columns the rows use stand in for a header row.
+        DB::table('ingest_file')->where('id', $file->id)->update([
+            'row_count' => count($rows),
+            'headers' => json_encode(array_keys($columns)),
+        ]);
+
+        return count($rows);
     }
 
     /**
@@ -1781,7 +1958,7 @@ class IngestService
         // EAD files carry the column names the EAD reader produced (parseRowsFromEad).
         $file = DB::table('ingest_file')
             ->where('session_id', $sessionId)
-            ->whereIn('file_type', ['csv', 'ead'])
+            ->whereIn('file_type', ['csv', 'ead', 'dcterms'])
             ->first();
 
         if (!$file) {
@@ -1866,6 +2043,12 @@ class IngestService
             // Exact match
             if (in_array($source, $targetFields, true)) {
                 $target = $source;
+                $confidence = 'exact';
+            }
+
+            // dcterms:title, dc.creator, a purl.org/dc URI: the dcterms crosswalk
+            if (!$target && !$isAccession && null !== ($dc = self::dctermsColumn($source))) {
+                $target = $dc;
                 $confidence = 'exact';
             }
 
