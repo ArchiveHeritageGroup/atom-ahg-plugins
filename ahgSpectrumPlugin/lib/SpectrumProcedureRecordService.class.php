@@ -213,6 +213,46 @@ class SpectrumProcedureRecordService
     }
 
     /**
+     * Insurance and indemnity due for renewal (#239), for the dashboard: policies whose renewal
+     * date (or, without one, cover end) is past or within $days days, soonest first. A policy
+     * replaced by a later one for the same object and cover type is left out. $repoId limits it
+     * to one repository, counting objects that take theirs from a parent.
+     *
+     * ponytail: the window is a fixed 60 days; make it a setting if institutions ask.
+     */
+    public static function insuranceRenewals(?int $repoId = null, int $days = 60, string $culture = 'en'): array
+    {
+        $due = 'COALESCE(p.renewal_date, p.cover_end)';
+        $q = DB::table('spectrum_insurance_policy as p')
+            ->join('information_object as io', 'io.id', '=', 'p.object_id')
+            ->leftJoin('slug as s', 's.object_id', '=', 'p.object_id')
+            ->leftJoin('information_object_i18n as t', function ($j) use ($culture) {
+                $j->on('t.id', '=', 'p.object_id')->where('t.culture', '=', $culture);
+            })
+            ->leftJoin('information_object_i18n as t0', function ($j) {
+                $j->on('t0.id', '=', 'p.object_id')->on('t0.culture', '=', 'io.source_culture');
+            })
+            ->whereRaw("{$due} IS NOT NULL AND {$due} <= DATE_ADD(CURDATE(), INTERVAL ? DAY)", [$days])
+            ->whereNotExists(function ($n) {
+                $n->select(DB::raw(1))->from('spectrum_insurance_policy as later')
+                    ->whereColumn('later.object_id', 'p.object_id')
+                    ->whereColumn('later.cover_type', 'p.cover_type')
+                    ->whereColumn('later.cover_start', '>', 'p.cover_start');
+            })
+            ->selectRaw("p.id, p.object_id, p.cover_type, p.policy_number, p.insurer, p.indemnity_scheme, {$due} AS due_date, DATEDIFF({$due}, CURDATE()) AS days_left, s.slug, COALESCE(t.title, t0.title) AS title")
+            ->orderByRaw("{$due} ASC")->orderBy('p.id');
+        if ($repoId) {
+            $q->whereExists(function ($e) use ($repoId) {
+                $e->select(DB::raw(1))->from('information_object as a')
+                    ->whereColumn('a.lft', '<=', 'io.lft')->whereColumn('a.rgt', '>=', 'io.rgt')
+                    ->where('a.repository_id', $repoId);
+            });
+        }
+
+        return $q->limit(50)->get()->all();
+    }
+
+    /**
      * Longest value each text column of a table takes, so an over-long entry is refused with
      * its field named instead of failing the save.
      */

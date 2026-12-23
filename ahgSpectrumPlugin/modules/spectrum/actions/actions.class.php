@@ -1241,6 +1241,14 @@ class spectrumActions extends AhgController
 
         // Get repositories for filter
         $this->repositories = $this->getRepositoriesForFilter();
+
+        // #239: insurance and indemnity due for renewal. Policy numbers and insurers are
+        // staff information, so only editors and administrators see the list.
+        $this->insuranceRenewals = null;
+        if ($this->getUser()->hasCredential(['editor', 'administrator'], false)) {
+            require_once sfConfig::get('sf_plugins_dir').'/ahgSpectrumPlugin/lib/SpectrumProcedureRecordService.class.php';
+            $this->insuranceRenewals = SpectrumProcedureRecordService::insuranceRenewals($repoId, 60, $this->getUser()->getCulture());
+        }
     }
 
     /**

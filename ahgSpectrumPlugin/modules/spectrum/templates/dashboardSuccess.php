@@ -191,6 +191,69 @@
             </div>
         </div>
         
+        <?php $renewals = $sf_data->getRaw('insuranceRenewals'); ?>
+        <?php if (null !== $renewals): ?>
+        <!-- Insurance renewals (#239) -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><?php echo __('Insurance renewals'); ?></h5>
+                <?php $overdue = count(array_filter($renewals, fn ($r) => (int) $r->days_left < 0)); ?>
+                <span>
+                    <?php if ($overdue): ?><span class="badge bg-danger"><?php echo __('%1% overdue', ['%1%' => $overdue]); ?></span><?php endif; ?>
+                    <span class="badge bg-secondary"><?php echo __('%1% due within 60 days or overdue', ['%1%' => count($renewals)]); ?></span>
+                </span>
+            </div>
+            <div class="card-body">
+                <?php if (!$renewals): ?>
+                <p class="text-muted text-center mb-0"><em><?php echo __('No insurance or indemnity is due for renewal in the next 60 days.'); ?></em></p>
+                <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <caption class="visually-hidden"><?php echo __('Insurance and indemnity due for renewal, soonest first'); ?></caption>
+                        <thead>
+                            <tr>
+                                <th scope="col"><?php echo __('Due'); ?></th>
+                                <th scope="col"><?php echo __('Object'); ?></th>
+                                <th scope="col"><?php echo __('Cover'); ?></th>
+                                <th scope="col"><?php echo __('Policy or scheme'); ?></th>
+                                <th scope="col"><?php echo __('Insurer'); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php $cover = ['insurance' => __('Insurance'), 'indemnity' => __('Government indemnity'), 'self_insured' => __('Self-insured')]; ?>
+                            <?php foreach ($renewals as $r): ?>
+                            <?php $left = (int) $r->days_left; ?>
+                            <tr>
+                                <td class="text-nowrap">
+                                    <?php echo esc_specialchars(substr((string) $r->due_date, 0, 10)); ?><br>
+                                    <?php if ($left < 0): ?>
+                                    <span class="badge bg-danger"><?php echo __('%1% days overdue', ['%1%' => -$left]); ?></span>
+                                    <?php elseif (0 === $left): ?>
+                                    <span class="badge bg-warning text-dark"><?php echo __('today'); ?></span>
+                                    <?php else: ?>
+                                    <small class="text-muted"><?php echo __('in %1% days', ['%1%' => $left]); ?></small>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if ($r->slug): ?>
+                                    <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $r->slug, 'type' => 'insurance', 'id' => $r->id]); ?>"><?php echo esc_specialchars((string) ($r->title ?: $r->slug)); ?></a>
+                                    <?php else: ?>
+                                    <?php echo esc_specialchars((string) ($r->title ?: '#'.$r->object_id)); ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?php echo esc_specialchars($cover[$r->cover_type] ?? (string) $r->cover_type); ?></td>
+                                <td><?php echo esc_specialchars((string) ($r->policy_number ?: $r->indemnity_scheme ?: '')); ?></td>
+                                <td><?php echo esc_specialchars((string) ($r->insurer ?? '')); ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- Recent Activity -->
         <div class="card">
             <div class="card-header"><h5 class="mb-0"><?php echo __('Recent Activity'); ?></h5></div>
