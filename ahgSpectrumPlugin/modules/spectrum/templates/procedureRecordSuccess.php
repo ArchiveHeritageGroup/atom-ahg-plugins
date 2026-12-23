@@ -2,7 +2,7 @@
 <?php
   // Raw values: this screen escapes every value it prints (esc_specialchars), and the
   // field lists need real arrays for the type checks below.
-  foreach (['form', 'links', 'errors', 'input', 'records', 'editing', 'resource', 'type'] as $v) {
+  foreach (['form', 'links', 'errors', 'input', 'records', 'editing', 'resource', 'type', 'recommendations', 'fromCheck'] as $v) {
       $$v = $sf_data->getRaw($v);
   }
 ?>
@@ -68,9 +68,32 @@
   <div class="alert alert-info"><?php echo __('Nothing has been recorded yet for this description.') ?></div>
 <?php endif ?>
 
+<?php if (!$editing && $recommendations): ?>
+<div class="card mt-4">
+  <div class="card-header"><h2 class="h6 mb-0"><?php echo __('Start from a condition check') ?></h2></div>
+  <ul class="list-group list-group-flush">
+    <?php foreach ($recommendations as $check): ?>
+    <?php $label = SpectrumProcedureRecordService::conditionLabel($check); ?>
+    <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+      <div>
+        <strong><?php echo esc_specialchars($label) ?></strong>
+        <small class="text-muted ms-2"><?php echo esc_specialchars(substr((string) $check->check_date, 0, 10)) ?><?php if ($check->treatment_priority): ?> - <?php echo __('Priority') ?>: <?php echo esc_specialchars($check->treatment_priority) ?><?php endif ?></small>
+        <div class="small"><?php echo esc_specialchars(mb_strimwidth((string) ($check->recommended_treatment ?: $check->recommendations), 0, 200, '...')) ?></div>
+      </div>
+      <a class="btn btn-sm btn-outline-primary text-nowrap" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $type, 'from_check' => $check->id]) ?>"><?php echo __('Start treatment') ?><span class="visually-hidden"> - <?php echo esc_specialchars($label) ?></span></a>
+    </li>
+    <?php endforeach ?>
+  </ul>
+</div>
+<?php endif ?>
+
 <h2 class="h5 mt-4">
   <?php echo $editing ? __('Edit record') : __('Add a record') ?>
 </h2>
+
+<?php if ($fromCheck): ?>
+<div class="alert alert-info"><?php echo __('Filled in from %1%. Add the conservator and start date, check the rest, then save.', ['%1%' => esc_specialchars($fromCheck)]) ?></div>
+<?php endif ?>
 
 <form method="post" class="row g-3" action="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $type] + ($editing ? ['id' => $editing->id] : [])) ?>">
   <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES) ?>">

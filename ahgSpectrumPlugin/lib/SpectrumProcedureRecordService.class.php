@@ -52,6 +52,7 @@ class SpectrumProcedureRecordService
                 'fields' => [
                     'conservation_reference' => ['Reference', 'text'],
                     'treatment_type' => ['Treatment type', 'text'],
+                    'report_reference' => ['Condition report', 'text'],
                     'treatment_date' => ['Start date', 'date', 'required'],
                     'treatment_end_date' => ['End date', 'date'],
                     'conservator_name' => ['Conservator', 'text', 'required'],
@@ -159,10 +160,82 @@ class SpectrumProcedureRecordService
      * Check and save one record. Returns [errors, id]; errors are field labels left empty
      * or values that do not parse. Nothing is written when there are errors.
      */
+    /**
+     * Condition checks of this object that recommend a treatment, newest first (#240).
+     */
+    public static function conditionRecommendations(int $objectId): array
+    {
+        return DB::table('spectrum_condition_check')
+            ->where('object_id', $objectId)
+            ->where(function ($q) {
+                $q->whereRaw("TRIM(COALESCE(recommended_treatment, '')) <> ''")
+                    ->orWhereRaw("TRIM(COALESCE(recommendations, '')) <> ''");
+            })
+            ->orderByDesc('check_date')->orderByDesc('id')
+            ->get()->all();
+    }
+
+    /**
+     * How a condition check is named on screen and in a treatment's Condition report field.
+     */
+    public static function conditionLabel(object $check): string
+    {
+        $ref = trim((string) ($check->condition_reference ?: $check->condition_check_reference ?: ''));
+
+        return mb_substr('' !== $ref ? $ref : 'Condition check '.substr((string) $check->check_date, 0, 10), 0, 100);
+    }
+
+    /**
+     * A conservation form filled in from one of this object's condition checks: the condition
+     * found, the recommended treatment and its priority, and which check it came from.
+     * Nothing is saved; the conservator completes and saves the form. Null when the check is
+     * not this object's.
+     */
+    public static function fromConditionCheck(int $objectId, int $checkId): ?array
+    {
+        $c = DB::table('spectrum_condition_check')->where('object_id', $objectId)->where('id', $checkId)->first();
+        if (!$c) {
+            return null;
+        }
+        $condition = trim((string) ($c->overall_condition ?: $c->condition_rating ?: ''));
+        $note = trim((string) ($c->condition_note ?: $c->condition_description ?: $c->condition_notes ?: ''));
+        $proposal = trim((string) ($c->recommended_treatment ?: $c->recommendations ?: ''));
+        if (trim((string) $c->treatment_priority) !== '') {
+            $proposal = trim($proposal."\n\nPriority: ".trim((string) $c->treatment_priority));
+        }
+
+        return [
+            'report_reference' => self::conditionLabel($c),
+            'condition_before' => trim($condition.('' !== $condition && '' !== $note ? ' - ' : '').$note),
+            'treatment_proposal' => $proposal,
+            'workflow_state' => 'proposed',
+        ];
+    }
+
+    /**
+     * Longest value each text column of a table takes, so an over-long entry is refused with
+     * its field named instead of failing the save.
+     */
+    private static function textLimits(string $table): array
+    {
+        static $cache = [];
+        if (!isset($cache[$table])) {
+            $cache[$table] = [];
+            foreach (DB::select('SELECT column_name AS c, character_maximum_length AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ?', [$table]) as $row) {
+                if (null !== $row->n) {
+                    $cache[$table][$row->c] = (int) $row->n;
+                }
+            }
+        }
+
+        return $cache[$table];
+    }
+
     public static function save(string $type, int $objectId, array $input, ?int $id, ?int $userId): array
     {
         $f = self::form($type);
         $links = self::linkOptions($objectId);
+        $limits = self::textLimits($f['table']);
         $values = [];
         $errors = [];
 
@@ -181,6 +254,14 @@ class SpectrumProcedureRecordService
             }
 
             switch ($kind) {
+                case 'text':
+                case 'textarea':
+                    if (isset($limits[$name]) && mb_strlen($raw) > $limits[$name]) {
+                        $errors[] = $label;
+
+                        continue 2;
+                    }
+                    break;
                 case 'date':
                     $d = \DateTime::createFromFormat('Y-m-d', $raw);
                     if (!$d || $d->format('Y-m-d') !== $raw) {

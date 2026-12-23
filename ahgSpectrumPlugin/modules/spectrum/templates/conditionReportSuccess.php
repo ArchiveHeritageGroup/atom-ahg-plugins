@@ -16,7 +16,21 @@
           <dt class="col-sm-3"><?php echo __('Notes'); ?></dt>
           <dd class="col-sm-9"><?php echo nl2br(esc_specialchars((string) $conditionData->notes)); ?></dd>
         <?php endif; ?>
+        <?php $recommended = trim((string) ($conditionData->recommended_treatment ?? '') ?: (string) ($conditionData->recommendations ?? '')); ?>
+        <?php if ('' !== $recommended): ?>
+          <dt class="col-sm-3"><?php echo __('Recommended treatment'); ?></dt>
+          <dd class="col-sm-9"><?php echo nl2br(esc_specialchars($recommended)); ?></dd>
+          <?php if (!empty($conditionData->treatment_priority)): ?>
+            <dt class="col-sm-3"><?php echo __('Priority'); ?></dt>
+            <dd class="col-sm-9"><?php echo esc_specialchars((string) $conditionData->treatment_priority); ?></dd>
+          <?php endif; ?>
+        <?php endif; ?>
       </dl>
+      <?php if ('' !== $recommended && $sf_user->isAuthenticated()): ?>
+        <a class="btn btn-primary mt-3" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => 'conservation', 'from_check' => $conditionData->id]); ?>">
+          <i class="fas fa-tools me-1" aria-hidden="true"></i><?php echo __('Start conservation treatment'); ?>
+        </a>
+      <?php endif; ?>
     </div>
   </div>
 <?php else: ?>

@@ -2011,6 +2011,23 @@ class spectrumActions extends AhgController
         $this->input = $this->editing ? (array) $this->editing : [];
         $this->errors = [];
 
+        // #240: a conservation treatment started from a condition check's recommendation
+        // opens filled in from that check; the conservator completes and saves it.
+        $this->recommendations = [];
+        $this->fromCheck = null;
+        if ('conservation' === $this->type && !$this->editing) {
+            $this->recommendations = SpectrumProcedureRecordService::conditionRecommendations($objectId);
+            $fromCheck = (int) $request->getParameter('from_check');
+            if ($fromCheck && !$request->isMethod('post')) {
+                $prefill = SpectrumProcedureRecordService::fromConditionCheck($objectId, $fromCheck);
+                if (null === $prefill) {
+                    $this->forward404();
+                }
+                $this->input = $prefill;
+                $this->fromCheck = $prefill['report_reference'];
+            }
+        }
+
         if ($request->isMethod('post')) {
             $input = [];
             foreach (array_keys($this->form['fields']) as $name) {
