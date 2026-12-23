@@ -309,6 +309,15 @@ SELECT @library_id, 70, 'library', 'en', 110 FROM DUAL WHERE @library_exists = 0
 INSERT INTO term_i18n (id, culture, name)
 SELECT @library_id, 'en', 'Library (MARC-inspired)' FROM DUAL WHERE @library_exists = 0 AND @library_id > 0;
 
+-- Slug for the template term, or search:populate stops with "Couldn't find term". Only added when it has
+-- none, so this also repairs sites installed before; a name already taken gets the term id added.
+INSERT IGNORE INTO slug (object_id, slug)
+SELECT n.id, TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(n.name), '[^a-z0-9]+', '-')) FROM (SELECT t.id, ti.name FROM term t JOIN term_i18n ti ON ti.id = t.id AND ti.culture = 'en'
+  WHERE t.taxonomy_id = 70 AND t.code = 'library' AND NOT EXISTS (SELECT 1 FROM slug s WHERE s.object_id = t.id)) n;
+INSERT IGNORE INTO slug (object_id, slug)
+SELECT n.id, CONCAT(TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(n.name), '[^a-z0-9]+', '-')), '-', n.id) FROM (SELECT t.id, ti.name FROM term t JOIN term_i18n ti ON ti.id = t.id AND ti.culture = 'en'
+  WHERE t.taxonomy_id = 70 AND t.code = 'library' AND NOT EXISTS (SELECT 1 FROM slug s WHERE s.object_id = t.id)) n;
+
 -- =====================================================
 -- Library Level of Description Terms (taxonomy_id = 34)
 -- =====================================================
