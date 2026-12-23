@@ -298,14 +298,15 @@ class ingestActions extends sfActions
                 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
                 // Only the formats the wizard reads (audit, Dec 2026: any file was kept).
                 if (!in_array($ext, ['csv', 'txt', 'tsv', 'zip', 'xml', 'xlsx', 'xls'], true)) {
-                    $this->getUser()->setFlash('error', 'Upload a CSV, Excel, ZIP, EAD or ONIX XML file.');
+                    $this->getUser()->setFlash('error', 'Upload a CSV, Excel, ZIP, EAD, ONIX or Dublin Core XML file.');
 
                     return;
                 }
-                // XML is read when it is an EAD finding aid (2002 or EAD3) or an ONIX message.
+                // XML is read when it is an EAD finding aid (2002 or EAD3), an ONIX message or Dublin Core records.
                 $head = 'xml' === $ext ? (string) file_get_contents($file['tmp_name'], false, null, 0, 8192) : '';
-                if ('xml' === $ext && false === stripos($head, '<ONIXMessage') && !preg_match('/<(\w+:)?ead[\s>]/i', $head)) {
-                    $this->getUser()->setFlash('error', 'This XML file is neither an EAD finding aid nor an ONIX message.');
+                if ('xml' === $ext && false === stripos($head, '<ONIXMessage') && !preg_match('/<(\w+:)?ead[\s>]/i', $head)
+                    && !preg_match('~purl\.org/dc/(terms|elements/1\.1)/~', $head)) {
+                    $this->getUser()->setFlash('error', 'This XML file is not an EAD finding aid, an ONIX message or Dublin Core records.');
 
                     return;
                 }
