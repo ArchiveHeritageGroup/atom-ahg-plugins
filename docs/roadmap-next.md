@@ -10,10 +10,20 @@ Issue numbers are in atom-ahg-plugins unless marked "catalogue" (atom-extensions
 
 ### Completed new functionality
 
+#### Release line and Dublin Core import
+
 | Item | Issue | Where | Done |
 |------|-------|-------|------|
 | Major branches and release tooling T1 to T5 | roadmap | all three repositories | 23 Dec 2026 |
-| Dublin Core XML import and dcterms mapping in Data Ingest | dcterms import | plugins | 23 Dec 2026 |
+| Dublin Core XML upload in Data Ingest | dcterms import | ahgIngestPlugin | 23 Dec 2026 |
+| dcterms and dc column headers in CSV and Excel mapped through the dcterms crosswalk | dcterms import | ahgIngestPlugin | 23 Dec 2026 |
+
+: Completed: release line and Dublin Core import
+
+#### Museum procedures (gaps from the Mimsy XG assessment)
+
+| Item | Issue | Where | Done |
+|------|-------|-------|------|
 | Insurance and indemnity form, with renewals on the dashboard | #239 | museum procedures plugin | 23 Dec 2026 |
 | Conservation treatment form, started from a condition check | #240 | museum procedures plugin | 23 Dec 2026 |
 | Emergency plan: salvage priorities by location, contacts, printable plan | #241 | museum procedures plugin | 23 Dec 2026 |
@@ -25,7 +35,7 @@ Issue numbers are in atom-ahg-plugins unless marked "catalogue" (atom-extensions
 | Use of collections form | #247 | museum procedures plugin | 23 Dec 2026 |
 | Automated tests for the procedures plugin (134 checks in CI) | #248 | museum procedures plugin | 23 Dec 2026 |
 
-: Completed on the major branch
+: Completed: museum procedures
 
 The ten museum issues stay open until 4.0.0 is released, in the 4.0.0 milestone.
 
