@@ -82,6 +82,13 @@ class SearchService
                 'source' => ['slug', sprintf('i18n.%s.name', $this->culture)],
                 'filter' => ['term' => ['taxonomyId' => \QubitTaxonomy::PLACE_ID]],
             ],
+            // Genre terms, as upstream AtoM 2.11 adds (artefactual/atom#2296).
+            'genres' => [
+                'index' => $this->indexPrefix . '_qubitterm',
+                'field' => sprintf('i18n.%s.name', $this->culture),
+                'source' => ['slug', sprintf('i18n.%s.name', $this->culture)],
+                'filter' => ['term' => ['taxonomyId' => \QubitTaxonomy::GENRE_ID]],
+            ],
             'subjects' => [
                 'index' => $this->indexPrefix . '_qubitterm',
                 'field' => sprintf('i18n.%s.name', $this->culture),

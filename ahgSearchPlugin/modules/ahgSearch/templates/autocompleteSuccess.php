@@ -130,6 +130,38 @@
   <?php $addDivider = true; ?>
 <?php } ?>
 
+<?php if ($genres['total'] > 0) { ?>
+  <?php if ($addDivider) { ?>
+    <li><hr class="dropdown-divider"></li>
+  <?php } ?>
+  <li>
+    <h6 class="dropdown-header">
+      <i class="fas fa-lg fa-tag me-2" aria-hidden="true"></i>
+      <?php echo sfConfig::get('app_ui_label_genre', __('Genre')); ?>
+    </h6>
+  </li>
+  <?php foreach ($genres['hits'] as $doc) { ?>
+    <li>
+      <?php echo link_to(
+          render_title(get_search_i18n($doc, 'name')),
+          ['module' => 'term', 'slug' => $doc['slug'] ?? ''],
+          ['class' => 'dropdown-item text-wrap']
+      ); ?>
+    </li>
+  <?php } ?>
+  <?php if ($genres['total'] > 3) { ?>
+    <li>
+      <?php echo link_to(
+          __('all matching genres'),
+          ['module' => 'taxonomy', 'action' => 'index', 'slug' => 'genre', 'subqueryField' => 'allLabels']
+              + $sf_data->getRaw('allMatchingParams'),
+          ['class' => 'dropdown-item text-wrap text-muted fst-italic']
+      ); ?>
+    </li>
+  <?php } ?>
+  <?php $addDivider = true; ?>
+<?php } ?>
+
 <?php if ($subjects['total'] > 0) { ?>
   <?php if ($addDivider) { ?>
     <li><hr class="dropdown-divider"></li>

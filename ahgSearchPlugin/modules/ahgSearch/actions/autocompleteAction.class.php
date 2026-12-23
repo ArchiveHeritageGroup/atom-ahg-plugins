@@ -56,6 +56,7 @@ class ahgSearchAutocompleteAction extends AhgController
         $this->repositories = $results['repositories'];
         $this->actors = $results['actors'];
         $this->places = $results['places'];
+        $this->genres = $results['genres'];
         $this->subjects = $results['subjects'];
         $this->semanticTerms = $semanticTerms;
 
@@ -64,6 +65,7 @@ class ahgSearchAutocompleteAction extends AhgController
             + $this->repositories['total']
             + $this->actors['total']
             + $this->places['total']
+            + $this->genres['total']
             + $this->subjects['total'];
 
         if (0 === $totalHits) {
