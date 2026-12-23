@@ -243,13 +243,24 @@ class SpectrumProcedureRecordService
             $action = 'created';
         }
 
-        DB::table('spectrum_procedure_history')->insert([
-            'object_id' => $objectId,
+        // Logged in spectrum_workflow_history, the history every procedure screen reads (the
+        // procedure page's Activity History, the object page, the dashboard and the export).
+        // A save does not move the workflow, so both states are the current one.
+        $state = DB::table('spectrum_workflow_state')->where('procedure_type', $type)->where('record_id', $objectId)->value('current_state');
+        if (null === $state) {
+            $config = DB::table('spectrum_workflow_config')->where('procedure_type', $type)->where('is_active', 1)->value('config_json');
+            $state = (json_decode((string) $config, true) ?: [])['initial_state'] ?? 'pending';
+        }
+        $number = $f['number'] ? (string) DB::table($f['table'])->where('id', $id)->value($f['number'][0]) : '';
+        DB::table('spectrum_workflow_history')->insert([
             'procedure_type' => $type,
-            'procedure_id' => $id,
-            'action' => $action,
-            'description' => $f['title'].' record '.$action,
+            'record_id' => $objectId,
+            'from_state' => $state,
+            'to_state' => $state,
+            'transition_key' => 'record_'.$action,
             'user_id' => $userId,
+            'note' => trim($f['title'].' record '.$number).' '.$action,
+            'metadata' => json_encode(['record_table' => $f['table'], 'record_id' => $id]),
             'created_at' => $now,
         ]);
 
