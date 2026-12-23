@@ -1094,9 +1094,13 @@ class IngestCommitService
         // Creators
         if (!empty($data['creators'])) {
             $creators = array_map('trim', explode('|', $data['creators']));
-            $dates = !empty($data['creatorDates']) ? array_map('trim', explode('|', $data['creatorDates'])) : [];
-            $starts = !empty($data['creatorDatesStart']) ? array_map('trim', explode('|', $data['creatorDatesStart'])) : [];
-            $ends = !empty($data['creatorDatesEnd']) ? array_map('trim', explode('|', $data['creatorDatesEnd'])) : [];
+            // The creation event's dates: creatorDates, else creationDates (the EAD and dcterms
+            // readers write those), which were dropped whenever a row also named a creator.
+            $pick = fn (string $a, string $b) => !empty($data[$a]) ? array_map('trim', explode('|', $data[$a]))
+                : (!empty($data[$b]) ? array_map('trim', explode('|', $data[$b])) : []);
+            $dates = $pick('creatorDates', 'creationDates');
+            $starts = $pick('creatorDatesStart', 'creationDatesStart');
+            $ends = $pick('creatorDatesEnd', 'creationDatesEnd');
 
             foreach ($creators as $i => $creatorName) {
                 if (empty($creatorName)) {
