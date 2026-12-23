@@ -200,10 +200,10 @@ Shared workbench tooling is not changed without Dr Pieterse's yes; the item mark
 | No | Tool | Change | Owner |
 |----|------|--------|-------|
 | T1 | `workbench/bin/release-freeze-check` (shared) | Optional fourth argument, the branch. On `main` (or no branch): as before, block features. On `next`: a release must name its roadmap item (#issue or "roadmap"). | DONE 23 Dec 2026 (workbench 36a182c4), approved by Dr Pieterse; callers pass the branch once T2 is done |
-| T2 | `bin/release` in plugins, framework and catalogue | Push the current branch instead of `main`; on `next` make pre-release tags (4.0.0-next.N) and no GitHub "latest" release | this session |
-| T3 | `atom-framework/bin/release-ci-check` | Check CI for the branch being released, not only `main` | this session |
-| T4 | `bin/release` guard | Refuse a `next` release from a live checkout (PSIS `/usr/share/nginx/archive`) | this session |
-| T5 | GitHub workflows (`tests.yml`, `security.yml`) | Run on `next` as well as `main` | this session |
+| T2 | `bin/release` in plugins, framework and catalogue | Push the current branch instead of `main`; on `next` make pre-release tags (4.0.0-next.N) and no GitHub "latest" release | DONE 23 Dec 2026 (framework v2.19.81, catalogue v1.13.128, plugins script in place) |
+| T3 | `atom-framework/bin/release-ci-check` | Check CI for the branch being released, not only `main` | DONE: the CI check runs from worktrees and judges the last tag on the branch |
+| T4 | `bin/release` guard | Refuse a `next` release from a live checkout (PSIS `/usr/share/nginx/archive`) | DONE: `bin/release-branch-check` (framework v2.19.81) |
+| T5 | GitHub workflows (`tests.yml`, `security.yml`) | Run on `next` as well as `main` | DONE: plugins v3.121.329, framework v2.19.81, catalogue v1.13.128 |
 | T6 | Plugin metadata and Plugin Manager | `"status": "stable"`, `"preview"` or `"deprecated"` in `extension.json`; a label in the Plugin Manager; install leaves Preview off (install default on `next` only) | this session |
 | T7 | Client rollout scripts and `bin/auto-update` | Refuse any 4.x or 3.x tag and the `next` branch until the release | this session |
 
