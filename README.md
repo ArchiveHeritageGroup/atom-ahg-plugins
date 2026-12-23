@@ -139,6 +139,19 @@ do not change base AtoM.
    and [Dependencies and install order](#dependencies-and-install-order).
 4. Enable each in **Admin > Plugins**, clear the cache and reload PHP.
 
+## Roadmap
+
+The next major release is **plugins 4.0.0** (with framework 3.0.0), planned for the end of March 2027.
+It is developed on the [`atom-plugins-4`](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/tree/atom-plugins-4)
+branch; `main` carries the stable 3.121.x line, which receives defect and security fixes only.
+
+- [Roadmap and progress](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#progress-updated-23-december-2026):
+  what is completed, what is still outstanding, and the monthly objectives. Each item links to the
+  issue that holds its requirements.
+- [Issues](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) and the
+  [catalogue issues](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues).
+- New features are asked for through the wish list form in the catalogue (section 6 of the roadmap).
+
 ## Full catalogue and developer documentation
 
 - [The full plugin catalogue](#plugin-catalogue) below: every plugin in this
