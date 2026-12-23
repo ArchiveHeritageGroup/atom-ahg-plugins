@@ -4,6 +4,50 @@ Prepared 23 December 2026. Status: APPROVED by Dr Johan Pieterse on 23 December 
 
 Covers the plugins (atom-ahg-plugins), the framework (atom-framework) and the help catalogue (atom-extensions-catalog). The base stays stock AtoM and permanently locked: nothing in this roadmap patches or shadows it.
 
+## Progress (updated 23 December 2026)
+
+Issue numbers are in atom-ahg-plugins unless marked "catalogue" (atom-extensions-catalog). "Done" means built and tested on the major branch `atom-plugins-4`; nothing here reaches PSIS or a client site before the 4.0.0 release at the end of March 2027.
+
+### Completed new functionality
+
+| Item | Issue | Where | Done |
+|------|-------|-------|------|
+| Major branches and release tooling T1 to T5 | roadmap | all three repositories | 23 Dec 2026 |
+| Dublin Core XML import and dcterms mapping in Data Ingest | dcterms import | plugins | 23 Dec 2026 |
+| Insurance and indemnity form, with renewals on the dashboard | #239 | museum procedures plugin | 23 Dec 2026 |
+| Conservation treatment form, started from a condition check | #240 | museum procedures plugin | 23 Dec 2026 |
+| Emergency plan: salvage priorities by location, contacts, printable plan | #241 | museum procedures plugin | 23 Dec 2026 |
+| Loss and damage form | #242 | museum procedures plugin | 23 Dec 2026 |
+| Documentation planning form and backlog | #243 | museum procedures plugin | 23 Dec 2026 |
+| Collections review with scores, feeding deaccession | #244 | museum procedures plugin | 23 Dec 2026 |
+| Object exit form | #245 | museum procedures plugin | 23 Dec 2026 |
+| Inventory rounds and the not-found list | #246 | museum procedures plugin | 23 Dec 2026 |
+| Use of collections form | #247 | museum procedures plugin | 23 Dec 2026 |
+| Automated tests for the procedures plugin (134 checks in CI) | #248 | museum procedures plugin | 23 Dec 2026 |
+
+: Completed on the major branch
+
+The ten museum issues stay open until 4.0.0 is released, in the 4.0.0 milestone.
+
+### Still outstanding
+
+| Item | Issue | Planned | State |
+|------|-------|---------|-------|
+| Finalise the Stable, Preview and Deprecated lists (2.3, 2.4) | roadmap | December 2026 | Proposed, not final |
+| 2.11 readiness: Elasticsearch 8, imagick, MySQL, base patches | catalogue #316 | January 2027 | In progress; connection helper done; upstream 2.11 still not tagged |
+| 2.11 fixes on screens we replace | catalogue #317 | January 2027 | In progress; 12 of 17 items ported or settled |
+| Preview mechanics in the Plugin Manager (T6) | roadmap | January 2027 | Not started |
+| Single sign-on, SAML and OIDC | #200 | February 2027 | Built earlier; live test against a real identity provider waiting |
+| GLAM MCP: PSIS API readiness | #218 | February 2027 | Not started |
+| Language lists limited to the 12 official South African languages | catalogue #235 | February 2027 | Not started |
+| Vision-model OCR through the AI gateway | #194 | March 2027 | Not started |
+| Collection cross-referencing | #196 | March 2027 | Not started |
+| AGM wish list gaps: nested storage locations, CAAIS | #193 | March 2027 | Not started |
+| Deprecation warnings on admin pages | roadmap | March 2027 | Not started |
+| Release readiness: cut-off 12 March, clean installs, role tests, upgrade rehearsal, help, notes | roadmap | March 2027 | Not started |
+
+: Outstanding for 4.0.0
+
 ## 1. Decisions this follows
 
 Dr Pieterse decided on 23 December 2026, as relayed by the Heratio session:
