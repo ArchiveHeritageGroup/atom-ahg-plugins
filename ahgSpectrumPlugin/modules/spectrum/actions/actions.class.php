@@ -2019,20 +2019,27 @@ class spectrumActions extends AhgController
         $this->input = $this->editing ? (array) $this->editing : [];
         $this->errors = [];
 
-        // #240: a conservation treatment started from a condition check's recommendation
-        // opens filled in from that check; the conservator completes and saves it.
-        $this->recommendations = [];
-        $this->fromCheck = null;
-        if ('conservation' === $this->type && !$this->editing) {
-            $this->recommendations = SpectrumProcedureRecordService::conditionRecommendations($objectId);
-            $fromCheck = (int) $request->getParameter('from_check');
-            if ($fromCheck && !$request->isMethod('post')) {
-                $prefill = SpectrumProcedureRecordService::fromConditionCheck($objectId, $fromCheck);
+        // A form that can start from another record (conservation from a condition check,
+        // deaccession from a collections review) lists those records and, given one, opens
+        // filled in from it; the user completes and saves it.
+        $this->sources = [];
+        $this->fromLabel = null;
+        $this->fromSpec = $this->form['from'] ?? null;
+        if ($this->fromSpec && !$this->editing) {
+            $this->sources = SpectrumProcedureRecordService::sourceOptions($this->type, $objectId);
+            $fromId = (int) $request->getParameter($this->fromSpec['param']);
+            if ($fromId && !$request->isMethod('post')) {
+                $prefill = SpectrumProcedureRecordService::prefillFrom($this->type, $objectId, $fromId);
                 if (null === $prefill) {
                     $this->forward404();
                 }
                 $this->input = $prefill;
-                $this->fromCheck = $prefill['report_reference'];
+                foreach ($this->sources as $src) {
+                    if ($src['id'] === $fromId) {
+                        $this->fromLabel = $src['label'];
+                    }
+                }
+                $this->fromLabel = $this->fromLabel ?? ($prefill['report_reference'] ?? '#'.$fromId);
             }
         }
 
@@ -2061,6 +2068,123 @@ class spectrumActions extends AhgController
 
         $this->records = SpectrumProcedureRecordService::records($this->type, $objectId);
         $this->links = SpectrumProcedureRecordService::linkOptions($objectId);
+    }
+
+    // ================================================================
+    // Lists across the collection (#241, #243, #246), 23 Dec 2026
+    // ================================================================
+
+    private function procedureRecords(): void
+    {
+        require_once sfConfig::get('sf_plugins_dir').'/ahgSpectrumPlugin/lib/SpectrumProcedureRecordService.class.php';
+        $this->requireProcedureEditor();
+    }
+
+    /** Printable emergency plan: contacts, then salvage priorities by location (#241). */
+    public function executeEmergencyPlan($request)
+    {
+        $this->procedureRecords();
+        $i18n = $this->context->i18n;
+        if ($request->isMethod('post')) {
+            $action = (string) $request->getParameter('form_action');
+            if ('add_contact' === $action) {
+                $bad = SpectrumProcedureRecordService::addEmergencyContact($request->getPostParameters(), $this->getUser()->getAttribute('user_id'));
+                $this->getUser()->setFlash($bad ? 'error' : 'success', $bad
+                    ? $i18n->__('Please check: %1%', ['%1%' => $i18n->__($bad)])
+                    : $i18n->__('Contact added.'));
+            } elseif ('delete_contact' === $action) {
+                SpectrumProcedureRecordService::deleteEmergencyContact((int) $request->getParameter('contact_id'));
+                $this->getUser()->setFlash('success', $i18n->__('Contact removed.'));
+            }
+            $this->redirect(['module' => 'spectrum', 'action' => 'emergencyPlan']);
+        }
+        $this->repositoryFilter($request);
+        $this->contacts = SpectrumProcedureRecordService::emergencyContacts();
+        $this->salvage = SpectrumProcedureRecordService::salvageList($this->repoId, $this->getUser()->getCulture());
+    }
+
+    /** Open documentation plan items across the collection (#243). */
+    public function executeDocumentationBacklog($request)
+    {
+        $this->procedureRecords();
+        $this->repositoryFilter($request);
+        $this->items = SpectrumProcedureRecordService::documentationBacklog($this->repoId, $this->getUser()->getCulture());
+    }
+
+    /** Inventory rounds: the list, and starting a new one (#246). */
+    public function executeInventory($request)
+    {
+        $this->procedureRecords();
+        if ($request->isMethod('post')) {
+            [$bad, $id] = SpectrumProcedureRecordService::createInventoryRound($request->getPostParameters(), $this->getUser()->getAttribute('user_id'));
+            if ($bad) {
+                $this->getUser()->setFlash('error', $this->context->i18n->__('Please check: %1%', ['%1%' => $this->context->i18n->__($bad)]));
+                $this->redirect(['module' => 'spectrum', 'action' => 'inventory']);
+            }
+            $this->redirect(['module' => 'spectrum', 'action' => 'inventoryRound', 'id' => $id]);
+        }
+        $this->rounds = SpectrumProcedureRecordService::inventoryRounds();
+    }
+
+    /** One inventory round: scan or type codes to mark objects found or not found (#246). */
+    public function executeInventoryRound($request)
+    {
+        $this->procedureRecords();
+        $i18n = $this->context->i18n;
+        $id = (int) $request->getParameter('id');
+        $this->round = \Illuminate\Database\Capsule\Manager::table('spectrum_inventory_round')->where('id', $id)->first();
+        if (!$this->round) {
+            $this->forward404();
+        }
+        $back = ['module' => 'spectrum', 'action' => 'inventoryRound', 'id' => $id];
+        $userId = $this->getUser()->getAttribute('user_id');
+
+        if ($request->isMethod('post')) {
+            $action = (string) $request->getParameter('form_action');
+            $db = \Illuminate\Database\Capsule\Manager::table('spectrum_inventory_round')->where('id', $id);
+            if ('close' === $action && 'open' === $this->round->status) {
+                $db->update(['status' => 'closed', 'closed_on' => date('Y-m-d')]);
+                $this->getUser()->setFlash('success', $i18n->__('Round closed.'));
+            } elseif ('reopen' === $action && 'closed' === $this->round->status) {
+                $db->update(['status' => 'open', 'closed_on' => null]);
+                $this->getUser()->setFlash('success', $i18n->__('Round reopened.'));
+            } elseif (in_array($action, ['found', 'not_found'], true) && 'open' === $this->round->status) {
+                $code = trim((string) $request->getParameter('code'));
+                $ids = SpectrumProcedureRecordService::resolveCode($code);
+                if (1 !== count($ids)) {
+                    $this->getUser()->setFlash('error', $ids
+                        ? $i18n->__('%1% matches more than one description; use its slug.', ['%1%' => $code])
+                        : $i18n->__('Nothing found for %1%.', ['%1%' => $code]));
+                } else {
+                    SpectrumProcedureRecordService::recordInventoryCheck($id, $ids[0], $action,
+                        $request->getParameter('location_found'), $request->getParameter('check_note'), $userId);
+                    $this->getUser()->setFlash('found' === $action ? 'success' : 'error', 'found' === $action
+                        ? $i18n->__('%1% marked found.', ['%1%' => $code])
+                        : $i18n->__('%1% marked not found.', ['%1%' => $code]));
+                }
+            } elseif ('undo' === $action && 'open' === $this->round->status) {
+                \Illuminate\Database\Capsule\Manager::table('spectrum_inventory_check')->where('round_id', $id)
+                    ->where('id', (int) $request->getParameter('check_id'))->delete();
+                $this->getUser()->setFlash('success', $i18n->__('Check removed.'));
+            }
+            $this->redirect($back);
+        }
+        $this->checks = SpectrumProcedureRecordService::inventoryChecks($id, $this->getUser()->getCulture());
+    }
+
+    /** Objects whose latest inventory check was "not found" (#246). */
+    public function executeInventoryNotFound($request)
+    {
+        $this->procedureRecords();
+        $this->repositoryFilter($request);
+        $this->items = SpectrumProcedureRecordService::inventoryNotFound($this->repoId, $this->getUser()->getCulture());
+    }
+
+    private function repositoryFilter($request): void
+    {
+        $this->selectedRepository = (string) $request->getParameter('repository', '');
+        $this->repoId = '' !== $this->selectedRepository ? (int) $this->selectedRepository : null;
+        $this->repositories = $this->getRepositoriesForFilter();
     }
 
     public function executeGrapDashboard($request)

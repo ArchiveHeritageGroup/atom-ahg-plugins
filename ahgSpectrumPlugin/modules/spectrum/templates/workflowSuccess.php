@@ -302,8 +302,34 @@ if ($users->isEmpty()) {
                         'conservation' => ['fa-tools', __('Record or review conservation treatments')],
                         'loss_damage' => ['fa-exclamation-triangle', __('Report or review loss and damage')],
                         'insurance' => ['fa-shield-alt', __('Record or review insurance and indemnity')],
+                        'emergency_planning' => ['fa-fire-extinguisher', __('Record or review salvage details')],
+                        'documentation_planning' => ['fa-list-check', __('Plan or review documentation work')],
+                        'collections_review' => ['fa-scale-balanced', __('Record or review collections reviews')],
+                        'deaccession' => ['fa-box-archive', __('Record or review deaccession')],
+                        'use_of_collections' => ['fa-hands-holding', __('Record or review use of this object')],
                     ];
                     ?>
+                    <?php if ('inventory_control' === $procedureType): ?>
+                    <?php
+                    // #246: the object's last inventory result, and the rounds page.
+                    $lastCheck = DB::table('spectrum_inventory_check as c')
+                        ->join('spectrum_inventory_round as r', 'r.id', '=', 'c.round_id')
+                        ->where('c.object_id', $resource->id)
+                        ->orderByDesc('c.checked_at')->orderByDesc('c.id')
+                        ->select('c.result', 'c.checked_at', 'c.location_found', 'r.id as round_id', 'r.name as round_name')
+                        ->first();
+                    ?>
+                    <p class="mt-2 mb-0">
+                        <?php if ($lastCheck): ?>
+                        <span class="badge <?php echo 'found' === $lastCheck->result ? 'bg-success' : 'bg-danger'; ?>"><?php echo 'found' === $lastCheck->result ? __('Found') : __('Not found'); ?></span>
+                        <?php echo __('in %1% on %2%', ['%1%' => esc_specialchars((string) $lastCheck->round_name), '%2%' => esc_specialchars(substr((string) $lastCheck->checked_at, 0, 10))]); ?>
+                        <?php if ($lastCheck->location_found): ?> - <?php echo esc_specialchars((string) $lastCheck->location_found); ?><?php endif; ?>
+                        <?php else: ?>
+                        <span class="text-muted"><?php echo __('Not checked in any inventory round yet.'); ?></span>
+                        <?php endif; ?>
+                        <a class="btn btn-sm btn-outline-secondary ms-2" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'inventory']); ?>"><i class="fas fa-clipboard-list me-1" aria-hidden="true"></i><?php echo __('Inventory rounds'); ?></a>
+                    </p>
+                    <?php endif; ?>
                     <?php if (isset($recordForms[$procedureType])): ?>
                     <p class="mt-2 mb-0">
                         <a class="btn btn-sm btn-outline-secondary"

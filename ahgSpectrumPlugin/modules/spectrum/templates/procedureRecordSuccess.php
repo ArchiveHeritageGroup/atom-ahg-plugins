@@ -2,7 +2,7 @@
 <?php
   // Raw values: this screen escapes every value it prints (esc_specialchars), and the
   // field lists need real arrays for the type checks below.
-  foreach (['form', 'links', 'errors', 'input', 'records', 'editing', 'resource', 'type', 'recommendations', 'fromCheck'] as $v) {
+  foreach (['form', 'links', 'errors', 'input', 'records', 'editing', 'resource', 'type', 'sources', 'fromLabel', 'fromSpec'] as $v) {
       $$v = $sf_data->getRaw($v);
   }
 ?>
@@ -15,8 +15,11 @@
   // Display text for a stored value: the option label for lists, the linked loan or valuation.
   $show = function ($name, $value) use ($form, $links) {
       $spec = $form['fields'][$name] ?? null;
-      if (null === $value || '' === $value || !$spec) {
+      if (null === $value || '' === $value) {
           return '';
+      }
+      if (!$spec) {
+          return (string) $value; // a computed column, such as a review's total score
       }
       if ('select' === $spec[1]) {
           return __($spec[3][$value] ?? $value);
@@ -44,7 +47,7 @@
     <thead>
       <tr>
         <?php foreach ($form['list'] as $col): ?>
-        <th scope="col"><?php echo __($form['fields'][$col][0]) ?></th>
+        <th scope="col"><?php echo __($form['fields'][$col][0] ?? ucfirst(str_replace('_', ' ', $col))) ?></th>
         <?php endforeach ?>
         <th scope="col"><span class="visually-hidden"><?php echo __('Actions') ?></span></th>
       </tr>
@@ -55,7 +58,11 @@
         <?php foreach ($form['list'] as $col): ?>
         <td><?php echo esc_specialchars($show($col, $r->{$col} ?? null)) ?></td>
         <?php endforeach ?>
-        <td class="text-end">
+        <td class="text-end text-nowrap">
+          <?php $rl = $form['row_link'] ?? null; ?>
+          <?php if ($rl && (string) ($r->{$rl['field']} ?? '') === $rl['value']): ?>
+          <a class="btn btn-sm btn-outline-primary me-1" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $rl['type'], $rl['param'] => $r->id]) ?>"><?php echo __($rl['label']) ?></a>
+          <?php endif ?>
           <a class="btn btn-sm btn-outline-secondary" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $type, 'id' => $r->id]) ?>">
             <?php echo __('Edit') ?>
           </a>
@@ -68,19 +75,18 @@
   <div class="alert alert-info"><?php echo __('Nothing has been recorded yet for this description.') ?></div>
 <?php endif ?>
 
-<?php if (!$editing && $recommendations): ?>
+<?php if (!$editing && $sources): ?>
 <div class="card mt-4">
-  <div class="card-header"><h2 class="h6 mb-0"><?php echo __('Start from a condition check') ?></h2></div>
+  <div class="card-header"><h2 class="h6 mb-0"><?php echo esc_specialchars(__($fromSpec['title'])) ?></h2></div>
   <ul class="list-group list-group-flush">
-    <?php foreach ($recommendations as $check): ?>
-    <?php $label = SpectrumProcedureRecordService::conditionLabel($check); ?>
+    <?php foreach ($sources as $src): ?>
     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
       <div>
-        <strong><?php echo esc_specialchars($label) ?></strong>
-        <small class="text-muted ms-2"><?php echo esc_specialchars(substr((string) $check->check_date, 0, 10)) ?><?php if ($check->treatment_priority): ?> - <?php echo __('Priority') ?>: <?php echo esc_specialchars($check->treatment_priority) ?><?php endif ?></small>
-        <div class="small"><?php echo esc_specialchars(mb_strimwidth((string) ($check->recommended_treatment ?: $check->recommendations), 0, 200, '...')) ?></div>
+        <strong><?php echo esc_specialchars($src['label']) ?></strong>
+        <small class="text-muted ms-2"><?php echo esc_specialchars($src['meta']) ?></small>
+        <div class="small"><?php echo esc_specialchars(mb_strimwidth($src['summary'], 0, 200, '...')) ?></div>
       </div>
-      <a class="btn btn-sm btn-outline-primary text-nowrap" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $type, 'from_check' => $check->id]) ?>"><?php echo __('Start treatment') ?><span class="visually-hidden"> - <?php echo esc_specialchars($label) ?></span></a>
+      <a class="btn btn-sm btn-outline-primary text-nowrap" href="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $type, $fromSpec['param'] => $src['id']]) ?>"><?php echo esc_specialchars(__($fromSpec['button'])) ?><span class="visually-hidden"> - <?php echo esc_specialchars($src['label']) ?></span></a>
     </li>
     <?php endforeach ?>
   </ul>
@@ -91,8 +97,8 @@
   <?php echo $editing ? __('Edit record') : __('Add a record') ?>
 </h2>
 
-<?php if ($fromCheck): ?>
-<div class="alert alert-info"><?php echo __('Filled in from %1%. Add the conservator and start date, check the rest, then save.', ['%1%' => esc_specialchars($fromCheck)]) ?></div>
+<?php if ($fromLabel): ?>
+<div class="alert alert-info"><?php echo __('Filled in from %1%. Complete the required fields, check the rest, then save.', ['%1%' => esc_specialchars($fromLabel)]) ?></div>
 <?php endif ?>
 
 <form method="post" class="row g-3" action="<?php echo url_for(['module' => 'spectrum', 'action' => 'procedureRecord', 'slug' => $resource->slug, 'type' => $type] + ($editing ? ['id' => $editing->id] : [])) ?>">

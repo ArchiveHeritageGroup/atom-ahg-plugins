@@ -1282,3 +1282,164 @@ CREATE TABLE IF NOT EXISTS `spectrum_insurance_policy` (
   KEY `idx_loan_out` (`loan_out_id`),
   CONSTRAINT `spectrum_insurance_policy_ibfk_1` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ============================================================
+-- Procedure records for 4.0.0 (#241, #243, #244, #246, #247), 23 Dec 2026.
+-- Deaccession records use the existing spectrum_deaccession table.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS `spectrum_emergency_salvage` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `object_id` int NOT NULL,
+  `salvage_priority` tinyint NOT NULL DEFAULT '2' COMMENT '1 save first, 2 save next, 3 save if time allows',
+  `location` varchar(255) NOT NULL COMMENT 'where the object is kept, as the salvage team will look for it',
+  `responsible_person` varchar(255) DEFAULT NULL,
+  `salvage_method` text,
+  `handling_instructions` text,
+  `packing_materials` text,
+  `hazards` text,
+  `review_date` date DEFAULT NULL,
+  `salvage_note` text,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_object` (`object_id`),
+  KEY `idx_location_priority` (`location`, `salvage_priority`),
+  CONSTRAINT `spectrum_emergency_salvage_ibfk_1` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `spectrum_emergency_contact` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `role` varchar(255) DEFAULT NULL COMMENT 'e.g. salvage team lead, conservator, fire service, insurer',
+  `organisation` varchar(255) DEFAULT NULL,
+  `phone` varchar(50) DEFAULT NULL,
+  `alt_phone` varchar(50) DEFAULT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `sort_order` int NOT NULL DEFAULT '100',
+  `contact_note` text,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_sort` (`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `spectrum_documentation_plan` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `object_id` int NOT NULL,
+  `task` varchar(30) NOT NULL COMMENT 'cataloguing, photography, measurements, inscriptions, provenance, condition, rights, digitisation, other',
+  `description` text NOT NULL,
+  `standard` varchar(255) DEFAULT NULL,
+  `priority` varchar(10) NOT NULL DEFAULT 'medium' COMMENT 'high, medium, low',
+  `target_date` date DEFAULT NULL,
+  `assigned_to` varchar(255) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'open' COMMENT 'open, in_progress, done, deferred',
+  `completed_date` date DEFAULT NULL,
+  `plan_note` text,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_object` (`object_id`),
+  KEY `idx_status_priority` (`status`, `priority`, `target_date`),
+  CONSTRAINT `spectrum_documentation_plan_ibfk_1` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `spectrum_collections_review` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `object_id` int NOT NULL,
+  `review_reference` varchar(50) DEFAULT NULL,
+  `review_round` varchar(255) DEFAULT NULL COMMENT 'the review or project this belongs to',
+  `review_date` date NOT NULL,
+  `reviewer` varchar(255) NOT NULL,
+  `score_significance` tinyint DEFAULT NULL COMMENT '1 low to 5 high',
+  `score_condition` tinyint DEFAULT NULL,
+  `score_relevance` tinyint DEFAULT NULL COMMENT 'fit with the collecting policy',
+  `score_documentation` tinyint DEFAULT NULL,
+  `score_use` tinyint DEFAULT NULL,
+  `total_score` smallint DEFAULT NULL COMMENT 'sum of the scores given, set on save',
+  `recommended_action` varchar(30) NOT NULL COMMENT 'retain, improve_documentation, conserve, research, transfer, deaccession',
+  `rationale` text,
+  `status` varchar(20) DEFAULT 'draft' COMMENT 'draft, agreed, actioned',
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_object` (`object_id`),
+  KEY `idx_action` (`recommended_action`),
+  CONSTRAINT `spectrum_collections_review_ibfk_1` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `spectrum_collection_use` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `object_id` int NOT NULL,
+  `use_reference` varchar(50) DEFAULT NULL,
+  `use_type` varchar(30) NOT NULL COMMENT 'handling, research_visit, study, filming, photography, event, education, other',
+  `use_date` date NOT NULL,
+  `end_date` date DEFAULT NULL,
+  `user_name` varchar(255) NOT NULL,
+  `organisation` varchar(255) DEFAULT NULL,
+  `purpose` text,
+  `supervised_by` varchar(255) DEFAULT NULL,
+  `conditions` text,
+  `outcome` text,
+  `fee` decimal(15,2) DEFAULT NULL,
+  `currency` varchar(10) DEFAULT NULL,
+  `use_note` text,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `updated_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_object` (`object_id`),
+  KEY `idx_use_date` (`use_date`),
+  CONSTRAINT `spectrum_collection_use_ibfk_1` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `spectrum_inventory_round` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL,
+  `scope` varchar(255) DEFAULT NULL COMMENT 'the store, room or part of the collection being counted',
+  `started_on` date NOT NULL,
+  `closed_on` date DEFAULT NULL,
+  `status` varchar(10) NOT NULL DEFAULT 'open' COMMENT 'open, closed',
+  `round_note` text,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `spectrum_inventory_check` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `round_id` int NOT NULL,
+  `object_id` int NOT NULL,
+  `result` varchar(10) NOT NULL COMMENT 'found, not_found',
+  `location_found` varchar(255) DEFAULT NULL,
+  `check_note` text,
+  `checked_at` datetime NOT NULL,
+  `checked_by` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_round_object` (`round_id`, `object_id`),
+  KEY `idx_object_checked` (`object_id`, `checked_at`),
+  CONSTRAINT `spectrum_inventory_check_round` FOREIGN KEY (`round_id`) REFERENCES `spectrum_inventory_round` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `spectrum_inventory_check_object` FOREIGN KEY (`object_id`) REFERENCES `information_object` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Workflows for the three procedures that had none (#241, #244, #247). Added only where the
+-- procedure has no workflow yet, so an institution's own is never replaced.
+INSERT INTO `spectrum_workflow_config` (`procedure_type`, `name`, `config_json`, `is_active`, `version`)
+SELECT 'emergency_planning', 'Emergency Planning Workflow', '{"steps": [{"key": "assess_risks", "name": "Assess Risks", "order": 1}, {"key": "set_priorities", "name": "Set Salvage Priorities", "order": 2}, {"key": "record_salvage", "name": "Record Salvage Details", "order": 3}, {"key": "contacts", "name": "Confirm Contacts", "order": 4}, {"key": "review", "name": "Review", "order": 5}], "states": ["pending", "assessed", "prioritised", "planned", "reviewed"], "transitions": {"assess": {"to": "assessed", "from": ["pending"]}, "prioritise": {"to": "prioritised", "from": ["assessed"]}, "plan": {"to": "planned", "from": ["prioritised"]}, "review": {"to": "reviewed", "from": ["planned"]}, "restart": {"to": "pending", "from": ["reviewed"]}}, "initial_state": "pending"}', 1, 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `spectrum_workflow_config` WHERE `procedure_type` = 'emergency_planning');
+
+INSERT INTO `spectrum_workflow_config` (`procedure_type`, `name`, `config_json`, `is_active`, `version`)
+SELECT 'collections_review', 'Collections Review Workflow', '{"steps": [{"key": "plan_review", "name": "Plan Review", "order": 1}, {"key": "assess", "name": "Assess Against Criteria", "order": 2}, {"key": "recommend", "name": "Recommend Action", "order": 3}, {"key": "agree", "name": "Agree", "order": 4}, {"key": "action", "name": "Action", "order": 5}], "states": ["pending", "assessing", "recommended", "agreed", "actioned"], "transitions": {"start": {"to": "assessing", "from": ["pending"]}, "recommend": {"to": "recommended", "from": ["assessing"]}, "agree": {"to": "agreed", "from": ["recommended"]}, "action": {"to": "actioned", "from": ["agreed"]}, "restart": {"to": "pending", "from": ["actioned"]}}, "initial_state": "pending"}', 1, 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `spectrum_workflow_config` WHERE `procedure_type` = 'collections_review');
+
+INSERT INTO `spectrum_workflow_config` (`procedure_type`, `name`, `config_json`, `is_active`, `version`)
+SELECT 'use_of_collections', 'Use of Collections Workflow', '{"steps": [{"key": "request", "name": "Request", "order": 1}, {"key": "approve", "name": "Approve", "order": 2}, {"key": "prepare", "name": "Prepare", "order": 3}, {"key": "in_use", "name": "In Use", "order": 4}, {"key": "close", "name": "Close and Record Outcome", "order": 5}], "states": ["pending", "approved", "in_use", "completed", "declined"], "transitions": {"approve": {"to": "approved", "from": ["pending"]}, "decline": {"to": "declined", "from": ["pending"]}, "start": {"to": "in_use", "from": ["approved"]}, "complete": {"to": "completed", "from": ["in_use"]}, "restart": {"to": "pending", "from": ["completed", "declined"]}}, "initial_state": "pending"}', 1, 1
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `spectrum_workflow_config` WHERE `procedure_type` = 'use_of_collections');

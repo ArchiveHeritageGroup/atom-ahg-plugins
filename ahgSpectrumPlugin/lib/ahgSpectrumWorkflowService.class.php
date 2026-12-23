@@ -37,6 +37,9 @@ class ahgSpectrumWorkflowService
     const PROC_DOCUMENTATION = 'documentation_planning';
     const PROC_EXIT = 'object_exit';
     const PROC_RETROSPECTIVE = 'retrospective_documentation';
+    const PROC_EMERGENCY = 'emergency_planning';
+    const PROC_REVIEW = 'collections_review';
+    const PROC_USE = 'use_of_collections';
 
     // Procedure statuses
     const STATUS_NOT_STARTED = 'not_started';
@@ -290,6 +293,33 @@ class ahgSpectrumWorkflowService
                 'requiredFields' => [],
                 'triggers' => [self::PROC_CATALOGUING],
                 'spectrumRef' => 'Spectrum 5.1 - Retrospective Documentation',
+            ],
+            self::PROC_EMERGENCY => [
+                'label' => 'Emergency Planning',
+                'description' => 'Which objects to save first in an emergency, where they are, how to move them, and who to call.',
+                'category' => 'governance',
+                'icon' => 'fa-fire-extinguisher',
+                'requiredFields' => [],
+                'triggers' => [],
+                'spectrumRef' => 'Spectrum 5.1 - Emergency Planning for Collections',
+            ],
+            self::PROC_REVIEW => [
+                'label' => 'Collections Review',
+                'description' => 'Assessing objects against agreed criteria and recommending what to do with each.',
+                'category' => 'governance',
+                'icon' => 'fa-scale-balanced',
+                'requiredFields' => [],
+                'triggers' => [self::PROC_DEACCESSION],
+                'spectrumRef' => 'Spectrum 5.1 - Collections Review',
+            ],
+            self::PROC_USE => [
+                'label' => 'Use of Collections',
+                'description' => 'Recording handling sessions, research visits, filming and events that use objects.',
+                'category' => 'access',
+                'icon' => 'fa-hands-holding',
+                'requiredFields' => [],
+                'triggers' => [],
+                'spectrumRef' => 'Spectrum 5.1 - Use of Collections',
             ],
         ];
     }

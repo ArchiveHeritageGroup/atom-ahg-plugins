@@ -111,6 +111,11 @@ class ahgSpectrumPluginConfiguration extends sfPluginConfiguration
 
         // Dashboard routes
         $spectrum->any('spectrum_dashboard', '/spectrum/dashboard', 'dashboard');
+        $spectrum->any('spectrum_emergency_plan', '/spectrum/emergency-plan', 'emergencyPlan');
+        $spectrum->any('spectrum_documentation_backlog', '/spectrum/documentation-backlog', 'documentationBacklog');
+        $spectrum->any('spectrum_inventory', '/spectrum/inventory', 'inventory');
+        $spectrum->any('spectrum_inventory_not_found', '/spectrum/inventory/not-found', 'inventoryNotFound');
+        $spectrum->any('spectrum_inventory_round', '/spectrum/inventory/:id', 'inventoryRound', ['id' => '\d+']);
         $spectrum->any('spectrum_my_tasks', '/spectrum/my-tasks', 'myTasks');
         $spectrum->any('spectrum_grap_dashboard', '/:slug/spectrum/grap', 'grapDashboard');
         $spectrum->any('spectrum_loan_dashboard', '/spectrum/loans', 'loanDashboard');

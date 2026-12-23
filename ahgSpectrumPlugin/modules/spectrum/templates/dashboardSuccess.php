@@ -69,6 +69,15 @@
                 <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'conditionRisk']); ?>" class="btn btn-outline-secondary w-100 mb-2">
                     <i class="fas fa-exclamation-triangle me-1"></i><?php echo __('Condition risk'); ?>
                 </a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'inventory']); ?>" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-clipboard-list me-1" aria-hidden="true"></i><?php echo __('Inventory rounds'); ?>
+                </a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'documentationBacklog']); ?>" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="fas fa-list-check me-1" aria-hidden="true"></i><?php echo __('Documentation backlog'); ?>
+                </a>
+                <a href="<?php echo url_for(['module' => 'spectrum', 'action' => 'emergencyPlan']); ?>" class="btn btn-outline-danger w-100 mb-2">
+                    <i class="fas fa-fire-extinguisher me-1" aria-hidden="true"></i><?php echo __('Emergency plan'); ?>
+                </a>
             </div>
         </div>
         
