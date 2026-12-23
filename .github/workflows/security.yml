@@ -2,7 +2,7 @@ name: Security
 
 on:
   push:
-    branches: [main, next]
+    branches: [main, atom-plugins-4]
   pull_request:
 
 jobs:

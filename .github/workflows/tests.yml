@@ -10,10 +10,10 @@ name: Tests
 
 on:
   push:
-    branches: [main, develop, next]
+    branches: [main, develop, atom-plugins-4]
     tags: ['v*']
   pull_request:
-    branches: [main, next]
+    branches: [main, atom-plugins-4]
   workflow_dispatch:
 
 env:
