@@ -190,7 +190,7 @@ Each is fixed on `main` and merged forward.
 1. After every release on `main` (plugins, framework or catalogue), merge `main` into `next` within one working day, as a merge commit (no rebase, no squash), and run the tests on `next`.
 2. Conflicts are resolved on `next`. The fix on `main` is the reference; `next` adapts to it.
 3. `next` is never merged into `main`. If a defect found while working on `next` also affects `main`, it is fixed on `main` first (released under the freeze gate) and then merged forward.
-4. A merge forward is not a release: it is committed and pushed to `next` without a version bump.
+4. A merge forward is not a release: it is committed and pushed to `next` without a version bump. `version.json` always keeps the `next` version when it conflicts.
 5. At the 4.0.0 release, `next` becomes `main` by a fast-forward merge after the last merge forward. The v3.121.x line then gets security fixes only, for 90 days, on a `release-3.121` branch.
 
 ## 5. Tooling changes needed
@@ -199,7 +199,7 @@ Shared workbench tooling is not changed without Dr Pieterse's yes; the item mark
 
 | No | Tool | Change | Owner |
 |----|------|--------|-------|
-| T1 | `workbench/bin/release-freeze-check` (shared) | Take the branch as an argument. On `main`: as today, block features. On `next`: allow features that name an in-scope issue or roadmap item; refuse anything for production. | shared, needs his yes |
+| T1 | `workbench/bin/release-freeze-check` (shared) | Optional fourth argument, the branch. On `main` (or no branch): as before, block features. On `next`: a release must name its roadmap item (#issue or "roadmap"). | DONE 23 Dec 2026 (workbench 36a182c4), approved by Dr Pieterse; callers pass the branch once T2 is done |
 | T2 | `bin/release` in plugins, framework and catalogue | Push the current branch instead of `main`; on `next` make pre-release tags (4.0.0-next.N) and no GitHub "latest" release | this session |
 | T3 | `atom-framework/bin/release-ci-check` | Check CI for the branch being released, not only `main` | this session |
 | T4 | `bin/release` guard | Refuse a `next` release from a live checkout (PSIS `/usr/share/nginx/archive`) | this session |
