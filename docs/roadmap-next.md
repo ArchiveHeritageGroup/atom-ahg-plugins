@@ -134,7 +134,7 @@ Dr Pieterse decided on 23 December 2026, as relayed by the Heratio session:
 
 Approved by Dr Pieterse the same day: the development branch is named after the product and its major version instead of `next`. Plugins `atom-plugins-4`, framework `atom-framework-3`, catalogue `atom-catalogue-1.14`. Pre-releases are tagged `v4.0.0-dev.N`, `v3.0.0-dev.N` and `v1.14.0-dev.N`. Below, "next" means the major branch. Only `main` and the major branch exist on GitHub; feature and fix branches stay local. Feature issues belong to the major branch; defect issues are fixed on `main` and copied forward.
 
-### 1.2 Version numbers, release name and the once-a-year rule (24 Dec 2026)
+### 1.2 Version numbers, release name and release rhythm (24 Dec 2026)
 
 Decided by Dr Pieterse on 24 December 2026.
 
@@ -142,13 +142,14 @@ Decided by Dr Pieterse on 24 December 2026.
 
 **Release name.** For users, the March 2027 release is called **AHG Extensions for AtoM, March 2027 release**: the first planned release, built to an approved roadmap. Plugins 4.0.0, framework 3.0.0 and catalogue 1.14.0 are its technical numbers. Release notes, the help and the landing page lead with the name and give the numbers underneath. Each plugin keeps its own version in `extension.json` (most are at 1.x).
 
-**Once-a-year rule.**
+**Release rhythm: a minor every three months, a major for a big new add-on.**
 
-1. The plugins and framework get a new major version at most once a year, at the end of March, with that year's approved roadmap. After 4.0.0 / 3.0.0 in March 2027, the next possible majors are plugins 5.0.0 and framework 4.0.0 in March 2028.
-2. Anything that can break a running site goes only into the yearly major. That includes removing a Deprecated feature, changing a default, dropping support for an AtoM base version, or changing the database in a way an upgrade must handle.
-3. Between majors, `main` takes patch releases only (4.0.1, 4.0.2 ...): defect, security, hardening and conformance fixes, under the freeze gate. A minor release (4.1.0) for a feature that cannot break a site needs Dr Pieterse's yes.
-4. Only one exception is allowed: a security fix that cannot be made compatibly may cause an extra major, with Dr Pieterse's yes, and the release note must say why.
-5. Deprecated features are announced at least one full year before the major that removes them. Something deprecated during the 4.x year is removed no earlier than 5.0.0 in March 2028.
+1. **Minor release every three months.** New features ship in a minor version once a quarter. After 4.0.0 at the end of March 2027, the plan is 4.1.0 at the end of June, 4.2.0 at the end of September and 4.3.0 at the end of December 2027, and so on. A minor must not break a running site: an upgrade from 4.0 to any 4.x needs no manual step beyond the usual update.
+2. **Major release only for a big new add-on.** The major number goes up when a big new add-on arrives (a new sector module, a new standard, or a new subsystem on the scale of the museum procedures), not on a calendar date. Dr Pieterse decides when that is.
+3. **Breaking changes wait for a major.** Removing a Deprecated feature, changing a default, dropping support for an AtoM base version, or a database change an upgrade must handle go only into a major release.
+4. **Patches in between.** Between minors, `main` takes patch releases (4.0.1, 4.0.2 ...): defect, security, hardening and conformance fixes, under the freeze gate.
+5. **Notice before removal.** A Deprecated feature is announced at least two minor releases (six months) before the major that removes it.
+6. **Exception.** A security fix that cannot be made compatibly may cause an out-of-turn release with Dr Pieterse's yes; the release note says why.
 
 ## 2. Stable-line statement
 
