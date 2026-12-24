@@ -32,3 +32,7 @@ boxList:
 holdingsReportExport:
   is_secure:   true
   credentials: [[ administrator, editor ]]
+
+delete:
+  is_secure:   true
+  credentials: [[ administrator, editor ]]

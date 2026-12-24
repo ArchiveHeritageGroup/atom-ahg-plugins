@@ -68,6 +68,20 @@ class DynamicFacetService
 
     public function __construct(array $filters)
     {
+        // Filters come from the query string, so a crafted ?media[]=x or ?creator[]=x arrives as an array and
+        // would stop the page with a TypeError on the typed string properties. Only the three array filters
+        // may be arrays; any other array value is dropped as if absent.
+        foreach ($filters as $key => $value) {
+            if (is_array($value) && !in_array($key, ['hiddenIds', 'vocabFilters', 'queryFilterTerms'], true)) {
+                $filters[$key] = null;
+            }
+        }
+        // The media filter is a MIME top-level type (image, audio, video, text, application, model).
+        // ?media=print is base AtoM's print preview switch, not a media type, so it never filters.
+        $media = $filters['mediaFilter'] ?? null;
+        if (null !== $media && ('print' === $media || !preg_match('/^[a-z]+$/', (string) $media))) {
+            $filters['mediaFilter'] = null;
+        }
         $this->isAuthenticated = $filters['isAuthenticated'] ?? false;
         $this->hiddenIds = array_key_exists('hiddenIds', $filters) ? $filters['hiddenIds'] : [];
         $this->typeFilter = $filters['typeFilter'] ?? null;

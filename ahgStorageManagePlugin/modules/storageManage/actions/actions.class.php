@@ -169,4 +169,45 @@ class storageManageActions extends AhgController
 
         $this->getUser()->setFlash('notice', $message);
     }
+
+    /**
+     * Delete a physical object (the route /<slug>/physicalobject/delete). Same screen and rules as base
+     * AtoM's delete, but through the framework's delete service, so the plugin's own rows
+     * (physical_object_extended) go with it. Editors and administrators only (security.yml).
+     */
+    public function executeDelete($request)
+    {
+        $slug = (string) $request->getParameter('slug');
+        $id = (int) \Illuminate\Database\Capsule\Manager::table('slug')
+            ->join('object', 'object.id', '=', 'slug.object_id')
+            ->where('slug.slug', $slug)->where('object.class_name', 'QubitPhysicalObject')
+            ->value('slug.object_id');
+        $this->resource = $id ? \QubitPhysicalObject::getById($id) : null;
+        if (null === $this->resource) {
+            $this->forward404();
+        }
+
+        $this->form = new sfForm();
+        $this->form->setValidator('next', new sfValidatorString());
+        $this->form->setWidget('next', new sfWidgetFormInputHidden());
+
+        $criteria = new Criteria();
+        $criteria->add(QubitRelation::SUBJECT_ID, $this->resource->id);
+        $criteria->addJoin(QubitRelation::OBJECT_ID, QubitInformationObject::ID);
+        $this->informationObjects = QubitInformationObject::get($criteria);
+
+        if ($request->isMethod('delete')) {
+            $this->form->bind($request->getPostParameters());
+            if ($this->form->isValid()) {
+                \AtomFramework\Services\Delete\EntityDeleteService::delete($this->resource->id);
+
+                // Only a path on this site: never a full or protocol-relative address.
+                $next = (string) $this->form->getValue('next');
+                if ('' !== $next && '/' === $next[0] && !str_starts_with($next, '//') && !str_contains($next, '\\')) {
+                    $this->redirect($next);
+                }
+                $this->redirect(['module' => 'storageManage', 'action' => 'browse']);
+            }
+        }
+    }
 }

@@ -25,6 +25,54 @@ class displayActions extends AhgController
         require_once $this->config('sf_plugins_dir') . '/ahgDisplayPlugin/lib/Repositories/UserBrowseSettingsRepository.php';
         $this->service = new DisplayService();
         $this->modeService = new DisplayModeService();
+        $this->normaliseBrowseRequest();
+    }
+
+    /**
+     * Browse filters are single values. A crafted ?level[]=x or ?type[]=x reached the queries, the
+     * templates and the router as an array and broke the page (TypeError, truncated output). For the
+     * browse family of actions, any array parameter except the vocabulary filters (vf) is dropped as if
+     * absent, before the action, its services or its templates read it. The media filter is a MIME
+     * top-level word (image, audio, video, text, application, model); ?media=print is base AtoM's print
+     * preview switch, not a media type, so it is dropped too.
+     */
+    private function normaliseBrowseRequest(): void
+    {
+        $action = $this->getActionName();
+        if (!in_array($action, ['index', 'browse', 'browseAjax', 'print', 'exportCsv'], true)) {
+            return;
+        }
+        $request = $this->getRequest();
+        if (!is_object($request) || !method_exists($request, 'getParameterHolder')) {
+            return;
+        }
+        $holder = $request->getParameterHolder();
+        $clean = self::cleanBrowseParams($holder->getAll());
+        foreach (array_keys($holder->getAll()) as $name) {
+            if (!array_key_exists($name, $clean)) {
+                $holder->remove($name);
+            }
+        }
+    }
+
+    /**
+     * The browse parameters with array values (other than vf) and a non-MIME media value left out. Used on
+     * the request's parameter holder and on every raw copy of the query string (getGetParameters), which
+     * the page links and citations are built from.
+     */
+    private static function cleanBrowseParams(array $params): array
+    {
+        foreach ($params as $name => $value) {
+            if (is_array($value) && 'vf' !== $name) {
+                unset($params[$name]);
+            }
+        }
+        $media = $params['media'] ?? null;
+        if (null !== $media && ('print' === $media || !preg_match('/^[a-z]+$/', (string) $media))) {
+            unset($params['media']);
+        }
+
+        return $params;
     }
 
     public function executeIndex($request)
@@ -197,7 +245,7 @@ class displayActions extends AhgController
         // not only the ones the template happens to list. Aliases are folded into
         // their native names so a facet "remove" link can actually remove them.
         $searchParams = array_filter(
-            (array) $request->getGetParameters(),
+            self::cleanBrowseParams((array) $request->getGetParameters()),
             static fn ($v, $k) => !in_array($k, ['module', 'action', 'page', 'ancestor', 'onlyMedia', 'topLod', 'vf'], true)
                 && 0 !== strpos((string) $k, 'sf_') && null !== $v && '' !== $v && [] !== $v,
             ARRAY_FILTER_USE_BOTH
@@ -2373,7 +2421,7 @@ class displayActions extends AhgController
         if (!class_exists('\\AtomFramework\\Services\\ResultCitationService') || !\AtomFramework\Services\ResultCitationService::tableReady()) {
             return null;
         }
-        $params = \AtomFramework\Services\ResultCitationService::cleanParams($request->getGetParameters() + $request->getPostParameters());
+        $params = \AtomFramework\Services\ResultCitationService::cleanParams(self::cleanBrowseParams($request->getGetParameters() + $request->getPostParameters()));
         $key = \AtomFramework\Services\ResultCitationService::browseKey($params);
         $views = (array) $this->getUser()->getAttribute('cite_views', []);
         unset($views[$key]);
