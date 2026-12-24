@@ -141,9 +141,10 @@ do not change base AtoM.
 
 ## Roadmap
 
-The next major release is **plugins 4.0.0** (with framework 3.0.0), planned for the end of March 2027.
+The next major release is **plugins 4.0.0 with framework 3.0.0** (and catalogue 1.14.0), released together at the end of March 2027.
 It is developed on the [`atom-plugins-4`](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/tree/atom-plugins-4)
 branch; `main` carries the stable 3.121.x line, which receives defect and security fixes only.
+After 4.0.0, a minor release with new features follows every three months (4.1.0 at the end of June 2027, and so on), and a new major comes only with a big new add-on ([roadmap section 1.2](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#12-version-numbers-release-name-and-release-rhythm-24-dec-2026)).
 
 - [Roadmap and progress](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#progress-updated-23-december-2026):
   what is completed, what is still outstanding, and the monthly objectives. Each item links to the
