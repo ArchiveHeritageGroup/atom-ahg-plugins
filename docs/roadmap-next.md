@@ -48,7 +48,7 @@ The ten museum issues were closed as completed on 24 December 2026 (decided by D
 | 2.11 fixes on screens we replace | catalogue [#317](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/317) | January 2027 | In progress; 12 of 17 items ported or settled |
 | Preview mechanics in the Plugin Manager (T6) | [section 5](#5-tooling-changes-needed) (T6) | January 2027 | Not started |
 | Single sign-on, SAML and OIDC | [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200) | February 2027 | Built earlier; live test against a real identity provider waiting |
-| GLAM MCP: PSIS API readiness | [#218](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/218) | February 2027 | Built on atom-plugins-4 (24 Dec 2026); the access-rule fixes released on main in v3.121.337 |
+| GLAM MCP: PSIS API readiness | [#218](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/218) | February 2027 | Closed 24 Dec 2026: built on atom-plugins-4; the access-rule fixes released on main in v3.121.337 |
 | Language lists limited to the 12 official South African languages | catalogue [#235](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/235) | February 2027 | Not started |
 | Vision-model OCR through the AI gateway | [#194](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/194) | March 2027 | Built on atom-plugins-4 (24 Dec 2026); live test through the AI gateway still to do |
 | Collection cross-referencing | [#196](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196) | March 2027 | Steps 1 to 3 released in v3.121.144; name extraction and the GeoNames review list built on atom-plugins-4 (24 Dec 2026) |
