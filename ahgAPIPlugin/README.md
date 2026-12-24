@@ -6,7 +6,10 @@ The AtoM MCP server (in development) works through this API: it reads records, t
 
 ## Features
 
-- **API Key Management** - Create and manage API keys with granular scopes (read/write/delete)
+- **API Key Management** - Create and manage API keys with granular scopes (read/propose/write/delete/batch); `propose` lets an assistant's key queue proposals for review without changing records
+- **Same access rules as the website** - drafts, classified, donor-restricted and embargoed records answer 404 to keys that may not see them and are left out of search rows and counts, browse, child listings and hierarchies; file links, IIIF manifest addresses and file text are withheld where rights, Local Contexts labels or an embargo say so
+- **OpenRiC profile** - `?profile=openric` (or `Accept: application/ld+json`) answers descriptions, lists, search and authority records as RiC-O 1.1 JSON-LD; `/descriptions/{slug}/ric` and `/descriptions/{slug}/iiif` give the RiC view and the IIIF manifest address
+- **Agent call log** - each read made with a key is logged (key, endpoint, record, result count, time) in `ahg_api_call_log`
 - **Rate Limiting** - Configurable rate limits per API key (requests/hour)
 - **Request Logging** - Full request/response logging for analytics and debugging
 - **Webhooks** - Real-time notifications for record changes

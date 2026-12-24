@@ -1,6 +1,8 @@
 <?php
 
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiOpenRic.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiCallLog.php';
 
 use AtomFramework\Http\Controllers\AhgApiController;
 class apiv2SearchAction extends AhgApiController
@@ -11,9 +13,9 @@ class apiv2SearchAction extends AhgApiController
             return $this->error(403, 'Forbidden', 'Read scope required');
         }
 
-        $queryStr = $data['query'] ?? '';
-        $limit = min($data['limit'] ?? 10, 100);
-        $skip = $data['skip'] ?? 0;
+        $queryStr = (string) ($data['query'] ?? '');
+        $limit = max(1, min((int) ($data['limit'] ?? 10), 100));
+        $skip = max(0, (int) ($data['skip'] ?? 0));
         $filters = $data['filters'] ?? [];
 
         if (empty($queryStr)) {
@@ -24,7 +26,7 @@ class apiv2SearchAction extends AhgApiController
         // itself, so the total is right as well as the rows. Unknown = none.
         $hidden = ApiVisibility::hiddenIds($this->getUser());
         if (null === $hidden) {
-            return $this->success(['total' => 0, 'limit' => $limit, 'skip' => $skip, 'results' => []]);
+            return $this->answer($request, 0, $limit, $skip, []);
         }
 
         try {
@@ -59,14 +61,7 @@ class apiv2SearchAction extends AhgApiController
                     ];
                 }
 
-                $results = ApiVisibility::filterRows($results, $this->getUser());
-
-                return $this->success([
-                    'total' => $result['total'] ?? 0,
-                    'limit' => $limit,
-                    'skip' => $skip,
-                    'results' => $results,
-                ]);
+                return $this->answer($request, (int) ($result['total'] ?? 0), $limit, $skip, $results);
             }
 
             // Legacy: Elastica via QubitSearch
@@ -77,6 +72,9 @@ class apiv2SearchAction extends AhgApiController
             if ([] !== $hidden) {
                 $esQuery->addMustNot(new \Elastica\Query\Ids(array_map('strval', $hidden)));
             }
+            // Published records only, as the framework search does: drafts are left
+            // out of the count as well as the rows.
+            $esQuery->addFilter(new \Elastica\Query\Term(['publicationStatusId' => 160]));
 
             if (!empty($filters['repository'])) {
                 $esQuery->addFilter(new \Elastica\Query\Term(['repository.slug' => $filters['repository']]));
@@ -103,16 +101,50 @@ class apiv2SearchAction extends AhgApiController
                 ];
             }
 
-            $results = ApiVisibility::filterRows($results, $this->getUser());
-
-            return $this->success([
-                'total' => $resultSet->getTotalHits(),
-                'limit' => $limit,
-                'skip' => $skip,
-                'results' => $results,
-            ]);
+            return $this->answer($request, (int) $resultSet->getTotalHits(), $limit, $skip, $results);
         } catch (Exception $e) {
-            return $this->error(500, 'Search Error', $e->getMessage());
+            error_log('api.search_failed: '.$e->getMessage());
+
+            return $this->error(500, 'Search Error', 'The search could not be run.');
         }
+    }
+
+    /**
+     * Last check on every hit, then the answer. A hit the index still holds but
+     * the caller may not see (an index not yet updated) is dropped and taken off
+     * the total too, so the count does not betray it; total_exact says so.
+     */
+    private function answer($request, int $total, int $limit, int $skip, array $rows)
+    {
+        $visible = ApiVisibility::filterRows($rows, $this->getUser());
+        $dropped = count($rows) - count($visible);
+        $total = max(count($visible) + $skip, $total - $dropped);
+        if (count($visible) < $limit && 0 === $dropped) {
+            $total = min($total, $skip + count($visible));
+        }
+
+        ApiCallLog::record($this->apiKeyInfo, 'search', null, count($visible));
+
+        if (ApiOpenRic::wanted($request)) {
+            // The index gives the level as a term id; the RiC class needs its name.
+            $ids = array_filter(array_map(fn ($r) => is_numeric($r['level_of_description'] ?? null) ? (int) $r['level_of_description'] : null, $visible));
+            $names = $ids ? \Illuminate\Database\Capsule\Manager::table('term_i18n')->whereIn('id', array_unique($ids))
+                ->where('culture', 'en')->pluck('name', 'id')->all() : [];
+            foreach ($visible as $k => $r) {
+                if (is_numeric($r['level_of_description'] ?? null)) {
+                    $visible[$k]['level_of_description'] = $names[(int) $r['level_of_description']] ?? null;
+                }
+            }
+
+            return ApiOpenRic::respond($this, ApiOpenRic::recordList($visible, $total, $limit, $skip, ApiOpenRic::base($request)));
+        }
+
+        return $this->success([
+            'total' => $total,
+            'total_exact' => 0 === $dropped,
+            'limit' => $limit,
+            'skip' => $skip,
+            'results' => $visible,
+        ]);
     }
 }

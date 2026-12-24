@@ -242,6 +242,61 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /descriptions/{slug}/ric:
+    get:
+      summary: Get Description as RiC-O JSON-LD
+      description: The description in the OpenRiC profile (RiC-O 1.1 JSON-LD), after the same access rules as the normal read. Same as ?profile=openric.
+      operationId: getDescriptionRic
+      tags: [Descriptions]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: RiC-O JSON-LD record
+          content:
+            application/ld+json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /descriptions/{slug}/iiif:
+    get:
+      summary: Get IIIF Manifest Address
+      description: The address of the record's IIIF manifest, only when the caller may see the record and its reference image. When files are withheld, withheld is true and why gives the reason.
+      operationId: getDescriptionIiif
+      tags: [Descriptions]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Manifest address or the reason it is withheld
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: {type: boolean}
+                  data:
+                    type: object
+                    properties:
+                      slug: {type: string}
+                      images: {type: integer}
+                      manifest: {type: string, nullable: true}
+                      manifest_v2: {type: string, nullable: true}
+                      withheld: {type: boolean}
+                      why: {type: string, nullable: true}
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /descriptions/{slug}/conditions:
     get:
       summary: Get Description Conditions

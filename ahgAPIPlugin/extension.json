@@ -19,7 +19,8 @@
         "ahg_webhook",
         "ahg_webhook_delivery",
         "display_standard_sector",
-        "ahg_api_idempotency_key"
+        "ahg_api_idempotency_key",
+        "ahg_api_call_log"
     ],
     "features": [
         "REST API v2 endpoints",

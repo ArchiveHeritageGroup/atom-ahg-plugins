@@ -95,8 +95,11 @@ class apiv2DescriptionProposalsAction extends AhgApiController
 
     public function POST($request, $data = null)
     {
-        if (!$this->hasScope('write')) {
-            return $this->error(403, 'Forbidden', 'Write scope required');
+        // "propose" lets a key queue proposals for review and nothing else: an
+        // assistant's key needs no write scope, so it cannot change a record even
+        // if it were sent to another endpoint.
+        if (!$this->hasScope('write') && !$this->hasScope('propose')) {
+            return $this->error(403, 'Forbidden', 'Write or propose scope required');
         }
 
         $slug = (string) $request->getParameter('slug');
