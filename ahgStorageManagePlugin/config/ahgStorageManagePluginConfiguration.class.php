@@ -88,6 +88,11 @@ class ahgStorageManagePluginConfiguration extends sfPluginConfiguration
         // so every visit was a 404. This plugin's copy of executeBoxList was
         // identical to base's apart from a guard cushioning that very failure.
         $router->any('physicalobject_holdings_export_override', '/physicalobject/holdingsReportExport', 'holdingsReportExport');
+        // Delete. Base AtoM ships its own physicalobject module, and a base app module always wins over a
+        // plugin module of the same name, so /<slug>/physicalobject/delete ran base's Propel delete, which
+        // leaves the physical_object_extended row behind. Routed here, the delete goes through
+        // StorageCrudService::delete, which removes it.
+        $router->any('physicalobject_delete_override', '/:slug/physicalobject/delete', 'delete', ['slug' => '[^/;]+']);
 
         $router->register($event->getSubject());
     }

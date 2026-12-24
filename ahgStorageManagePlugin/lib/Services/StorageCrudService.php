@@ -231,6 +231,16 @@ class StorageCrudService
                 // Table may not exist
             }
 
+            // 1b. Relations to descriptions (and any other relation naming this object). Each relation is an
+            // object of its own with a slug, as base AtoM's QubitRelation::delete removes them: without this
+            // the relation row went only through the foreign key cascade and its object and slug rows stayed.
+            $relationIds = DB::table('relation')->where('subject_id', $id)->orWhere('object_id', $id)->pluck('id')->all();
+            foreach ($relationIds as $relationId) {
+                I18nService::delete('relation_i18n', (int) $relationId);
+                DB::table('relation')->where('id', $relationId)->delete();
+                ObjectService::deleteObject((int) $relationId);
+            }
+
             // 2. Delete physical_object_i18n
             I18nService::delete('physical_object_i18n', $id);
 
