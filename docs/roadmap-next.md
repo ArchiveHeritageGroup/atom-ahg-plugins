@@ -53,7 +53,7 @@ The ten museum issues were closed as completed on 24 December 2026 (decided by D
 | Vision-model OCR through the AI gateway | [#194](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/194) | March 2027 | Built on atom-plugins-4 (24 Dec 2026); live test through the AI gateway still to do |
 | Collection cross-referencing | [#196](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196) | March 2027 | Steps 1 to 3 released in v3.121.144; name extraction and the GeoNames review list built on atom-plugins-4 (24 Dec 2026) |
 | AGM wish list umbrella | [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193) | - | Storage locations released in v3.111.0 to v3.115.0, CAAIS and the accession repository link in v3.118.0; the 2020 carry-over items are all closed (#199 to #211). Closed 24 Dec 2026; #200 and #213 continue on their own |
-| CDKR Contextual Lens | [#236](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/236) | March 2027 | Approved by Dr Pieterse 24 Dec 2026; being built on atom-plugins-4 (started 24 Dec 2026) |
+| CDKR Contextual Lens | [#236](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/236) | March 2027 | Built on atom-plugins-4 (24 Dec 2026) as ahgRicLensPlugin, Preview; editors and administrators make lenses, donors kept out, relation mapping approved by Dr Pieterse 24 Dec 2026 |
 | Deprecation warnings on admin pages | [2.4](#24-proposed-deprecated-notice-from-now-removed-no-earlier-than-50) | March 2027 | Not started |
 | Release readiness: cut-off 12 March, clean installs, role tests, upgrade rehearsal, help, notes | [section 3.2](#32-monthly-objectives) | March 2027 | Not started |
 

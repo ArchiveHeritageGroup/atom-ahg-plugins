@@ -132,7 +132,8 @@ class LensStore
 
     public static function canEdit(object $lens, ?int $userId, bool $mayPublish): bool
     {
-        return null !== $userId && ((int) $lens->owner_id === $userId || ($mayPublish && 'private' !== $lens->visibility));
+        // Editors and administrators only (decided 24 Dec 2026): an owner who is neither can no longer change a lens.
+        return null !== $userId && $mayPublish && ((int) $lens->owner_id === $userId || 'private' !== $lens->visibility);
     }
 
     public function share(object $lens, string $visibility, bool $mayPublish): void

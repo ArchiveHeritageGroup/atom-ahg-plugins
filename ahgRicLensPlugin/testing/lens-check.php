@@ -40,12 +40,35 @@ class QubitAcl
 }
 class QubitObject
 {
+    /** @var array<int, true> ids that are donors (actor rows that are not authority records) */
+    public static array $donors = [];
+
     public static function getById($id)
     {
-        return (object) ['id' => (int) $id];
+        $id = (int) $id;
+        $class = isset(self::$donors[$id]) ? 'QubitDonor'
+            : (DB::table('repository')->where('id', $id)->exists() ? 'QubitRepository'
+            : (DB::table('actor')->where('id', $id)->exists() ? 'QubitActor'
+            : (DB::table('term')->where('id', $id)->exists() ? 'QubitTerm' : 'QubitInformationObject')));
+        $o = new $class();
+        $o->id = $id;
+
+        return $o;
     }
 }
 class QubitInformationObject extends QubitObject
+{
+}
+class QubitActor extends QubitObject
+{
+}
+class QubitDonor extends QubitActor
+{
+}
+class QubitRepository extends QubitActor
+{
+}
+class QubitTerm extends QubitObject
 {
 }
 
@@ -347,6 +370,15 @@ $check($before === $snapshot(), 'no catalogue table changed');
 $store->delete($kept);
 $check(0 === DB::table('ric_lens_execution')->count() + DB::table('ric_lens_revision')->count() + DB::table('ric_lens')->count() + DB::table('ric_lens_result')->count(), 'deleting a lens deletes its revisions, runs and results');
 $check($before === $snapshot(), 'still no catalogue table changed');
+
+// Donors stay out of lenses for every reader (24 Dec 2026): an actor row that is a donor is never readable.
+$check((new LensAccess(null, false))->mayRead('actor:100'), 'authority record 100 is readable (control)');
+QubitObject::$donors[100] = true;
+$check(!(new LensAccess(null, false))->mayRead('actor:100'), 'the same actor row as a donor is never readable');
+$check(!(new LensAccess(1, true))->mayRead('actor:100'), 'not even for a signed-in reader');
+unset(QubitObject::$donors[100]);
+$check(LensStore::canEdit((object) ['owner_id' => 7, 'visibility' => 'private'], 7, true), 'an editor may change their own lens (control)');
+$check(!LensStore::canEdit((object) ['owner_id' => 7, 'visibility' => 'private'], 7, false), 'an owner who is not an editor may not change it');
 
 echo $fails ? "{$fails} FAILED\n" : "All checks passed\n";
 exit($fails ? 1 : 0);

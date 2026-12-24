@@ -1,20 +1,27 @@
 # Contextual lenses. Public lenses and their public results are open to
 # visitors; every action checks who may see or change what in code
 # (LensStore::canView, canEdit, mayOpenRun), and every entity a page names
-# has passed LensAccess first. Creating, finding and editing need an account.
+# has passed LensAccess first. Creating, finding, editing, sharing and deleting are for editors and
+# administrators only (decided 24 Dec 2026).
 
 new:
   is_secure: true
+  credentials: [[administrator, editor]]
 save:
   is_secure: true
+  credentials: [[administrator, editor]]
 edit:
   is_secure: true
+  credentials: [[administrator, editor]]
 find:
   is_secure: true
+  credentials: [[administrator, editor]]
 share:
   is_secure: true
+  credentials: [[administrator, editor]]
 delete:
   is_secure: true
+  credentials: [[administrator, editor]]
 
 all:
   is_secure: false

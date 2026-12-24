@@ -15,8 +15,9 @@ use Illuminate\Database\Capsule\Manager as DB;
  *    reader may view the draft. A description with no publication status is a
  *    draft, as on the knowledge graph.
  *  - an authority record, repository or term is not hidden by the same
- *    framework restrictions, and AtoM's own ACL lets the reader read it (that
- *    is what keeps donors and rights holders to editors and administrators).
+ *    framework restrictions, is exactly that kind (an authority record is a
+ *    QubitActor and never a donor, rights holder or user), and AtoM's own ACL
+ *    lets the reader read it.
  *  - an event (activity) may be read when its description may.
  *
  * Every check fails closed: an error means "no". Answers are kept for the one
@@ -81,7 +82,7 @@ class LensAccess
             try {
                 $yes = match ($kind) {
                     'io' => $this->records($ids),
-                    'actor', 'repo', 'term' => $this->objects($ids),
+                    'actor', 'repo', 'term' => $this->objects($ids, $kind),
                     'event' => $this->events($ids),
                     default => [],
                 };
@@ -142,8 +143,11 @@ class LensAccess
     }
 
     /** Authority records, repositories and terms. @param list<int> $ids @return array<int, true> */
-    private function objects(array $ids): array
+    private function objects(array $ids, string $kind): array
     {
+        // Each kind is exactly its own class: an "actor" is an authority record, never a donor, rights holder
+        // or user (those are actor rows too). Donors stay out of lenses for every reader (decided 24 Dec 2026).
+        $class = ['actor' => 'QubitActor', 'repo' => 'QubitRepository', 'term' => 'QubitTerm'][$kind] ?? null;
         $hidden = $this->restricted();
         $out = [];
         foreach ($ids as $id) {
@@ -151,7 +155,7 @@ class LensAccess
                 continue;
             }
             $object = \QubitObject::getById($id);
-            if (null !== $object && \QubitAcl::check($object, 'read')) {
+            if (null !== $object && null !== $class && get_class($object) === $class && \QubitAcl::check($object, 'read')) {
                 $out[$id] = true;
             }
         }

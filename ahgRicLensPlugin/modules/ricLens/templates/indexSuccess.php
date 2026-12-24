@@ -12,7 +12,7 @@ $scope = ['private' => __('Only you'), 'staff' => __('Everyone signed in'), 'pub
 
   <?php include_partial('ricLens/help', ['topics' => ['what', 'access']]) ?>
 
-  <?php if ($sf_user->isAuthenticated()): ?>
+  <?php if ($sf_user->isAuthenticated() && $sf_user->hasCredential(['administrator', 'editor'], false)): ?>
     <h2 class="h5 mt-4"><?php echo __('Make a lens') ?></h2>
     <ul class="list-unstyled row g-3">
       <?php foreach ($presets as $key => $preset): ?>
