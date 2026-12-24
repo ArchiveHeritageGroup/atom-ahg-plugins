@@ -56,13 +56,13 @@ The ten museum issues stay open until 4.0.0 is released, in the 4.0.0 milestone.
 | Deprecation warnings on admin pages | [2.4](#24-proposed-deprecated-notice-from-now-removed-no-earlier-than-50) | March 2027 | Not started |
 | Release readiness: cut-off 12 March, clean installs, role tests, upgrade rehearsal, help, notes | [section 3.2](#32-monthly-objectives) | March 2027 | Not started |
 
-: Outstanding for 4.0.0
+: Outstanding for the March 2027 release (plugins 4.0.0, framework 3.0.0)
 
 ## Issues in this roadmap
 
 Every issue the roadmap names, with a link to it on GitHub. The Status badge is read live from GitHub each time this page is shown, so it always says whether the issue is open or closed. Work column as of 23 December 2026.
 
-### In scope for 4.0.0
+### In scope for the March 2027 release (plugins 4.0.0, framework 3.0.0)
 
 | Issue | Title | Repository | Status | Work |
 |---|---|---|---|---|
@@ -85,7 +85,7 @@ Every issue the roadmap names, with a link to it on GitHub. The Status badge is 
 | [#196](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196) | Collection cross-referencing: same-story detection, grounded entities, gazetteer check, offline explorer export, duplicate-leaf QA (parity twin of heratio#1524) | plugins | [![#196 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/196)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/196) | Not started |
 | [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193) | AtoM Foundation AGM 2026 wish list - gap review (parity twin of heratio#1514): nested storage locations, CAAIS, SSO, accessibility | plugins | [![#193 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/193)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193) | Not started |
 
-: Issues - in scope for 4.0.0
+: Issues - in scope for the March 2027 release (plugins 4.0.0, framework 3.0.0)
 
 ### Stays on main (defect and conformance work)
 
