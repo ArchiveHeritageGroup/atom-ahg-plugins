@@ -151,6 +151,19 @@ Decided by Dr Pieterse on 24 December 2026.
 5. **Notice before removal.** A Deprecated feature is announced at least two minor releases (six months) before the major that removes it.
 6. **Exception.** A security fix that cannot be made compatibly may cause an out-of-turn release with Dr Pieterse's yes; the release note says why.
 
+### 1.3 Branches for the quarterly release rhythm (24 Dec 2026)
+
+Decided by Dr Pieterse on 24 December 2026. This applies to the PSIS products only (plugins, framework, catalogue). It changes points 1 and 2 of section 1: features now reach `main` once a quarter instead of only at a major.
+
+1. **`main` stays the stable line.** PSIS and the client sites run it. Between quarterly releases it takes patch releases only (defect, security, hardening and conformance), under the freeze gate. New features reach `main` only through a quarterly minor release.
+2. **One development branch per major.** Features for the coming minor releases are built on the major branch: `atom-plugins-4` and `atom-framework-3` serve the whole 4.x / 3.x line, so 4.1.0, 4.2.0 and 4.3.0 are all built there. Pre-releases are tagged `v4.1.0-dev.N`, and so on.
+3. **The quarterly release.** Two weeks before the end of each quarter, feature work for that minor stops (as with the 12 March cut-off for 4.0.0). `main` is merged forward one last time, the release checks run on the major branch (clean install, role tests, upgrade rehearsal from the previous minor, help, release notes), and the major branch is merged into `main` and released as x.y.0 with Dr Pieterse's 1/Y/y. Anything not ready moves to the next quarter.
+4. **Merge forward is unchanged.** Every release on `main` is merged into the major branch within one working day (section 4).
+5. **A new major branch only for a big new add-on.** When Dr Pieterse decides a big new add-on is coming, a new major branch is made (`atom-plugins-5`, `atom-framework-4`). The add-on and any change that can break a site are built there, never on the current major branch. Quarterly minors continue from the current major branch until the major is released.
+6. **Catalogue.** The help catalogue follows the same quarters; its development branch is named for its next version (now `atom-catalogue-1.14`).
+7. **Client sites** take each quarterly minor as one batch, after it has run on PSIS. When to roll out stays a separate decision by Dr Pieterse.
+8. **Branches on GitHub** remain `main` and the major branches only; feature and fix branches stay local.
+
 ## 2. Stable-line statement
 
 ### 2.1 Version
@@ -343,6 +356,7 @@ Shared workbench tooling is not changed without Dr Pieterse's yes; the item mark
 | T5 | GitHub workflows (`tests.yml`, `security.yml`) | Run on `next` as well as `main` | DONE: plugins v3.121.329, framework v2.19.81, catalogue v1.13.128 |
 | T6 | Plugin metadata and Plugin Manager | `"status": "stable"`, `"preview"` or `"deprecated"` in `extension.json`; a label in the Plugin Manager; install leaves Preview off (install default on `next` only) | this session |
 | T7 | Client rollout scripts and `bin/auto-update` | Refuse any 4.x or 3.x tag and the `next` branch until the release | this session |
+| T8 | `bin/release` and `release-freeze-check` (shared) | Allow a quarterly minor (x.y.0) on `main` when it is the merge of the major branch; keep blocking features in patch releases | this session; the shared part needs Dr Pieterse's yes |
 
 : Tooling changes
 
