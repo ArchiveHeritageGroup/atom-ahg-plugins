@@ -278,6 +278,9 @@ hidden descriptions stay out of the tree. The sort applies to one page of
 siblings at a time (up to the treeview items-per-page maximum, 10 000 by
 default).
 
+The sidebar treeview is base AtoM's own and is not changed: it follows the same
+setting, but compares identifiers as plain text (A-10 before A-9).
+
 Offline check: `php ahgCorePlugin/tests/treeview_sort_test.php`.
 
 ## Requirements
