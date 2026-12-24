@@ -1,6 +1,9 @@
 <?php
 
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiOpenRic.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiCallLog.php';
+
 use AtomFramework\Http\Controllers\AhgApiController;
 class apiv2SearchAction extends AhgApiController
 {
@@ -118,6 +121,22 @@ class apiv2SearchAction extends AhgApiController
         $total = max(count($visible) + $skip, $total - $dropped);
         if (count($visible) < $limit && 0 === $dropped) {
             $total = min($total, $skip + count($visible));
+        }
+
+        ApiCallLog::record($this->apiKeyInfo, 'search', null, count($visible));
+
+        if (ApiOpenRic::wanted($request)) {
+            // The index gives the level as a term id; the RiC class needs its name.
+            $ids = array_filter(array_map(fn ($r) => is_numeric($r['level_of_description'] ?? null) ? (int) $r['level_of_description'] : null, $visible));
+            $names = $ids ? \Illuminate\Database\Capsule\Manager::table('term_i18n')->whereIn('id', array_unique($ids))
+                ->where('culture', 'en')->pluck('name', 'id')->all() : [];
+            foreach ($visible as $k => $r) {
+                if (is_numeric($r['level_of_description'] ?? null)) {
+                    $visible[$k]['level_of_description'] = $names[(int) $r['level_of_description']] ?? null;
+                }
+            }
+
+            return ApiOpenRic::respond($this, ApiOpenRic::recordList($visible, $total, $limit, $skip, ApiOpenRic::base($request)));
         }
 
         return $this->success([

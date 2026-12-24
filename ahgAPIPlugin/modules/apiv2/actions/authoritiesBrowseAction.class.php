@@ -1,6 +1,11 @@
 <?php
 
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiOpenRic.php';
+
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiCallLog.php';
+
 use AtomFramework\Http\Controllers\AhgApiController;
+
 class apiv2AuthoritiesBrowseAction extends AhgApiController
 {
     public function GET($request)
@@ -17,6 +22,18 @@ class apiv2AuthoritiesBrowseAction extends AhgApiController
         ];
 
         $result = $this->repository->getAuthorities($params);
+
+        ApiCallLog::record($this->apiKeyInfo, 'authorities', null, count($result['results'] ?? []));
+
+        if (ApiOpenRic::wanted($request)) {
+            return ApiOpenRic::respond($this, ApiOpenRic::agentList(
+                (array) $result['results'],
+                (int) $result['total'],
+                (int) $result['limit'],
+                (int) $result['skip'],
+                ApiOpenRic::base($request)
+            ));
+        }
 
         return $this->success($result);
     }

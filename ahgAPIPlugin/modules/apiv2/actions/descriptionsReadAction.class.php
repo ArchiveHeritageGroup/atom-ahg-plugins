@@ -4,6 +4,9 @@ require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.ph
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiAiExclusion.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiRights.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiDisclosure.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiOpenRic.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiCallLog.php';
+
 use AtomFramework\Http\Controllers\AhgApiController;
 class apiv2DescriptionsReadAction extends AhgApiController
 {
@@ -18,10 +21,16 @@ class apiv2DescriptionsReadAction extends AhgApiController
             return $this->error(400, 'Bad Request', 'Slug parameter required');
         }
 
-        $full = filter_var($request->getParameter('full', false), FILTER_VALIDATE_BOOLEAN);
+        // /descriptions/:slug/iiif and /descriptions/:slug/ric arrive here with view or profile set by the route.
+        $view = 'iiif' === $request->getParameter('view') ? 'iiif' : '';
+        $openric = ApiOpenRic::wanted($request);
+        $full = filter_var($request->getParameter('full', false), FILTER_VALIDATE_BOOLEAN) || $openric || $view;
+        $endpoint = 'description'.($view ? '.iiif' : ($openric ? '.ric' : ($full ? '.full' : '')));
 
         // Hidden descriptions answer exactly like missing ones (ApiVisibility).
         if (!ApiVisibility::canSeeSlug((string) $slug, $this->getUser())) {
+            ApiCallLog::record($this->apiKeyInfo, $endpoint, (string) $slug, 0, 404);
+
             return $this->error(404, 'Not Found', 'Description not found');
         }
 
@@ -54,6 +63,10 @@ class apiv2DescriptionsReadAction extends AhgApiController
             $result = $this->limitFullToCaller($result, $rights);
         }
 
+        if ($view) {
+            return $this->iiif($request, $result);
+        }
+
         // Custom fields (#202): staff keys see every field, other keys only the
         // fields marked visible to the public. Added before redaction, so the
         // privacy rules below apply to them too.
@@ -84,7 +97,74 @@ class apiv2DescriptionsReadAction extends AhgApiController
             $result = \ApiAiExclusion::withhold($result);
         }
 
+        ApiCallLog::record($this->apiKeyInfo, $endpoint, (string) $slug, 1);
+
+        if ($openric) {
+            return ApiOpenRic::respond($this, ApiOpenRic::record(
+                $result,
+                ApiOpenRic::base($request),
+                \AtomExtensions\Helpers\CultureHelper::getCulture(),
+                $this->visibleChildren((int) $result['id'])
+            ));
+        }
+
         return $this->success($result);
+    }
+
+    /**
+     * GET /api/v2/descriptions/:slug/iiif - the address of the record's IIIF
+     * manifest, given only when the caller may see the record and its files
+     * (ApiDisclosure). A record whose files are withheld gets no address, only
+     * the reason, so a client cannot pass the manifest on.
+     */
+    private function iiif($request, array $result)
+    {
+        // A manifest serves the reference image, so a thumbnail alone is not enough
+        // (an embargo on the files may still allow the thumbnail).
+        $files = array_values(array_filter((array) $result['digital_objects'], fn ($o) => (bool) $o['reference_url']));
+        $withheld = $result['files_withheld'] ?? null;
+        if (null === $withheld && !$files && [] !== (array) $result['digital_objects']) {
+            $withheld = 'you may not view this record\'s images';
+        }
+        $served = false;
+        try {
+            $served = \sfContext::getInstance()->getRouting()->hasRouteName('iiif_manifest');
+        } catch (\Throwable $e) {
+        }
+
+        $out = ['slug' => $result['slug'], 'images' => count($files), 'manifest' => null, 'manifest_v2' => null,
+            'withheld' => null !== $withheld && [] !== (array) $result['digital_objects'], 'why' => null];
+        if ($out['withheld']) {
+            $out['why'] = $withheld;
+        } elseif (!$files) {
+            $out['note'] = 'This record has no images you may view.';
+        } elseif (!$served) {
+            $out['note'] = 'This catalogue does not publish IIIF manifests.';
+        } else {
+            $base = ApiOpenRic::base($request).'/iiif/manifest/'.rawurlencode((string) $result['slug']);
+            $out['manifest'] = $base;
+            $out['manifest_v2'] = $base.'?format=2';
+        }
+
+        ApiCallLog::record($this->apiKeyInfo, 'description.iiif', (string) $result['slug'], $out['manifest'] ? 1 : 0);
+
+        return $this->success($out);
+    }
+
+    /** The children this caller may see, in archival order (OpenRiC profile only). */
+    private function visibleChildren(int $id): array
+    {
+        $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+        $query = \Illuminate\Database\Capsule\Manager::table('information_object as io')
+            ->leftJoin('information_object_i18n as ioi', fn ($j) => $j->on('ioi.id', '=', 'io.id')->where('ioi.culture', '=', $culture))
+            ->leftJoin('slug', 'slug.object_id', '=', 'io.id')
+            ->leftJoin('term_i18n as lod', fn ($j) => $j->on('lod.id', '=', 'io.level_of_description_id')->where('lod.culture', '=', $culture))
+            ->where('io.parent_id', $id);
+        ApiVisibility::applyToQuery($query, $this->getUser());
+
+        // ponytail: capped at 500; a parent with more children is paged through /descriptions?parent=.
+        return array_map(fn ($r) => (array) $r, $query->orderBy('io.lft')->limit(500)
+            ->get(['slug.slug', 'ioi.title', 'io.identifier', 'lod.name as level_of_description'])->all());
     }
 
     /**

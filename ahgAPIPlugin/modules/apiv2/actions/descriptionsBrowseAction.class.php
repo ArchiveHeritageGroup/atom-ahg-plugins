@@ -1,6 +1,9 @@
 <?php
 
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiOpenRic.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiCallLog.php';
+
 use AtomFramework\Http\Controllers\AhgApiController;
 class apiv2DescriptionsBrowseAction extends AhgApiController
 {
@@ -45,6 +48,14 @@ class apiv2DescriptionsBrowseAction extends AhgApiController
             foreach ($result['results'] as $k => $item) {
                 $result['results'][$k] = $svc->redactPayload((array) $item);
             }
+        }
+
+        ApiCallLog::record($this->apiKeyInfo, 'descriptions', '' !== $parent ? 'parent:'.$parent : null, count($result['results'] ?? []));
+
+        if (ApiOpenRic::wanted($request)) {
+            return ApiOpenRic::respond($this, ApiOpenRic::recordList(
+                (array) $result['results'], (int) $result['total'], (int) $result['limit'], (int) $result['skip'], ApiOpenRic::base($request)
+            ));
         }
 
         return $this->success($result);

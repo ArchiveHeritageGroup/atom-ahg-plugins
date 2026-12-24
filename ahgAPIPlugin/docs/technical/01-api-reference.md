@@ -84,8 +84,13 @@ GET /descriptions/{slug}
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `full` | boolean | Include all fields (default: true) |
+| `full` | boolean | Include dates, names, access points, files, hierarchy, rights and provenance (default: false) |
+| `profile` | string | `openric` for RiC-O JSON-LD (see OpenRiC profile below) |
 | `culture` | string | Language code |
+
+Related views of the same record, under the same access rules: `/descriptions/{slug}/ric`
+(RiC-O JSON-LD), `/descriptions/{slug}/iiif` (IIIF manifest address) and
+`/descriptions/{slug}/text` (text held for its files).
 
 **Response:**
 
@@ -373,27 +378,27 @@ GET /taxonomies/{id}/terms
 
 ## Search
 
-Full-text and faceted search.
+Full-text search of archival descriptions.
 
 ### Search
 
 ```
-GET /search
+POST /search
 ```
 
-**Query Parameters:**
+**Request Body:**
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `query` | string | Search query (required) |
-| `limit` | integer | Results to return |
+```json
+{ "query": "farm diary", "limit": 10, "skip": 0, "filters": { "repository": "main-archive", "level": 242 } }
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `query` | string | Search words (required) |
+| `limit` | integer | Results to return, 1 to 100 (default 10) |
 | `skip` | integer | Results to skip |
-| `entity_type` | string | Filter by entity type |
-| `repository` | string | Filter by repository slug |
-| `sector` | string | Filter by sector |
-| `date_from` | string | Start date (YYYY-MM-DD) |
-| `date_to` | string | End date (YYYY-MM-DD) |
-| `level` | string | Level of description |
+| `filters.repository` | string | Repository slug |
+| `filters.level` | integer | Level of description term id |
 
 **Response:**
 
@@ -401,34 +406,111 @@ GET /search
 {
   "success": true,
   "data": {
-    "results": [
-      {
-        "slug": "example-item",
-        "title": "Example Item",
-        "entity_type": "informationobject",
-        "reference_code": "EF-001",
-        "level_of_description": "Item",
-        "scope_and_content": "Matching content...",
-        "score": 0.95
-      }
-    ],
     "total": 25,
+    "total_exact": true,
     "limit": 10,
     "skip": 0,
-    "facets": {
-      "level": {
-        "fonds": 5,
-        "series": 10,
-        "item": 10
-      },
-      "repository": {
-        "main-archive": 20,
-        "branch-archive": 5
-      }
-    }
+    "results": [
+      { "id": 123, "slug": "example-item", "title": "Example Item", "level_of_description": 242, "score": 7.1 }
+    ]
   }
 }
 ```
+
+Only published records the key may see are searched, and the total counts only
+those. Results carry no text snippets or highlights, and there are no facet
+counts, so nothing about a withheld record shows through a search. If the index
+still holds a record the key may no longer see, it is dropped from the rows and
+taken off the total, and `total_exact` is `false`.
+
+---
+
+## Access rules for every read
+
+The reads (`/descriptions`, `/descriptions/{slug}` and its `/ric`, `/iiif`,
+`/text` and `/citation` views, `/search`, `/authorities`) act as the key's
+owner and apply the same rules as the catalogue's web pages:
+
+- **Publication status.** Drafts only for staff keys (administrator, editor,
+  contributor).
+- **Restricted records.** Never a record the access filter hides from that user:
+  security classification, donor restriction, a full embargo, ICIP and ODRL
+  policies. Administrators see everything.
+- **Hidden means missing.** A record the key may not see answers `404`, exactly
+  like a record that does not exist. It is left out of search rows and counts,
+  of browse, of a parent's child listing and `children_count`, and of the
+  hierarchy (ancestors) of a visible record. Listing the children of a hidden
+  parent gives an empty list.
+- **Authority records** held back from the public are not served and are not
+  named on a description, except to staff. Only authority records are served:
+  users, donors, rights holders and repositories are not.
+- **Files.** A file link (thumbnail, reference copy, master), the IIIF manifest
+  address and the text of a record's files are given only when all of these
+  allow it:
+  - the rights in force: no Local Contexts label asking for no reuse (TK
+    Secret/Sacred, Community Use Only, Women Restricted, Men Restricted) and no
+    PREMIS grant disallowing render, disseminate or use. Where rules disagree
+    the strictest wins. This applies to every key, staff included;
+  - an embargo on the record or above it (a file embargo may still allow the
+    thumbnail, as on the web), unless the key's owner may edit the record;
+  - AtoM's own readThumbnail, readReference and readMaster permissions.
+
+  If the rights cannot be read, no file is given. A full read says why files
+  are withheld in `files_withheld`, and `rights.use` gives the combined
+  decision: `withheld`, `conditions` or `not_stated` (with `rights.why`).
+
+## IIIF manifest address
+
+```
+GET /descriptions/{slug}/iiif
+```
+
+```json
+{ "success": true, "data": { "slug": "example-item", "images": 1,
+  "manifest": "https://your-atom-instance.com/iiif/manifest/example-item",
+  "manifest_v2": "https://your-atom-instance.com/iiif/manifest/example-item?format=2",
+  "withheld": false, "why": null } }
+```
+
+`manifest` is null when the record has no reference image the key may view;
+when files are withheld, `withheld` is true and `why` gives the reason. A hidden
+record answers 404.
+
+## OpenRiC profile (RiC-O JSON-LD)
+
+Add `?profile=openric`, or send `Accept: application/ld+json`, to
+`/descriptions`, `/descriptions/{slug}`, `/search`, `/authorities` and
+`/authorities/{slug}`. The answer is a bare RiC-O 1.1 JSON-LD document in the
+shape of the OpenRiC mapping (openric.org), with no `success` envelope:
+
+- a description is a `rico:RecordSet`, `rico:Record` or `rico:RecordPart` by its
+  level, with `rico:identifier`, `rico:title`, `rico:scopeAndContent`,
+  `rico:history`, `rico:hasExtent`, `openricx:hasDateRangeSet` (date types from
+  the OpenRiC vocabulary), `rico:hasCreator`, `rico:hasOrHadSubject`,
+  `rico:hasOrHadHolder`, `rico:isOrWasIncludedIn` and the visible parts in
+  `rico:includesOrIncluded`, and its viewable files as
+  `rico:hasOrHadDigitalInstantiation`;
+- lists are `openricx:RecordList` or `openricx:AgentList` with `openric:total`,
+  `openric:limit`, `openric:skip` and `openric:items`;
+- an authority record is a `rico:Person`, `rico:CorporateBody` or `rico:Family`.
+
+`GET /descriptions/{slug}/ric` and `GET /authorities/{slug}/ric` are the same
+reads with the profile already chosen. The profile is mapped from the normal
+answer after every access rule, redaction and AI exclusion has been applied, so
+it never shows more than the default shape. Without it, every endpoint answers
+as before.
+
+## Call log for agents
+
+Each read made with an API key is logged in `ahg_api_call_log`: the key, the
+endpoint (`search`, `descriptions`, `description`, `description.full`,
+`description.ric`, `description.iiif`, `description.text`, `authorities`,
+`authority`), the record asked for, the number of results, the HTTP status and
+the time. Search words are not stored. A client may name the tool it is serving
+in an `X-Agent-Tool` header (letters, digits, `_ . : -`, up to 64 characters),
+which is logged with the call. Signed-in browser sessions are not logged here.
+Existing sites create the table with
+`database/migrations/2026_12_24_api_call_log.sql`.
 
 ---
 
@@ -911,6 +993,11 @@ POST /api-keys
 ```
 
 **Note:** The full API key is only returned once at creation.
+
+**Scopes:** `read`, `propose`, `write`, `delete`, `batch`. A key can do no more
+than its owner. `propose` lets a staff key queue proposals for review
+(`POST /descriptions/{slug}/proposals`) without being able to change any record:
+give an assistant's key `read` and `propose`, never `write`.
 
 ### Revoke API Key
 

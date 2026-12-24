@@ -4,6 +4,8 @@ require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.ph
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiAiExclusion.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiRights.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiDisclosure.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiCallLog.php';
+
 use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
@@ -32,11 +34,15 @@ class apiv2DescriptionTextAction extends AhgApiController
         }
         $slug = (string) $request->getParameter('slug');
         if (!ApiVisibility::canSeeSlug($slug, $this->getUser())) {
+            ApiCallLog::record($this->apiKeyInfo, 'description.text', $slug, 0, 404);
+
             return $this->error(404, 'Not Found', 'Description not found');
         }
         $ioId = (int) DB::table('slug')->where('slug', $slug)->value('object_id');
 
         if (\ApiAiExclusion::isExcluded($ioId)) {
+            ApiCallLog::record($this->apiKeyInfo, 'description.text', $slug, 0);
+
             return $this->success(['slug' => $slug, 'texts' => [], 'ai_excluded' => true, 'note' => \ApiAiExclusion::NOTE]);
         }
 
@@ -50,6 +56,8 @@ class apiv2DescriptionTextAction extends AhgApiController
         }
         $may = ApiDisclosure::forDescription($ioId, $rights, $this->getUser());
         if (!$may['reference']) {
+            ApiCallLog::record($this->apiKeyInfo, 'description.text', $slug, 0);
+
             return $this->success(['slug' => $slug, 'texts' => [], 'withheld' => true,
                 'note' => 'The text of this record\'s files is not given: '.($may['withheld'] ?: 'you may not view this record\'s files').'.']);
         }
@@ -107,6 +115,8 @@ class apiv2DescriptionTextAction extends AhgApiController
                 'more' => $offset + $limit < $length,
             ];
         }
+
+        ApiCallLog::record($this->apiKeyInfo, 'description.text', $slug, count($texts));
 
         return $this->success(['slug' => $slug, 'texts' => $texts]);
     }

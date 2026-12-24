@@ -17,7 +17,7 @@ class apiActions extends AhgController
         }
         require_once \sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/Services/ApiKeyService.php';
         $userId = (int) $this->getUser()->getAttribute('user_id');
-        $this->scopes = ['read' => 'Read', 'write' => 'Create and update', 'delete' => 'Delete', 'batch' => 'Batch'];
+        $this->scopes = ['read' => 'Read', 'propose' => 'Propose changes for review only (for assistants)', 'write' => 'Create and update', 'delete' => 'Delete', 'batch' => 'Batch'];
         $this->newKey = null;
         $this->error = null;
 

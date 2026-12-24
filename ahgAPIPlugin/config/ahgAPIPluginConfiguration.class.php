@@ -45,12 +45,17 @@ class ahgAPIPluginConfiguration extends sfPluginConfiguration
         $apiv2->post('apiv2_descriptionProposals', '/api/v2/descriptions/:slug/proposals', 'descriptionProposals', ['slug' => '[a-z0-9_-]+']);
         // A caller's proposals and what became of them (GLAM MCP, #222).
         $apiv2->get('apiv2_proposalsBrowse', '/api/v2/proposals', 'proposalsBrowse');
+        // The same read as RiC-O JSON-LD (OpenRiC profile), and the record's IIIF
+        // manifest address, both after the same visibility and file checks (#218).
+        $apiv2->get('apiv2_descriptionsRic', '/api/v2/descriptions/:slug/ric', 'descriptionsRead', ['slug' => '[a-z0-9_-]+'], ['profile' => 'openric']);
+        $apiv2->get('apiv2_descriptionsIiif', '/api/v2/descriptions/:slug/iiif', 'descriptionsRead', ['slug' => '[a-z0-9_-]+'], ['view' => 'iiif']);
         $apiv2->get('apiv2_descriptionsRead', '/api/v2/descriptions/:slug', 'descriptionsRead', ['slug' => '[a-z0-9_-]+']);
         $apiv2->put('apiv2_descriptionsUpdate', '/api/v2/descriptions/:slug', 'descriptionsUpdate', ['slug' => '[a-z0-9_-]+']);
         $apiv2->delete('apiv2_descriptionsDelete', '/api/v2/descriptions/:slug', 'descriptionsDelete', ['slug' => '[a-z0-9_-]+']);
 
         // Authorities
         $apiv2->get('apiv2_authoritiesBrowse', '/api/v2/authorities', 'authoritiesBrowse');
+        $apiv2->get('apiv2_authoritiesRic', '/api/v2/authorities/:slug/ric', 'authoritiesRead', ['slug' => '[a-z0-9_-]+'], ['profile' => 'openric']);
         $apiv2->get('apiv2_authoritiesRead', '/api/v2/authorities/:slug', 'authoritiesRead', ['slug' => '[a-z0-9_-]+']);
 
         // Repositories

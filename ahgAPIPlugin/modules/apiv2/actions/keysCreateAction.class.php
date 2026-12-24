@@ -14,7 +14,7 @@ class apiv2KeysCreateAction extends AhgApiController
         }
 
         $scopes = $data['scopes'] ?? ['read'];
-        $validScopes = ['read', 'write', 'delete', 'batch'];
+        $validScopes = ['read', 'propose', 'write', 'delete', 'batch'];
         $scopes = array_intersect($scopes, $validScopes);
 
         $result = $this->apiKeyService->createApiKey(

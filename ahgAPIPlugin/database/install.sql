@@ -163,3 +163,24 @@ CREATE TABLE IF NOT EXISTS ahg_api_idempotency_key (
     UNIQUE KEY uk_user_key (user_id, idem_key),
     KEY idx_expires_at (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Catalogue reads made with an API key (#218): one row per read, for the record
+-- of what agents such as the AHG Archives MCP asked for and were given.
+-- Search words are not stored. Conventions: CREATE TABLE IF NOT EXISTS, no ENUM,
+-- no FK to core tables.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS ahg_api_call_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    api_key_id INT NOT NULL,
+    user_id INT DEFAULT NULL,
+    endpoint VARCHAR(50) NOT NULL COMMENT 'search, descriptions, description, description.full, description.ric, description.iiif, description.text, authorities, authority',
+    agent_tool VARCHAR(64) DEFAULT NULL COMMENT 'the tool the client says it served (X-Agent-Tool header), when given',
+    target VARCHAR(255) DEFAULT NULL COMMENT 'slug asked for, or parent:<slug|id> for a child listing',
+    result_count INT NOT NULL DEFAULT 0,
+    status_code INT NOT NULL DEFAULT 200,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_call_key_time (api_key_id, created_at),
+    INDEX idx_call_created (created_at),
+    INDEX idx_call_target (target)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
