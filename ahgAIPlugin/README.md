@@ -18,6 +18,10 @@ AI-powered tools for archival management: Named Entity Recognition (NER), Transl
 - spellcheck
 - suggest
 - stories of the collection (`/admin/stories`, editors and administrators; Manage menu): a theme, hand-picked records, notes, web pages and PDF or text documents become a short public story written by the AI gateway from published records only (email addresses and long numbers masked). Staff edit it, save a draft or publish it at `/stories/<slug>`, with its records and sources listed. "On this day" writes one from records dated today, else this month. Check: `testing/story-check.js` (test instance, daytime).
+- OCR engine choice (`/ai/ocr`, editors see it, administrators change it; Manage menu "OCR engine and flagged strips"): Tesseract stays the default. The vision engine reads each page image through the AHG AI gateway (default model `qwen2.5vl:7b`) in strips of about 1,200 px cut between text lines, with Tesseract as cross-check only. A strip that is much shorter than Tesseract's reading, repeats itself, shares few words with it or drops a line it found is read again by a larger model (default `qwen3.6:27b`); if that also fails the strip is kept, flagged and listed on `/ai/ocr` with both readings until a person marks it checked. Model remarks such as "[Top of image is cut off]" are removed, real bracketed bylines are kept. Tesseract's text is kept at night (18:00-06:00 SAST), for records excluded from AI, without a gateway key, or when the gateway fails. Used by the AI batch OCR job, the IIIF OCR extraction (image masters) and `php symfony ai:ocr --slug=<slug> [--dry-run]`. Settings: `ahg_ai_settings` feature `ocr` (`engine`, `vision_model`, `vision_fallback_model`, `vision_timeout`, `tesseract_lang`).
+- grounded names (`php symfony ai:grounded-entities --ancestor=<slug> [--skip-done] [--dry-run]`, daytime only, or the "Find names in this collection's text" button on `/ai/places`): people, places and organisations in each record's text (OCR text, else transcript, else scope and content), asked of the LLM through the gateway and kept only when printed word for word in the text. They arrive as pending entities in Entity review (AI); nothing is linked automatically.
+- place-name review list (`/ai/places?ancestor=<slug>`, editors and administrators; Manage menu "Place names to review (AI)"): the place names found, grouped by printed form (titles ignored, one-letter OCR slips merged), checked against an offline GeoNames gazetteer and the catalogue's place access points: in gazetteer, possible misspelling (85% alike or more) or not in gazetteer. A person marks each as a correct place name, misspelt (with the correct form), not a place, or unsure; the decision covers every record printing that spelling, and records are never changed. CSV download. Administrators load GeoNames country files (`.txt` or `.zip`, CC BY 4.0) by upload there, or with `php symfony ai:gazetteer-load <files>`; nothing is fetched from the web.
+- check without a database or the gateway: `php testing/ocr-xref-check.php`.
 
 ## Requirements
 
@@ -39,7 +43,7 @@ These are used when present and are not required:
 
 ## Database tables
 
-Creates 28 table(s):
+Creates 31 table(s):
 
 - `ahg_story`
 - `actor_face_index`
@@ -69,6 +73,9 @@ Creates 28 table(s):
 - `ahg_ai_chatbot_message`
 - `ahg_translation_memory`
 - `ai_iiif_extraction`
+- `ahg_ai_ocr_strip`
+- `ahg_gazetteer_place`
+- `ahg_ai_place_review`
 
 ## Installation
 

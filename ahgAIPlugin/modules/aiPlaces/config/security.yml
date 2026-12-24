@@ -1,0 +1,4 @@
+# Place-name review list: editors and administrators (gazetteer upload: administrators).
+all:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]

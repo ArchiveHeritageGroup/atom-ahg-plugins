@@ -558,6 +558,10 @@ class JobQueueService
 
         $ocrText = '';
         $pageCount = 0;
+        $vision = null;
+        $engines = [];
+        $notes = [];
+        $flagged = 0;
 
         foreach ($io->digitalObjectsRelatedByobjectId as $do) {
             $path = $do->getAbsolutePath();
@@ -568,15 +572,22 @@ class JobQueueService
             $mimeType = $do->mimeType;
 
             if (strpos($mimeType, 'image/') === 0) {
-                // OCR image using tesseract
-                $tmp = tempnam(sys_get_temp_dir(), 'ocr_');
-                exec("tesseract " . escapeshellarg($path) . " " . escapeshellarg($tmp) . " 2>/dev/null");
-                if (file_exists($tmp . '.txt')) {
-                    $ocrText .= file_get_contents($tmp . '.txt') . "\n";
-                    unlink($tmp . '.txt');
+                // Tesseract, or the vision model with Tesseract as cross-check
+                // when the OCR engine setting says so (#194).
+                require_once __DIR__ . '/PageClassifier.php';
+                require_once __DIR__ . '/VisionOcrService.php';
+                $vision = $vision ?? new \AhgAIPlugin\Services\VisionOcrService();
+                $read = $vision->ocrFile($path, (int) $job->object_id);
+                \AhgAIPlugin\Services\VisionOcrService::logRun((int) $job->object_id, (int) $do->id, $read);
+                $engines[] = $read['engine'] . ($read['model'] ? ' (' . $read['model'] . ')' : '');
+                $flagged += $read['flagged'];
+                if ($read['note']) {
+                    $notes[] = $read['note'];
+                }
+                if (trim($read['text']) !== '') {
+                    $ocrText .= $read['text'] . "\n";
                     $pageCount++;
                 }
-                @unlink($tmp);
             } elseif ($mimeType === 'application/pdf') {
                 // Extract text from PDF
                 $tmp = tempnam(sys_get_temp_dir(), 'pdf_');
@@ -599,6 +610,9 @@ class JobQueueService
         return [
             'text_length' => strlen($ocrText),
             'pages_processed' => $pageCount,
+            'engine' => implode(', ', array_unique($engines)) ?: 'pdftotext',
+            'flagged_strips' => $flagged,
+            'notes' => array_values(array_unique($notes)),
         ];
     }
 
