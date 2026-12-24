@@ -1155,3 +1155,70 @@ CREATE TABLE IF NOT EXISTS `ahg_story` (
   UNIQUE KEY `ahg_story_slug_unique` (`slug`),
   KEY `ahg_story_status_idx` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Vision-model OCR (atom-ahg-plugins#194, twin of heratio#1522). Engine choice
+-- in ahg_ai_settings feature 'ocr': engine = tesseract (default) or vision.
+INSERT IGNORE INTO ahg_ai_settings (feature, setting_key, setting_value) VALUES
+    ('ocr', 'engine', 'tesseract');
+
+-- One row per strip of a page read by the vision engine. A flagged strip (the
+-- check against Tesseract failed for both models) keeps both readings and stays
+-- open until a person marks it checked on /ai/ocr.
+CREATE TABLE IF NOT EXISTS `ahg_ai_ocr_strip` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `run_id` VARCHAR(16) NOT NULL COMMENT 'one OCR read of one image',
+  `object_id` INT NOT NULL COMMENT 'information_object.id',
+  `digital_object_id` INT NULL,
+  `strip_no` INT NOT NULL,
+  `y0` INT NOT NULL,
+  `y1` INT NOT NULL,
+  `model` VARCHAR(100) NOT NULL COMMENT 'model whose reading was kept',
+  `flagged` TINYINT(1) NOT NULL DEFAULT 0,
+  `reasons` VARCHAR(255) NULL COMMENT 'comma list: much_shorter, repeats_itself, shares_few_words, dropped_line',
+  `vision_text` MEDIUMTEXT NULL COMMENT 'flagged strips only',
+  `tesseract_text` MEDIUMTEXT NULL COMMENT 'flagged strips only',
+  `status` VARCHAR(20) NOT NULL DEFAULT 'passed' COMMENT 'passed, open, checked',
+  `reviewed_by` INT NULL,
+  `reviewed_at` DATETIME NULL,
+  `created_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ahg_ai_ocr_strip_object` (`object_id`),
+  KEY `ahg_ai_ocr_strip_status` (`status`),
+  KEY `ahg_ai_ocr_strip_run` (`run_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Offline gazetteer for the place-name review list (atom-ahg-plugins#196, twin
+-- of heratio#1524). Loaded from GeoNames country files on disk (ai:gazetteer-load
+-- or the upload on /ai/places), never fetched from the web. One row per spelling
+-- (name, ASCII name, each alternate name) keyed by the squashed spelling.
+CREATE TABLE IF NOT EXISTS `ahg_gazetteer_place` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `source` VARCHAR(30) NOT NULL,
+  `source_id` VARCHAR(40) NOT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `name_key` VARCHAR(191) NOT NULL,
+  `feature_class` VARCHAR(10) NULL COMMENT 'GeoNames feature class, data from the dump',
+  `feature_code` VARCHAR(10) NULL,
+  `country_code` VARCHAR(10) NULL,
+  `latitude` DECIMAL(10,7) NULL,
+  `longitude` DECIMAL(10,7) NULL,
+  PRIMARY KEY (`id`),
+  KEY `ahg_gazetteer_place_key` (`name_key`),
+  UNIQUE KEY `ahg_gazetteer_place_src_key` (`source`, `source_id`, `name_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A person's decision on a printed place name in the review list. Keyed by the
+-- squashed spelling, so one decision covers every record printing it. Records
+-- and transcripts are never changed by it.
+CREATE TABLE IF NOT EXISTS `ahg_ai_place_review` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name_key` VARCHAR(191) NOT NULL,
+  `printed_name` VARCHAR(255) NOT NULL,
+  `decision` VARCHAR(20) NOT NULL COMMENT 'confirmed, corrected, not_a_place, unsure',
+  `correct_form` VARCHAR(255) NULL,
+  `gazetteer_name` VARCHAR(255) NULL,
+  `reviewed_by` INT NULL,
+  `reviewed_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `ahg_ai_place_review_key` (`name_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

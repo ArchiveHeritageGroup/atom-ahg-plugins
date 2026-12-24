@@ -1,0 +1,4 @@
+# OCR engine settings and flagged strips: editors and administrators (settings: administrators).
+all:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]

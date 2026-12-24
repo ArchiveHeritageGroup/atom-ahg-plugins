@@ -71,6 +71,20 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
         $pages->any('ahg_ai_pages_settings', '/ai/pages/:slug/settings', 'settings');
         $pages->any('ahg_ai_pages', '/ai/pages/:slug', 'index');
         $pages->register($event->getSubject());
+
+        // OCR engine choice and flagged vision strips (atom-ahg-plugins#194).
+        $ocr = new \AtomFramework\Routing\RouteLoader('aiOcr');
+        $ocr->any('ahg_ai_ocr_check', '/ai/ocr/strip/:id/check', 'check', ['id' => '\d+']);
+        $ocr->any('ahg_ai_ocr', '/ai/ocr', 'index');
+        $ocr->register($event->getSubject());
+
+        // Place-name review list against a GeoNames gazetteer (atom-ahg-plugins#196).
+        $places = new \AtomFramework\Routing\RouteLoader('aiPlaces');
+        $places->any('ahg_ai_places_decide', '/ai/places/decide', 'decide');
+        $places->any('ahg_ai_places_gazetteer', '/ai/places/gazetteer', 'gazetteer');
+        $places->any('ahg_ai_places_extract', '/ai/places/extract', 'extract');
+        $places->any('ahg_ai_places', '/ai/places', 'index');
+        $places->register($event->getSubject());
     }
 
     public function initialize()
@@ -98,6 +112,18 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
             ]);
             // These two were menu-table rows written by ai:install / ai:install-menu /
             // ai:install-research-menu, which outlived the plugin when it was disabled (#273).
+            AhgNav::register('manage', 'AiPlaceNames', [
+                'url' => '/index.php/ai/places',
+                'label' => 'Place names to review (AI)',
+                'credentials' => ['editor', 'administrator'],
+                'weight' => 75,
+            ]);
+            AhgNav::register('manage', 'AiOcrChecks', [
+                'url' => '/index.php/ai/ocr',
+                'label' => 'OCR engine and flagged strips',
+                'credentials' => ['editor', 'administrator'],
+                'weight' => 76,
+            ]);
             AhgNav::register('manage', 'AiCollectionAssistant', [
                 'route' => ['module' => 'ai', 'action' => 'assistant'],
                 'label' => 'Collection assistant',
@@ -117,6 +143,8 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
         $enabledModules[] = 'ai';
         $enabledModules[] = 'story';
         $enabledModules[] = 'aiPages';
+        $enabledModules[] = 'aiOcr';
+        $enabledModules[] = 'aiPlaces';
         sfConfig::set('sf_enabled_modules', $enabledModules);
 
         $this->dispatcher->connect('routing.load_configuration', [$this, 'routingLoadConfiguration']);

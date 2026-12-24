@@ -187,6 +187,28 @@ class IiifAiService
             return $this->logExtraction($objectId, null, 'ocr', 'failed', null, 'No digital object found', 0);
         }
 
+        // #194: with the vision engine selected, the master image is read by the
+        // vision model through the AI gateway, Tesseract as cross-check.
+        require_once __DIR__ . '/PageClassifier.php';
+        require_once __DIR__ . '/VisionOcrService.php';
+        $vision = new \AhgAIPlugin\Services\VisionOcrService();
+        $master = rtrim((string) \sfConfig::get('sf_root_dir'), '/') . '/' . ltrim((string) $digitalObject->path, '/') . $digitalObject->name;
+        if ($vision->engine() === \AhgAIPlugin\Services\VisionOcrService::ENGINE_VISION
+            && 0 === strpos((string) $digitalObject->mime_type, 'image/') && is_file($master)) {
+            $read = $vision->ocrFile($master, $objectId);
+            \AhgAIPlugin\Services\VisionOcrService::logRun($objectId, (int) $digitalObject->id, $read);
+            $elapsed = (int) ((microtime(true) - $startTime) * 1000);
+            if (trim($read['text']) === '') {
+                return $this->logExtraction($objectId, null, 'ocr', 'failed', $master, $read['note'] ?? 'No text read', $elapsed);
+            }
+            $this->storeOcrText($objectId, $digitalObject->id, $read['text'], null);
+
+            return $this->logExtraction($objectId, null, 'ocr', 'completed', $master, null, $elapsed, [
+                'text_length' => strlen($read['text']), 'engine' => $read['engine'], 'model' => $read['model'],
+                'flagged_strips' => $read['flagged'], 'note' => $read['note'],
+            ]);
+        }
+
         // Build Cantaloupe image URL
         $imagePath = $this->buildCantaloupeImagePath($digitalObject);
         if (!$imagePath) {

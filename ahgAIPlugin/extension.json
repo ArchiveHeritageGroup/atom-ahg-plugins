@@ -48,7 +48,10 @@
         "ahg_research_message",
         "ahg_ai_chatbot_message",
         "ahg_translation_memory",
-        "ai_iiif_extraction"
+        "ai_iiif_extraction",
+        "ahg_ai_ocr_strip",
+        "ahg_gazetteer_place",
+        "ahg_ai_place_review"
     ],
     "features": {
         "ner": "Named Entity Recognition - extract persons, organizations, places, dates",
