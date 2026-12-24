@@ -207,7 +207,7 @@ EOF;
         $body .= "Manage breaches: " . sfConfig::get('app_siteBaseUrl', '') . "/privacy/breaches\n";
 
         if (!class_exists('AhgCore\\Services\\EmailService')) {
-            require_once sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+            require_once dirname(__DIR__, 3) . '/ahgCorePlugin/lib/Services/EmailService.php';
         }
         if (\AhgCore\Services\EmailService::send($to, $subject, $body)) {
             $this->logSection('email', "Alert sent to {$to}", null, 'INFO');

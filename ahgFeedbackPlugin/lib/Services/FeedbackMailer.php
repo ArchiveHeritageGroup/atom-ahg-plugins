@@ -21,7 +21,7 @@ class FeedbackMailer
     private static function load(): void
     {
         if (!class_exists(EmailService::class)) {
-            require_once \sfConfig::get('sf_plugins_dir').'/ahgCorePlugin/lib/Services/EmailService.php';
+            require_once dirname(__DIR__, 3).'/ahgCorePlugin/lib/Services/EmailService.php';
         }
     }
 
