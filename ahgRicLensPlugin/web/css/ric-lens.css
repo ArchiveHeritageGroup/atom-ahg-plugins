@@ -1,0 +1,11 @@
+/* Contextual lenses (ahgRicLensPlugin). */
+.ric-lens-graph-wrap { max-width: 760px; border: 1px solid #c3cdce; border-radius: 4px; background: #fff; }
+.ric-lens-graph { width: 100%; height: auto; display: block; }
+.ric-lens-graph a:focus { outline: none; }
+.ric-lens-graph a:focus rect, .ric-lens-graph a:focus circle, .ric-lens-graph a:focus polygon,
+.ric-lens-graph a:hover rect, .ric-lens-graph a:hover circle, .ric-lens-graph a:hover polygon { stroke: #e1b34f; stroke-width: 4; }
+.ric-lens-graph a:focus text { font-weight: bold; text-decoration: underline; }
+.ric-lens-help summary { cursor: pointer; }
+.ric-lens-help summary:focus-visible, .ric-lens a:focus-visible { outline: 3px solid #e1b34f; outline-offset: 2px; }
+.ric-lens .form-check { margin-bottom: .25rem; }
+.ric-lens code { color: #262626; background: #f2ede6; }
