@@ -3,7 +3,7 @@
 <div id="wrapper" class="container-xxl pt-3 flex-grow-1">
   <?php echo get_partial('alerts'); ?>
   <div class="row">
-    <aside id="left-column" class="col-md-3" aria-label="<?php echo __('Context navigation'); ?>">
+    <aside id="left-column" class="col-md-3 d-print-none" aria-label="<?php echo __('Context navigation'); ?>">
       <?php if (!include_slot('left')) { ?>
         <?php include_slot('sidebar'); ?>
       <?php } ?>

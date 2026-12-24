@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="<?php echo $sf_user->getCulture(); ?>" dir="<?php echo sfCultureInfo::getInstance($sf_user->getCulture())->direction; ?>">
+<html lang="<?php echo $sf_user->getCulture(); ?>"
+      dir="<?php echo sfCultureInfo::getInstance($sf_user->getCulture())->direction; ?>"
+      media="<?php echo 'print' === ($_GET['media'] ?? '') ? 'print' : 'screen'; ?>">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,9 +35,16 @@ CSRFJS;
     // Dynamically find webpack bundles (no hardcoded hashes)
     $distPath = sfConfig::get('sf_web_dir').'/dist';
     $bundleErrors = [];
+    // Newest first: after an update the old hashed bundle can still sit in dist/
+    // next to the new one, and glob() order is alphabetical, not by age.
+    $newestFirst = function (array $files): array {
+        usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a));
+
+        return $files;
+    };
 
     // Vendor JS bundle
-    $vendorJs = glob($distPath.'/js/vendor.bundle.*.js');
+    $vendorJs = $newestFirst(glob($distPath.'/js/vendor.bundle.*.js') ?: []);
     if (!empty($vendorJs)) {
         echo '<script defer src="/dist/js/'.basename($vendorJs[0]).'"></script>';
     } else {
@@ -43,7 +52,7 @@ CSRFJS;
     }
 
     // Theme JS bundle
-    $themeJs = glob($distPath.'/js/ahgThemeB5Plugin.bundle.*.js');
+    $themeJs = $newestFirst(glob($distPath.'/js/ahgThemeB5Plugin.bundle.*.js') ?: []);
     if (!empty($themeJs)) {
         echo '<script defer src="/dist/js/'.basename($themeJs[0]).'"></script>';
     } else {
@@ -51,7 +60,7 @@ CSRFJS;
     }
 
     // Theme CSS bundle
-    $themeCss = glob($distPath.'/css/ahgThemeB5Plugin.bundle.*.css');
+    $themeCss = $newestFirst(glob($distPath.'/css/ahgThemeB5Plugin.bundle.*.css') ?: []);
     if (!empty($themeCss)) {
         echo '<link href="/dist/css/'.basename($themeCss[0]).'" rel="stylesheet">';
     } else {

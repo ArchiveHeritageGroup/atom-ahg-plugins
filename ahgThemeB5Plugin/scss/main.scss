@@ -4,6 +4,11 @@ AHG Theme - Uses CSS Custom Properties for dynamic theming
 
 @import "../../../plugins/arDominionB5Plugin/scss/main.scss";
 
+// Upstream AtoM theme fixes made after 2.10.0 (#317). Base AtoM is read-only,
+// so they are carried here, after the base theme they amend.
+@import "rtl";
+@import "print";
+
 // ===========================================
 // CSS CUSTOM PROPERTIES (can be overridden dynamically)
 // ===========================================
