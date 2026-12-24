@@ -1,0 +1,20 @@
+# Contextual lenses. Public lenses and their public results are open to
+# visitors; every action checks who may see or change what in code
+# (LensStore::canView, canEdit, mayOpenRun), and every entity a page names
+# has passed LensAccess first. Creating, finding and editing need an account.
+
+new:
+  is_secure: true
+save:
+  is_secure: true
+edit:
+  is_secure: true
+find:
+  is_secure: true
+share:
+  is_secure: true
+delete:
+  is_secure: true
+
+all:
+  is_secure: false
