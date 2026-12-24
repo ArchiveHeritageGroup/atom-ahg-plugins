@@ -3,7 +3,7 @@
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiAiExclusion.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiRights.php';
-
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiDisclosure.php';
 use AtomFramework\Http\Controllers\AhgApiController;
 class apiv2DescriptionsReadAction extends AhgApiController
 {
@@ -18,12 +18,12 @@ class apiv2DescriptionsReadAction extends AhgApiController
             return $this->error(400, 'Bad Request', 'Slug parameter required');
         }
 
+        $full = filter_var($request->getParameter('full', false), FILTER_VALIDATE_BOOLEAN);
+
         // Hidden descriptions answer exactly like missing ones (ApiVisibility).
         if (!ApiVisibility::canSeeSlug((string) $slug, $this->getUser())) {
             return $this->error(404, 'Not Found', 'Description not found');
         }
-
-        $full = filter_var($request->getParameter('full', false), FILTER_VALIDATE_BOOLEAN);
 
         if ($full) {
             $result = $this->repository->getFullDescription($slug);
@@ -35,8 +35,23 @@ class apiv2DescriptionsReadAction extends AhgApiController
             return $this->error(404, 'Not Found', "Description '{$slug}' not found");
         }
 
+        $staff = ApiVisibility::isStaff($this->getUser());
+
+        // Rights and Local Contexts labels in force (ApiRights). If they cannot be
+        // read, say so: a client must not take "unavailable" for "none apply", and
+        // no file is given (ApiDisclosure fails closed on it).
+        try {
+            $rights = ApiRights::forObject((int) $result['id'], $staff);
+        } catch (\Throwable $e) {
+            error_log('api.rights_failed: '.$e->getMessage());
+            $rights = ['rules' => [], 'labels' => [], 'unavailable' => true];
+        }
+        $decision = ApiDisclosure::rightsDecision($rights);
+        $rights['use'] = $decision['use'];
+        $rights['why'] = $decision['why'];
+
         if ($full) {
-            $result = $this->limitFullToCaller($result);
+            $result = $this->limitFullToCaller($result, $rights);
         }
 
         // Custom fields (#202): staff keys see every field, other keys only the
@@ -46,18 +61,11 @@ class apiv2DescriptionsReadAction extends AhgApiController
             $result['custom_fields'] = \AtomFramework\Services\CustomFieldValues::forObject(
                 (int) $result['id'],
                 'informationobject',
-                !ApiVisibility::isStaff($this->getUser())
+                !$staff
             );
         }
 
-        // Rights and Local Contexts labels in force (ApiRights). If they cannot be
-        // read, say so: a client must not take "unavailable" for "none apply".
-        try {
-            $result['rights'] = ApiRights::forObject((int) $result['id'], ApiVisibility::isStaff($this->getUser()));
-        } catch (\Throwable $e) {
-            error_log('api.rights_failed: '.$e->getMessage());
-            $result['rights'] = ['rules' => [], 'labels' => [], 'unavailable' => true];
-        }
+        $result['rights'] = $rights;
 
         // #130 refinement 2 - field-level redaction on the REST layer, using the
         // same authority as the web view so the two cannot drift. Both service
@@ -83,11 +91,12 @@ class apiv2DescriptionsReadAction extends AhgApiController
      * The full read listed every ancestor and counted every child, hidden or
      * not, so a published record under a draft or embargoed parent gave away the
      * parent's title. Its file links were unusable ("/uploads/" doubled, no file
-     * name) and offered the master to any key. Now: only ancestors and children
-     * the caller may see, and each file only where AtoM's own readMaster,
-     * readReference or readThumbnail check allows it (#218, GLAM MCP).
+     * name) and offered the master to any key. Now: only ancestors, children and
+     * names the caller may see, and each file only where ApiDisclosure allows it:
+     * rights and Local Contexts labels, embargo, and AtoM's own readMaster,
+     * readReference and readThumbnail checks (#218, GLAM MCP).
      */
-    private function limitFullToCaller(array $result): array
+    private function limitFullToCaller(array $result, array $rights): array
     {
         $user = $this->getUser();
 
@@ -101,30 +110,38 @@ class apiv2DescriptionsReadAction extends AhgApiController
         ApiVisibility::applyToQuery($children, $user);
         $result['children_count'] = $children->count();
 
-        $resource = \QubitInformationObject::getById((int) $result['id']);
+        // Authority records held back from the public (ahgActorManagePlugin) are
+        // not named on the description either, except to staff.
+        if (!ApiVisibility::isStaff($user) && class_exists('\\AhgActorManage\\Services\\ActorVisibilityService')) {
+            $hiddenActors = array_flip(\AhgActorManage\Services\ActorVisibilityService::getHiddenActorIds());
+            $result['names'] = array_values(array_filter((array) ($result['names'] ?? []), fn ($n) => !isset($hiddenActors[(int) ($n['id'] ?? 0)])));
+        }
+
+        $may = ApiDisclosure::forDescription((int) $result['id'], $rights, $user);
         $files = [];
         foreach ((array) ($result['digital_objects'] ?? []) as $do) {
             $rows = \Illuminate\Database\Capsule\Manager::table('digital_object')
                 ->where('id', (int) $do['id'])->orWhere('parent_id', (int) $do['id'])
                 ->get(['usage_id', 'path', 'name'])->keyBy('usage_id');
-            $url = function (int $usage, string $action) use ($rows, $resource) {
+            $url = function (int $usage, bool $allowed) use ($rows) {
                 $row = $rows[$usage] ?? null;
 
-                return $row && $row->path && $resource && \QubitAcl::check($resource, $action) ? $row->path.$row->name : null;
+                return $allowed && $row && $row->path ? $row->path.$row->name : null;
             };
-            $master = $url(\QubitTerm::MASTER_ID, 'readMaster');
+            $master = $url(\QubitTerm::MASTER_ID, $may['master']);
             $files[] = [
                 'id' => $do['id'],
                 'name' => $master ? $do['name'] : null,
                 'mime_type' => $do['mime_type'],
                 'byte_size' => $master ? $do['byte_size'] : null,
                 'checksum' => $master ? $do['checksum'] : null,
-                'thumbnail_url' => $url(\QubitTerm::THUMBNAIL_ID, 'readThumbnail'),
-                'reference_url' => $url(\QubitTerm::REFERENCE_ID, 'readReference'),
+                'thumbnail_url' => $url(\QubitTerm::THUMBNAIL_ID, $may['thumbnail']),
+                'reference_url' => $url(\QubitTerm::REFERENCE_ID, $may['reference']),
                 'master_url' => $master,
             ];
         }
         $result['digital_objects'] = $files;
+        $result['files_withheld'] = $files ? $may['withheld'] : null;
 
         $result['provenance'] = $this->provenanceFor((int) $result['id'], ApiVisibility::isStaff($user));
 

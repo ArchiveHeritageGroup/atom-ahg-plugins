@@ -465,6 +465,10 @@ class ApiRepository
                      ->where('et.culture', '=', $this->culture);
             })
             ->where('a.id', '!=', 1)
+            // Authority records only. Users, donors, rights holders and repositories
+            // are actor rows too, and were listed here as if they were authorities.
+            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('object as o')
+                ->whereColumn('o.id', 'a.id')->where('o.class_name', 'QubitActor'))
             ->select([
                 'a.id',
                 'slug.slug',
@@ -520,6 +524,8 @@ class ApiRepository
                      ->where('et.culture', '=', $this->culture);
             })
             ->where('slug.slug', $slug)
+            ->whereExists(fn ($q) => $q->select(DB::raw(1))->from('object as o')
+                ->whereColumn('o.id', 'a.id')->where('o.class_name', 'QubitActor'))
             ->select(['a.id', 'slug.slug', 'ai.*', 'et.name as entity_type'])
             ->first();
 
