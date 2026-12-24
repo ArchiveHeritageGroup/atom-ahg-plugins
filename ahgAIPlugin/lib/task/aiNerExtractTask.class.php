@@ -1,4 +1,7 @@
 <?php
+
+require_once dirname(__FILE__) . '/../Services/NerService.php';
+
 /**
  * CLI task for batch NER extraction
  */
@@ -301,43 +304,26 @@ EOD;
             'extracted_at' => date('Y-m-d H:i:s')
         ]);
 
+        // Shared writer (no duplicates across runs, reviewed values kept).
+        $rows = [];
         if ($useV2) {
             foreach ($entitiesV2 as $rec) {
                 if (!is_array($rec) || !isset($rec['value'], $rec['type'])) {
                     continue;
                 }
-                $score = isset($rec['score']) && $rec['score'] !== null
-                    ? (float) $rec['score']
-                    : null;
-
-                $db->table('ahg_ner_entity')->insert([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
+                $rows[] = [
                     'entity_type' => $rec['type'],
                     'entity_value' => $rec['value'],
-                    'confidence' => $score,
-                    'status' => 'pending',
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
+                    'confidence' => isset($rec['score']) ? (float) $rec['score'] : null,
+                ];
             }
-            return;
-        }
-
-        foreach ($entities as $type => $values) {
-            if (!is_array($values)) {
-                continue;
-            }
-            foreach ($values as $value) {
-                $db->table('ahg_ner_entity')->insert([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
-                    'entity_type' => $type,
-                    'entity_value' => $value,
-                    'confidence' => null,  // no fabricated score
-                    'status' => 'pending',
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
+        } else {
+            foreach ($entities as $type => $values) {
+                foreach ((array) $values as $value) {
+                    $rows[] = ['entity_type' => $type, 'entity_value' => $value, 'confidence' => null];
+                }
             }
         }
+        \ahgNerService::storeEntitiesForObject((int) $objectId, (int) $extractionId, $rows);
     }
 }

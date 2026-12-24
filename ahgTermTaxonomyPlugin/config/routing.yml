@@ -28,7 +28,9 @@ term_browse_override:
   class: QubitResourceRoute
   url: /term/:slug
   param: { module: termTaxonomy, action: index }
-  requirements: { slug: "(?!add$)[a-zA-Z0-9_-]+" }
+  # autocomplete: base term/autocomplete (repository term fields) was caught as a slug and 404d. This YAML route
+  # overrides the PHP route of the same name, so both carry the requirement.
+  requirements: { slug: "(?!(?:add|autocomplete)$)[a-zA-Z0-9_-]+" }
 
 taxonomy_skos_export:
   url: /taxonomy/:id/skos

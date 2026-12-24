@@ -731,20 +731,6 @@ class aiActions extends AhgController
     private function saveExtraction($objectId, $entities)
     {
         try {
-            // Replace earlier extractions' pending entities, but keep proposals
-            // made through the API (backend_used "<source>:u<user id>", e.g.
-            // "glam-mcp:u900148"): those carry an archivist's evidence and
-            // sources, and re-running extraction used to wipe them.
-            Illuminate\Database\Capsule\Manager::table('ahg_ner_entity')
-                ->where('object_id', $objectId)
-                ->where('status', 'pending')
-                ->whereNotIn('extraction_id', function ($q) use ($objectId) {
-                    $q->select('id')->from('ahg_ner_extraction')
-                        ->where('object_id', $objectId)
-                        ->where('backend_used', 'like', '%:u%');
-                })
-                ->delete();
-
             $extractionId = Illuminate\Database\Capsule\Manager::table('ahg_ner_extraction')->insertGetId([
                 'object_id' => $objectId,
                 'backend_used' => 'local',
@@ -752,31 +738,15 @@ class aiActions extends AhgController
                 'extracted_at' => date('Y-m-d H:i:s')
             ]);
 
-            // Deduplicate entities
-            $uniqueEntities = [];
+            // Shared writer: replaces earlier pending entities (API proposals
+            // kept) and skips values already reviewed for this record.
+            $rows = [];
             foreach ($entities as $type => $values) {
-                $seen = [];
-                foreach ($values as $value) {
-                    $key = strtolower(trim($value));
-                    if (!isset($seen[$key])) {
-                        $seen[$key] = $value;
-                    }
-                }
-                $uniqueEntities[$type] = array_values($seen);
-            }
-
-            foreach ($uniqueEntities as $type => $values) {
-                foreach ($values as $value) {
-                    Illuminate\Database\Capsule\Manager::table('ahg_ner_entity')->insert([
-                        'extraction_id' => $extractionId,
-                        'object_id' => $objectId,
-                        'entity_type' => $type,
-                        'entity_value' => $value,
-                        'status' => 'pending',
-                        'created_at' => date('Y-m-d H:i:s')
-                    ]);
+                foreach ((array) $values as $value) {
+                    $rows[] = ['entity_type' => $type, 'entity_value' => $value];
                 }
             }
+            ahgNerService::storeEntitiesForObject((int) $objectId, (int) $extractionId, $rows);
         } catch (Exception $e) {
             error_log("NER save error: " . $e->getMessage());
         }

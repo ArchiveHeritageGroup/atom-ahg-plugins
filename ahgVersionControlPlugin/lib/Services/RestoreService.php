@@ -22,8 +22,8 @@ use Illuminate\Database\Capsule\Manager as DB;
  * the in-place writes by VersionContext::skip(), so the restore produces
  * exactly one new version row.
  *
- * @phase L (2026-05-16) - extends Phase H restore from base+i18n+custom_fields
- *                        to full coverage including access_points/events/relations.
+ * @phase L (2026-05-16) - restores base + i18n + custom_fields only; access
+ *                        points, events and relations stay as they are (above).
  */
 class RestoreService
 {
@@ -110,27 +110,34 @@ class RestoreService
                 }
 
                 // 3. Replace custom_field_value rows (if ahgCustomFieldsPlugin installed).
-                if ($entityType === 'information_object' || $entityType === 'actor') {
-                    try {
-                        DB::table('custom_field_value')->where('object_id', $entityId)->delete();
-                        foreach ($customFields as $cfRow) {
-                            if (!is_array($cfRow) || empty($cfRow['field_definition_id'])) {
-                                continue;
-                            }
-                            DB::table('custom_field_value')->insert([
-                                'field_definition_id' => $cfRow['field_definition_id'],
-                                'object_id'           => $entityId,
-                                'value_text'          => $cfRow['value_text']     ?? null,
-                                'value_number'        => $cfRow['value_number']   ?? null,
-                                'value_date'          => $cfRow['value_date']     ?? null,
-                                'value_boolean'       => $cfRow['value_boolean']  ?? null,
-                                'value_dropdown'      => $cfRow['value_dropdown'] ?? null,
-                                'sequence'            => $cfRow['sequence']       ?? 0,
-                            ]);
+                // Checked up front rather than try/swallow: a swallowed insert
+                // failure after the DELETE silently lost the record's values.
+                if (($entityType === 'information_object' || $entityType === 'actor')
+                    && DB::schema()->hasTable('custom_field_value')) {
+                    $cfRows = array_filter($customFields, fn ($r) => is_array($r) && !empty($r['field_definition_id']));
+                    // Skip values whose definition was deleted since the snapshot:
+                    // inserting them would fail the field_definition_id FK.
+                    $liveDefs = [];
+                    if ($cfRows) {
+                        $liveDefs = array_flip(DB::table('custom_field_definition')
+                            ->whereIn('id', array_unique(array_column($cfRows, 'field_definition_id')))
+                            ->pluck('id')->all());
+                    }
+                    DB::table('custom_field_value')->where('object_id', $entityId)->delete();
+                    foreach ($cfRows as $cfRow) {
+                        if (!isset($liveDefs[$cfRow['field_definition_id']])) {
+                            continue;
                         }
-                    } catch (\Throwable $e) {
-                        \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
-                        // ahgCustomFieldsPlugin not installed - silently skip.
+                        DB::table('custom_field_value')->insert([
+                            'field_definition_id' => $cfRow['field_definition_id'],
+                            'object_id'           => $entityId,
+                            'value_text'          => $cfRow['value_text']     ?? null,
+                            'value_number'        => $cfRow['value_number']   ?? null,
+                            'value_date'          => $cfRow['value_date']     ?? null,
+                            'value_boolean'       => $cfRow['value_boolean']  ?? null,
+                            'value_dropdown'      => $cfRow['value_dropdown'] ?? null,
+                            'sequence'            => $cfRow['sequence']       ?? 0,
+                        ]);
                     }
                 }
 

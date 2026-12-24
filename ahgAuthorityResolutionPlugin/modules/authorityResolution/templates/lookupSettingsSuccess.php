@@ -40,12 +40,7 @@
       <li class="breadcrumb-item active"><?php echo __('Lookup settings'); ?></li>
     </ol>
   </nav>
-  <?php $flash = $sf_user->getFlash('notice'); if ($flash): ?>
-    <div class="alert alert-success"><?php echo htmlspecialchars((string) $flash); ?></div>
-  <?php endif; ?>
-  <?php $flashErr = $sf_user->getFlash('error'); if ($flashErr): ?>
-    <div class="alert alert-danger"><?php echo htmlspecialchars((string) $flashErr); ?></div>
-  <?php endif; ?>
+  <?php // Flash notices and errors are shown by the layout's alerts partial. ?>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>

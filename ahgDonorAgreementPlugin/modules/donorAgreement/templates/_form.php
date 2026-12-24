@@ -620,7 +620,7 @@ $reminderTypes = $taxonomyService->getReminderTypes(false);
                   </div>
                   <div class="col-md-3">
                     <label class="form-label small"><?php echo __('Notify Email') ?></label>
-                    <input type="email" name="reminders[0][notify_email]" class="form-control form-control-sm">
+                    <input type="email" multiple name="reminders[0][notify_email]" class="form-control form-control-sm">
                   </div>
                   <div class="col-md-4">
                     <label class="form-label small"><?php echo __('Message') ?></label>
@@ -634,7 +634,7 @@ $reminderTypes = $taxonomyService->getReminderTypes(false);
                 </div>
               </div>
             </div>
-            <small class="text-muted"><i class="fas fa-info-circle me-1"></i><?php echo __('Leave date blank to skip.') ?></small>
+            <small class="text-muted"><i class="fas fa-info-circle me-1"></i><?php echo __('Leave date blank to skip. On the reminder date the reminder is emailed to the notify address(es) (separate several with commas) by the daily donor:reminders task. Agreements past their expiry date become Expired.') ?></small>
           </div>
         </div>
 
@@ -726,7 +726,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('add-reminder-btn').addEventListener('click', function() {
         var newReminder = document.createElement('div');
         newReminder.className = 'reminder-entry mb-3';
-        newReminder.innerHTML = '<div class="row g-2 align-items-end"><div class="col-md-2"><select name="reminders['+reminderIndex+'][reminder_type]" class="form-select form-select-sm">' + reminderTypeOptions + '</select></div><div class="col-md-2"><input type="date" name="reminders['+reminderIndex+'][reminder_date]" class="form-control form-control-sm"></div><div class="col-md-3"><input type="email" name="reminders['+reminderIndex+'][notify_email]" class="form-control form-control-sm"></div><div class="col-md-4"><input type="text" name="reminders['+reminderIndex+'][message]" class="form-control form-control-sm"></div><div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100 remove-reminder-btn"><i class="fas fa-times"></i></button></div></div>';
+        newReminder.innerHTML = '<div class="row g-2 align-items-end"><div class="col-md-2"><select name="reminders['+reminderIndex+'][reminder_type]" class="form-select form-select-sm">' + reminderTypeOptions + '</select></div><div class="col-md-2"><input type="date" name="reminders['+reminderIndex+'][reminder_date]" class="form-control form-control-sm"></div><div class="col-md-3"><input type="email" multiple name="reminders['+reminderIndex+'][notify_email]" class="form-control form-control-sm"></div><div class="col-md-4"><input type="text" name="reminders['+reminderIndex+'][message]" class="form-control form-control-sm"></div><div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100 remove-reminder-btn"><i class="fas fa-times"></i></button></div></div>';
         reminderContainer.appendChild(newReminder);
         reminderIndex++;
     });

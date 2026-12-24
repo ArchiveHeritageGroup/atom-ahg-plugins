@@ -1,4 +1,7 @@
 <?php
+
+require_once dirname(__FILE__) . '/../Services/NerService.php';
+
 /**
  * Background job for NER extraction and summarization via Gearman
  */
@@ -182,6 +185,8 @@ class arNerExtractJob extends arBaseJob
             }
         }
 
+        // Shared writer (no duplicates across runs, reviewed values kept).
+        $rows = [];
         if ($useV2) {
             foreach ($entitiesV2 as $rec) {
                 if (!is_array($rec) || !isset($rec['value'], $rec['type'])) {
@@ -190,39 +195,23 @@ class arNerExtractJob extends arBaseJob
                 if ($allowedTypes !== null && !in_array(strtoupper($rec['type']), $allowedTypes)) {
                     continue;
                 }
-                $score = isset($rec['score']) && $rec['score'] !== null
-                    ? (float) $rec['score']
-                    : null;
-
-                $db->table('ahg_ner_entity')->insert([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
+                $rows[] = [
                     'entity_type' => $rec['type'],
                     'entity_value' => $rec['value'],
-                    'confidence' => $score,
-                    'status' => 'pending',
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
+                    'confidence' => isset($rec['score']) ? (float) $rec['score'] : null,
+                ];
             }
-            return;
-        }
-
-        // Legacy dict path - no real scores available
-        foreach ($entities as $type => $values) {
-            if (!is_array($values)) continue;
-            if ($allowedTypes !== null && !in_array(strtoupper($type), $allowedTypes)) continue;
-            foreach ($values as $value) {
-                $db->table('ahg_ner_entity')->insert([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
-                    'entity_type' => $type,
-                    'entity_value' => $value,
-                    'confidence' => null,  // no fabricated score
-                    'status' => 'pending',
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
+        } else {
+            // Legacy dict path - no real scores available
+            foreach ($entities as $type => $values) {
+                if (!is_array($values)) continue;
+                if ($allowedTypes !== null && !in_array(strtoupper($type), $allowedTypes)) continue;
+                foreach ($values as $value) {
+                    $rows[] = ['entity_type' => $type, 'entity_value' => $value, 'confidence' => null];
+                }
             }
         }
+        ahgNerService::storeEntitiesForObject((int) $objectId, (int) $extractionId, $rows);
     }
 
     protected function runSummarize($io, $settings)

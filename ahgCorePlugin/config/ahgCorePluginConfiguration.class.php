@@ -1640,6 +1640,9 @@ APPLIER;
         'accession',                // accrual source on /accession/add
     ];
 
+    /** Posted lists whose items are each a term reference (repository edit form, #257). */
+    protected const LIST_RESOURCE_FIELDS = ['type', 'geographicSubregion', 'thematicArea'];
+
     /** Posted AHG sections the guard leaves alone (see filterResourceValues()). */
     protected const AHG_NAMESPACES = ['caais'];
 
@@ -2030,11 +2033,16 @@ APPLIER;
      * crash continued. That was this bug's fourth false start; the shape of the
      * data was the thing to check first.
      */
-    protected static function filterResourceValues(array $input, $context, bool &$changed): array
+    protected static function filterResourceValues(array $input, $context, bool &$changed, ?string $listField = null): array
     {
         $output = [];
 
         foreach ($input as $key => $value) {
+            // Items of a posted term list have numeric keys; they are checked under the list's own field
+            // name, or an unknown value inside the list passed through to base and gave a 500 (#257). Only
+            // the repository term lists base dereferences blind: language[] and script[] post plain codes.
+            $field = (is_int($key) && in_array($listField, self::LIST_RESOURCE_FIELDS, true)) ? $listField : (string) $key;
+
             // AHG form sections that base never parses as routes. Their field
             // names can collide with RESOURCE_FIELDS - CAAIS posts a language
             // code as caais[languages][n][language] - and dropping those codes
@@ -2046,7 +2054,7 @@ APPLIER;
             }
 
             if (is_array($value)) {
-                $output[$key] = self::filterResourceValues($value, $context, $changed);
+                $output[$key] = self::filterResourceValues($value, $context, $changed, is_int($key) ? $listField : (string) $key);
 
                 continue;
             }
@@ -2067,8 +2075,8 @@ APPLIER;
             if (!is_string($value)
                 || '' === trim($value)
                 || $isIdentifier
-                || !in_array((string) $key, self::RESOURCE_FIELDS, true)
-                || ('type' === (string) $key && self::isSettingsRequest()) // plain value on settings pages (#250)
+                || !in_array($field, self::RESOURCE_FIELDS, true)
+                || ('type' === $field && self::isSettingsRequest()) // plain value on settings pages (#250)
                 || self::routeResolves($context, $value)
             ) {
                 $output[$key] = $value;
@@ -2077,7 +2085,7 @@ APPLIER;
             }
 
             $changed = true;
-            self::noteDrop((string) $key, $value);
+            self::noteDrop($field, $value);
         }
 
         return $output;

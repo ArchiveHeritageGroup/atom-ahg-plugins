@@ -175,6 +175,9 @@ class authorityResolutionActions extends sfActions
 
         $q = DB::table('ahg_mention as m')
             ->join('ahg_ner_entity as n', 'n.id', '=', 'm.ner_entity_id')
+            // Hide mentions of records that no longer exist (deleted before
+            // the AI plugin cleaned up on delete); the count is a clone.
+            ->join('information_object as io', 'io.id', '=', 'm.object_id')
             ->leftJoin('information_object_i18n as ioi', function ($j) {
                 $j->on('ioi.id', '=', 'm.object_id')->where('ioi.culture', '=', 'en');
             })
@@ -235,11 +238,14 @@ class authorityResolutionActions extends sfActions
         $this->lastPage = max(1, (int) ceil($total / max(1, $filters['limit'])));
         // Task 12: archivist picker for the batch-assign bar.
         $this->archivists = $this->assignmentService()->archivists();
+        // Same existing-record join as the queue, so the counts match it.
         $this->stateCounts = DB::table('ahg_mention')
+            ->join('information_object as io', 'io.id', '=', 'ahg_mention.object_id')
             ->select('state', DB::raw('COUNT(*) as c'))
             ->groupBy('state')
             ->get();
         $this->typeCounts = DB::table('ahg_mention')
+            ->join('information_object as io', 'io.id', '=', 'ahg_mention.object_id')
             ->where('state', '=', 'pending')
             ->select('entity_type', DB::raw('COUNT(*) as c'))
             ->groupBy('entity_type')

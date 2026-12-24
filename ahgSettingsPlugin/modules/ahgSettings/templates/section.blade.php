@@ -3048,8 +3048,7 @@
                                             <div class="col-md-4">
                                                 <label for="ftp_password" class="form-label">{{ __('Password') }}</label>
                                                 <input type="password" class="form-control" id="ftp_password" name="settings[ftp_password]"
-                                                       value="{{ e($settings['ftp_password'] ?? '') }}"
-                                                       placeholder="{{ __('Leave blank to keep current') }}">
+                                                       value="" autocomplete="new-password" placeholder="{{ !empty($settings['ftp_password']) ? __('Saved - leave blank to keep it') : '' }}">
                                             </div>
                                             <div class="col-md-4">
                                                 <label class="form-label">&nbsp;</label>

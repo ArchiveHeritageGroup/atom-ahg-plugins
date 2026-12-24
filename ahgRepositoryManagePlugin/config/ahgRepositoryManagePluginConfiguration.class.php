@@ -58,16 +58,21 @@ class ahgRepositoryManagePluginConfiguration extends sfPluginConfiguration
             ['module' => 'sfIsdiahPlugin', 'action' => 'delete'],
             ['slug' => '[a-zA-Z0-9_.-]+']
         ));
-        $routing->prependRoute('repository_edit_override', new \QubitResourceRoute(
-            '/repository/:slug/edit',
-            ['module' => 'sfIsdiahPlugin', 'action' => 'edit'],
-            ['slug' => '[a-zA-Z0-9_.-]+']
-        ));
 
         // sfIsdiahPlugin add route (no requirements, sfRoute is fine)
         $sfIsdiah = new \AtomFramework\Routing\RouteLoader('sfIsdiahPlugin');
         $sfIsdiah->any('repository_add_override', '/repository/add', 'edit');
         $sfIsdiah->register($routing);
+
+        // The edit route goes in AFTER the add route, which puts it AHEAD of it. Add and edit share
+        // module sfIsdiahPlugin and action edit, and the add route has no :slug, so when it came first
+        // every generated edit link (the language menu on the edit page) became /repository/add?slug=...
+        // The edit route needs a slug, so add links still fall through to the add route.
+        $routing->prependRoute('repository_edit_override', new \QubitResourceRoute(
+            '/repository/:slug/edit',
+            ['module' => 'sfIsdiahPlugin', 'action' => 'edit'],
+            ['slug' => '[a-zA-Z0-9_.-]+']
+        ));
 
         // repositoryManage module routes
         $repoManage = new \AtomFramework\Routing\RouteLoader('repositoryManage');
@@ -93,7 +98,9 @@ class ahgRepositoryManagePluginConfiguration extends sfPluginConfiguration
         // permissions screen (aclGroup/editInformationObjectAcl) offering no
         // suggestions at all - its widget points at this URL. Broken on every
         // instance, PSIS included, not only here.
-        $routing->prependRoute('repository_autocomplete_override', new \ExplicitRoute(
+        // Both routes also need the action named when generated (#256): see RepositoryActionRoute.
+        require_once dirname(__DIR__).'/lib/Routing/RepositoryActionRoute.class.php';
+        $routing->prependRoute('repository_autocomplete_override', new \RepositoryActionRoute(
             '/repository/autocomplete',
             ['module' => 'repository', 'action' => 'autocomplete']
         ));
@@ -101,7 +108,7 @@ class ahgRepositoryManagePluginConfiguration extends sfPluginConfiguration
         // Same trap for the holdings list: where a term owns the slug "holdings",
         // '/repository/:slug' opened that term as a repository and returned a 500,
         // so base's paging endpoint was never reached.
-        $routing->prependRoute('repository_holdings_override', new \ExplicitRoute(
+        $routing->prependRoute('repository_holdings_override', new \RepositoryActionRoute(
             '/repository/holdings',
             ['module' => 'repository', 'action' => 'holdings']
         ));

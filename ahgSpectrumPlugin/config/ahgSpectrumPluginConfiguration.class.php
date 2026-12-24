@@ -166,7 +166,7 @@ class ahgSpectrumPluginConfiguration extends sfPluginConfiguration
     }
 
     /**
-     * A description was deleted. Its procedure workflow state and notifications. Workflow history stays.
+     * A description was deleted. Its procedure workflow state, notifications, evidence and outcome proposals. History stays.
      */
     public function onDescriptionDeleted(sfEvent $event)
     {
@@ -184,6 +184,21 @@ class ahgSpectrumPluginConfiguration extends sfPluginConfiguration
             if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('spectrum_workflow_notification')) {
                 \Illuminate\Database\Capsule\Manager::table('spectrum_workflow_notification')->where('record_id', $id)->delete();
             }
+            // Evidence and outcome proposals are keyed by record_id with no FK, so
+            // they outlived the description. Evidence goes through the service so
+            // the stored file is removed with its row.
+            if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('spectrum_evidence')) {
+                require_once __DIR__.'/../lib/SpectrumEvidenceService.class.php';
+                $evidenceIds = \Illuminate\Database\Capsule\Manager::table('spectrum_evidence')->where('record_id', $id)->pluck('id');
+                foreach ($evidenceIds as $evidenceId) {
+                    \SpectrumEvidenceService::delete((int) $evidenceId);
+                }
+            }
+            if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('spectrum_outcome_proposal')) {
+                \Illuminate\Database\Capsule\Manager::table('spectrum_outcome_proposal')->where('record_id', $id)->delete();
+            }
+            // Kept on purpose: spectrum_workflow_history, spectrum_procedure_history and
+            // spectrum_conservation_treatment are the audit record of what was done.
         } catch (\Throwable $e) {
             error_log('ahgSpectrumPlugin.delete_cleanup_failed: '.$id.': '.$e->getMessage());
         }
