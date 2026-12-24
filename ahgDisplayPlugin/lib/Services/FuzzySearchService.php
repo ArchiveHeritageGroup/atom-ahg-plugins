@@ -213,7 +213,7 @@ class FuzzySearchService
             }
 
             // If the word exists in vocabulary exactly, no correction needed
-            if (isset($this->vocabulary[$normalized])) {
+            if (isset($this->vocabulary[$normalized]) || $this->isKnownCompound($normalized)) {
                 $correctedWords[] = $word;
                 $totalConfidence += 1.0;
                 $correctionCount++;
@@ -276,6 +276,36 @@ class FuzzySearchService
         }
 
         return $result;
+    }
+
+    /**
+     * A hyphenated or apostrophe word ("thirty-six", "o'brien") is known when
+     * its form without punctuation is known, or every part of 3+ characters is.
+     * Title words are stored without punctuation, so without this check
+     * "thirty-six" was one edit from "thirtysix" and was auto-corrected to it,
+     * which then found nothing.
+     */
+    private function isKnownCompound(string $word): bool
+    {
+        $parts = preg_split('/[^\p{L}\p{N}]+/u', $word, -1, PREG_SPLIT_NO_EMPTY);
+        if (count($parts) < 2) {
+            return false;
+        }
+        if (isset($this->vocabulary[implode('', $parts)])) {
+            return true;
+        }
+        $checked = 0;
+        foreach ($parts as $part) {
+            if (mb_strlen($part) < 3 || is_numeric($part)) {
+                continue;
+            }
+            if (!isset($this->vocabulary[$part])) {
+                return false;
+            }
+            ++$checked;
+        }
+
+        return $checked > 0;
     }
 
     /**
