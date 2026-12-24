@@ -98,7 +98,7 @@ class SettingsFindingAidAction extends AhgController
     protected function processForm(sfWebRequest $request): void
     {
         // Delete settings_i18n cache
-        CacheService::getInstance()->removePattern('settings:i18n:*');
+        CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
         if (null === $request->finding_aid) {
             return;

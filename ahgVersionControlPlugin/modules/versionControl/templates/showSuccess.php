@@ -72,7 +72,7 @@ $cf = is_array($snapshot['custom_fields'] ?? null) ? $snapshot['custom_fields'] 
                         $versionNumber,
                         esc_entities($version->created_at)) ?></p>
                     <p class="text-muted small mb-2">
-                        <?php echo __('A new version will be created marking the restore (is_restore=1, restored_from_version=' . $versionNumber . ').') ?>
+                        <?php echo __('A new version will be created, recording that it restores version %1%.', ['%1%' => (int) $versionNumber]) ?>
                     </p>
                     <div class="alert alert-warning small mb-0">
                         <i class="fas fa-info-circle me-1"></i>

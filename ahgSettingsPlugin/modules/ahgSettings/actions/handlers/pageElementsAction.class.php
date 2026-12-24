@@ -98,7 +98,7 @@ class SettingsPageElementsAction extends AhgController
                 $ws->save($name, filter_var($this->form->getValue($name), FILTER_VALIDATE_BOOLEAN));
             }
 
-            CacheService::getInstance()->removePattern('settings:i18n:*');
+            CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
             $notice = sfContext::getInstance()->i18n->__('Default page elements saved.');
             $this->getUser()->setFlash('notice', $notice);

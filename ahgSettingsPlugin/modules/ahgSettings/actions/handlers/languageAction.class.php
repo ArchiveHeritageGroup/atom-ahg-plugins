@@ -48,7 +48,7 @@ class SettingsLanguageAction extends AhgController
                     $this->redirect(['module' => 'ahgSettings', 'action' => 'language']);
                 }
 
-                CacheService::getInstance()->removePattern('settings:i18n:*');
+                CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
                 \AtomFramework\Services\Write\WriteServiceFactory::settings()
                     ->save($request->languageCode, $request->languageCode, 'i18n_languages');

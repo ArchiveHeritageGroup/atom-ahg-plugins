@@ -1667,6 +1667,11 @@ APPLIER;
             }
 
             $always = in_array($key, self::RESOURCE_FIELDS, true);
+            // On settings pages 'type' is a plain value (treeview type: sidebar or fullWidth), not a
+            // vocabulary reference: there it is only dropped when it looks like a resource path (#250).
+            if ($always && 'type' === $key && self::isSettingsRequest()) {
+                $always = false;
+            }
 
             if (is_string($value)) {
                 if ('' !== trim($value)
@@ -1708,6 +1713,16 @@ APPLIER;
         }
 
         $_POST = $parameters;
+    }
+
+    /**
+     * Is this a POST to base AtoM's settings pages (/settings/...) or the AHG settings pages (/ahgSettings/...)?
+     */
+    protected static function isSettingsRequest(): bool
+    {
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+
+        return 1 === preg_match('#^(?:/index\.php)?/(?:settings|ahgSettings)(?:/|$)#', $path);
     }
 
     /**
@@ -2053,6 +2068,7 @@ APPLIER;
                 || '' === trim($value)
                 || $isIdentifier
                 || !in_array((string) $key, self::RESOURCE_FIELDS, true)
+                || ('type' === (string) $key && self::isSettingsRequest()) // plain value on settings pages (#250)
                 || self::routeResolves($context, $value)
             ) {
                 $output[$key] = $value;
