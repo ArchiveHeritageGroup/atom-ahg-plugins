@@ -93,7 +93,7 @@ Every issue the roadmap names, with a link to it on GitHub. The Status badge is 
 
 | Issue | Title | Repository | Status | Work |
 |---|---|---|---|---|
-| [#213](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213) | WCAG 2.1 AA: findings from the 8 Oct 2026 audit (F-02 to F-30) | plugins | [![#213 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/213)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213) | Fixed on main as found |
+| [#213](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213) | WCAG 2.1 AA: findings from the 8 Oct 2026 audit (F-02 to F-30) | plugins | [![#213 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/213)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213) | All 29 fixed on main; closed 24 Dec 2026; screen-reader pass in #249 |
 
 : Issues - stays on main (defect and conformance work)
 
@@ -319,7 +319,7 @@ Added 24 Dec 2026 with Dr Pieterse's yes: [#236](https://github.com/ArchiveHerit
 
 ### 3.5 Stays on main (defect and conformance work)
 
-- [#213](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213), the WCAG 2.1 AA findings.
+- [#213](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/213), the WCAG 2.1 AA findings: all 29 fixed, closed 24 Dec 2026. The screen-reader pass by a person continues in [#249](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/249).
 - The Dublin Core standard's extra fields that the ingest offers at the Map step but never saves (found 23 Dec 2026).
 - Anything found by the clean-install, role and function tests.
 
