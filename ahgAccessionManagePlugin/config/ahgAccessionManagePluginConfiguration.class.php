@@ -301,6 +301,8 @@ class ahgAccessionManagePluginConfiguration extends sfPluginConfiguration
         $manage->any('accession_browse_override', '/accession/browse', 'browse');
         $manage->any('accession_dashboard', '/admin/accessions/dashboard', 'dashboard');
         $manage->any('accession_caais_export', '/accession/caais/export', 'caaisExport');
+        // CSV export of the filtered browse (#317, artefactual/atom#2207)
+        $manage->any('accession_browse_export_csv', '/accession/browse/exportCsv', 'exportCsv');
         $manage->register($routing);
 
         // =====================================================================

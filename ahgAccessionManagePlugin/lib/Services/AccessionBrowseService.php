@@ -55,84 +55,11 @@ class AccessionBrowseService
             $page = (int) floor($skip / $limit) + 1;
         }
 
-        $c = $this->culture;
-
-        $must = [];
-
-        // Text search
-        $subquery = trim($params['subquery'] ?? '');
-        if ('' !== $subquery) {
-            $fields = [
-                "identifier^10",
-                "donors.i18n.{$c}.authorizedFormOfName^10",
-                "i18n.{$c}.title^10",
-                "i18n.{$c}.scopeAndContent^10",
-                "i18n.{$c}.locationInformation^5",
-                "i18n.{$c}.processingNotes^5",
-                "i18n.{$c}.sourceOfAcquisition^5",
-                "i18n.{$c}.archivalHistory^5",
-                "i18n.{$c}.appraisal",
-                "i18n.{$c}.physicalCharacteristics",
-                "i18n.{$c}.receivedExtentUnits",
-                "acquisitionType.i18n.{$c}.name",
-                "processingPriority.i18n.{$c}.name",
-                "processingStatus.i18n.{$c}.name",
-                "resourceType.i18n.{$c}.name",
-                "alternativeIdentifiers.i18n.{$c}.name",
-                "creators.i18n.{$c}.authorizedFormOfName",
-                "alternativeIdentifiers.i18n.{$c}.note",
-                "alternativeIdentifiers.type.i18n.{$c}.name",
-                "accessionEvents.i18n.{$c}.agent",
-                "accessionEvents.type.i18n.{$c}.name",
-                "accessionEvents.notes.i18n.{$c}.content",
-                "donors.contactInformations.contactPerson",
-                "accessionEvents.dateString",
-            ];
-
-            $must[] = [
-                'query_string' => [
-                    'query' => $subquery,
-                    'fields' => $fields,
-                    'default_operator' => 'AND',
-                ],
-            ];
+        $query = $this->buildQuery($params);
+        if (null === $query) {
+            return ['hits' => [], 'total' => 0, 'page' => $page, 'limit' => $limit, 'aggs' => [], 'filters' => []];
         }
-
-        // Build bool query
-        $boolQuery = [];
-        if (!empty($must)) {
-            $boolQuery['must'] = $must;
-        } else {
-            $boolQuery['must'] = [['match_all' => new \stdClass()]];
-        }
-
-        // CAAIS 1.1 repository filter (#203). The repository lives in the
-        // accession_caais side table, not in the search index, so the matching
-        // accession ids are looked up here and handed to the search as a filter.
-        $repositoryId = (int) ($params['repository'] ?? 0);
-        if ($repositoryId > 0) {
-            $repoIds = $this->accessionIdsForRepository($repositoryId);
-            if ([] === $repoIds) {
-                return ['hits' => [], 'total' => 0, 'page' => $page, 'limit' => $limit];
-            }
-            $boolQuery['filter'] = [['ids' => ['values' => array_map('strval', $repoIds)]]];
-        }
-
-        // Accessions hidden from this user (#217)
-        $exclude = array_map('strval', array_map('intval', $params['exclude'] ?? []));
-        if ($exclude) {
-            $boolQuery['must_not'] = [['ids' => ['values' => $exclude]]];
-        }
-
-        // Selected facets (#317). Ids only: anything else in the URL is ignored.
-        $filters = [];
-        foreach (self::AGGS as $name => $field) {
-            $value = (string) ($params[$name] ?? '');
-            if ('' !== $value && ctype_digit($value)) {
-                $filters[$name] = (int) $value;
-                $boolQuery['filter'][] = ['term' => [$field => (int) $value]];
-            }
-        }
+        [$boolQuery, $filters] = $query;
 
         // Sort
         $sort = $this->buildSort(
@@ -240,6 +167,159 @@ class AccessionBrowseService
             'aggs' => $this->populateAggs($response['aggregations'] ?? []),
             'filters' => $filters,
         ];
+    }
+
+    /**
+     * The bool query and applied facet filters for a browse, shared by the
+     * list and the CSV export so both select the same accessions: text
+     * search, CAAIS repository, accessions hidden from this user, and the
+     * selected facets. Null when the repository filter matches nothing.
+     *
+     * @return null|array{0: array, 1: array<string, int>}
+     */
+    public function buildQuery(array $params): ?array
+    {
+        $c = $this->culture;
+
+        $must = [];
+
+        // Text search
+        $subquery = trim($params['subquery'] ?? '');
+        if ('' !== $subquery) {
+            $fields = [
+                "identifier^10",
+                "donors.i18n.{$c}.authorizedFormOfName^10",
+                "i18n.{$c}.title^10",
+                "i18n.{$c}.scopeAndContent^10",
+                "i18n.{$c}.locationInformation^5",
+                "i18n.{$c}.processingNotes^5",
+                "i18n.{$c}.sourceOfAcquisition^5",
+                "i18n.{$c}.archivalHistory^5",
+                "i18n.{$c}.appraisal",
+                "i18n.{$c}.physicalCharacteristics",
+                "i18n.{$c}.receivedExtentUnits",
+                "acquisitionType.i18n.{$c}.name",
+                "processingPriority.i18n.{$c}.name",
+                "processingStatus.i18n.{$c}.name",
+                "resourceType.i18n.{$c}.name",
+                "alternativeIdentifiers.i18n.{$c}.name",
+                "creators.i18n.{$c}.authorizedFormOfName",
+                "alternativeIdentifiers.i18n.{$c}.note",
+                "alternativeIdentifiers.type.i18n.{$c}.name",
+                "accessionEvents.i18n.{$c}.agent",
+                "accessionEvents.type.i18n.{$c}.name",
+                "accessionEvents.notes.i18n.{$c}.content",
+                "donors.contactInformations.contactPerson",
+                "accessionEvents.dateString",
+            ];
+
+            $must[] = [
+                'query_string' => [
+                    'query' => $subquery,
+                    'fields' => $fields,
+                    'default_operator' => 'AND',
+                ],
+            ];
+        }
+
+        // Build bool query
+        $boolQuery = [];
+        if (!empty($must)) {
+            $boolQuery['must'] = $must;
+        } else {
+            $boolQuery['must'] = [['match_all' => new \stdClass()]];
+        }
+
+        // CAAIS 1.1 repository filter (#203). The repository lives in the
+        // accession_caais side table, not in the search index, so the matching
+        // accession ids are looked up here and handed to the search as a filter.
+        $repositoryId = (int) ($params['repository'] ?? 0);
+        if ($repositoryId > 0) {
+            $repoIds = $this->accessionIdsForRepository($repositoryId);
+            if ([] === $repoIds) {
+                return null;
+            }
+            $boolQuery['filter'] = [['ids' => ['values' => array_map('strval', $repoIds)]]];
+        }
+
+        // Accessions hidden from this user (#217)
+        $exclude = array_map('strval', array_map('intval', $params['exclude'] ?? []));
+        if ($exclude) {
+            $boolQuery['must_not'] = [['ids' => ['values' => $exclude]]];
+        }
+
+        // Selected facets (#317). Ids only: anything else in the URL is ignored.
+        $filters = [];
+        foreach (self::AGGS as $name => $field) {
+            $value = self::facetId($params[$name] ?? null);
+            if (null !== $value) {
+                $filters[$name] = $value;
+                $boolQuery['filter'][] = ['term' => [$field => $value]];
+            }
+        }
+
+        return [$boolQuery, $filters];
+    }
+
+    /** A selected facet value: a term or actor id, or null for anything else. */
+    private static function facetId($value): ?int
+    {
+        return is_scalar($value) && ctype_digit((string) $value) ? (int) $value : null;
+    }
+
+    /**
+     * Slugs of every accession the browse would list, for the CSV export
+     * (artefactual/atom#2207: the export honours the browse filters).
+     *
+     * ['*'] when nothing narrows the browse, which base AtoM's export job
+     * reads as "all accessions"; [] when nothing matches; null when more
+     * match than $cap.
+     *
+     * ponytail: the base job filters by a terms query on slug, and
+     * Elasticsearch refuses more than 65536 terms (index.max_terms_count), so
+     * a narrowed export is capped below that; past it the user narrows
+     * further. Upgrade path: an export job of our own that runs the bool query.
+     */
+    public function matchingSlugs(array $params, int $cap = 60000): ?array
+    {
+        $narrowed = '' !== trim($params['subquery'] ?? '')
+            || (int) ($params['repository'] ?? 0) > 0
+            || !empty($params['exclude']);
+        foreach (array_keys(self::AGGS) as $name) {
+            $narrowed = $narrowed || null !== self::facetId($params[$name] ?? null);
+        }
+        if (!$narrowed) {
+            return ['*'];
+        }
+
+        $query = $this->buildQuery($params);
+        if (null === $query) {
+            return [];
+        }
+
+        $slugs = [];
+        $response = $this->esRequest($this->indexName, '/_search?scroll=1m', [
+            'size' => 1000,
+            '_source' => ['slug'],
+            'query' => ['bool' => $query[0]],
+            'sort' => ['_doc'],
+        ]);
+        while (is_array($response) && !empty($response['hits']['hits'])) {
+            foreach ($response['hits']['hits'] as $hit) {
+                if (!empty($hit['_source']['slug'])) {
+                    $slugs[] = (string) $hit['_source']['slug'];
+                }
+            }
+            if (count($slugs) > $cap) {
+                return null;
+            }
+            if (empty($response['_scroll_id'])) {
+                break;
+            }
+            $response = $this->esRequest('', '_search/scroll', ['scroll' => '1m', 'scroll_id' => $response['_scroll_id']]);
+        }
+
+        return $slugs;
     }
 
     /**

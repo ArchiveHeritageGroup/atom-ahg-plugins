@@ -74,27 +74,13 @@ class accessionManageActions extends AhgController
         // Create service
         $service = new \AhgAccessionManage\Services\AccessionBrowseService($culture);
 
-        // Selected facets (#317); the service accepts numeric ids only.
-        $facetParams = [];
-        foreach (array_keys(\AhgAccessionManage\Services\AccessionBrowseService::AGGS) as $name) {
-            $facetParams[$name] = (string) $request->getParameter($name, '');
-        }
-
         // Execute browse
         $browseResult = $service->browse([
             'page' => $page,
             'limit' => $limit,
             'sort' => $sort,
             'sortDir' => $sortDir,
-            'subquery' => $subquery,
-            'repository' => (int) $request->getParameter('repository'),
-            // Accessions another plugin hides from this user, for example
-            // another tenant's (ahgMultiTenantPlugin, #217).
-            'exclude' => isset($this->dispatcher) ? $this->dispatcher->filter(
-                new sfEvent($this, 'accession.hidden_ids', ['user_id' => $this->getUser()->getAttribute('user_id')]),
-                []
-            )->getReturnValue() : [],
-        ] + $facetParams);
+        ] + $this->selectionParams($request));
 
         // Facets (#317): buckets with names, and the filters now applied.
         $this->aggs = $browseResult['aggs'] ?? [];
@@ -126,6 +112,92 @@ class accessionManageActions extends AhgController
         // is live but the plugin configuration that registers the route is not.
         $this->canExportCaais = $this->caaisInstalled && $this->getUser()->isAdministrator()
             && $this->context->getRouting()->hasRouteName('accession_caais_export');
+    }
+
+    /**
+     * What selects the accessions a browse lists, shared by the list and the
+     * CSV export so the export holds exactly what the user filtered to: text
+     * search, CAAIS repository, selected facets (#317; the service accepts
+     * numeric ids only), and the accessions another plugin hides from this
+     * user, for example another tenant's (ahgMultiTenantPlugin, #217).
+     */
+    private function selectionParams($request): array
+    {
+        // Global search redirect: ?query=X -> subquery=X
+        $subquery = $request->getParameter('subquery', '');
+        if (!is_string($subquery) || '' === $subquery) {
+            $query = $request->getParameter('query', '');
+            $subquery = is_string($query) ? $query : '';
+        }
+
+        $params = [
+            'subquery' => $subquery,
+            'repository' => (int) $request->getParameter('repository'),
+            'exclude' => isset($this->dispatcher) ? $this->dispatcher->filter(
+                new sfEvent($this, 'accession.hidden_ids', ['user_id' => $this->getUser()->getAttribute('user_id')]),
+                []
+            )->getReturnValue() : [],
+        ];
+        foreach (array_keys(\AhgAccessionManage\Services\AccessionBrowseService::AGGS) as $name) {
+            $value = $request->getParameter($name, '');
+            $params[$name] = is_string($value) ? $value : '';
+        }
+
+        return $params;
+    }
+
+    /**
+     * CSV export of the accessions the browse is showing, every page of them
+     * (artefactual/atom#2207, catalog #317). Base AtoM's export button, which
+     * this plugin's browse had dropped, exported every accession whatever was
+     * filtered; this one honours the search, repository and facets, and never
+     * includes an accession hidden from the user.
+     *
+     * Runs base AtoM's own arAccessionCsvExportJob, so the file and the job
+     * page are what base produces. Editors and administrators only, as base.
+     */
+    public function executeExportCsv($request)
+    {
+        $user = $this->getUser();
+        $browse = ['module' => 'accessionManage', 'action' => 'browse'];
+        foreach (array_merge(['subquery', 'repository', 'sort', 'sortDir', 'limit'], array_keys(\AhgAccessionManage\Services\AccessionBrowseService::AGGS)) as $keep) {
+            $value = $request->getParameter($keep, '');
+            if (is_string($value) && '' !== $value) {
+                $browse[$keep] = $value;
+            }
+        }
+
+        if (!$user->isAuthenticated() || !$user->hasCredential(['editor', 'administrator'], false)) {
+            $user->setFlash('error', $this->context->i18n->__('You are not allowed to export this entity type.'));
+            $this->redirect($browse);
+        }
+
+        $service = new \AhgAccessionManage\Services\AccessionBrowseService($this->culture());
+        $slugs = $service->matchingSlugs($this->selectionParams($request));
+
+        if (null === $slugs) {
+            $user->setFlash('error', $this->context->i18n->__('Too many accessions match to export in one file. Narrow the search or filters and try again.'));
+            $this->redirect($browse);
+        }
+        if ([] === $slugs) {
+            $user->setFlash('notice', $this->context->i18n->__('No accessions match, so there is nothing to export.'));
+            $this->redirect($browse);
+        }
+
+        \QubitJob::runJob('arAccessionCsvExportJob', ['params' => ['slugs' => $slugs]]);
+
+        $user->setFlash('notice', '<strong>'.$this->context->i18n->__(
+            'Your %entity_type% export package is being built.',
+            ['%entity_type%' => strtolower((string) $this->config('app_ui_label_accession', $this->context->i18n->__('Accession')))]
+        ).'</strong> '.$this->context->i18n->__(
+            'The %open_link%job management page%close_link% will show progress and a download link when complete.',
+            [
+                '%open_link%' => sprintf('<strong><a class="alert-link" href="%s">', $this->context->routing->generate(null, ['module' => 'jobs', 'action' => 'browse'])),
+                '%close_link%' => '</a></strong>',
+            ]
+        ));
+
+        $this->redirect($browse);
     }
 
     /**
