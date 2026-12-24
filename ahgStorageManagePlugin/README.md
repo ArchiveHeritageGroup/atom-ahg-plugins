@@ -18,6 +18,7 @@ Physical storage browse and management using Laravel Query Builder
 - Export storage report link
 - Theme-compatible templates (SimplePager)
 - Hierarchical storage locations, with parent, capacity and type
+- Container picker (physical object autocomplete) shows the full label, "Type: Name - Location"
 
 ## Requirements
 
@@ -225,6 +226,22 @@ log; the log outlives the shelf.
 
 builds a throwaway database and checks, after every step, that the log and the
 current-location index agree.
+
+## Container picker label
+
+When you link a description to a container, the suggestions list shows each
+container's full label - its type, name and location, for example
+"Box: Box 12 - Strongroom 2, shelf 4" - rather than the name alone, so two boxes
+with the same name can be told apart. This follows AtoM 2.11 (artefactual/atom#2279).
+
+    php ahgStorageManagePlugin/testing/physical-object-label-check.php
+
+checks the label offline, with no database.
+
+The box label report itself (Reports > Box label on a description) is still
+produced by base AtoM's report job, which this plugin does not replace, so the
+physical object type and location columns AtoM 2.11 adds there (artefactual/atom#2274)
+are not shown yet.
 
 ## Licence
 
