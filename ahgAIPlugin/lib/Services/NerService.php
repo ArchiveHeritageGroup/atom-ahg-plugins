@@ -220,4 +220,73 @@ class ahgNerService
         // As before: the decoded body, also for a non-200 answer that carries one.
         return $res['data'];
     }
+
+    /**
+     * Write extracted entities for one object without piling up duplicates
+     * (ahg_ner_entity has no unique key, and every extraction path used to
+     * re-insert the same values on each run).
+     *
+     * - Deletes the object's earlier pending entities, keeping API proposals
+     *   (backend_used "<source>:u<user id>") and any entity whose authority
+     *   mention has already moved on from pending (parked, assigned, ...).
+     * - Skips values (trimmed, case-insensitive, same type) that still exist
+     *   for the object after that - approved, rejected, linked or kept rows -
+     *   and repeats within this batch.
+     * - Inserts the rest as pending under $extractionId.
+     *
+     * @param array $rows list of column arrays; each needs entity_type and
+     *                    entity_value, other columns (confidence ...) pass through
+     *
+     * @return array<int,int> input row index => inserted ahg_ner_entity id
+     */
+    public static function storeEntitiesForObject(int $objectId, int $extractionId, array $rows): array
+    {
+        $db = \Illuminate\Database\Capsule\Manager::class;
+
+        $stale = $db::table('ahg_ner_entity')
+            ->where('object_id', $objectId)
+            ->where('status', 'pending')
+            ->where('extraction_id', '<>', $extractionId)
+            ->whereNotIn('extraction_id', function ($q) use ($objectId) {
+                $q->select('id')->from('ahg_ner_extraction')
+                    ->where('object_id', $objectId)
+                    ->where('backend_used', 'like', '%:u%');
+            });
+        if ($db::schema()->hasTable('ahg_mention')) {
+            $stale->whereNotIn('id', function ($q) use ($objectId) {
+                $q->select('ner_entity_id')->from('ahg_mention')
+                    ->where('object_id', $objectId)
+                    ->where('state', '<>', 'pending');
+            });
+        }
+        $stale->delete();
+
+        $key = fn ($type, $value) => strtoupper(trim((string) $type)) . '|' . mb_strtolower(trim((string) $value));
+        $seen = [];
+        foreach ($db::table('ahg_ner_entity')->where('object_id', $objectId)
+            ->get(['entity_type', 'entity_value']) as $e) {
+            $seen[$key($e->entity_type, $e->entity_value)] = true;
+        }
+
+        $ids = [];
+        $now = date('Y-m-d H:i:s');
+        foreach ($rows as $i => $row) {
+            if (!isset($row['entity_type'], $row['entity_value']) || trim((string) $row['entity_value']) === '') {
+                continue;
+            }
+            $k = $key($row['entity_type'], $row['entity_value']);
+            if (isset($seen[$k])) {
+                continue;
+            }
+            $seen[$k] = true;
+            $ids[$i] = (int) $db::table('ahg_ner_entity')->insertGetId(array_merge($row, [
+                'extraction_id' => $extractionId,
+                'object_id' => $objectId,
+                'status' => 'pending',
+                'created_at' => $now,
+            ]));
+        }
+
+        return $ids;
+    }
 }

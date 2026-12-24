@@ -86,6 +86,31 @@ grep -c 'loadPluginsFromDatabase' <atom-root>/config/ProjectConfiguration.class.
 
 Verify against whichever list governs, not against the admin screen.
 
+## Reminders and expiry (daily task)
+
+Reminders added on an agreement are emailed by the `donor:reminders` task,
+not by the web page. On or after a reminder's date it sends the reminder to
+the address(es) in its notify field (several may be separated by commas or
+semicolons; invalid ones are skipped), then marks it sent so it goes once.
+The same run sets every Active agreement whose expiry date has passed to
+Expired. Both are recorded in the agreement history. Mail goes through the
+AHG email settings (`ahgCorePlugin` EmailService).
+
+```bash
+cd <atom-root>
+php atom-framework/bin/atom donor:reminders --dry-run   # report only
+php atom-framework/bin/atom donor:reminders
+```
+
+Run it daily from cron, for example in `/etc/cron.d/<instance>`:
+
+```
+15 7 * * * www-data cd <atom-root> && php atom-framework/bin/atom donor:reminders
+```
+
+Without the cron entry no reminder is ever emailed and lapsed agreements
+stay Active.
+
 ## Licence
 
 AGPL-3.0-or-later. Copyright The Archive and Heritage Digital Commons Group (Pty) Ltd.

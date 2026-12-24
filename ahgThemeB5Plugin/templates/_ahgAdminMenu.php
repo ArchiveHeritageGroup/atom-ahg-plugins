@@ -33,6 +33,7 @@ $hasDataMigration = ahgIsPluginEnabled('ahgDataMigrationPlugin');
 $hasFormsPlugin = ahgIsPluginEnabled('ahgFormsPlugin');
 $hasDoiPlugin = ahgIsPluginEnabled('ahgDoiPlugin');
 $hasDedupePlugin = ahgIsPluginEnabled('ahgDedupePlugin');
+$hasAuthority = ahgIsPluginEnabled('ahgAuthorityPlugin');
 $hasHeritage = ahgIsPluginEnabled('ahgHeritagePlugin');
 $hasResearcher = ahgIsPluginEnabled('ahgResearcherPlugin');
 
@@ -183,7 +184,7 @@ if ($isAdmin && $hasResearcher) {
     <li><a class="dropdown-item" href="<?php echo url_for(['module' => 'ricDashboard', 'action' => 'index']); ?>"><i class="fas fa-project-diagram fa-fw me-1"></i><?php echo __('RiC Dashboard'); ?></a></li>
     <?php endif; ?>
 
-    <?php if ($hasDataMigration || $hasDedupePlugin): ?>
+    <?php if ($hasDataMigration || $hasDedupePlugin || $hasAuthority): ?>
     <li><hr class="dropdown-divider"></li>
     <li><span class="dropdown-header"><?php echo __('Data Quality'); ?></span></li>
     <?php if ($hasDataMigration): ?>
@@ -191,6 +192,9 @@ if ($isAdmin && $hasResearcher) {
     <?php endif; ?>
     <?php if ($hasDedupePlugin): ?>
     <li><a class="dropdown-item d-flex justify-content-between align-items-center" href="<?php echo url_for(['module' => 'dedupe', 'action' => 'index']); ?>"><span><i class="fas fa-clone fa-fw me-1"></i><?php echo __('Duplicate Detection'); ?></span><?php if ($pendingDuplicates > 0): ?><span class="badge bg-warning text-dark rounded-pill"><?php echo $pendingDuplicates; ?></span><?php endif; ?></a></li>
+    <?php endif; ?>
+    <?php if ($hasAuthority): ?>
+    <li><a class="dropdown-item" href="<?php echo url_for('@ahg_authority_dashboard'); ?>"><i class="fas fa-id-card fa-fw me-1"></i><?php echo __('Authority dashboard'); ?></a></li>
     <?php endif; ?>
     <?php endif; ?>
 

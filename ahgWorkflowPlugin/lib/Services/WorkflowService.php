@@ -618,7 +618,9 @@ class WorkflowService
                 $this->sendTaskNotification($newTaskId, 'task_assigned');
             }
         } else {
-            // Workflow complete - mark object as published/approved
+            // Workflow complete - record completion and notify the submitter. This does
+            // NOT change the object's publication status: publishing goes through the
+            // Publish Gate (PublishGateService::executePublish).
             $this->addHistory($taskId, $task->workflow_id, null, $task->object_id, $task->object_type, 'completed', 'approved', 'completed', $userId, 'Workflow completed');
 
             if ($workflow->notification_enabled) {

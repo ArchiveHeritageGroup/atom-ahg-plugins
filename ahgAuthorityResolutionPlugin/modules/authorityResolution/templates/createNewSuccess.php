@@ -70,12 +70,7 @@
     </ol>
   </nav>
 
-  <?php $flashes = $sf_user->getFlash('notice'); if ($flashes): ?>
-    <div class="alert alert-success"><?php echo htmlspecialchars((string) $flashes); ?></div>
-  <?php endif; ?>
-  <?php $flashErr = $sf_user->getFlash('error'); if ($flashErr): ?>
-    <div class="alert alert-danger"><?php echo htmlspecialchars((string) $flashErr); ?></div>
-  <?php endif; ?>
+  <?php // Flash notices and errors are shown by the layout's alerts partial. ?>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>

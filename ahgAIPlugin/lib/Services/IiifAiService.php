@@ -282,30 +282,21 @@ class IiifAiService
             'extracted_at' => date('Y-m-d H:i:s'),
         ]);
 
+        // Shared writer (no duplicates across runs, reviewed values kept).
+        $rows = [];
         foreach ($entities as $type => $values) {
             if (!is_array($values)) {
                 continue;
             }
             foreach ($values as $value) {
-                $entityValue = is_array($value) ? ($value['text'] ?? $value['value'] ?? '') : (string) $value;
-                $entityConfidence = is_array($value) ? ($value['confidence'] ?? 1.0) : 1.0;
-
-                if (empty($entityValue)) {
-                    continue;
-                }
-
-                DB::table('ahg_ner_entity')->insert([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
+                $rows[] = [
                     'entity_type' => $type,
-                    'entity_value' => $entityValue,
-                    'confidence' => $entityConfidence,
-                    'status' => 'pending',
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
-                $entityCount++;
+                    'entity_value' => is_array($value) ? ($value['text'] ?? $value['value'] ?? '') : (string) $value,
+                    'confidence' => is_array($value) ? ($value['confidence'] ?? 1.0) : 1.0,
+                ];
             }
         }
+        $entityCount = count(ahgNerService::storeEntitiesForObject($objectId, (int) $extractionId, $rows));
 
         // Update extraction count
         DB::table('ahg_ner_extraction')

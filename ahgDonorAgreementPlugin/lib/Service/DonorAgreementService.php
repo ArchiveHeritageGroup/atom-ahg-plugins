@@ -331,7 +331,11 @@ class DonorAgreementService
                 'donor_agreement_reminder.*',
                 'donor_agreement.agreement_number',
             ])
-            ->where('donor_agreement_reminder.status', 'pending')
+            // addAction and editAction write status 'active'; unsent ones are pending.
+            ->where('donor_agreement_reminder.status', 'active')
+            ->where(function ($q) {
+                $q->whereNull('donor_agreement_reminder.is_sent')->orWhere('donor_agreement_reminder.is_sent', 0);
+            })
             ->where('donor_agreement_reminder.reminder_date', '<=', date('Y-m-d'))
             ->orderBy('donor_agreement_reminder.priority', 'DESC')
             ->orderBy('donor_agreement_reminder.reminder_date', 'ASC')

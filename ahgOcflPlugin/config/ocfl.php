@@ -6,8 +6,10 @@
  * Live values are resolved at runtime by OcflService from the ahg_settings
  * table (group "ocfl") with the defaults below. This file documents the
  * available keys; it is NOT loaded automatically (AtoM has no Laravel
- * config() resolver). To override, set the matching ahg_settings keys via
- * Admin > AHG Settings or AhgSettingsService::set().
+ * config() resolver). There is no OCFL section in Admin > AHG Settings and
+ * no browser form yet: an administrator sets the matching ahg_settings keys
+ * (group "ocfl") directly or with AhgSettingsService::set(). The storage root
+ * and digest algorithm in use are shown on the OCFL dashboard (/admin/ocfl).
  *
  * @copyright  The Archive and Heritage Group (Pty) Ltd
  * @license    AGPL-3.0-or-later

@@ -40,6 +40,8 @@ class ahgIPSASPluginConfiguration extends sfPluginConfiguration
         $this->registerAutoloader();
         $this->dispatcher->connect('context.load_factories', [$this, 'contextLoadFactories']);
         $this->dispatcher->connect('routing.load_configuration', [$this, 'routingLoadConfiguration']);
+        // Clear the asset's link to a deleted description (no FK, so it dangled).
+        $this->dispatcher->connect('ahg.information_object.deleted', [$this, 'onDescriptionDeleted']);
 
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'ipsas';
@@ -95,5 +97,24 @@ class ahgIPSASPluginConfiguration extends sfPluginConfiguration
         $router->any('ipsas_config', '/admin/ipsas/config', 'config');
 
         $router->register($event->getSubject());
+    }
+
+    /**
+     * A description was deleted. The asset stays in the IPSAS register for its
+     * financial history; only its (nullable) link to the deleted description is cleared.
+     */
+    public function onDescriptionDeleted(sfEvent $event): void
+    {
+        $id = (int) ($event['id'] ?? 0);
+        if ($id <= 0) {
+            return;
+        }
+        try {
+            if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('ipsas_heritage_asset')) {
+                \Illuminate\Database\Capsule\Manager::table('ipsas_heritage_asset')->where('information_object_id', $id)->update(['information_object_id' => null]);
+            }
+        } catch (\Throwable $e) {
+            error_log('ahgIPSASPlugin.delete_cleanup_failed: '.$id.': '.$e->getMessage());
+        }
     }
 }

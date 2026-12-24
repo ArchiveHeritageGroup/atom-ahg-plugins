@@ -154,6 +154,11 @@ class ahgWorkflowPluginConfiguration extends sfPluginConfiguration
             if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('ahg_workflow_task')) {
                 \Illuminate\Database\Capsule\Manager::table('ahg_workflow_task')->where('object_id', $id)->delete();
             }
+            // Per-object procedure compliance is derived state with no FK; it outlived
+            // the description. ahg_workflow_history is kept on purpose (audit record).
+            if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('ahg_spectrum_object_compliance')) {
+                \Illuminate\Database\Capsule\Manager::table('ahg_spectrum_object_compliance')->where('object_id', $id)->where('object_type', 'information_object')->delete();
+            }
         } catch (\Throwable $e) {
             error_log('ahgWorkflowPlugin.delete_cleanup_failed: '.$id.': '.$e->getMessage());
         }

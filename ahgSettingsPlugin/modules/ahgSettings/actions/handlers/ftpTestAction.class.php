@@ -22,6 +22,17 @@ class AhgSettingsFtpTestAction extends AhgController
         $port = $data['port'] ?? ($protocol === 'sftp' ? 22 : 21);
         $username = $data['username'] ?? '';
         $password = $data['password'] ?? '';
+        if ('' === (string) $password) {
+            // The settings page no longer shows the saved password; test with it when the field is left blank,
+            // but only against the saved host and user, so it cannot be sent to another server.
+            $saved = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
+                ->whereIn('setting_key', ['ftp_password', 'ftp_host', 'ftp_username'])
+                ->pluck('setting_value', 'setting_key');
+            if ((string) ($saved['ftp_host'] ?? '') === (string) ($data['host'] ?? '')
+                && (string) ($saved['ftp_username'] ?? '') === (string) ($data['username'] ?? '')) {
+                $password = (string) ($saved['ftp_password'] ?? '');
+            }
+        }
         $remotePath = $data['remote_path'] ?? '/uploads';
 
         if (empty($host)) {

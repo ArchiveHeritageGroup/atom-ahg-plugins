@@ -18,6 +18,10 @@ class ahgGalleryPluginConfiguration extends sfPluginConfiguration
             ]);
         }
 
+        // Remove this plugin's rows for a deleted description: the gallery link
+        // tables have no FK, so they kept pointing at a record that no longer exists.
+        $this->dispatcher->connect('ahg.information_object.deleted', [$this, 'onDescriptionDeleted']);
+
         $this->dispatcher->connect('routing.load_configuration', [$this, 'addRoutes']);
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         $enabledModules[] = 'gallery';
@@ -57,5 +61,26 @@ class ahgGalleryPluginConfiguration extends sfPluginConfiguration
         $router->any('gallery_view_venue', '/gallery/venues/:id', 'viewVenue', ['id' => '\d+']);
 
         $router->register($event->getSubject());
+    }
+
+    /**
+     * A description was deleted. Its gallery exhibition and loan links. The
+     * exhibitions, loans and facility reports themselves stay.
+     */
+    public function onDescriptionDeleted(sfEvent $event)
+    {
+        $id = (int) ($event['id'] ?? 0);
+        if ($id <= 0) {
+            return;
+        }
+        try {
+            if (\Illuminate\Database\Capsule\Manager::schema()->hasTable('gallery_exhibition_object')) {
+                \Illuminate\Database\Capsule\Manager::table('gallery_exhibition_object')->where('object_id', $id)->delete();
+            }
+            // gallery_loan_object is kept on purpose: it holds the condition notes taken when the object
+            // went out and came back, which stay part of the loan's record (as ahg_loan_object is kept).
+        } catch (\Throwable $e) {
+            error_log('ahgGalleryPlugin.delete_cleanup_failed: '.$id.': '.$e->getMessage());
+        }
     }
 }

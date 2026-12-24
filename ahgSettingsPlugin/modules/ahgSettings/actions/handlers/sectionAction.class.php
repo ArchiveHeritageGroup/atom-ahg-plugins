@@ -310,6 +310,11 @@ class AhgSettingsSectionAction extends AhgController
             }
         }
 
+        // The FTP password is never written back into the page; a blank field keeps the saved one.
+        if (array_key_exists('ftp_password', $settings) && '' === (string) $settings['ftp_password']) {
+            unset($settings['ftp_password']);
+        }
+
         $saved = 0;
         foreach ($settings as $key => $value) {
             if (is_array($value)) {

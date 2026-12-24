@@ -157,6 +157,10 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
         // Auto-trigger NER on digital object upload (Issue #19)
         $this->dispatcher->connect('QubitDigitalObject::insert', [$this, 'onDigitalObjectInsert']);
 
+        // Drop NER results for deleted records, or their mentions stay in the
+        // authority-resolution queue pointing at nothing.
+        $this->dispatcher->connect('ahg.information_object.deleted', [$this, 'onDescriptionDeleted']);
+
         // Register queue handlers for AI tasks (CLI task bridge)
         if (class_exists('\AtomFramework\Services\QueueJobRegistry')) {
             $aiTasks = [
@@ -208,6 +212,31 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
 
         } catch (Exception $e) {
             error_log('AI Plugin: Auto-trigger NER failed - ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * A description was deleted: remove its NER extractions. ahg_ner_entity
+     * cascades from ahg_ner_extraction and ahg_mention (with its context,
+     * candidates, decisions) from ahg_ner_entity. Entities without an
+     * extraction row are removed by object id for the same reason.
+     */
+    public function onDescriptionDeleted(sfEvent $event)
+    {
+        $id = (int) ($event['id'] ?? 0);
+        if ($id <= 0) {
+            return;
+        }
+        try {
+            $db = \Illuminate\Database\Capsule\Manager::class;
+            if ($db::schema()->hasTable('ahg_ner_extraction')) {
+                $db::table('ahg_ner_extraction')->where('object_id', $id)->delete();
+            }
+            if ($db::schema()->hasTable('ahg_ner_entity')) {
+                $db::table('ahg_ner_entity')->where('object_id', $id)->delete();
+            }
+        } catch (\Throwable $e) {
+            error_log('ahgAIPlugin.delete_cleanup_failed: ' . $id . ': ' . $e->getMessage());
         }
     }
 

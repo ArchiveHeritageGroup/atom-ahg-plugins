@@ -5,6 +5,8 @@ namespace AtomFramework\Console\Commands\Ai;
 use AtomFramework\Console\BaseCommand;
 use Illuminate\Database\Capsule\Manager as DB;
 
+require_once dirname(__DIR__) . '/Services/NerService.php';
+
 /**
  * Process pending AI extraction queue.
  *
@@ -319,49 +321,36 @@ class ProcessPendingCommand extends BaseCommand
             'extracted_at' => date('Y-m-d H:i:s'),
         ]);
 
+        // Shared writer (no duplicates across runs, reviewed values kept);
+        // only newly inserted entities are promoted to mentions.
+        $rows = [];
+        $offsets = [];
         if ($useV2) {
             foreach ($entitiesV2 as $rec) {
                 if (!is_array($rec) || !isset($rec['value'], $rec['type'])) {
                     continue;
                 }
-                $score = isset($rec['score']) && $rec['score'] !== null
-                    ? (float) $rec['score']
-                    : null;
-
-                $nerEntityId = (int) DB::table('ahg_ner_entity')->insertGetId([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
-                    'entity_type' => $rec['type'],
-                    'entity_value' => $rec['value'],
-                    'confidence' => $score,
-                    'status' => 'pending',
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
-
-                $knownOffset = (isset($rec['offset_start'], $rec['offset_end']))
+                $offsets[count($rows)] = (isset($rec['offset_start'], $rec['offset_end']))
                     ? ['start' => (int) $rec['offset_start'], 'end' => (int) $rec['offset_end']]
                     : null;
-
-                $this->maybePromoteToMention($nerEntityId, $sourceText, $knownOffset, $score);
+                $rows[] = [
+                    'entity_type' => $rec['type'],
+                    'entity_value' => $rec['value'],
+                    'confidence' => isset($rec['score']) ? (float) $rec['score'] : null,
+                ];
             }
-            return;
+        } else {
+            foreach ($entities as $type => $values) {
+                foreach ((array) $values as $value) {
+                    $rows[] = ['entity_type' => $type, 'entity_value' => $value, 'confidence' => null];
+                }
+            }
         }
 
-        foreach ($entities as $type => $values) {
-            if (!is_array($values)) {
-                continue;
-            }
-            foreach ($values as $value) {
-                $nerEntityId = (int) DB::table('ahg_ner_entity')->insertGetId([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
-                    'entity_type' => $type,
-                    'entity_value' => $value,
-                    'confidence' => null,
-                    'status' => 'pending',
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
-
+        foreach (\ahgNerService::storeEntitiesForObject($objectId, (int) $extractionId, $rows) as $i => $nerEntityId) {
+            if ($useV2) {
+                $this->maybePromoteToMention($nerEntityId, $sourceText, $offsets[$i] ?? null, $rows[$i]['confidence']);
+            } else {
                 $this->maybePromoteToMention($nerEntityId, $sourceText);
             }
         }
