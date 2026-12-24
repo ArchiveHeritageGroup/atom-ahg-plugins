@@ -44,7 +44,7 @@ class SettingsOaiAction extends AhgController
         if ($request->isMethod('post')) {
             // Handle OAI Repository form submission
             if (null !== $request->oai_repository) {
-                CacheService::getInstance()->removePattern('settings:i18n:*');
+                CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
                 $this->oaiRepositoryForm->bind($request->oai_repository);
                 if ($this->oaiRepositoryForm->isValid()) {

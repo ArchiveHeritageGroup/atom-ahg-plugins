@@ -95,7 +95,7 @@ class AhgSettingsSectorNumberingAction extends AhgController
             if ($this->form->isValid()) {
                 $this->processForm();
 
-                CacheService::getInstance()->removePattern('settings:i18n:*');
+                CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
                 $this->getUser()->setFlash('notice', $this->i18n->__('Sector numbering settings saved.'));
                 $this->redirect(['module' => 'ahgSettings', 'action' => 'sectorNumbering']);

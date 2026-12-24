@@ -110,7 +110,7 @@ class settingsAhgIntegrationAction extends AhgController
                     $ws->save($name, (string) $value);
                 }
 
-                \AtomExtensions\Services\CacheService::getInstance()->removePattern('settings:i18n:*');
+                \AtomExtensions\Services\CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
                 $this->getUser()->setFlash('notice', $this->i18n->__('AHG Central integration settings saved.'));
                 $this->redirect(['module' => 'ahgSettings', 'action' => 'ahgIntegration']);
             }

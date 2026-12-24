@@ -40,7 +40,7 @@ class SettingsInterfaceLabelAction extends AhgController
 
         // Handle POST data (form submit)
         if ($request->isMethod('post')) {
-            CacheService::getInstance()->removePattern('settings:i18n:*');
+            CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
             if (null !== $this->context->getViewCacheManager()) {
                 $this->context->getViewCacheManager()->remove('@sf_cache_partial?module=menu&action=_browseMenu&sf_cache_key=*');

@@ -367,7 +367,10 @@
                 body: new URLSearchParams({ job_id: currentJob })
             }).then(function(r) { return r.json(); }).then(function(result) {
                 if (result.success) {
-                    showAlert('<i class="fas fa-check-circle me-2"></i><strong>PDF created and linked!</strong> Redirecting to record...', 'success');
+                    // The merge is queued for the background worker; the PDF is attached when it finishes (#253).
+                    showAlert(result.queued
+                        ? '<i class="fas fa-hourglass-half me-2"></i><strong>Merge queued.</strong> The PDF is made in the background and attached to the record when it is ready. Redirecting to record...'
+                        : '<i class="fas fa-check-circle me-2"></i><strong>PDF ready.</strong> Redirecting to record...', 'success');
                     setTimeout(function() { window.location.href = recordUrl; }, 2000);
                 } else {
                     showAlert(result.error || 'Processing failed', 'danger');

@@ -38,7 +38,7 @@ class SettingsInventoryAction extends AhgEditController
             if ($this->form->isValid()) {
                 $this->processForm();
 
-                CacheService::getInstance()->removePattern('settings:i18n:*');
+                CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
                 $notice = sfContext::getInstance()->i18n->__('Inventory settings saved.');
                 $this->getUser()->setFlash('notice', $notice);

@@ -36,7 +36,7 @@ class SettingsTemplateAction extends AhgController
 
         // Handle POST data (form submit)
         if ($request->isMethod('post')) {
-            CacheService::getInstance()->removePattern('settings:i18n:*');
+            CacheService::getInstance()->removePattern('settings:i18n:*'); if (class_exists('QubitCache')) { \QubitCache::getInstance()->removePattern('settings:i18n:*'); } // base settings cache (#251)
 
             // Handle default template form submission
             if (null !== $request->default_template) {
