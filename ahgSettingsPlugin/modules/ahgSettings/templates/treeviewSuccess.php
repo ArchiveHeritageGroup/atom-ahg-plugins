@@ -47,21 +47,13 @@
                 <?php echo render_field($form->allowFullWidthTreeviewCollapse
                     ->label(__('Make full width treeview collapsed on description pages'))); ?>
               </div>
+
+              <div class="col-md-6">
+                <?php echo render_field($form->ioSort
+                    ->label(__('Sort (information object)'))
+                    ->help(__('Determines whether to sort siblings in the information object treeview control and, if so, what sort criteria to use'))); ?>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
-      <div class="accordion-item">
-        <h2 class="accordion-header" id="sidebar-heading">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-collapse" aria-expanded="false" aria-controls="sidebar-collapse">
-            <?php echo __('Sidebar'); ?>
-          </button>
-        </h2>
-        <div id="sidebar-collapse" class="accordion-collapse collapse" aria-labelledby="sidebar-heading">
-          <div class="accordion-body">
-            <?php echo render_field($form->ioSort
-                ->label(__('Sort (information object)'))
-                ->help(__('Determines whether to sort siblings in the information object treeview control and, if so, what sort criteria to use'))); ?>
           </div>
         </div>
       </div>
