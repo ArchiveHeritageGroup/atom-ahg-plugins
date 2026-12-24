@@ -8,7 +8,7 @@
  */
 
 // Load the canonical EmailService from ahgCorePlugin
-$coreEmailService = sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+$coreEmailService = dirname(__DIR__, 3) . '/ahgCorePlugin/lib/Services/EmailService.php';
 if (file_exists($coreEmailService)) {
     require_once $coreEmailService;
 

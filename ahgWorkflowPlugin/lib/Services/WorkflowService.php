@@ -921,7 +921,7 @@ class WorkflowService
     public function processPendingNotifications(int $limit = 50): array
     {
         if (!class_exists('AhgCore\\Services\\EmailService')) {
-            require_once \sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+            require_once dirname(__DIR__, 3) . '/ahgCorePlugin/lib/Services/EmailService.php';
         }
 
         // Old news is not sent: notices piled up for as long as email did not work

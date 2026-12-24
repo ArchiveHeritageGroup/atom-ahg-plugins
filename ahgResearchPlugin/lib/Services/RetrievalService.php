@@ -456,7 +456,7 @@ class RetrievalService
     {
         try {
             if (!class_exists('AhgCore\\Services\\EmailService')) {
-                require_once \sfConfig::get('sf_plugins_dir') . '/ahgCorePlugin/lib/Services/EmailService.php';
+                require_once dirname(__DIR__, 3) . '/ahgCorePlugin/lib/Services/EmailService.php';
             }
             $on = DB::table('ahg_settings')->where('setting_key', 'research_email_notifications')->value('setting_value');
             if (in_array($on, ['false', '0'], true) || !\AhgCore\Services\EmailService::isEnabled()) {
