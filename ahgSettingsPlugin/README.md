@@ -74,6 +74,14 @@ grep -c 'loadPluginsFromDatabase' <atom-root>/config/ProjectConfiguration.class.
 
 Verify against whichever list governs, not against the admin screen.
 
+## Treeview settings
+
+**Sort (information object)** now sits in the **General** section of the
+treeview settings page, because it applies to both the sidebar and the full
+width treeview. The separate **Sidebar** section, which held only this
+setting, is gone. The stored setting (`sort_treeview_informationobject`) and
+its values are unchanged, so nothing needs re-saving.
+
 ## Licence
 
 AGPL-3.0-or-later. Copyright The Archive and Heritage Digital Commons Group (Pty) Ltd.

@@ -260,6 +260,26 @@ Custom controlled vocabulary terms for plugin dropdowns.
 | is_active | TINYINT | Soft delete flag |
 | metadata | JSON | Extended attributes |
 
+## Full width treeview sort
+
+The full width treeview orders the children of each level by the
+**Sort (information object)** setting (Admin > Settings > Treeview > General),
+the same setting the sidebar treeview uses:
+
+- **Manual** (`none`): the stored order, unchanged.
+- **Title** (`title`): by title, then the stored order for equal titles.
+- **Identifier - Title** (`identifierTitle`): by identifier (descriptions
+  without one first), then title, then the stored order.
+
+Titles are read in the user's interface language, falling back to the
+description's source language. Comparison ignores case and accents and sorts
+numbers as numbers (A-9 before A-10). Visitors still never see drafts, and
+hidden descriptions stay out of the tree. The sort applies to one page of
+siblings at a time (up to the treeview items-per-page maximum, 10 000 by
+default).
+
+Offline check: `php ahgCorePlugin/tests/treeview_sort_test.php`.
+
 ## Requirements
 
 - PHP 8.1+

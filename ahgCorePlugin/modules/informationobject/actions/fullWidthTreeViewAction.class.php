@@ -73,6 +73,8 @@ class InformationObjectFullWidthTreeViewAction extends DefaultFullTreeViewAction
         $options = [
             'skip' => $request->skip,
             'limit' => $request->nodeLimit,
+            // #317 (artefactual/atom#2447): order siblings by the treeview sort setting
+            'memorySort' => true,
         ];
 
         // On first load, retrieve the ancestors of the selected resource, the
@@ -89,6 +91,44 @@ class InformationObjectFullWidthTreeViewAction extends DefaultFullTreeViewAction
         }
 
         return $this->renderText(json_encode($data));
+    }
+
+    /**
+     * Same as the parent, but the in-memory sort follows the "Sort (information
+     * object)" setting and the user's culture (see AhgCore\Services\TreeviewSort)
+     * instead of base's memorySort(), which orders by display text and would undo
+     * the manual order kept when the setting is "none".
+     *
+     * ponytail: sorts one page of siblings; with more siblings than nodeLimit
+     * (default and max app_treeview_items_per_page_max, 10000) each page is
+     * sorted on its own. Upgrade path: sort in the search query instead.
+     *
+     * @param mixed $results search result set
+     * @param array $options optional arguments
+     *
+     * @return array treeview data
+     */
+    protected function formatResultsData($results, $options)
+    {
+        if (empty($options['memorySort'])) {
+            return parent::formatResultsData($results, $options);
+        }
+
+        require_once dirname(__DIR__, 3).'/lib/Services/TreeviewSort.php';
+
+        $rows = [];
+        foreach ($results as $result) {
+            $rows[] = ['node' => $this->formatResultData($result, $options), 'record' => $result->getData()];
+        }
+
+        return [
+            'nodes' => \AhgCore\Services\TreeviewSort::sortNodes(
+                $rows,
+                (string) sfConfig::get('app_sort_treeview_informationobject', 'none'),
+                (string) $this->culture
+            ),
+            'total' => $results->getTotalHits(),
+        ];
     }
 
     /**
