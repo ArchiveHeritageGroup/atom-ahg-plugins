@@ -68,6 +68,10 @@ class ahgStaticPagePluginConfiguration extends sfPluginConfiguration
         $router->any('staticpage_add', '/staticpage/add', 'edit');
         $router->any('staticpage_list', '/staticpage/list', 'list');
 
+        // Page images (catalog #317). POST only; the actions also refuse anything else.
+        $router->post('staticpage_image_upload', '/staticpage/image/upload', 'imageUpload');
+        $router->post('staticpage_image_delete', '/staticpage/image/delete', 'imageDelete');
+
         $router->register($routing);
     }
 }
