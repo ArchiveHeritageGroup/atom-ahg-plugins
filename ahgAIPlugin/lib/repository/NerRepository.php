@@ -4,6 +4,8 @@ namespace ahgAIPlugin\Repository;
 
 use Illuminate\Database\Capsule\Manager as DB;
 
+require_once dirname(__DIR__) . '/Services/NerService.php';
+
 /**
  * NER Repository - Database operations for extracted entities
  */
@@ -18,21 +20,17 @@ class NerRepository
             'object_id' => $objectId,
             'backend_used' => $backend,
             'status' => 'pending',
-            'extracted_at' => now()
+            'extracted_at' => date('Y-m-d H:i:s')
         ]);
 
+        $rows = [];
         foreach ($entities as $type => $values) {
-            foreach ($values as $value) {
-                DB::table('ahg_ner_entity')->insert([
-                    'extraction_id' => $extractionId,
-                    'object_id' => $objectId,
-                    'entity_type' => $type,
-                    'entity_value' => $value,
-                    'status' => 'pending',
-                    'created_at' => now()
-                ]);
+            foreach ((array) $values as $value) {
+                $rows[] = ['entity_type' => $type, 'entity_value' => $value];
             }
         }
+        // Same guard as the other NER paths: no duplicates, reviewed values kept.
+        \ahgNerService::storeEntitiesForObject($objectId, (int) $extractionId, $rows);
 
         return $extractionId;
     }
@@ -75,7 +73,7 @@ class NerRepository
                 'status' => $status,
                 'linked_actor_id' => $linkedActorId,
                 'reviewed_by' => $reviewedBy,
-                'reviewed_at' => now()
+                'reviewed_at' => date('Y-m-d H:i:s')
             ]) > 0;
     }
 
