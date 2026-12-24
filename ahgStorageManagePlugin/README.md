@@ -155,6 +155,12 @@ strongroom assignment, and the free-text `location` on the physical object.
     php symfony storage:migrate-flat-locations            # report only
     php symfony storage:migrate-flat-locations --apply
 
+Where `php symfony` does not list the storage tasks (AtoM not set up to load
+plugin tasks), the same command runs through the framework:
+
+    php atom-framework/bin/atom storage:migrate-flat-locations            # report only
+    php atom-framework/bin/atom storage:migrate-flat-locations --apply
+
 For each physical object without a place it finds or creates the chain of
 locations the structured fields name and places the object in the innermost one.
 Failing those it uses the strongroom, which becomes a room. Every strongroom
