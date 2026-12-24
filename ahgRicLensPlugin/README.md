@@ -2,6 +2,8 @@
 
 Contextual lenses after the OpenRiC CDKR framework (https://openric.org/cdkr/), atom-ahg-plugins#236.
 
+**Preview** in 4.0.0: new installs leave it off; an administrator switches it on per site in Admin > Plugins.
+
 A lens names starting points (descriptions, authority records, repositories, places, events), the RiC-O 1.1 relations to follow, the direction, a depth of 0 to 3, the entity types it selects, the assertion kinds and review statuses that count, and its limits. Each run is a bounded breadth-first traversal over AtoM's own tables, checked by the reader's own read rights before any entity or relation is followed, counted or named, and kept as a result (manifest plus SHA-256 checksum) shown as an SVG graph and accessible tables. A kept result is checked again against the reader and the catalogue each time it is shown. Nothing a lens does writes to a description.
 
 - Definition grammar: RelaRiC's `lens-definition.schema.json`, schema version 1 (exchangeable). Unknown fields, relations, classes and terms are refused; version 2 (time and place) is refused as unsupported.

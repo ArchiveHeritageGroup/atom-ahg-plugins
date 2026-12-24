@@ -3,6 +3,7 @@
     "machine_name": "ahgRicLensPlugin",
     "version": "1.0.0",
     "status": "source",
+    "maturity": "preview",
     "description": "Contextual lenses after the OpenRiC CDKR framework: a lens names starting points, the RiC-O relations to follow, the direction, a depth of 0 to 3, the entity types it selects and its limits. Each run reads AtoM's own relations, events, access points and arrangement under the reader's own read rights, and is kept as a result with a manifest and checksum, shown as a graph and an accessible table. Nothing a lens does writes to a description.",
     "author": "The Archive and Heritage Group (Pty) Ltd",
     "license": "AGPL-3.0-or-later",
