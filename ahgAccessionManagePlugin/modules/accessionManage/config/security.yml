@@ -28,3 +28,9 @@ all:
 caaisExport:
   is_secure:   true
   credentials: [[ administrator ]]
+
+# CSV export of the filtered browse: editors and administrators, as base AtoM's
+# accession export. The action checks this too.
+exportCsv:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]

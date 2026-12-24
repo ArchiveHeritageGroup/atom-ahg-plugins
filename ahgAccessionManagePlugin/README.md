@@ -13,6 +13,8 @@ First-class accession management with intake queue, appraisal workflow, containe
 ## Features
 
 - Accession browse via direct ES HTTP queries
+- Browse facets, as in AtoM 2.11: narrow the list by acquisition type, resource type, processing status, processing priority, donor or creator. Counts leave out accessions hidden from you (for example another tenant's)
+- Export CSV on the browse page (editors and administrators): exports every accession the browse is showing, across all pages, honouring the search, repository and facets. With nothing selected it exports all accessions, as base AtoM does. The file is built by a background job; the job management page shows progress and the download link. More than 60,000 matching accessions is refused with a request to narrow the filters
 - Intake queue with status workflow (draft/submitted/under_review/accepted/rejected/returned)
 - Configurable intake checklists with templates
 - Accession timeline (chain-of-custody audit trail)
@@ -104,3 +106,7 @@ Verify against whichever list governs, not against the admin screen.
 ## Licence
 
 AGPL-3.0-or-later. Copyright The Archive and Heritage Digital Commons Group (Pty) Ltd.
+
+## Checks
+
+- `php testing/browse-facets-check.php` - browse facets and the filtered CSV export, on in-memory SQLite with the search requests captured (no database, search server or Symfony needed)

@@ -73,7 +73,7 @@
   <?php if (!empty($repositoryOptions)) { ?>
     <form method="get" action="<?php echo url_for('@accession_browse_override'); ?>" class="d-flex flex-wrap align-items-center gap-2 mb-3">
       <?php $rawRequest = sfContext::getInstance()->getRequest(); ?>
-      <?php foreach (['subquery', 'sort', 'sortDir', 'limit'] as $keep) { ?>
+      <?php foreach (array_merge(['subquery', 'sort', 'sortDir', 'limit'], array_keys(\AhgAccessionManage\Services\AccessionBrowseService::AGGS)) as $keep) { ?>
         <?php $keepValue = $rawRequest->getParameter($keep, ''); ?>
         <?php if (is_string($keepValue) && '' !== $keepValue) { ?>
           <input type="hidden" name="<?php echo $keep; ?>" value="<?php echo htmlspecialchars($keepValue, ENT_QUOTES, 'UTF-8'); ?>">
@@ -92,6 +92,23 @@
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>
+  <?php // Export CSV of everything the browse is showing, filters included (#317, artefactual/atom#2207). ?>
+  <?php if ($sf_user->isAuthenticated() && $sf_user->hasCredential(['editor', 'administrator'], false)
+      && sfContext::getInstance()->getRouting()->hasRouteName('accession_browse_export_csv')) { ?>
+    <?php $exportParams = []; ?>
+    <?php $rawRequest = sfContext::getInstance()->getRequest(); ?>
+    <?php foreach (array_merge(['subquery', 'repository', 'sort', 'sortDir', 'limit'], array_keys(\AhgAccessionManage\Services\AccessionBrowseService::AGGS)) as $keep) { ?>
+      <?php $keepValue = $rawRequest->getParameter($keep, ''); ?>
+      <?php if (is_string($keepValue) && '' !== $keepValue) { $exportParams[$keep] = $keepValue; } ?>
+    <?php } ?>
+    <?php if (!isset($exportParams['subquery']) && is_string($rawRequest->getParameter('query')) && '' !== $rawRequest->getParameter('query')) { $exportParams['subquery'] = $rawRequest->getParameter('query'); } ?>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a class="btn btn-sm atom-btn-white" href="<?php echo url_for('@accession_browse_export_csv').($exportParams ? '?'.htmlspecialchars(http_build_query($exportParams), ENT_QUOTES, 'UTF-8') : ''); ?>">
+        <i class="fas fa-upload me-1" aria-hidden="true"></i>
+        <?php echo __('Export CSV'); ?>
+      </a>
+    </div>
+  <?php } ?>
   <?php // CAAIS export of the ticked accessions; the table sits inside the form so the boxes submit with it. ?>
   <?php if ($canExportCaais) { ?>
     <form method="get" action="<?php echo url_for('@accession_caais_export'); ?>" id="caais-export-form">
