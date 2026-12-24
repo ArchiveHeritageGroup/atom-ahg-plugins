@@ -1,0 +1,9 @@
+// Right-to-left fixes (ported from AtoM upstream #2217): the field divider
+// is drawn on the right in LTR, so in RTL it has to move to the left.
+html[dir="rtl"] {
+  .field .border-end {
+    border-left: var(--bs-border-width) var(--bs-border-style)
+      var(--bs-border-color) !important;
+    border-right: 0 !important;
+  }
+}

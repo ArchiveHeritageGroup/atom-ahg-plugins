@@ -1,0 +1,51 @@
+// Print and print preview (ported from AtoM upstream #2171 and #1837).
+// The layout start template sets media="print" on <html> when the page is
+// opened with ?media=print, so the preview looks the same on screen as on
+// paper. Header, footer, sidebar and pager carry .d-print-none.
+html[media="print"] {
+  @media screen {
+    // This is a print-only style, but make it look the same on screens, too.
+    .d-print-none {
+      display: none !important;
+    }
+  }
+
+  @media all {
+    #sfWebDebug {
+      display: none !important;
+    }
+
+    #wrapper {
+      padding: 0 !important;
+
+      .row {
+        display: flex;
+        justify-content: center;
+      }
+    }
+
+    // Upstream also sets a 10pt font here, but under a selector that can never
+    // match (html[media="print"] :root), so it has no effect there; left out.
+
+    .img-thumbnail {
+      max-height: 300px !important;
+    }
+  }
+}
+
+#preview-message {
+  background-color: $gray-400;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  border-radius: 5px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media print {
+  // Hide the preview bar when printing
+  #preview-message {
+    display: none !important;
+  }
+}

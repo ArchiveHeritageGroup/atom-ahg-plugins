@@ -52,3 +52,24 @@ Clone repository **_within AtoM's plugin folder_** and delete git related files.
 
   php symfony cc       # clear cache [OPTIONAL]
   ```
+
+## AHG changes
+
+### Upstream AtoM theme fixes (#317)
+
+Fixes made to AtoM's own Bootstrap 5 theme after 2.10.0, carried in this
+theme because base AtoM is not changed. Bootstrap stays on 5.3 (upstream did
+not move it).
+
+- **Print preview** (`?media=print`, for example the clipboard and browse
+  print preview): the header, site notice, footer, sidebar and pager are now
+  hidden in the preview and on paper, so the printout holds only the records.
+  The grey preview bar is styled and is not printed.
+- **Back links** on the "log in", "server error" and "permission" pages work
+  again under the Content Security Policy (they used `javascript:` links,
+  which the policy blocks). Without browser history they go to the home page.
+- **Right-to-left languages**: the divider between a field label and its
+  value is drawn on the correct side.
+
+Bundle loading now picks the newest `ahgThemeB5Plugin.bundle.*` file in
+`dist/`, so an old bundle left beside a new one after an update is ignored.

@@ -19,7 +19,7 @@ try {
     \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);}
 ?>
 <?php if ($showBranding && !empty($footerText)): ?>
-<footer class="ahg-site-footer text-center py-3" role="contentinfo" data-ahg-style="background-color: var(--ahg-primary, #005837); color: #fff;">
+<footer class="ahg-site-footer text-center py-3 d-print-none" role="contentinfo" data-ahg-style="background-color: var(--ahg-primary, #005837); color: #fff;">
   <small><?php echo esc_specialchars($footerText); ?></small>
   <div class="mt-1"><a href="<?php echo url_for(['module' => 'staticpage', 'action' => 'static', 'slug' => 'accessibility']); ?>" class="text-white-50 small"><?php echo __('Accessibility'); ?></a></div>
 </footer>
