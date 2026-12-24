@@ -6,34 +6,34 @@ Covers the plugins (atom-ahg-plugins), the framework (atom-framework) and the he
 
 ## Progress (updated 23 December 2026)
 
-Each item links to the issue that holds its requirements: [atom-ahg-plugins](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) unless marked "catalogue" ([atom-extensions-catalog](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues)). Items with no issue link to the section of this roadmap that sets them out. "Done" means built and tested on the major branch `atom-plugins-4`; nothing here reaches PSIS or a client site before the 4.0.0 release at the end of March 2027.
+Each item links to the issue that holds its requirements: [atom-ahg-plugins](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) unless marked "catalogue" ([atom-extensions-catalog](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues)). Items with no issue link to the section of this roadmap that sets them out. "Completed" means built and tested on the major branch `atom-plugins-4`; nothing here reaches PSIS or a client site before the 4.0.0 release at the end of March 2027.
 
 ### Completed new functionality
 
 #### Release line and Dublin Core import
 
-| Item | Requirements | Where | Done |
-|------|-------|-------|------|
-| Major branches and release tooling T1 to T5 | [section 5](#5-tooling-changes-needed) | all three repositories | 23 Dec 2026 |
-| Dublin Core XML upload in Data Ingest | [section 3.2](#32-monthly-objectives) | ahgIngestPlugin | 23 Dec 2026 |
-| dcterms and dc column headers in CSV and Excel mapped through the dcterms crosswalk | [section 3.2](#32-monthly-objectives) | ahgIngestPlugin | 23 Dec 2026 |
+| Item | Requirements | Where |
+|------|-------|-------|
+| Major branches and release tooling T1 to T5 | [section 5](#5-tooling-changes-needed) | all three repositories |
+| Dublin Core XML upload in Data Ingest | [section 3.2](#32-monthly-objectives) | ahgIngestPlugin |
+| dcterms and dc column headers in CSV and Excel mapped through the dcterms crosswalk | [section 3.2](#32-monthly-objectives) | ahgIngestPlugin |
 
 : Completed: release line and Dublin Core import
 
 #### Museum procedures (gaps from the Mimsy XG assessment)
 
-| Item | Requirements | Where | Done |
-|------|-------|-------|------|
-| Insurance and indemnity form, with renewals on the dashboard | [#239](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/239) | museum procedures plugin | 23 Dec 2026 |
-| Conservation treatment form, started from a condition check | [#240](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/240) | museum procedures plugin | 23 Dec 2026 |
-| Emergency plan: salvage priorities by location, contacts, printable plan | [#241](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/241) | museum procedures plugin | 23 Dec 2026 |
-| Loss and damage form | [#242](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/242) | museum procedures plugin | 23 Dec 2026 |
-| Documentation planning form and backlog | [#243](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/243) | museum procedures plugin | 23 Dec 2026 |
-| Collections review with scores, feeding deaccession | [#244](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/244) | museum procedures plugin | 23 Dec 2026 |
-| Object exit form | [#245](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/245) | museum procedures plugin | 23 Dec 2026 |
-| Inventory rounds and the not-found list | [#246](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/246) | museum procedures plugin | 23 Dec 2026 |
-| Use of collections form | [#247](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/247) | museum procedures plugin | 23 Dec 2026 |
-| Automated tests for the procedures plugin (134 checks in CI) | [#248](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/248) | museum procedures plugin | 23 Dec 2026 |
+| Item | Requirements | Where |
+|------|-------|-------|
+| Insurance and indemnity form, with renewals on the dashboard | [#239](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/239) | museum procedures plugin |
+| Conservation treatment form, started from a condition check | [#240](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/240) | museum procedures plugin |
+| Emergency plan: salvage priorities by location, contacts, printable plan | [#241](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/241) | museum procedures plugin |
+| Loss and damage form | [#242](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/242) | museum procedures plugin |
+| Documentation planning form and backlog | [#243](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/243) | museum procedures plugin |
+| Collections review with scores, feeding deaccession | [#244](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/244) | museum procedures plugin |
+| Object exit form | [#245](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/245) | museum procedures plugin |
+| Inventory rounds and the not-found list | [#246](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/246) | museum procedures plugin |
+| Use of collections form | [#247](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/247) | museum procedures plugin |
+| Automated tests for the procedures plugin (134 checks in CI) | [#248](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/248) | museum procedures plugin |
 
 : Completed: museum procedures
 
