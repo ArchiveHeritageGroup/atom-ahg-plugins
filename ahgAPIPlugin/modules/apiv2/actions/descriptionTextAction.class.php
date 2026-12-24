@@ -2,7 +2,8 @@
 
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiVisibility.php';
 require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiAiExclusion.php';
-
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiRights.php';
+require_once sfConfig::get('sf_plugins_dir').'/ahgAPIPlugin/lib/ApiDisclosure.php';
 use AtomFramework\Http\Controllers\AhgApiController;
 use Illuminate\Database\Capsule\Manager as DB;
 
@@ -14,7 +15,8 @@ use Illuminate\Database\Capsule\Manager as DB;
  * property, e.g. PDF text or OCR), IIIF OCR, and audio/video transcriptions.
  *
  * The text is derived from the file, so it is offered only where the caller may
- * see the record (ApiVisibility) and view its reference copy (AtoM readReference).
+ * see the record (ApiVisibility) and be given its reference copy (ApiDisclosure:
+ * rights and Local Contexts labels, embargo, AtoM readReference).
  * Field redaction rules apply under the field name "transcript"; the privacy
  * plugin's response filter also masks personal information in the JSON output.
  * Long text is paged by character offset.
@@ -33,20 +35,23 @@ class apiv2DescriptionTextAction extends AhgApiController
             return $this->error(404, 'Not Found', 'Description not found');
         }
         $ioId = (int) DB::table('slug')->where('slug', $slug)->value('object_id');
-        $resource = \QubitInformationObject::getById($ioId);
-        if (!$resource || !\QubitAcl::check($resource, 'readReference')) {
-            return $this->success(['slug' => $slug, 'texts' => [], 'note' => 'You may not view this record\'s files.']);
-        }
 
         if (\ApiAiExclusion::isExcluded($ioId)) {
             return $this->success(['slug' => $slug, 'texts' => [], 'ai_excluded' => true, 'note' => \ApiAiExclusion::NOTE]);
         }
 
-        // The text comes from the file, so an embargo that withholds the file withholds it.
-        $userId = $this->getUser()->getAttribute('user_id');
-        if (!\QubitAcl::check($resource, 'update')
-            && \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->isFileEmbargoed($ioId, \QubitTerm::REFERENCE_ID, $userId ? (int) $userId : null)) {
-            return $this->success(['slug' => $slug, 'texts' => [], 'note' => 'You may not view this record\'s files.']);
+        // The text comes from the file, so whatever withholds the file withholds
+        // the text: rights and labels, an embargo, or AtoM's readReference.
+        try {
+            $rights = ApiRights::forObject($ioId, ApiVisibility::isStaff($this->getUser()));
+        } catch (\Throwable $e) {
+            error_log('api.rights_failed: '.$e->getMessage());
+            $rights = ['rules' => [], 'labels' => [], 'unavailable' => true];
+        }
+        $may = ApiDisclosure::forDescription($ioId, $rights, $this->getUser());
+        if (!$may['reference']) {
+            return $this->success(['slug' => $slug, 'texts' => [], 'withheld' => true,
+                'note' => 'The text of this record\'s files is not given: '.($may['withheld'] ?: 'you may not view this record\'s files').'.']);
         }
 
         // Own parameter names: "limit" and "offset" are taken over by the shared
