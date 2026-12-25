@@ -506,7 +506,7 @@ $statusInfo = $statuses[$agreement->status] ?? ['label' => ucfirst($agreement->s
                         <small><?php echo esc_entities($reminder->subject) ?></small>
                       <?php endif ?>
                     </div>
-                    <small class="text-muted"><?php echo date('d M Y', strtotime($reminder->reminder_date)) ?></small>
+                    <small class="text-muted"><?php if (($reminder->status ?? '') === 'missed'): ?><?php echo __('Missed') ?> - <?php endif ?><?php echo date('d M Y', strtotime($reminder->reminder_date)) ?></small>
                   </div>
                 </li>
               <?php endforeach ?>

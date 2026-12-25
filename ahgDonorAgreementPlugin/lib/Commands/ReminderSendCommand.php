@@ -7,12 +7,18 @@ use Illuminate\Database\Capsule\Manager as DB;
 
 class ReminderSendCommand extends BaseCommand
 {
+    /** A reminder more overdue than this is marked missed, not emailed (status 'missed'). */
+    private const OVERDUE_DAYS = 30;
+
     protected string $name = 'donor:reminders';
     protected string $description = 'Email donor agreement reminders that are due and mark lapsed agreements Expired';
     protected string $detailedDescription = <<<'EOF'
     Sends every active, unsent donor agreement reminder whose date has come
     (reminder date on or before today) to the addresses in its notify field,
-    then marks it sent. Afterwards every Active agreement whose expiry date
+    then marks it sent. A reminder more than 30 days overdue is not emailed:
+    it is marked missed and recorded in the agreement history, so a site that
+    starts the task late does not mail its whole backlog. Afterwards every
+    Active agreement whose expiry date
     is before today is set to Expired. Run it daily from cron.
 
       php bin/atom donor:reminders
@@ -34,6 +40,26 @@ class ReminderSendCommand extends BaseCommand
         $now = date('Y-m-d H:i:s');
         $sent = $failed = 0;
 
+        // Reminders this far overdue are old news: record them as missed instead of emailing them.
+        $cutoff = date('Y-m-d', strtotime('-'.self::OVERDUE_DAYS.' days'));
+        $missed = DB::table('donor_agreement_reminder')
+            ->where('status', 'active')
+            ->where(function ($q) {
+                $q->whereNull('is_sent')->orWhere('is_sent', 0);
+            })
+            ->where('reminder_date', '<', $cutoff)
+            ->get(['id', 'donor_agreement_id', 'reminder_date']);
+        foreach ($missed as $m) {
+            $this->line("#{$m->id}: due {$m->reminder_date}, more than ".self::OVERDUE_DAYS.' days ago - '.($dry ? 'would be marked' : 'marked').' missed, not emailed');
+            if (!$dry) {
+                DB::table('donor_agreement_reminder')->where('id', $m->id)->where('status', 'active')->update(['status' => 'missed']);
+                DB::table('donor_agreement_history')->insert([
+                    'agreement_id' => $m->donor_agreement_id, 'action' => 'reminder_missed',
+                    'notes' => 'reminder '.$m->id.' for '.$m->reminder_date.' was more than '.self::OVERDUE_DAYS.' days overdue; not emailed',
+                ]);
+            }
+        }
+
         $due = DB::table('donor_agreement_reminder as r')
             ->join('donor_agreement as a', 'r.donor_agreement_id', '=', 'a.id')
             ->where('r.status', 'active')
@@ -41,6 +67,7 @@ class ReminderSendCommand extends BaseCommand
                 $q->whereNull('r.is_sent')->orWhere('r.is_sent', 0);
             })
             ->where('r.reminder_date', '<=', $today)
+            ->where('r.reminder_date', '>=', $cutoff)
             ->orderBy('r.reminder_date')
             ->select('r.*', 'a.agreement_number', 'a.title as agreement_title', 'a.donor_name', 'a.expiry_date')
             ->get();
@@ -105,8 +132,8 @@ class ReminderSendCommand extends BaseCommand
             }
         }
 
-        $this->info(sprintf('%s %d reminder(s), failed %d; %s %d agreement(s)',
-            $dry ? 'Would send' : 'Sent', $sent, $failed, $dry ? 'would expire' : 'expired', count($lapsed)));
+        $this->info(sprintf('%s %d reminder(s), failed %d, missed %d; %s %d agreement(s)',
+            $dry ? 'Would send' : 'Sent', $sent, $failed, count($missed), $dry ? 'would expire' : 'expired', count($lapsed)));
 
         return $failed > 0 ? 1 : 0;
     }
