@@ -92,6 +92,8 @@ Reminders added on an agreement are emailed by the `donor:reminders` task,
 not by the web page. On or after a reminder's date it sends the reminder to
 the address(es) in its notify field (several may be separated by commas or
 semicolons; invalid ones are skipped), then marks it sent so it goes once.
+A reminder more than 30 days overdue (for example when the task is first
+scheduled) is not emailed: it is marked missed and recorded in the history.
 The same run sets every Active agreement whose expiry date has passed to
 Expired. Both are recorded in the agreement history. Mail goes through the
 AHG email settings (`ahgCorePlugin` EmailService).
