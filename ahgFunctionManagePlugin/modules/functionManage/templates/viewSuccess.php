@@ -149,6 +149,9 @@
   <?php foreach ($rawPositions as $p) { ?>
     <?php
       $value = implode(' &rsaquo; ', array_map(fn ($n) => '<code>' . esc_specialchars($n->code) . '</code> ' . esc_specialchars($n->title), $p['breadcrumb']));
+      if (empty($p['direct'])) {
+          $value .= ' <span class="text-muted small">(' . __('through the class above') . ')</span>';
+      }
       $r = $p['retention'];
       if ($showRetention && ($r['retention_period'] || $r['disposal_action'] || $r['schedule'] || $r['disposal_class'])) {
           $rule = trim(($r['retention_period'] ?? '') . ($r['disposal_action'] ? ' (' . $r['disposal_action'] . ')' : ''));
@@ -167,7 +170,8 @@
 </div>
 <?php } ?>
 
-<?php if (!empty($rawMandates)) { ?>
+<?php $mandatesOn = class_exists('\\AhgMandate\\Services\\MandateService'); ?>
+<?php if (!empty($rawMandates) || ($mandatesOn && $canEdit)) { ?>
 <div class="section border-bottom" id="functionMandatesArea">
   <h2 class="h5 mb-0 atom-section-header d-flex p-3 border-bottom text-primary"><?php echo __('Mandates'); ?></h2>
   <?php foreach ($rawMandates as $m) { ?>
@@ -179,6 +183,9 @@
       }
     ?>
     <?php echo render_show(__('Governed by'), $value); ?>
+  <?php } ?>
+  <?php if ($mandatesOn && $canEdit) { ?>
+    <p class="p-3 mb-0"><a class="btn btn-sm atom-btn-outline-light" href="<?php echo url_for('@mandate_link') . '?object_id=' . (int) $func['id']; ?>"><?php echo __('Link a mandate'); ?></a></p>
   <?php } ?>
 </div>
 <?php } ?>

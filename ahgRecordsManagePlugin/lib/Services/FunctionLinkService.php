@@ -181,20 +181,21 @@ class FunctionLinkService
     }
 
     /**
-     * File plan positions of a function: the classes linked to it directly,
-     * each with its path and retention rule.
+     * File plan positions of a function: every class that belongs to it (linked
+     * directly, or below a linked class), each with its path, its retention rule
+     * and whether the link is its own.
      */
     public function positionsForFunction(int $functionId): array
     {
         $out = [];
-        foreach ($this->nodes() as $id => $n) {
-            if ((int) $n->function_object_id === $functionId) {
-                $out[] = [
-                    'node' => $n,
-                    'breadcrumb' => $this->breadcrumb($id),
-                    'retention' => $this->retentionRule($id),
-                ];
-            }
+        foreach ($this->nodeIdsForFunction($functionId) as $id) {
+            $n = $this->nodes()[$id];
+            $out[] = [
+                'node' => $n,
+                'breadcrumb' => $this->breadcrumb($id),
+                'retention' => $this->retentionRule($id),
+                'direct' => (int) $n->function_object_id === $functionId,
+            ];
         }
         usort($out, static fn ($a, $b) => strcmp((string) $a['node']->code, (string) $b['node']->code));
 

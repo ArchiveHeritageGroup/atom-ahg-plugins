@@ -24,10 +24,28 @@ Records-management file plan / classification scheme - a nested-set tree of clas
 
 ## Database tables
 
-Creates 2 table(s):
+Creates 4 table(s):
 
 - `rm_fileplan_node`
 - `rm_email_capture`
+- `rm_record_fileplan` - the class a record was declared under (#258)
+- `rm_function_mapping` - the class-to-function mapping log (#258)
+
+## Functions as one entity (#258)
+
+The ISDF function is the only function store. A file plan class points at it
+(`rm_fileplan_node.function_object_id`); a class without a link inherits the
+function of the nearest linked class above it.
+
+- `/recordsManage/functionMapping` (administrators): link a class to an existing
+  function, create a function from the class, or keep them apart. Each decision
+  is logged with the link it replaced; class data is never changed or removed.
+- Description pages show a "File plan and function" panel (display panel);
+  editors declare the record under a class there (`POST /recordsManage/declare`).
+- Retention and disposal stay on the class, plus the retention schedule with the
+  same code where ahgExtendedRightsPlugin is installed; the function page shows
+  them as the function's retention rule.
+- Check: `php ahgRecordsManagePlugin/testing/function-link-check.php`
 
 ## Installation
 

@@ -77,7 +77,9 @@ $check('retention rule from the class', '7 years' === $ctx['retention']['retenti
 $check('retention schedule matched by code', 'F1/1' === ($ctx['retention']['schedule']['code'] ?? null));
 $check('declared email counts as a record of its function', [102] === $svc->recordIdsForFunction(11));
 $check('records of a function include inherited classes', [100] === $svc->recordIdsForFunction(10));
-$check('file plan position lists the directly linked class', [1] === array_map(fn ($p) => (int) $p['node']->id, $svc->positionsForFunction(10)));
+$pos = $svc->positionsForFunction(10);
+$check('file plan positions list the linked class and the class below it', [1, 2] === array_map(fn ($p) => (int) $p['node']->id, $pos)
+    && $pos[0]['direct'] && !$pos[1]['direct'] && '7 years' === $pos[1]['retention']['retention_period']);
 
 $check('re-declaring moves the record', $svc->declare(100, 1, 7) && 1 === DB::table('rm_record_fileplan')->count()
     && 1 === (int) DB::table('rm_record_fileplan')->value('fileplan_node_id'));

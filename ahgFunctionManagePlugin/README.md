@@ -10,6 +10,24 @@ ISDF function browse, view, edit, and delete management using Laravel Query Buil
 | Licence | AGPL-3.0-or-later |
 | Author | The Archive and Heritage Group |
 
+## Functions as one entity (#258)
+
+The function page lists the agents that perform the function (with dates; base
+AtoM's relation table, so links made in the base ISDF form are the same links),
+its records (related descriptions and records declared under its file plan
+classes, filtered to what the reader may see), its file plan position and
+retention rule (with ahgRecordsManagePlugin), and the mandates that govern it
+(with ahgMandatePlugin). Editors link and unlink agents on the page
+(`POST /function/:slug/agents`). An authority record page gains a "Functions
+performed" panel with dates.
+
+RiC-O: `/function/:slug/ric` exports the function as a `rico:ActivityType`, the
+activity of that type (`rico:Activity`, `rico:hasActivityType`) performed by its
+agents (`rico:isOrWasPerformedBy`, dated `rico:PerformanceRelation`), documented
+by its records (`rico:documents`) and regulated by its mandates.
+
+Check: `php ahgFunctionManagePlugin/testing/function-context-check.php`
+
 ## Requirements
 
 | Component | Version |
