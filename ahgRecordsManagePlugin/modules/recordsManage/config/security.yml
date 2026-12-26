@@ -1,0 +1,15 @@
+# SECURITY: administrators only - the file plan, function mapping and email
+# capture are records management administration. The actions' boot() checks
+# the same; this file declares it, so the module is never public by default.
+#
+# Without this file the module inherits apps/qubit/config/security.yml, whose
+# `default: is_secure: false` makes every action public.
+#
+# declare (POST, from a description page) is open to editors as well (#258).
+declare:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]
+
+all:
+  is_secure:   true
+  credentials: [[ administrator ]]

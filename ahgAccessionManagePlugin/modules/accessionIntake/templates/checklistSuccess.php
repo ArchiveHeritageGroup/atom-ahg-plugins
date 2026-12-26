@@ -1,7 +1,7 @@
 <?php decorate_with('layout_1col'); ?>
 
 <?php
-  $rawAccession          = $sf_data->getRaw('accession');
+  $rawAccession          = (object) $sf_data->getRaw('accession'); // getById returns an array
   $rawChecklist          = $sf_data->getRaw('checklist');
   $rawChecklistProgress  = $sf_data->getRaw('checklistProgress');
   $rawChecklistTemplates = $sf_data->getRaw('checklistTemplates');

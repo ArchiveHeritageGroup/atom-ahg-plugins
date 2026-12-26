@@ -81,7 +81,7 @@ return [
     'ahgPreservationPlugin' => 'preservation-user-guide.md',
     'ahgPrivacyPlugin' => 'privacy-user-guide.md',
     'ahgProvenancePlugin' => 'provenance-user-guide.md',
-    'ahgRadManagePlugin' => 'mirador-user-guide.md',
+    'ahgRadManagePlugin' => 'rad-manage-user-guide.md',
     'ahgRdmPlugin' => null,
     'ahgRecordsManagePlugin' => 'records-management-user-guide.md',
     'ahgRegistryPlugin' => 'registry-community-hub-user-guide.md',

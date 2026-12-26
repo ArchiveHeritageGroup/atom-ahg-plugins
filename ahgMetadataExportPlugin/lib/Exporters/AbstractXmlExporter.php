@@ -598,11 +598,11 @@ abstract class AbstractXmlExporter implements ExporterInterface
                 $creatorObjects = $resource->getCreators();
                 foreach ($creatorObjects as $creator) {
                     $name = null;
-                    if (method_exists($creator, 'getAuthorizedFormOfName')) {
+                    if (is_callable([$creator, 'getAuthorizedFormOfName'])) {
                         $name = $creator->getAuthorizedFormOfName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                     }
                     $type = null;
-                    if (method_exists($creator, 'getEntityType')) {
+                    if (is_callable([$creator, 'getEntityType'])) {
                         $type = (string) $creator->getEntityType();
                     }
                     $creators[] = [
@@ -635,9 +635,9 @@ abstract class AbstractXmlExporter implements ExporterInterface
             if (method_exists($resource, 'getSubjectAccessPoints')) {
                 $points = $resource->getSubjectAccessPoints();
                 foreach ($points as $point) {
-                    if (method_exists($point, 'getTerm')) {
+                    if (is_callable([$point, 'getTerm'])) {
                         $term = $point->getTerm();
-                        if ($term && method_exists($term, 'getName')) {
+                        if ($term && is_callable([$term, 'getName'])) {
                             $name = $term->getName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                             if ($name) {
                                 $subjects[] = $name;
@@ -669,9 +669,9 @@ abstract class AbstractXmlExporter implements ExporterInterface
             if (method_exists($resource, 'getPlaceAccessPoints')) {
                 $points = $resource->getPlaceAccessPoints();
                 foreach ($points as $point) {
-                    if (method_exists($point, 'getTerm')) {
+                    if (is_callable([$point, 'getTerm'])) {
                         $term = $point->getTerm();
-                        if ($term && method_exists($term, 'getName')) {
+                        if ($term && is_callable([$term, 'getName'])) {
                             $name = $term->getName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                             if ($name) {
                                 $places[] = $name;
@@ -702,11 +702,11 @@ abstract class AbstractXmlExporter implements ExporterInterface
                 $repo = $resource->getRepository();
                 if ($repo) {
                     $name = null;
-                    if (method_exists($repo, 'getAuthorizedFormOfName')) {
+                    if (is_callable([$repo, 'getAuthorizedFormOfName'])) {
                         $name = $repo->getAuthorizedFormOfName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                     }
                     $identifier = null;
-                    if (method_exists($repo, 'getIdentifier')) {
+                    if (is_callable([$repo, 'getIdentifier'])) {
                         $identifier = $repo->getIdentifier();
                     }
 
