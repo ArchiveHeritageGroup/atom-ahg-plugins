@@ -276,8 +276,11 @@ class FunctionContextService
 
         foreach ($this->agentsForFunction($functionId) as $a) {
             $aUri = $uri((int) $a->actor_id, 'actor');
-            $nodes[$aUri] = ['@id' => $aUri, '@type' => self::AGENT_TYPES[(int) $a->entity_type_id] ?? 'rico:Agent', 'rico:name' => (string) $a->name];
+            $nodes[$aUri] = ['@id' => $aUri, '@type' => self::AGENT_TYPES[(int) $a->entity_type_id] ?? 'rico:Agent', 'rico:name' => (string) $a->name,
+                'rico:hasAgentName' => ['@id' => $aUri.'#name', '@type' => 'rico:AgentName', 'rico:textualValue' => (string) $a->name]];
             $activity['rico:isOrWasPerformedBy'][] = ['@id' => $aUri];
+            // The super-property too, for validators that do not reason over RiC-O.
+            $activity['rico:hasOrHadParticipant'][] = ['@id' => $aUri];
             $rel = [
                 '@id' => "{$baseUrl}/relation/{$a->relation_id}",
                 '@type' => 'rico:PerformanceRelation',

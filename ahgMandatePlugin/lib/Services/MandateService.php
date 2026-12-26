@@ -405,7 +405,8 @@ class MandateService
         foreach ($this->linksForMandate($mandateId) as $l) {
             $tUri = $l->slug ? "{$baseUrl}/{$l->slug}" : "{$baseUrl}/{$l->target_type}/{$l->object_id}";
             if ('actor' === $l->target_type) {
-                $nodes[$tUri] = ['@id' => $tUri, '@type' => self::AGENT_TYPES[(int) $l->entity_type_id] ?? 'rico:Agent', 'rico:name' => (string) $l->name];
+                $nodes[$tUri] = ['@id' => $tUri, '@type' => self::AGENT_TYPES[(int) $l->entity_type_id] ?? 'rico:Agent', 'rico:name' => (string) $l->name,
+                    'rico:hasAgentName' => ['@id' => $tUri.'#name', '@type' => 'rico:AgentName', 'rico:textualValue' => (string) $l->name]];
                 $node['rico:authorizes'][] = ['@id' => $tUri];
                 $rel = [
                     '@id' => "{$mUri}/link/{$l->id}",
