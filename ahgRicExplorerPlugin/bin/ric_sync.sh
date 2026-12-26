@@ -252,6 +252,57 @@ clear_triplestore() {
     log "This site's records cleared"
 }
 
+# Before each file is loaded, remove the unnamed nodes (names, dates,
+# extents; nested two deep) that hang off the records in it. Loading appends, so without this each
+# run (and each file sharing a place or agent) added a fresh copy of every unnamed node. Named records and the links between them are kept:
+# loading them again changes nothing.
+replace_unnamed_nodes() {
+    local file=$1
+    local prefix="${RIC_BASE_URI%/}/${ATOM_INSTANCE_ID}/"
+    local batch code
+    while IFS= read -r batch; do
+        [ -z "$batch" ] && continue
+        code=$(curl -s -w "%{http_code}" -o /dev/null -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
+            -X POST "${FUSEKI_ENDPOINT}/update" \
+            -H "Content-Type: application/sparql-update" \
+            --data-binary "DELETE { ?m ?b ?n . ?n ?p ?o } WHERE { VALUES ?s { ${batch} } ?s ?a ?m . FILTER(isBlank(?m)) ?m ?b ?n . FILTER(isBlank(?n)) ?n ?p ?o } ;
+DELETE { ?s ?a ?m . ?m ?b ?x } WHERE { VALUES ?s { ${batch} } ?s ?a ?m . FILTER(isBlank(?m)) OPTIONAL { ?m ?b ?x } }") || true
+        if [ "$code" != "200" ] && [ "$code" != "204" ]; then
+            log_error "  Could not remove the old unnamed nodes (HTTP $code), file not loaded"
+            return 1
+        fi
+    done < <(python3 - "$file" "$prefix" <<'PYEOF'
+import json, sys
+path, prefix = sys.argv[1], sys.argv[2]
+ids = set()
+def unnamed(v):
+    # an unnamed node: an object with neither @id nor @value
+    if isinstance(v, list):
+        return any(unnamed(x) for x in v)
+    return isinstance(v, dict) and '@id' not in v and '@value' not in v
+def walk(v):
+    if isinstance(v, dict):
+        i = v.get('@id')
+        # only records this file defines together with their own unnamed nodes; a bare reference
+        # to a record from another file must not lose that record's names and dates
+        if (isinstance(i, str) and i.startswith(prefix) and all(c not in i for c in '<>"{}|\\^` \n')
+                and any(unnamed(x) for k, x in v.items() if not k.startswith('@'))):
+            ids.add(i)
+        for k, x in v.items():
+            if not k.startswith('_'):
+                walk(x)
+    elif isinstance(v, list):
+        for x in v:
+            walk(x)
+with open(path) as f:
+    walk(json.load(f))
+ids = sorted(ids)
+for n in range(0, len(ids), 200):
+    print(' '.join('<%s>' % i for i in ids[n:n + 200]))
+PYEOF
+)
+}
+
 # Get list of fonds
 get_fonds_list() {
     python3 "$EXTRACTOR" --list-fonds 2>/dev/null | grep -E '^\s*[0-9]+' | awk '{print $1}'
@@ -281,6 +332,8 @@ extract_fonds() {
     
     log "  Extracted to $output_file"
     
+    replace_unnamed_nodes "$output_file" || return 1
+
     # Load to Fuseki
     log "  Loading to Fuseki..."
     
