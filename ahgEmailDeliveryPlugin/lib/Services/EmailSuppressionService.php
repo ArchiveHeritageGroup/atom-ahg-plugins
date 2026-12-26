@@ -70,9 +70,14 @@ class EmailSuppressionService
         $now = date('Y-m-d H:i:s');
         $existing = DB::table(self::$table)->where('email', $email)->first();
         if ($existing) {
+            // A soft bounce must not downgrade a manual block, a complaint, an
+            // unsubscribe or a hard bounce: the address would stop being blocked
+            // until two more soft bounces arrived.
+            $keep = 'bounce' === $reason && 'soft' === ($opts['bounce_type'] ?? null)
+                && ('bounce' !== $existing->reason || 'soft' !== $existing->bounce_type);
             DB::table(self::$table)->where('id', $existing->id)->update([
-                'reason' => $reason,
-                'bounce_type' => $opts['bounce_type'] ?? $existing->bounce_type,
+                'reason' => $keep ? $existing->reason : $reason,
+                'bounce_type' => $keep ? $existing->bounce_type : ($opts['bounce_type'] ?? $existing->bounce_type),
                 'source' => $opts['source'] ?? $existing->source,
                 'detail' => $opts['detail'] ?? $existing->detail,
                 'bounce_count' => (int) $existing->bounce_count + 1,
