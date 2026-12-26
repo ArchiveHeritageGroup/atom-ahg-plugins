@@ -564,19 +564,23 @@ class RiCExtractor:
         record_ids = list(self.records.keys())
         placeholders = ','.join(['%s'] * len(record_ids))
         
+        # Base AtoM links a rights statement to its record through the relation
+        # table (type 168 = QubitTerm::RIGHT_ID; subject = record, object = rights).
+        # The old join on rights_record.rights_id (a column that table never had)
+        # failed on every run, so no rights rule ever reached the graph.
         query = f"""
             SELECT 
                 r.id, r.start_date, r.end_date, r.basis_id,
                 r.copyright_status_id, r.copyright_jurisdiction,
                 ri.rights_note, ri.copyright_note, ri.license_terms,
                 ri.statute_jurisdiction, ri.statute_note,
-                rr.object_id, tb.name as basis_name, ts.name as status_name
+                rel.subject_id AS object_id, tb.name as basis_name, ts.name as status_name
             FROM rights r
-            JOIN rights_i18n ri ON r.id = ri.id AND ri.culture = 'en'
-            JOIN rights_record rr ON r.id = rr.rights_id
+            JOIN relation rel ON rel.object_id = r.id AND rel.type_id = 168
+            LEFT JOIN rights_i18n ri ON r.id = ri.id AND ri.culture = r.source_culture
             LEFT JOIN term_i18n tb ON r.basis_id = tb.id AND tb.culture = 'en'
             LEFT JOIN term_i18n ts ON r.copyright_status_id = ts.id AND ts.culture = 'en'
-            WHERE rr.object_id IN ({placeholders})
+            WHERE rel.subject_id IN ({placeholders})
         """
         try:
             self.cursor.execute(query, record_ids)
