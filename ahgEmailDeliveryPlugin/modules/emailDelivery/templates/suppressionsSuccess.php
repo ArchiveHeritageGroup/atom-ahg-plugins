@@ -5,8 +5,6 @@
     <a href="<?php echo url_for(['module' => 'ahgSettings', 'action' => 'index']) ?>" class="btn btn-outline-secondary btn-sm"><?php echo __('Settings') ?></a>
   </div>
 
-  <?php if ($sf_user->hasFlash('notice')): ?><div class="alert alert-success alert-dismissible fade show"><?php echo $sf_user->getFlash('notice') ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif ?>
-  <?php if ($sf_user->hasFlash('error')): ?><div class="alert alert-danger alert-dismissible fade show"><?php echo $sf_user->getFlash('error') ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif ?>
 
   <p class="text-muted small">
     <?php echo __('Addresses here are blocked from outgoing mail. Bounces and spam complaints are added automatically by the provider webhook at') ?>
