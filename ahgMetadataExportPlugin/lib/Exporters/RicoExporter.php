@@ -232,6 +232,9 @@ class RicoExporter extends AbstractRdfExporter
         // Places
         $this->addPlacesRico($node, $resource);
 
+        // Functions the record documents (#258)
+        $this->addFunctions($node, $resource);
+
         // Record state
         $status = null;
         try {
@@ -682,6 +685,48 @@ class RicoExporter extends AbstractRdfExporter
 
         if ($nodes) {
             $node['rico:hasOrHadAllMembersWithPlace'] = $nodes;
+        }
+    }
+
+    /**
+     * The functions a record documents (#258): base AtoM function relations and,
+     * when ahgRecordsManagePlugin is present, the function of the file plan class
+     * the record was declared under. Each function is a rico:ActivityType; the
+     * record documents the activity of that type, as in the RiC Manage export.
+     */
+    protected function addFunctions(array &$node, $resource): void
+    {
+        $ioId = (int) ($resource->id ?? 0);
+        if ($ioId <= 0) {
+            return;
+        }
+        try {
+            $ids = \Illuminate\Database\Capsule\Manager::table('relation as r')->join('function_object as f', 'f.id', '=', 'r.subject_id')
+                ->where('r.object_id', $ioId)->pluck('f.id')->map('intval')->all();
+            $file = dirname(__DIR__, 3).'/ahgRecordsManagePlugin/lib/Services/FunctionLinkService.php';
+            if (is_file($file)) {
+                if (!class_exists('AhgRecordsManage\\Services\\FunctionLinkService', false)) {
+                    require_once $file;
+                }
+                $ctx = (new \AhgRecordsManage\Services\FunctionLinkService())->contextForRecord($ioId);
+                if (!empty($ctx['function_id'])) {
+                    $ids[] = (int) $ctx['function_id'];
+                }
+            }
+            $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+            foreach (array_unique($ids) as $fid) {
+                $name = (string) (\Illuminate\Database\Capsule\Manager::table('function_object_i18n')->where('id', $fid)->where('culture', $culture)->value('authorized_form_of_name')
+                    ?: \Illuminate\Database\Capsule\Manager::table('function_object_i18n')->where('id', $fid)->value('authorized_form_of_name'));
+                $fUri = $this->baseUri.'/function/'.$fid;
+                $node['rico:documents'][] = [
+                    '@id' => $fUri.'#activity',
+                    '@type' => 'rico:Activity',
+                    'rico:name' => $name,
+                    'rico:hasActivityType' => ['@id' => $fUri, '@type' => 'rico:ActivityType', 'rico:name' => $name],
+                ];
+            }
+        } catch (\Throwable $e) {
+            error_log('rico functions: '.$e->getMessage());
         }
     }
 
