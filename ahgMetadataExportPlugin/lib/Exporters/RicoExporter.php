@@ -647,20 +647,68 @@ class RicoExporter extends AbstractRdfExporter
      */
     protected function addPlacesRico(array &$node, $resource): void
     {
-        $places = $this->getPlaces($resource);
+        $nodes = [];
+        $placeService = $this->placeService();
 
-        if (empty($places)) {
-            return;
+        try {
+            if (method_exists($resource, 'getPlaceAccessPoints')) {
+                foreach ($resource->getPlaceAccessPoints() as $point) {
+                    $term = method_exists($point, 'getTerm') ? $point->getTerm() : null;
+                    if (!$term) {
+                        continue;
+                    }
+                    // Full place (dated names, authority links, coordinates) from
+                    // ahgPlacePlugin when present (#260); otherwise the name only.
+                    if ($placeService) {
+                        try {
+                            $graph = $placeService->rico((int) $term->id, $this->baseUri)['@graph'] ?? [];
+                            if (!empty($graph[0])) {
+                                $nodes[] = $graph[0];
+                                continue;
+                            }
+                        } catch (\Throwable $e) {
+                            error_log('rico place '.$term->id.': '.$e->getMessage());
+                        }
+                    }
+                    $name = $term->getName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
+                    if ($name) {
+                        $nodes[] = ['@type' => 'rico:Place', 'rico:name' => $name];
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
         }
 
-        $node['rico:hasOrHadAllMembersWithPlace'] = [];
-
-        foreach ($places as $place) {
-            $node['rico:hasOrHadAllMembersWithPlace'][] = [
-                '@type' => 'rico:Place',
-                'rico:name' => $place,
-            ];
+        if ($nodes) {
+            $node['rico:hasOrHadAllMembersWithPlace'] = $nodes;
         }
+    }
+
+    /**
+     * ahgPlacePlugin's place service, when that plugin is installed and enabled.
+     */
+    protected function placeService()
+    {
+        static $svc = false;
+        if (false !== $svc) {
+            return $svc;
+        }
+        $svc = null;
+        $file = dirname(__DIR__, 3).'/ahgPlacePlugin/lib/Services/PlaceService.php';
+        try {
+            if (is_file($file) && \Illuminate\Database\Capsule\Manager::table('atom_plugin')
+                ->where('name', 'ahgPlacePlugin')->where('is_enabled', 1)->exists()) {
+                if (!class_exists('AhgPlacePlugin\\Services\\PlaceService', false)) {
+                    require_once $file;
+                }
+                $svc = new \AhgPlacePlugin\Services\PlaceService();
+            }
+        } catch (\Throwable $e) {
+            $svc = null;
+        }
+
+        return $svc;
     }
 
     /**
