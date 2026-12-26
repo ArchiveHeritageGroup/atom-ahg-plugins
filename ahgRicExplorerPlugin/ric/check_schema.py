@@ -330,7 +330,7 @@ class RiCExtractor:
                 'rico:history': row['history'],
                 'rico:hasOrHadLocation': {
                     '@type': 'rico:Place',
-                    'rico:hasPlaceName': {
+                    'rico:hasOrHadPlaceName': {
                         '@type': 'rico:PlaceName',
                         'rico:textualValue': ', '.join(filter(None, [
                             row['street_address'],

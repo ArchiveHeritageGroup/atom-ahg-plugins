@@ -450,7 +450,7 @@ class RiCExtractor:
                     self.places[term_id] = {
                         '@id': self.mint_uri('place', term_id),
                         '@type': 'rico:Place',
-                        'rico:hasPlaceName': {
+                        'rico:hasOrHadPlaceName': {
                             '@type': 'rico:PlaceName',
                             'rico:textualValue': term_name,
                         },
@@ -760,7 +760,7 @@ class RiCExtractor:
             if address_parts:
                 self.repository['rico:hasOrHadLocation'] = {
                     '@type': 'rico:Place',
-                    'rico:hasPlaceName': {
+                    'rico:hasOrHadPlaceName': {
                         '@type': 'rico:PlaceName',
                         'rico:textualValue': ', '.join(address_parts),
                     },

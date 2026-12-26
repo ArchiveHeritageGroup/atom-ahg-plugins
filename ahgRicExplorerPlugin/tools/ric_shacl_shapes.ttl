@@ -252,13 +252,13 @@
     sh:name "Place Validation" ;
     
     sh:property [
-        sh:path rico:hasPlaceName ;
+        sh:path rico:hasOrHadPlaceName ;
         sh:minCount 1 ;
         sh:message "Place must have at least one name"
     ] ;
     
     sh:property [
-        sh:path rico:hasPlaceName ;
+        sh:path rico:hasOrHadPlaceName ;
         sh:node :PlaceNameShape
     ] .
 
