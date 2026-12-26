@@ -318,6 +318,26 @@ class RicManageService
      *
      * @return array<string,mixed>
      */
+    /**
+     * ahgPlacePlugin's place service, when that plugin is installed and enabled.
+     */
+    private function placeService(string $culture = 'en')
+    {
+        $file = dirname(__DIR__, 3).'/ahgPlacePlugin/lib/Services/PlaceService.php';
+        try {
+            if (!is_file($file) || !DB::table('atom_plugin')->where('name', 'ahgPlacePlugin')->where('is_enabled', 1)->exists()) {
+                return null;
+            }
+            if (!class_exists('AhgPlacePlugin\\Services\\PlaceService', false)) {
+                require_once $file;
+            }
+
+            return new \AhgPlacePlugin\Services\PlaceService($culture);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
     public function exportRicO(int $objectId, string $culture = 'en', ?callable $canSee = null): array
     {
         $meta = $this->getRecordMeta($objectId);
@@ -473,8 +493,25 @@ class RicManageService
         if ('rico:RecordSet' === $record['@type']) {
             unset($terms[self::TAXONOMY_GENRE]);
         }
+        $placeService = $this->placeService($culture);
         foreach ($terms as $taxonomyId => [$predicate, $type, $label]) {
             foreach ($this->getAccessPointTerms($objectId, $taxonomyId, $culture) as $t) {
+                // A place with its dated names, authority links and coordinates
+                // from ahgPlacePlugin when enabled (#260); same @id either way.
+                if (self::TAXONOMY_PLACE === $taxonomyId && $placeService) {
+                    try {
+                        $graph = $placeService->rico((int) $t->id, $baseUrl)['@graph'] ?? [];
+                        if (!empty($graph[0]['@id']) && $graph[0]['@id'] === $uri((int) $t->id, 'term')) {
+                            $record[$predicate][] = $add(array_shift($graph));
+                            foreach ($graph as $extra) {
+                                $add($extra);
+                            }
+                            continue;
+                        }
+                    } catch (\Throwable $e) {
+                        error_log('ric place '.$t->id.': '.$e->getMessage());
+                    }
+                }
                 $record[$predicate][] = $add(['@id' => $uri((int) $t->id, 'term'), '@type' => $type, $label => (string) $t->name]);
             }
         }
@@ -513,6 +550,8 @@ class RicManageService
                 'rico' => 'https://www.ica.org/standards/RiC/ontology#',
                 'rdfs' => 'http://www.w3.org/2000/01/rdf-schema#',
                 'skos' => 'http://www.w3.org/2004/02/skos/core#',
+                'owl' => 'http://www.w3.org/2002/07/owl#',
+                'xsd' => 'http://www.w3.org/2001/XMLSchema#',
                 'openricx' => 'https://openric.org/ns/ext/v1#',
             ],
             '@graph' => array_values(array_merge([$record['@id'] => $record], $nodes)),

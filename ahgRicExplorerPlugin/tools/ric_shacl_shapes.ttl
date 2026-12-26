@@ -252,13 +252,13 @@
     sh:name "Place Validation" ;
     
     sh:property [
-        sh:path rico:hasPlaceName ;
+        sh:path rico:hasOrHadPlaceName ;
         sh:minCount 1 ;
         sh:message "Place must have at least one name"
     ] ;
     
     sh:property [
-        sh:path rico:hasPlaceName ;
+        sh:path rico:hasOrHadPlaceName ;
         sh:node :PlaceNameShape
     ] .
 
@@ -345,7 +345,8 @@
 # ============================================================================
 
 :RelationConsistencyShape a sh:NodeShape ;
-    sh:targetSubjectsOf rico:isOrWasPartOf ;
+    # Records only: a place within another place also uses rico:isOrWasPartOf.
+    sh:targetClass rico:RecordSet, rico:Record, rico:RecordPart ;
     sh:name "Hierarchy Consistency" ;
     
     # Parent should exist and be a record type
