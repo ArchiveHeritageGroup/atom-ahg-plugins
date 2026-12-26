@@ -1,0 +1,46 @@
+{
+    "name": "Places",
+    "machine_name": "ahgPlacePlugin",
+    "version": "1.0.0",
+    "status": "source",
+    "description": "Places with a dated name history (official, former, local, colonial, Indigenous), a GeoNames or Wikidata link chosen by the archivist, coordinates or a shape, dated hierarchy, and RiC-O export. Builds on the base AtoM place term; no second place store.",
+    "author": "The Archive and Heritage Group",
+    "license": "AGPL-3.0-or-later",
+    "category": "authority",
+    "keywords": ["place", "gazetteer", "geonames", "wikidata", "rico", "place name"],
+    "requires": {
+        "atom_framework": ">=2.8.0",
+        "atom": ">=2.8",
+        "php": ">=8.1"
+    },
+    "dependencies": [
+        "ahgCorePlugin"
+    ],
+    "optional": {
+        "extensions": [
+            "ahgAuthorityResolutionPlugin",
+            "ahgAIPlugin",
+            "ahgTermTaxonomyPlugin",
+            "ahgDisplayPlugin"
+        ]
+    },
+    "install_sql": "database/install.sql",
+    "tables": [
+        "ahg_place_name",
+        "ahg_place_authority",
+        "ahg_place_hierarchy"
+    ],
+    "load_order": 60,
+    "display_panels": [
+        {
+            "id": "place_names_record",
+            "label": "Place names",
+            "template": "ahgPlacePlugin/templates/display/_record_places.php",
+            "contexts": ["informationobject"],
+            "position": "after-content",
+            "weight": 45
+        }
+    ],
+    "display_actions": [],
+    "display_badges": []
+}

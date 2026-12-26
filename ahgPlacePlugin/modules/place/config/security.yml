@@ -1,0 +1,13 @@
+# Editing a place's names, authority link and position: editors and
+# administrators, as for base term edit. The RiC-O view of a place is public,
+# like the base place page it describes.
+edit:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]
+
+rico:
+  is_secure:   false
+
+all:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]
