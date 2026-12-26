@@ -362,19 +362,10 @@ class RicoExporter extends AbstractRdfExporter
                 'rico:name' => $creator['name'],
             ];
 
-            // Add creation relation
-            if (!isset($node['rico:isOrWasCreatorOf'])) {
-                $node['rico:isOrWasCreatorOf'] = [];
-            }
-
-            // Link agent to record
-            $node['rico:hasOrHadCreator'][] = ['@id' => $agentUri];
-
-            // Also embed agent details
-            if (!isset($node['@graph'])) {
-                $node['@graph'] = [];
-            }
-            $node['@graph'][] = $agentNode;
+            // Link the agent to the record with its details embedded. A nested
+            // @graph inside the record node is a named graph in JSON-LD, so RDF
+            // readers left the agent's name and type out of the record's graph.
+            $node['rico:hasOrHadCreator'][] = $agentNode;
         }
     }
 
