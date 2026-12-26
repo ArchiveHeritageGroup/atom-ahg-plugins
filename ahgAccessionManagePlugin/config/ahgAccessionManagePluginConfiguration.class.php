@@ -36,6 +36,7 @@ class ahgAccessionManagePluginConfiguration extends sfPluginConfiguration
         $enabledModules[] = 'accessionIntake';
         $enabledModules[] = 'accessionAppraisal';
         $enabledModules[] = 'accessionContainer';
+        $enabledModules[] = 'accessionProvenance';
         sfConfig::set('sf_enabled_modules', $enabledModules);
     }
 
@@ -304,6 +305,12 @@ class ahgAccessionManagePluginConfiguration extends sfPluginConfiguration
         // CSV export of the filtered browse (#317, artefactual/atom#2207)
         $manage->any('accession_browse_export_csv', '/accession/browse/exportCsv', 'exportCsv');
         $manage->register($routing);
+
+        // Provenance review (#259): ISAD(G) 3.2.3 / 3.2.4 proposals from the
+        // description's accessions. :slug is the description's slug.
+        $provenance = new \AtomFramework\Routing\RouteLoader('accessionProvenance');
+        $provenance->any('accession_provenance_review', '/admin/accessions/provenance/:slug', 'review', ['slug' => '[a-zA-Z0-9_.-]+']);
+        $provenance->register($routing);
 
         // =====================================================================
         // accessionIntake module routes (M1: Intake Queue)

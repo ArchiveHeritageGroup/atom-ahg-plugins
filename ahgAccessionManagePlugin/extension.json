@@ -28,6 +28,18 @@
     "dependencies": [
         "ahgCorePlugin"
     ],
+    "display_panels": [
+        {
+            "id": "accession_provenance_io",
+            "label": "Provenance from accessions",
+            "template": "ahgAccessionManagePlugin/templates/display/_provenance_panel.php",
+            "contexts": [
+                "informationobject"
+            ],
+            "position": "before-notes",
+            "weight": 20
+        }
+    ],
     "tables": [
         "accession_v2",
         "accession_intake_checklist",
@@ -43,6 +55,7 @@
         "accession_rights",
         "accession_rights_inherited",
         "accession_numbering_sequence",
+        "accession_provenance_decision",
         "accession_config"
     ],
     "features": [

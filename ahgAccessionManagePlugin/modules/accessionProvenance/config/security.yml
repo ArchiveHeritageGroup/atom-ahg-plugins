@@ -1,0 +1,7 @@
+# Provenance review (#259): editors and administrators only. The action also
+# checks the credential and AtoM's update permission on the description.
+# Double brackets are an OR.
+
+all:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]

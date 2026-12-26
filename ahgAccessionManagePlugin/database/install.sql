@@ -260,6 +260,31 @@ CREATE TABLE IF NOT EXISTS accession_config (
 );
 
 -- =============================================================================
+-- PROVENANCE REVIEW (#259): the archivist's decisions on the ISAD(G) 3.2.3 and
+-- 3.2.4 proposals made from linked accessions. Proposals themselves are not
+-- stored; source_hash is the hash of the proposal a decision answered, so a
+-- later accession change shows as "possibly out of date".
+-- =============================================================================
+
+-- 16. accession_provenance_decision: one row per decision, newest wins
+CREATE TABLE IF NOT EXISTS accession_provenance_decision (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    information_object_id INT NOT NULL,
+    field VARCHAR(40) NOT NULL COMMENT 'archival_history, acquisition',
+    decision VARCHAR(20) NOT NULL COMMENT 'accepted, edited, declined',
+    proposed_text MEDIUMTEXT NULL,
+    final_text MEDIUMTEXT NULL,
+    previous_text MEDIUMTEXT NULL,
+    source_hash CHAR(40) NOT NULL,
+    accession_ids VARCHAR(255) NULL,
+    culture VARCHAR(16) NULL,
+    reviewer_id INT NULL,
+    reviewer_name VARCHAR(255) NULL,
+    decided_at DATETIME NOT NULL,
+    KEY idx_io_field (information_object_id, field, decided_at)
+);
+
+-- =============================================================================
 -- SEED DATA
 -- =============================================================================
 
