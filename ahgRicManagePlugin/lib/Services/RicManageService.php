@@ -307,18 +307,6 @@ class RicManageService
     }
 
     /**
-     * Serialise a record to RiC-O JSON-LD from MySQL (record + meta + relations).
-     *
-     * Valid JSON-LD with an inline context, so any RDF reader gets triples. The
-     * record and every entity it points to are nodes in one @graph: the holder
-     * as a rico:CorporateBody, name access points as agents, places, subjects
-     * and documentary form types, and typed relations as real RiC-O predicates.
-     *
-     * @param callable|null $canSee given a related description id, false leaves the relation out
-     *
-     * @return array<string,mixed>
-     */
-    /**
      * ahgPlacePlugin's place service, when that plugin is installed and enabled.
      */
     private function placeService(string $culture = 'en')
@@ -338,6 +326,18 @@ class RicManageService
         }
     }
 
+    /**
+     * Serialise a record to RiC-O JSON-LD from MySQL (record + meta + relations).
+     *
+     * Valid JSON-LD with an inline context, so any RDF reader gets triples. The
+     * record and every entity it points to are nodes in one @graph: the holder
+     * as a rico:CorporateBody, name access points as agents, places, subjects
+     * and documentary form types, and typed relations as real RiC-O predicates.
+     *
+     * @param callable|null $canSee given a related description id, false leaves the relation out
+     *
+     * @return array<string,mixed>
+     */
     public function exportRicO(int $objectId, string $culture = 'en', ?callable $canSee = null): array
     {
         $meta = $this->getRecordMeta($objectId);

@@ -72,6 +72,8 @@ class RicoExporter extends AbstractRdfExporter
             'rdfs' => 'http://www.w3.org/2000/01/rdf-schema#',
             'xsd' => 'http://www.w3.org/2001/XMLSchema#',
             'skos' => 'http://www.w3.org/2004/02/skos/core#',
+            'owl' => 'http://www.w3.org/2002/07/owl#',
+            'openricx' => 'https://openric.org/ns/ext/v1#',
         ];
     }
 
@@ -656,7 +658,7 @@ class RicoExporter extends AbstractRdfExporter
         try {
             if (method_exists($resource, 'getPlaceAccessPoints')) {
                 foreach ($resource->getPlaceAccessPoints() as $point) {
-                    $term = method_exists($point, 'getTerm') ? $point->getTerm() : null;
+                    $term = $point->term ?? null; // Propel serves getTerm() through __call, so method_exists() is false
                     if (!$term) {
                         continue;
                     }
