@@ -27,12 +27,19 @@ The published-record query mirrors the OAI-PMH `ListRecords` shape exactly:
 - joined to `status` where `type_id = 158` and `status_id = 160` (published)
 - `parent_id` non-null and non-zero (excludes the synthetic root)
 
-Tombstones are read from the shared `oai_deleted_record` table, so ResourceSync
-ChangeList and OAI ListRecords report the **same** deletion set.
-
 ## Tombstones
 
-Record a tombstone so harvesters clean up a removed/unpublished record:
+A record that leaves the public lists - unpublished, deleted, embargoed or
+otherwise hidden from anonymous visitors - appears in the ChangeList as
+`change="deleted"`, under the same URL it was listed with. No event is needed:
+each time page 1 of the ResourceList or ChangeList is requested, the published
+set is compared with the `resourcesync_listing` table, and records that have
+gone get `withdrawn_at` set. A record that is published again is listed again
+and its tombstone is dropped.
+
+Records withdrawn before `resourcesync_listing` existed are not known to it.
+Record those by hand; these tombstones go in the shared `oai_deleted_record`
+table, so the OAI-PMH feed (if installed) reports them too:
 
 ```bash
 php bin/atom resourcesync:mark-deleted 1234
@@ -56,7 +63,8 @@ so operators tune one knob across both federation surfaces.
 ## Install
 
 1. Symlink the plugin into `plugins/` (handled by `bin/install`).
-2. Load `database/install.sql` (creates `oai_deleted_record` if absent).
+2. Load `database/install.sql` (creates `resourcesync_listing`, and
+   `oai_deleted_record` if absent).
 3. Enable the plugin:
 
    ```bash
@@ -70,5 +78,6 @@ so operators tune one knob across both federation surfaces.
 All schema lookups are guarded:
 
 - Missing `oai_local_identifier` column -> records fall back to slug-based `loc`.
-- Missing `oai_deleted_record` table -> ChangeList simply omits tombstones.
+- Missing `resourcesync_listing` table -> withdrawn records get no tombstone.
+- Missing `oai_deleted_record` table -> hand-recorded tombstones are omitted.
 - Missing `ahg_settings` -> built-in defaults apply.
