@@ -15,6 +15,17 @@ class ahgRecordsManagePluginConfiguration extends sfPluginConfiguration
     {
         $this->registerAutoloader();
 
+        // Staff entries for the file plan and the class-to-function mapping (#258).
+        if (class_exists('AhgNav')) {
+            AhgNav::register('manage', 'recordsFilePlan', [
+                'url' => '/index.php/recordsManage/filePlan',
+                'label' => 'File plan',
+                'credentials' => ['administrator'],
+                'icon' => 'fas fa-sitemap',
+                'weight' => 71,
+            ]);
+        }
+
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
         if (!in_array('recordsManage', $enabledModules, true)) {
             $enabledModules[] = 'recordsManage';

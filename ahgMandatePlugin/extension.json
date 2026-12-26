@@ -1,0 +1,37 @@
+{
+    "name": "Mandates",
+    "machine_name": "ahgMandatePlugin",
+    "version": "1.0.0",
+    "status": "source",
+    "description": "Mandates (legislation, regulation, policy, delegation) as linked entities: they authorise agents and govern functions, with dates, and export as RiC-O rico:Mandate.",
+    "author": "The Archive and Heritage Group (Pty) Ltd",
+    "email": "johan@theahg.co.za",
+    "license": "AGPL-3.0-or-later",
+    "category": "authority",
+    "keywords": [
+        "mandate",
+        "legislation",
+        "isaar",
+        "isdf",
+        "ric-o",
+        "authority"
+    ],
+    "requires": {
+        "atom_framework": ">=1.0.0",
+        "atom": ">=2.8",
+        "php": ">=8.1"
+    },
+    "dependencies": [
+        "ahgCorePlugin"
+    ],
+    "suggests": {
+        "ahgFunctionManagePlugin": "Shows the mandates governing each function on the function page and in its RiC-O export"
+    },
+    "tables": [
+        "mandate",
+        "mandate_link"
+    ],
+    "is_core": false,
+    "is_locked": false,
+    "load_order": 70
+}

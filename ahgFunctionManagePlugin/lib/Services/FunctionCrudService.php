@@ -71,37 +71,11 @@ class FunctionCrudService
             $detailName = $detailI18n->name ?? null;
         }
 
-        // Related authority records (via relation table)
-        $relatedActors = DB::table('relation')
-            ->leftJoin('actor_i18n as subject_name', function ($j) use ($culture) {
-                $j->on('relation.subject_id', '=', 'subject_name.id')
-                    ->where('subject_name.culture', '=', $culture);
-            })
-            ->leftJoin('actor_i18n as object_name', function ($j) use ($culture) {
-                $j->on('relation.object_id', '=', 'object_name.id')
-                    ->where('object_name.culture', '=', $culture);
-            })
-            ->leftJoin('slug as subject_slug', 'relation.subject_id', '=', 'subject_slug.object_id')
-            ->leftJoin('slug as object_slug', 'relation.object_id', '=', 'object_slug.object_id')
-            ->where(function ($q) use ($id) {
-                $q->where('relation.subject_id', $id)
-                  ->orWhere('relation.object_id', $id);
-            })
-            ->whereIn('relation.type_id', function ($q) {
-                $q->select('id')->from('term')->where('taxonomy_id', 61);
-            })
-            ->select(
-                'relation.id as relation_id',
-                'relation.subject_id',
-                'relation.object_id',
-                'relation.type_id',
-                'subject_name.authorized_form_of_name as subject_name',
-                'object_name.authorized_form_of_name as object_name',
-                'subject_slug.slug as subject_slug',
-                'object_slug.slug as object_slug'
-            )
-            ->get()
-            ->all();
+        // Agents linked to the function (base relation table, both directions,
+        // with the link's dates). The earlier query required an ISDF relation
+        // type, which base AtoM never sets on a function-agent link, so no agent
+        // ever showed here (#258).
+        $relatedActors = (new FunctionContextService($culture))->agentsForFunction($id);
 
         return [
             'id' => $id,

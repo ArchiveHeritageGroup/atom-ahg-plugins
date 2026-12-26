@@ -91,6 +91,88 @@ class functionManageActions extends AhgController
         $this->canEdit = $isAdmin;
         $this->canDelete = $isAdmin;
         $this->canCreate = $isAdmin;
+
+        // #258: records, file plan position, retention rule and mandates.
+        $ctx = new \AhgFunctionManage\Services\FunctionContextService($culture);
+        $this->records = $ctx->recordsForFunction((int) $this->func['id'], $this->readableFilter());
+        $this->positions = $ctx->filePlanPositions((int) $this->func['id']);
+        $this->mandates = $ctx->mandates((int) $this->func['id']);
+        $this->showRetention = $user->isAuthenticated();
+    }
+
+    /**
+     * The records the current user may read. Uses the framework's one access
+     * rule; without it, visitors see published records only.
+     */
+    protected function readableFilter(): callable
+    {
+        if (class_exists('\AtomExtensions\Services\RecordAccess')) {
+            return static fn (array $ids) => \AtomExtensions\Services\RecordAccess::readableRecordIds($ids);
+        }
+        $signedIn = $this->getUser()->isAuthenticated();
+
+        return static function (array $ids) use ($signedIn) {
+            if ($signedIn || !$ids) {
+                return $ids;
+            }
+
+            return \Illuminate\Database\Capsule\Manager::table('status')->whereIn('object_id', $ids)
+                ->where('type_id', 158)->where('status_id', 160)->pluck('object_id')->map('intval')->all();
+        };
+    }
+
+    /**
+     * POST /function/:slug/agents - link an agent with dates, or remove a link.
+     */
+    public function executeAgents($request)
+    {
+        $user = $this->getUser();
+        if (!$user->isAuthenticated()
+            || !($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID))
+        ) {
+            \AtomExtensions\Services\AclService::forwardUnauthorized();
+        }
+        $slug = $request->getParameter('slug');
+        $functionId = (int) \AhgCore\Services\ObjectService::resolveSlug($slug);
+        if (!$functionId || !\Illuminate\Database\Capsule\Manager::table('function_object')->where('id', $functionId)->exists()) {
+            $this->forward404();
+        }
+        $ctx = new \AhgFunctionManage\Services\FunctionContextService($this->culture());
+        if ('unlink' === $request->getParameter('do')) {
+            $ok = $ctx->unlinkAgent($functionId, (int) $request->getParameter('relation_id'));
+            $user->setFlash($ok ? 'notice' : 'error', $ok ? __('Agent link removed.') : __('Could not remove the link.'));
+        } else {
+            $actorId = $ctx->resolveActor((string) $request->getParameter('actor'));
+            $relId = $actorId ? $ctx->linkAgent(
+                $functionId,
+                $actorId,
+                $request->getParameter('start_date'),
+                $request->getParameter('end_date'),
+                (string) $request->getParameter('date_text', ''),
+                (string) $request->getParameter('description', '')
+            ) : null;
+            $user->setFlash($relId ? 'notice' : 'error', $relId
+                ? __('Agent linked.')
+                : __('No single authority record has that name or slug. Use the exact authorised form of name or the slug.'));
+        }
+        $this->redirect('@function_view_override?slug='.$slug);
+    }
+
+    /**
+     * GET /function/:slug/ric - RiC-O JSON-LD for the function.
+     */
+    public function executeRic($request)
+    {
+        $functionId = (int) \AhgCore\Services\ObjectService::resolveSlug($request->getParameter('slug'));
+        if (!$functionId || !\Illuminate\Database\Capsule\Manager::table('function_object')->where('id', $functionId)->exists()) {
+            $this->forward404();
+        }
+        $base = (string) $this->config('app_siteBaseUrl', '') ?: $request->getUriPrefix().$request->getRelativeUrlRoot();
+        $doc = (new \AhgFunctionManage\Services\FunctionContextService($this->culture()))
+            ->exportRicO($functionId, $base, $this->readableFilter());
+        $this->getResponse()->setContentType('application/ld+json; charset=utf-8');
+
+        return $this->renderText(json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
     }
 
     /**

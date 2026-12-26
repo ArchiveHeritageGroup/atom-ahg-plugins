@@ -26,13 +26,28 @@
     ],
     "suggests": {
         "ahgExtendedRightsPlugin": "Link file-plan nodes to retention schedules and disposal workflow",
-        "ahgNARSSAPlugin": "Generate NARSSA transfer manifests for nodes whose disposal action is transfer"
+        "ahgNARSSAPlugin": "Generate NARSSA transfer manifests for nodes whose disposal action is transfer",
+        "ahgFunctionManagePlugin": "Create ISDF functions from file plan classes in the mapping step"
     },
     "tables": [
         "rm_fileplan_node",
-        "rm_email_capture"
+        "rm_email_capture",
+        "rm_record_fileplan",
+        "rm_function_mapping"
     ],
     "is_core": false,
     "is_locked": false,
-    "load_order": 60
+    "load_order": 60,
+    "display_panels": [
+        {
+            "id": "fileplan_function_io",
+            "label": "File plan and function",
+            "template": "ahgRecordsManagePlugin/templates/display/_fileplan_function_panel.php",
+            "contexts": [
+                "informationobject"
+            ],
+            "position": "before-notes",
+            "weight": 35
+        }
+    ]
 }

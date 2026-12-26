@@ -1,18 +1,99 @@
 <?php
 
+use AtomFramework\Http\Controllers\AhgController;
+
 /**
- * recordsManage module - file plan / classification scheme admin (#118).
+ * recordsManage module - file plan / classification scheme admin (#118), the
+ * function mapping step and record declaration (#258).
+ *
+ * AhgController::preExecute() calls boot() and then enforces the framework
+ * CSRF token on every POST.
  */
-class recordsManageActions extends sfActions
+class recordsManageActions extends AhgController
 {
-    public function preExecute()
+    /** Editors may declare records; everything else is for administrators. */
+    private const EDITOR_ACTIONS = ['declare'];
+
+    public function boot(): void
     {
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect(['module' => 'user', 'action' => 'login']);
         }
-        if (!$this->getUser()->hasCredential('administrator')) {
+        $credential = in_array($this->getActionName(), self::EDITOR_ACTIONS, true)
+            ? [['editor', 'administrator']]
+            : 'administrator';
+        if (!$this->getUser()->hasCredential($credential)) {
             $this->forward('admin', 'secure');
         }
+    }
+
+    protected function functionLinkService()
+    {
+        require_once dirname(__DIR__, 3) . '/lib/Services/FunctionLinkService.php';
+
+        return new \AhgRecordsManage\Services\FunctionLinkService();
+    }
+
+    /**
+     * POST /recordsManage/declare - declare a record under a file plan class,
+     * or remove the declaration. Returns to the record page.
+     */
+    public function executeDeclare($request)
+    {
+        if (!$request->isMethod('post')) {
+            $this->forward404();
+        }
+        $objectId = (int) $request->getParameter('object_id');
+        $svc = $this->functionLinkService();
+        if ('undeclare' === $request->getParameter('do')) {
+            $svc->undeclare($objectId);
+            $this->getUser()->setFlash('notice', __('Declaration removed.'));
+        } else {
+            $ok = $svc->declare($objectId, (int) $request->getParameter('fileplan_node_id'), (int) $this->getUser()->getAttribute('user_id') ?: null);
+            $this->getUser()->setFlash($ok ? 'notice' : 'error', $ok ? __('Record declared under the file plan class.') : __('Could not declare the record.'));
+        }
+
+        // Back to the page the form was on, and only to a page on this site.
+        $return = (string) $request->getParameter('return', '');
+        if ('' === $return || '/' !== $return[0] || 0 === strpos($return, '//')) {
+            $return = '/';
+        }
+        $this->redirect($return);
+    }
+
+    /**
+     * /recordsManage/functionMapping - the mapping step between file plan
+     * classes and ISDF functions: link to an existing function, create one
+     * from the class, or keep them apart.
+     */
+    public function executeFunctionMapping($request)
+    {
+        $svc = $this->functionLinkService();
+        $userId = (int) $this->getUser()->getAttribute('user_id') ?: null;
+        $culture = $this->getUser()->getCulture() ?: 'en';
+
+        if ($request->isMethod('post')) {
+            $nodeId = (int) $request->getParameter('node_id');
+            $do = (string) $request->getParameter('do');
+            $ok = false;
+            if ('link' === $do) {
+                $ok = $svc->link($nodeId, (int) $request->getParameter('function_id'), $userId);
+            } elseif ('apart' === $do) {
+                $ok = $svc->keepApart($nodeId, $userId);
+            } elseif ('create' === $do && class_exists('\AhgFunctionManage\Services\FunctionCrudService')) {
+                $ok = null !== $svc->createFromNode($nodeId, static fn (array $data) => \AhgFunctionManage\Services\FunctionCrudService::create($data, $culture), $userId);
+            } elseif ('exact' === $do) {
+                $n = $svc->linkExactMatches($userId, $culture);
+                $this->getUser()->setFlash('success', __('%1% classes linked to their exact match.', ['%1%' => $n]));
+                $this->redirect(['module' => 'recordsManage', 'action' => 'functionMapping']);
+            }
+            $this->getUser()->setFlash($ok ? 'success' : 'error', $ok ? __('Mapping saved.') : __('Could not save the mapping.'));
+            $this->redirect(['module' => 'recordsManage', 'action' => 'functionMapping']);
+        }
+
+        $this->rows = $svc->mappingRows($culture);
+        $this->functions = $svc->functions($culture);
+        $this->canCreate = class_exists('\AhgFunctionManage\Services\FunctionCrudService');
     }
 
     protected function filePlanService()
@@ -99,6 +180,7 @@ class recordsManageActions extends sfActions
         $this->nodes = $svc->getTreeFlat();
         $this->dropdown = $svc->getNodesForDropdown();
         $this->stats = $svc->getStats();
+        $this->functionNames = array_map(static fn ($f) => $f->name, $this->functionLinkService()->functions($this->getUser()->getCulture() ?: 'en'));
         $editId = (int) $request->getParameter('edit', 0);
         $this->editNode = $editId ? $svc->getNode($editId) : null;
     }
