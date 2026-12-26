@@ -16,6 +16,13 @@ class ahgAccessionManagePluginConfiguration extends sfPluginConfiguration
                 'credentials' => ['editor', 'administrator'],
                 'weight' => 70,
             ]);
+            // Offers and appraisal-out decisions (#262).
+            AhgNav::register('manage', 'AccessionOffers', [
+                'url' => '/index.php/admin/accessions/offers',
+                'label' => 'Accession offers',
+                'credentials' => ['contributor', 'editor', 'administrator'],
+                'weight' => 71,
+            ]);
         }
 
         $this->registerAutoloader();
@@ -36,6 +43,7 @@ class ahgAccessionManagePluginConfiguration extends sfPluginConfiguration
         $enabledModules[] = 'accessionIntake';
         $enabledModules[] = 'accessionAppraisal';
         $enabledModules[] = 'accessionContainer';
+        $enabledModules[] = 'accessionOffer';
         sfConfig::set('sf_enabled_modules', $enabledModules);
     }
 
@@ -376,5 +384,18 @@ class ahgAccessionManagePluginConfiguration extends sfPluginConfiguration
         $container->any('accession_api_rights_inherit', '/api/accession/rights/:id/inherit', 'apiRightsInherit', ['id' => '\d+']);
 
         $container->register($routing);
+
+        // =====================================================================
+        // accessionOffer module routes (#262: offers and appraisal-out decisions)
+        // =====================================================================
+        $offer = new \AtomFramework\Routing\RouteLoader('accessionOffer');
+        $offer->any('accession_offer_view', '/admin/accessions/offers/:id', 'view', ['id' => '\d+']);
+        $offer->any('accession_offer_edit', '/admin/accessions/offers/:id/edit', 'edit', ['id' => '\d+']);
+        $offer->any('accession_offer_create_accession', '/admin/accessions/offers/:id/create-accession', 'createAccession', ['id' => '\d+']);
+        $offer->any('accession_offer_rico', '/admin/accessions/offers/:id/rico', 'rico', ['id' => '\d+']);
+        $offer->any('accession_offer_browse', '/admin/accessions/offers', 'browse');
+        $offer->any('accession_offer_add', '/admin/accessions/offers/add', 'edit');
+        $offer->any('accession_offer_report', '/admin/accessions/offers/report', 'report');
+        $offer->register($routing);
     }
 }

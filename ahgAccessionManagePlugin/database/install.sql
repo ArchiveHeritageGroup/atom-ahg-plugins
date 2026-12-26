@@ -521,3 +521,45 @@ INSERT IGNORE INTO `ahg_dropdown`
   -- 7.2.1 Creation or revision type
   ('caais_revision_type', 'CAAIS Creation or Revision Type', 'accession', 'created', 'Record created', 10, 0, 1, NOW(), NOW()),
   ('caais_revision_type', 'CAAIS Creation or Revision Type', 'accession', 'revised', 'Record revised', 20, 1, 1, NOW(), NOW());
+
+-- =============================================================================
+-- #262: Offers and appraisal-out decisions (non-acquisition) as records.
+-- One table for both: an offer exists before any accession; an appraisal-out
+-- decision records material inside an accepted accession that was not kept.
+-- Both carry the same outcome, reason and decision-maker fields.
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS accession_offer (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    record_type VARCHAR(20) NOT NULL DEFAULT 'offer'
+        COMMENT 'offer, appraisal_out',
+    accession_id INT NULL
+        COMMENT 'accession.id: the accession an accepted offer became, or the accession an appraisal-out decision sits in',
+    offeror_actor_id INT NULL COMMENT 'actor.id of an existing donor, when the offeror is one',
+    offeror_name VARCHAR(255) NULL COMMENT 'offeror as recorded (free text, or the donor name)',
+    offer_date DATE NULL,
+    description TEXT NOT NULL COMMENT 'what was offered, or the material not kept',
+    extent VARCHAR(255) NULL,
+    material_dates VARCHAR(255) NULL COMMENT 'dates of the material',
+    outcome VARCHAR(20) NOT NULL DEFAULT 'pending'
+        COMMENT 'pending, accepted, accepted_in_part, declined, referred, withdrawn',
+    reason_code VARCHAR(30) NULL
+        COMMENT 'out_of_scope, duplicate, condition, restrictions, resources, legal, better_home, low_value, other',
+    reason_note TEXT NULL,
+    referred_to VARCHAR(255) NULL COMMENT 'repository the material was referred to',
+    decision_maker VARCHAR(255) NULL COMMENT 'person or body that made the decision',
+    decided_by INT NULL COMMENT 'user.id who recorded the decision',
+    decided_at DATE NULL,
+    appraisal_template_id INT UNSIGNED NULL COMMENT 'accession_appraisal_template.id: criteria used',
+    appraisal_criteria TEXT NULL COMMENT 'criteria applied, as recorded',
+    retention_schedule_id INT NULL COMMENT 'retention_schedule.id (ahgExtendedRightsPlugin), when installed',
+    disposal_due DATE NULL COMMENT 'decision date plus the schedule active and dormant years',
+    created_by INT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_offer_type_outcome (record_type, outcome),
+    INDEX idx_offer_date (offer_date),
+    INDEX idx_offer_decided (decided_at),
+    INDEX idx_offer_actor (offeror_actor_id),
+    INDEX idx_offer_accession (accession_id),
+    INDEX idx_offer_disposal (disposal_due)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

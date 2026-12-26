@@ -27,6 +27,7 @@ First-class accession management with intake queue, appraisal workflow, containe
 - PREMIS-aligned rights management with inheritance to child IOs
 - Per-repository accession numbering sequences
 - Multi-tenant isolation (tenant_id on all tables)
+- Offers and appraisal-out decisions (4.0.0, #262): an offer record before any accession, with an outcome (accepted, accepted in part, declined, referred, withdrawn); declined and referred need a reason and a decision-maker; an accepted offer becomes a linked accession; material not kept from an accession uses the same fields; search by donor and date, outcome report by reason over a period (CSV), retention schedule with disposal due date, RiC-O JSON-LD of the appraisal as a rico:Activity. Manage > Accession offers, `/admin/accessions/offers`
 - CLI tasks: accession:intake, accession:report
 
 ## Requirements
@@ -60,6 +61,7 @@ Creates 15 table(s):
 - `accession_rights_inherited`
 - `accession_numbering_sequence`
 - `accession_config`
+- `accession_offer` (4.0.0)
 
 ## Installation
 
@@ -109,4 +111,5 @@ AGPL-3.0-or-later. Copyright The Archive and Heritage Digital Commons Group (Pty
 
 ## Checks
 
+- `php testing/offer-check.php` - offers and appraisal-out decisions: refusals, donor and date search, outcome report, disposal due date, RiC-O (in-memory SQLite)
 - `php testing/browse-facets-check.php` - browse facets and the filtered CSV export, on in-memory SQLite with the search requests captured (no database, search server or Symfony needed)
