@@ -1,7 +1,7 @@
 <?php decorate_with('layout_1col'); ?>
 
 <?php
-  $rawAccession   = $sf_data->getRaw('accession');
+  $rawAccession   = (object) $sf_data->getRaw('accession'); // getById returns an array
   $rawAttachments = $sf_data->getRaw('attachments');
 
   $accId      = $rawAccession->id ?? $rawAccession->accession_id ?? 0;

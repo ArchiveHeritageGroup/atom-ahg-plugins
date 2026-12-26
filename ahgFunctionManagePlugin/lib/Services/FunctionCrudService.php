@@ -72,6 +72,13 @@ class FunctionCrudService
         }
 
         // Related authority records (via relation table)
+        $authority = function ($a) {
+            $a->select('actor.id')->from('actor')
+                ->whereNotIn('actor.id', function ($x) { $x->select('id')->from('repository'); })
+                ->whereNotIn('actor.id', function ($x) { $x->select('id')->from('user'); })
+                ->whereNotIn('actor.id', function ($x) { $x->select('id')->from('donor'); })
+                ->whereNotIn('actor.id', function ($x) { $x->select('id')->from('rights_holder'); });
+        };
         $relatedActors = DB::table('relation')
             ->leftJoin('actor_i18n as subject_name', function ($j) use ($culture) {
                 $j->on('relation.subject_id', '=', 'subject_name.id')
@@ -83,12 +90,18 @@ class FunctionCrudService
             })
             ->leftJoin('slug as subject_slug', 'relation.subject_id', '=', 'subject_slug.object_id')
             ->leftJoin('slug as object_slug', 'relation.object_id', '=', 'object_slug.object_id')
-            ->where(function ($q) use ($id) {
-                $q->where('relation.subject_id', $id)
-                  ->orWhere('relation.object_id', $id);
-            })
-            ->whereIn('relation.type_id', function ($q) {
-                $q->select('id')->from('term')->where('taxonomy_id', 61);
+            // The other side must be an authority record: an actor that is not a
+            // repository, user, donor or rights holder (all stored in actor too).
+            // Base AtoM sets no ISDF relation type on a function-agent link, so
+            // the old filter on the type (taxonomy 61) hid every agent.
+            ->where(function ($q) use ($id, $authority) {
+                $q->where(function ($w) use ($id, $authority) {
+                    $w->where('relation.subject_id', $id)
+                      ->whereIn('relation.object_id', $authority);
+                })->orWhere(function ($w) use ($id, $authority) {
+                    $w->where('relation.object_id', $id)
+                      ->whereIn('relation.subject_id', $authority);
+                });
             })
             ->select(
                 'relation.id as relation_id',

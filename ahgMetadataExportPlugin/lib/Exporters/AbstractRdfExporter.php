@@ -354,8 +354,9 @@ abstract class AbstractRdfExporter implements ExporterInterface
             $rdf->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:'.$prefix, $uri);
         }
 
-        // Convert graph to RDF/XML
-        $this->graphToRdfXml($graph, $rdf, $dom);
+        // Built from the same triples as Turtle and N-Triples: one
+        // rdf:Description per subject, so nested nodes keep their properties.
+        $this->triplesToRdfXml($this->graphToTriples($graph), $rdf, $dom);
 
         return $dom->saveXML();
     }
@@ -389,11 +390,24 @@ abstract class AbstractRdfExporter implements ExporterInterface
      */
     protected function graphToTriples(array $graph, string $subject = ''): array
     {
-        $triples = [];
+        // A document with a @graph: the top-level node (if it has properties of
+        // its own) and every node in the @graph.
+        if (isset($graph['@graph']) && is_array($graph['@graph']) && '' === $subject) {
+            $nodes = $graph['@graph'];
+            unset($graph['@graph']);
+            $triples = array_diff(array_keys($graph), ['@context']) ? $this->graphToTriples($graph) : [];
+            foreach ($nodes as $node) {
+                if (is_array($node)) {
+                    $triples = array_merge($triples, $this->graphToTriples($node));
+                }
+            }
 
-        // Get subject URI
-        if (empty($subject)) {
-            $subject = $graph['@id'] ?? $this->baseUri.'/'.uniqid();
+            return $triples;
+        }
+
+        $triples = [];
+        if ('' === $subject) {
+            $subject = $graph['@id'] ?? $this->blankNode();
         }
 
         foreach ($graph as $predicate => $value) {
@@ -402,30 +416,55 @@ abstract class AbstractRdfExporter implements ExporterInterface
                 continue;
             }
 
-            // Handle @type
             if ('@type' === $predicate) {
-                $predicate = 'rdf:type';
-                $triples[] = [$subject, $predicate, ['@id' => $this->expandType($value)]];
+                foreach ((array) $value as $type) {
+                    $triples[] = [$subject, 'rdf:type', ['@id' => $this->expandType($type)]];
+                }
 
                 continue;
             }
 
-            // Handle array values
-            if (is_array($value)) {
-                // Check if it's a single object or array of objects
-                if (isset($value['@id']) || isset($value['@value'])) {
-                    $triples[] = [$subject, $predicate, $value];
-                } else {
-                    foreach ($value as $item) {
-                        $triples[] = [$subject, $predicate, $item];
-                    }
-                }
-            } else {
-                $triples[] = [$subject, $predicate, $value];
+            // One value or a list of values
+            $items = (is_array($value) && array_is_list($value)) ? $value : [$value];
+            foreach ($items as $item) {
+                $triples = array_merge($triples, $this->objectTriples($subject, $predicate, $item));
             }
         }
 
         return $triples;
+    }
+
+    /**
+     * Triples for one object value. A nested node (an array that is not a
+     * literal) is linked by its @id, or by a blank node when it has none, and
+     * its own properties become triples of that node. Before this, a nested
+     * node was read as a list, so Turtle and N-Triples gave strings such as
+     * "rico:Title" and empty values in place of the names.
+     */
+    protected function objectTriples(string $subject, string $predicate, $item): array
+    {
+        if (null === $item || '' === $item || [] === $item) {
+            return [];
+        }
+        if (!is_array($item) || isset($item['@value'])) {
+            return [[$subject, $predicate, $item]];
+        }
+
+        $node = $item['@id'] ?? $this->blankNode();
+        $triples = [[$subject, $predicate, ['@id' => $node]]];
+        if (array_diff(array_keys($item), ['@id'])) {
+            $triples = array_merge($triples, $this->graphToTriples($item, $node));
+        }
+
+        return $triples;
+    }
+
+    /** @var int blank node counter for one serialisation */
+    protected int $blankNodeCount = 0;
+
+    protected function blankNode(): string
+    {
+        return '_:b'.(++$this->blankNodeCount);
     }
 
     /**
@@ -455,6 +494,9 @@ abstract class AbstractRdfExporter implements ExporterInterface
      */
     protected function formatTurtleUri(string $uri): string
     {
+        if (0 === strpos($uri, '_:')) {
+            return $uri;
+        }
         // Check if it matches a prefix
         foreach ($this->prefixes as $prefix => $nsUri) {
             if (0 === strpos($uri, $nsUri)) {
@@ -496,7 +538,7 @@ abstract class AbstractRdfExporter implements ExporterInterface
                 return $this->formatTurtleUri($object['@id']);
             }
             if (isset($object['@value'])) {
-                $value = '"'.addslashes($object['@value']).'"';
+                $value = '"'.$this->escapeNTriple($object['@value']).'"';
                 if (isset($object['@type'])) {
                     $value .= '^^'.$this->formatTurtleUri($object['@type']);
                 }
@@ -514,7 +556,7 @@ abstract class AbstractRdfExporter implements ExporterInterface
                 return '<'.$object.'>';
             }
 
-            return '"'.addslashes($object).'"';
+            return '"'.$this->escapeNTriple($object).'"';
         }
 
         if (is_bool($object)) {
@@ -559,6 +601,9 @@ abstract class AbstractRdfExporter implements ExporterInterface
      */
     protected function formatNTripleUri(string $uri): string
     {
+        if (0 === strpos($uri, '_:')) {
+            return $uri;
+        }
         // Expand prefixed URIs
         foreach ($this->prefixes as $prefix => $nsUri) {
             if (0 === strpos($uri, $prefix.':')) {
@@ -620,116 +665,58 @@ abstract class AbstractRdfExporter implements ExporterInterface
     }
 
     /**
-     * Convert graph to RDF/XML DOM elements
-     *
-     * @param array        $graph
-     * @param \DOMElement  $parent
-     * @param \DOMDocument $dom
+     * Write triples as RDF/XML: one rdf:Description per subject (rdf:about, or
+     * rdf:nodeID for a blank node); each property is an element holding a
+     * literal (with rdf:datatype or xml:lang) or pointing at a node.
      */
-    protected function graphToRdfXml(array $graph, \DOMElement $parent, \DOMDocument $dom): void
+    protected function triplesToRdfXml(array $triples, \DOMElement $rdf, \DOMDocument $dom): void
     {
-        // Create Description element
-        $type = $graph['@type'] ?? 'rdf:Description';
-        $typeExpanded = $this->expandType($type);
-
-        // Find prefix for type
-        $typeElement = null;
-        foreach ($this->prefixes as $prefix => $uri) {
-            if (0 === strpos($typeExpanded, $uri)) {
-                $localName = substr($typeExpanded, strlen($uri));
-                $typeElement = $dom->createElementNS($uri, $prefix.':'.$localName);
-                break;
-            }
-        }
-
-        if (!$typeElement) {
-            $typeElement = $dom->createElementNS(
-                'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
-                'rdf:Description'
-            );
-        }
-
-        // Add rdf:about
-        if (isset($graph['@id'])) {
-            $typeElement->setAttributeNS(
-                'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
-                'rdf:about',
-                $graph['@id']
-            );
-        }
-
-        $parent->appendChild($typeElement);
-
-        // Add properties
-        foreach ($graph as $predicate => $value) {
-            if ('@' === $predicate[0]) {
-                continue;
-            }
-
-            $this->addRdfXmlProperty($typeElement, $dom, $predicate, $value);
-        }
-    }
-
-    /**
-     * Add property to RDF/XML element
-     *
-     * @param \DOMElement  $parent
-     * @param \DOMDocument $dom
-     * @param string       $predicate
-     * @param mixed        $value
-     */
-    protected function addRdfXmlProperty(\DOMElement $parent, \DOMDocument $dom, string $predicate, $value): void
-    {
-        // Find namespace for predicate
-        $ns = null;
-        $localName = $predicate;
-
-        foreach ($this->prefixes as $prefix => $uri) {
-            if (0 === strpos($predicate, $prefix.':')) {
-                $ns = $uri;
-                $localName = substr($predicate, strlen($prefix) + 1);
-                $predicate = $prefix.':'.$localName;
-                break;
-            }
-        }
-
-        // Handle array values
-        if (is_array($value) && !isset($value['@id']) && !isset($value['@value'])) {
-            foreach ($value as $item) {
-                $this->addRdfXmlProperty($parent, $dom, $predicate, $item);
-            }
-
-            return;
-        }
-
-        // Create element
-        $element = $ns
-            ? $dom->createElementNS($ns, $predicate)
-            : $dom->createElement($predicate);
-
-        // Set value
-        if (is_array($value)) {
-            if (isset($value['@id'])) {
-                $element->setAttributeNS(
-                    'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
-                    'rdf:resource',
-                    $value['@id']
-                );
-            } elseif (isset($value['@value'])) {
-                $element->appendChild($dom->createTextNode($value['@value']));
-                if (isset($value['@language'])) {
-                    $element->setAttributeNS(
-                        'http://www.w3.org/XML/1998/namespace',
-                        'xml:lang',
-                        $value['@language']
-                    );
+        $rdfNs = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+        $descriptions = [];
+        foreach ($triples as [$subject, $predicate, $object]) {
+            if (!isset($descriptions[$subject])) {
+                $d = $dom->createElementNS($rdfNs, 'rdf:Description');
+                if (0 === strpos($subject, '_:')) {
+                    $d->setAttributeNS($rdfNs, 'rdf:nodeID', substr($subject, 2));
+                } else {
+                    $d->setAttributeNS($rdfNs, 'rdf:about', $this->expandType($subject));
                 }
+                $rdf->appendChild($d);
+                $descriptions[$subject] = $d;
             }
-        } else {
-            $element->appendChild($dom->createTextNode((string) $value));
-        }
 
-        $parent->appendChild($element);
+            // Split the predicate into namespace and local name
+            $full = $this->expandPredicate('rdf:type' === $predicate ? 'rdf:type' : $predicate);
+            $cut = max((int) strrpos($full, '#'), (int) strrpos($full, '/')) + 1;
+            $ns = substr($full, 0, $cut);
+            $prefix = array_search($ns, $this->prefixes, true);
+            if (false === $prefix) {
+                $prefix = 'ns'.substr(md5($ns), 0, 6);
+            }
+            $el = $dom->createElementNS($ns, $prefix.':'.substr($full, $cut));
+
+            if (is_array($object) && isset($object['@id'])) {
+                $id = (string) $object['@id'];
+                if (0 === strpos($id, '_:')) {
+                    $el->setAttributeNS($rdfNs, 'rdf:nodeID', substr($id, 2));
+                } else {
+                    $el->setAttributeNS($rdfNs, 'rdf:resource', $this->expandType($id));
+                }
+            } elseif (is_array($object) && isset($object['@value'])) {
+                $el->appendChild($dom->createTextNode((string) $object['@value']));
+                if (isset($object['@type'])) {
+                    $el->setAttributeNS($rdfNs, 'rdf:datatype', $this->expandType((string) $object['@type']));
+                }
+                if (isset($object['@language'])) {
+                    $el->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:lang', (string) $object['@language']);
+                }
+            } elseif (is_string($object) && preg_match('#^https?://#', $object)) {
+                $el->setAttributeNS($rdfNs, 'rdf:resource', $object);
+            } else {
+                $el->appendChild($dom->createTextNode(is_bool($object) ? ($object ? 'true' : 'false') : (string) $object));
+            }
+            $descriptions[$subject]->appendChild($el);
+        }
     }
 
     /**
@@ -958,12 +945,12 @@ abstract class AbstractRdfExporter implements ExporterInterface
                 $creatorObjects = $resource->getCreators();
                 foreach ($creatorObjects as $creator) {
                     $name = null;
-                    if (method_exists($creator, 'getAuthorizedFormOfName')) {
+                    if (is_callable([$creator, 'getAuthorizedFormOfName'])) {
                         $name = $creator->getAuthorizedFormOfName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                     }
                     $creators[] = [
                         'name' => $name,
-                        'type' => method_exists($creator, 'getEntityType') ? (string) $creator->getEntityType() : null,
+                        'type' => is_callable([$creator, 'getEntityType']) ? (string) $creator->getEntityType() : null,
                         'id' => $creator->id ?? null,
                     ];
                 }
@@ -991,9 +978,9 @@ abstract class AbstractRdfExporter implements ExporterInterface
             if (method_exists($resource, 'getSubjectAccessPoints')) {
                 $points = $resource->getSubjectAccessPoints();
                 foreach ($points as $point) {
-                    if (method_exists($point, 'getTerm')) {
+                    if (is_callable([$point, 'getTerm'])) {
                         $term = $point->getTerm();
-                        if ($term && method_exists($term, 'getName')) {
+                        if ($term && is_callable([$term, 'getName'])) {
                             $subjects[] = $term->getName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                         }
                     }
@@ -1022,9 +1009,9 @@ abstract class AbstractRdfExporter implements ExporterInterface
             if (method_exists($resource, 'getPlaceAccessPoints')) {
                 $points = $resource->getPlaceAccessPoints();
                 foreach ($points as $point) {
-                    if (method_exists($point, 'getTerm')) {
+                    if (is_callable([$point, 'getTerm'])) {
                         $term = $point->getTerm();
-                        if ($term && method_exists($term, 'getName')) {
+                        if ($term && is_callable([$term, 'getName'])) {
                             $places[] = $term->getName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                         }
                     }
@@ -1052,12 +1039,12 @@ abstract class AbstractRdfExporter implements ExporterInterface
                 $repo = $resource->getRepository();
                 if ($repo) {
                     $name = null;
-                    if (method_exists($repo, 'getAuthorizedFormOfName')) {
+                    if (is_callable([$repo, 'getAuthorizedFormOfName'])) {
                         $name = $repo->getAuthorizedFormOfName(['culture' => \AtomExtensions\Helpers\CultureHelper::getCulture()]);
                     }
                     return [
                         'name' => $name,
-                        'identifier' => method_exists($repo, 'getIdentifier') ? $repo->getIdentifier() : null,
+                        'identifier' => is_callable([$repo, 'getIdentifier']) ? $repo->getIdentifier() : null,
                         'id' => $repo->id ?? null,
                     ];
                 }

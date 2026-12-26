@@ -1,11 +1,16 @@
 <?php
 
+use AtomFramework\Http\Controllers\AhgController;
+
 /**
  * recordsManage module - file plan / classification scheme admin (#118).
+ *
+ * AhgController::preExecute() calls boot() and then enforces the framework
+ * CSRF token on every POST (the theme adds the token to POST forms).
  */
-class recordsManageActions extends sfActions
+class recordsManageActions extends AhgController
 {
-    public function preExecute()
+    public function boot(): void
     {
         if (!$this->getUser()->isAuthenticated()) {
             $this->redirect(['module' => 'user', 'action' => 'login']);
