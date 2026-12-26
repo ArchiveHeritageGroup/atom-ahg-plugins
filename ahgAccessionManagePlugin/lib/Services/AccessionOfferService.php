@@ -246,6 +246,10 @@ class AccessionOfferService
                 }
             });
         }
+        // Due for disposal on or before this date (retention schedule set).
+        if ($this->isDate($f['due_by'] ?? null)) {
+            $q->whereNotNull('o.disposal_due')->where('o.disposal_due', '<=', $f['due_by']);
+        }
         $from = $this->isDate($f['date_from'] ?? null) ? $f['date_from'] : null;
         $to = $this->isDate($f['date_to'] ?? null) ? $f['date_to'] : null;
         if ($from || $to) {

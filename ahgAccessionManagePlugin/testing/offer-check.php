@@ -105,6 +105,8 @@ $check('donor + date + outcome', 1 === $r['total']);
 $out = $s->save(['record_type' => 'appraisal_out', 'accession_id' => 900, 'description' => 'Duplicate prints',
     'outcome' => 'declined', 'reason_code' => 'duplicate', 'decision_maker' => 'Archivist', 'decided_at' => '2026-05-01', ], null, 3);
 $check('appraisal-out saved', 'appraisal_out' === $s->get($out)->record_type && 900 === (int) $s->get($out)->accession_id);
+$check('due by 2033-04-01 finds it', $s->search(['due_by' => '2033-04-01'])['total'] >= 1);
+$check('due by 2033-03-31 does not', 0 === $s->search(['due_by' => '2033-03-31'])['total']);
 $check('appraisal-out listed by accession', 1 === $s->search(['accession_id' => 900])['total']);
 
 // Outcome report.

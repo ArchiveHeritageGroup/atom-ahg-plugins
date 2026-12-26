@@ -46,6 +46,10 @@
     <input type="date" class="form-control form-control-sm" id="date_to" name="date_to" value="<?php echo $h($f['date_to']); ?>">
   </div>
   <div class="col-md-2">
+    <label class="form-label small" for="due_by"><?php echo __('Disposal due by'); ?></label>
+    <input type="date" class="form-control form-control-sm" id="due_by" name="due_by" value="<?php echo $h($f['due_by'] ?? ''); ?>">
+  </div>
+  <div class="col-md-2">
     <label class="form-label small" for="outcome"><?php echo __('Outcome'); ?></label>
     <select class="form-select form-select-sm" id="outcome" name="outcome">
       <option value=""><?php echo __('Any'); ?></option>
@@ -91,6 +95,7 @@
         <th><?php echo __('Reason'); ?></th>
         <th><?php echo __('Decided by'); ?></th>
         <th><?php echo __('Decision date'); ?></th>
+        <th><?php echo __('Disposal due'); ?></th>
       </tr>
     </thead>
     <tbody>
@@ -105,10 +110,11 @@
           <td><?php echo $r->reason_code ? __(S::REASONS[$r->reason_code] ?? $r->reason_code) : ''; ?></td>
           <td><?php echo $h($r->decision_maker); ?></td>
           <td><?php echo $h($r->decided_at); ?></td>
+          <td><?php echo $h($r->disposal_due ?? ''); ?></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$res['rows']): ?>
-        <tr><td colspan="8" class="text-muted"><?php echo __('No records found.'); ?></td></tr>
+        <tr><td colspan="9" class="text-muted"><?php echo __('No records found.'); ?></td></tr>
       <?php endif; ?>
     </tbody>
   </table>

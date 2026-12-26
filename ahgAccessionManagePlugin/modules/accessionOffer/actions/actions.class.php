@@ -27,6 +27,7 @@ class accessionOfferActions extends sfActions
             'donor' => (string) $request->getParameter('donor', ''),
             'date_from' => (string) $request->getParameter('date_from', ''),
             'date_to' => (string) $request->getParameter('date_to', ''),
+            'due_by' => (string) $request->getParameter('due_by', ''),
             'accession_id' => (int) $request->getParameter('accession_id', 0) ?: '',
         ];
         $this->page = max(1, (int) $request->getParameter('page', 1));
