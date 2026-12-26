@@ -199,20 +199,25 @@ backup_triplestore() {
     
     local backup_file="${BACKUP_DIR}/ric_backup_$(date '+%Y%m%d_%H%M%S').nq"
     
-    curl -s -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
+    local code
+    code=$(curl -s -u "${FUSEKI_USER}:${FUSEKI_PASS}" \
         "${FUSEKI_URL}/${FUSEKI_DATASET}/data" \
         -H "Accept: application/n-quads" \
-        -o "$backup_file"
+        -o "$backup_file" -w '%{http_code}') || code=000
     
-    if [ -s "$backup_file" ]; then
+    if [ "$code" = 200 ] && [ -s "$backup_file" ]; then
         gzip "$backup_file"
         log "Backup saved: ${backup_file}.gz"
         
         # Keep only last 7 backups
         ls -t "${BACKUP_DIR}"/ric_backup_*.nq.gz 2>/dev/null | tail -n +8 | xargs -r rm
     else
-        log_error "Backup failed - empty file"
+        # A requested backup that fails stops the sync, so --clear never runs
+        # without one (a wrong Fuseki password used to give an empty file and
+        # the sync went on to the clear).
+        log_error "Backup failed (HTTP ${code}) - sync stopped, nothing cleared"
         rm -f "$backup_file"
+        exit 1
     fi
 }
 
