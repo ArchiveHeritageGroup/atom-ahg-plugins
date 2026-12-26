@@ -65,6 +65,15 @@ class QueryExpander
         // Step 5: Look up synonyms from thesaurus
         $synonyms = $this->lookupSynonyms(array_merge($keywords, array_map('strtolower', $phrases)));
 
+        // Step 6: A place searched by one of its other names ("Use for" labels,
+        // e.g. a former or local name) also searches its current name, which is
+        // the name records are indexed under.
+        foreach ($this->lookupPlaceNames(array_merge([$normalized], $keywords, $phrases)) as $name) {
+            if (!in_array($name, $synonyms, true)) {
+                $synonyms[] = $name;
+            }
+        }
+
         return [
             'original'     => $original,
             'keywords'     => $keywords,
@@ -258,22 +267,40 @@ class QueryExpander
                     ->first();
 
                 if (!$termRow) {
+                    // The word may be a synonym held as text only (no linked term):
+                    // lead back to the term it belongs to, when the link runs both ways.
+                    $owners = DB::table('ahg_thesaurus_synonym as s')
+                        ->join('ahg_thesaurus_term as t', 't.id', '=', 's.term_id')
+                        ->where('s.synonym_text', $term)
+                        ->where('s.is_bidirectional', 1)
+                        ->where('s.is_active', 1)
+                        ->whereIn('s.relationship_type', ['synonym', 'use_for', 'related'])
+                        ->orderByDesc('s.weight')
+                        ->limit(5)
+                        ->pluck('t.term');
+                    foreach ($owners as $owner) {
+                        if ($owner && !in_array($owner, $synonyms) && !in_array($owner, $terms)) {
+                            $synonyms[] = $owner;
+                        }
+                    }
+
                     continue;
                 }
 
                 // Get synonyms for this term
                 $syns = DB::table('ahg_thesaurus_synonym')
                     ->where('term_id', $termRow->id)
-                    ->whereIn('relationship', ['synonym', 'use_for', 'related'])
+                    ->where('is_active', 1)
+                    ->whereIn('relationship_type', ['synonym', 'use_for', 'related'])
                     ->orderByDesc('weight')
                     ->limit(5)
                     ->get();
 
                 foreach ($syns as $syn) {
-                    // Get the synonym term text
-                    $synTerm = DB::table('ahg_thesaurus_term')
+                    // The synonym's own term when it is linked to one, else its text
+                    $synTerm = ($syn->synonym_term_id ? DB::table('ahg_thesaurus_term')
                         ->where('id', $syn->synonym_term_id)
-                        ->value('term');
+                        ->value('term') : null) ?: $syn->synonym_text;
 
                     if ($synTerm && !in_array($synTerm, $synonyms) && !in_array($synTerm, $terms)) {
                         $synonyms[] = $synTerm;
@@ -284,7 +311,8 @@ class QueryExpander
                 $reverseSyns = DB::table('ahg_thesaurus_synonym')
                     ->where('synonym_term_id', $termRow->id)
                     ->where('is_bidirectional', 1)
-                    ->whereIn('relationship', ['synonym', 'use_for', 'related'])
+                    ->where('is_active', 1)
+                    ->whereIn('relationship_type', ['synonym', 'use_for', 'related'])
                     ->orderByDesc('weight')
                     ->limit(5)
                     ->get();
@@ -303,6 +331,54 @@ class QueryExpander
             return $synonyms;
         } catch (\Exception $e) {
             // Thesaurus tables may not exist - degrade gracefully
+            return [];
+        }
+    }
+
+    /**
+     * Current names of the places (taxonomy 42) that have one of the given
+     * words or phrases as a "Use for" label (other_name type 156). Base AtoM
+     * data only, so it works with or without a place plugin.
+     *
+     * @param string[] $candidates
+     *
+     * @return string[]
+     */
+    private function lookupPlaceNames(array $candidates): array
+    {
+        $candidates = array_values(array_unique(array_filter(array_map('trim', $candidates), static fn ($c) => mb_strlen($c) >= 3)));
+        if (empty($candidates)) {
+            return [];
+        }
+
+        try {
+            // other_name_i18n uses a case-insensitive collation, so whereIn matches any case
+            $termIds = DB::table('other_name as o')
+                ->join('other_name_i18n as oi', 'oi.id', '=', 'o.id')
+                ->join('term as t', 't.id', '=', 'o.object_id')
+                ->where('o.type_id', 156)
+                ->where('t.taxonomy_id', 42)
+                ->whereIn('oi.name', $candidates)
+                ->distinct()
+                ->limit(10)
+                ->pluck('t.id')
+                ->all();
+            if (empty($termIds)) {
+                return [];
+            }
+
+            $names = [];
+            foreach ($termIds as $termId) {
+                $name = DB::table('term_i18n')->where('id', $termId)
+                    ->orderByRaw("culture = 'en' DESC")
+                    ->value('name');
+                if ($name && !in_array(mb_strtolower($name), array_map('mb_strtolower', $candidates), true)) {
+                    $names[] = $name;
+                }
+            }
+
+            return array_values(array_unique($names));
+        } catch (\Exception $e) {
             return [];
         }
     }
