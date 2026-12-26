@@ -57,7 +57,7 @@ $parent = $place->parent_id ? (new \AhgPlacePlugin\Services\PlaceService())->pla
         <td><select form="<?php echo $f; ?>" class="form-select form-select-sm" name="name_type" aria-label="<?php echo __('Type'); ?>">
           <?php foreach ($types as $t) { ?><option value="<?php echo $t; ?>"<?php echo $t === $n['name_type'] ? ' selected' : ''; ?>><?php echo $typeLabels[$t]; ?></option><?php } ?>
         </select></td>
-        <td><input form="<?php echo $f; ?>" class="form-control form-control-sm" name="language" size="4" value="<?php echo $e($n['language']); ?>" aria-label="<?php echo __('Language'); ?>"></td>
+        <td><input form="<?php echo $f; ?>" class="form-control form-control-sm" name="name_language" size="4" value="<?php echo $e($n['language']); ?>" aria-label="<?php echo __('Language'); ?>"></td>
         <td><input form="<?php echo $f; ?>" class="form-control form-control-sm" name="date_from" size="10" value="<?php echo $e($n['date_from']); ?>" aria-label="<?php echo __('From'); ?>"></td>
         <td><input form="<?php echo $f; ?>" class="form-control form-control-sm" name="date_to" size="10" value="<?php echo $e($n['date_to']); ?>" aria-label="<?php echo __('To'); ?>"></td>
         <td><input form="<?php echo $f; ?>" class="form-control form-control-sm" name="note" value="<?php echo $e($n['note']); ?>" aria-label="<?php echo __('Note'); ?>"></td>
@@ -93,7 +93,7 @@ $parent = $place->parent_id ? (new \AhgPlacePlugin\Services\PlaceService())->pla
     <div class="col-md-3"><label class="form-label" for="new-name"><?php echo __('Name'); ?></label><input id="new-name" class="form-control" name="name" required></div>
     <div class="col-md-2"><label class="form-label" for="new-type"><?php echo __('Type'); ?></label>
       <select id="new-type" class="form-select" name="name_type"><?php foreach ($types as $t) { ?><option value="<?php echo $t; ?>"<?php echo 'former' === $t ? ' selected' : ''; ?>><?php echo $typeLabels[$t]; ?></option><?php } ?></select></div>
-    <div class="col-md-1"><label class="form-label" for="new-lang"><?php echo __('Language'); ?></label><input id="new-lang" class="form-control" name="language"></div>
+    <div class="col-md-1"><label class="form-label" for="new-lang"><?php echo __('Language'); ?></label><input id="new-lang" class="form-control" name="name_language"></div>
     <div class="col-md-2"><label class="form-label" for="new-from"><?php echo __('From'); ?></label><input id="new-from" class="form-control" name="date_from"></div>
     <div class="col-md-2"><label class="form-label" for="new-to"><?php echo __('To'); ?></label><input id="new-to" class="form-control" name="date_to"></div>
     <div class="col-md-2"><button class="btn atom-btn-outline-light"><?php echo __('Add name'); ?></button></div>
@@ -168,7 +168,7 @@ $parent = $place->parent_id ? (new \AhgPlacePlugin\Services\PlaceService())->pla
   <?php } ?>
   <form method="post" action="<?php echo $self; ?>" class="row g-2 align-items-end">
     <input type="hidden" name="form_action" value="add_parent">
-    <div class="col-md-4"><label class="form-label" for="h-parent"><?php echo __('Place (name or URL name)'); ?></label><input id="h-parent" class="form-control" name="parent" required></div>
+    <div class="col-md-4"><label class="form-label" for="h-parent"><?php echo __('Place (name or URL name)'); ?></label><input id="h-parent" class="form-control" name="parent_place" required></div>
     <div class="col-md-2"><label class="form-label" for="h-from"><?php echo __('From'); ?></label><input id="h-from" class="form-control" name="date_from"></div>
     <div class="col-md-2"><label class="form-label" for="h-to"><?php echo __('To'); ?></label><input id="h-to" class="form-control" name="date_to"></div>
     <div class="col-md-2"><label class="form-label" for="h-note"><?php echo __('Note'); ?></label><input id="h-note" class="form-control" name="note"></div>

@@ -57,14 +57,6 @@
 
   <?php echo get_partial('term/actions', ['resource' => $resource]); ?>
 
-  <?php // Place name history, authority and position (ahgPlacePlugin, #260); nothing when that plugin is off.
-  if (class_exists('\AhgPlacePlugin\Services\PlaceService')) {
-      $placePanel = sfConfig::get('sf_plugins_dir').'/ahgPlacePlugin/templates/display/_term_place.php';
-      if (is_file($placePanel)) {
-          (static function ($resource) use ($placePanel) { include $placePanel; })($sf_data->getRaw('resource'));
-      }
-  } ?>
-
   <p class="mb-3">
     <?php echo link_to(__('View related authority records'), '@term_related_authorities?slug=' . $resource->slug, ['class' => 'btn atom-btn-outline-light btn-sm']); ?>
   </p>

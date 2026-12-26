@@ -40,6 +40,10 @@ class ahgPlacePluginConfiguration extends sfPluginConfiguration
         }
 
         $this->dispatcher->connect('routing.load_configuration', [$this, 'configureRouting']);
+
+        // The place page belongs to the theme and ahgTermTaxonomyPlugin, so the
+        // place section is added to the finished page. See TermPagePanel.
+        $this->dispatcher->connect('response.filter_content', ['\\AhgPlacePlugin\\Listeners\\TermPagePanel', 'filter']);
     }
 
     public function configureRouting(sfEvent $event): void

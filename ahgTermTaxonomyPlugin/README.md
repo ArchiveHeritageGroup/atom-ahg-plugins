@@ -16,7 +16,6 @@ High-performance term and taxonomy browse (subjects, places, genres) using Larav
 - Taxonomy browse with batch count optimization
 - Batch facet population via Laravel Query Builder
 - Theme-compatible templates (SearchHit + SimplePager)
-- Place pages show the names, authority and position section of ahgPlacePlugin when that plugin is on (#260)
 
 ## Requirements
 

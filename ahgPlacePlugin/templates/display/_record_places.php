@@ -22,9 +22,11 @@ if (!$rows) {
 }
 $e = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $span = static function ($n) use ($e) {
-    $d = trim(($n['date_from'] ?? '').' - '.($n['date_to'] ?? ''), ' -');
+    $from = (string) ($n['date_from'] ?? '');
+    $to = (string) ($n['date_to'] ?? '');
+    $d = '' !== $from && '' !== $to ? $from.' to '.$to : ('' !== $from ? 'from '.$from : ('' !== $to ? 'until '.$to : ''));
 
-    return $e($n['name_type']).('' !== $d ? ', '.$e(($n['date_from'] ?? '').'-'.($n['date_to'] ?? '')) : '');
+    return $e($n['name_type']).('' !== $d ? ', '.$e($d) : '');
 };
 ?>
 <section class="ahg-place-names border-bottom mb-3" aria-labelledby="ahg-place-names-h">

@@ -33,6 +33,8 @@ class placeActions extends AhgController
             $termId = (int) $place->id;
             $userId = $this->userId();
             $p = $request->getPostParameters();
+            // 'language' and 'parent' are read by base AtoM itself, so the form uses other names.
+            $p['language'] = $p['name_language'] ?? '';
             $renamed = false;
             $reindex = false;
             $notice = null;
@@ -89,7 +91,7 @@ class placeActions extends AhgController
                         break;
 
                     case 'add_parent':
-                        $service->addParent($termId, (string) ($p['parent'] ?? ''), $p);
+                        $service->addParent($termId, (string) ($p['parent_place'] ?? ''), $p);
                         $notice = 'Dated parent added.';
 
                         break;

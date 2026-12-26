@@ -33,9 +33,14 @@ place store; the RiC-O place is serialised from the same term, with the same
 | `/place/:slug/names` | editors, administrators | names, authority match, position, dated parents |
 | `/place/:slug/rico` | everyone | the place as `rico:Place` (JSON-LD) |
 
-The place page (ahgTermTaxonomyPlugin) shows a "Names, authority and position"
-section, and record pages show the name at the time of the record through the
-`place_names_record` display panel.
+Place pages (`/<slug>` from the theme, `/term/<slug>` from ahgTermTaxonomyPlugin)
+get a "Names, authority and position" section, added to the finished page by
+`lib/Listeners/TermPagePanel.php` so neither locked template changes. Record
+pages show the name at the time of the record through the `place_names_record`
+display panel.
+
+Form fields are `name_language` and `parent_place`, not `language` and
+`parent`: base AtoM reads those two request parameters itself.
 
 ## Lookups
 

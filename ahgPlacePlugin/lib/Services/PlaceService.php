@@ -757,6 +757,17 @@ class PlaceService
             return;
         }
         try {
+            // Base AtoM wraps the request in a Propel transaction on its own
+            // connection (QubitTransactionFilter). Its snapshot predates the
+            // writes above, so the search document would be built from the old
+            // names (VM test, 26 Dec 2026). A fresh transaction there sees them.
+            if (class_exists('Propel')) {
+                $conn = \Propel::getConnection();
+                if (method_exists($conn, 'isInTransaction') ? $conn->isInTransaction() : $conn->inTransaction()) {
+                    $conn->commit();
+                    $conn->beginTransaction();
+                }
+            }
             if ($term = \QubitTerm::getById($termId)) {
                 \QubitSearch::getInstance()->update($term);
             }
