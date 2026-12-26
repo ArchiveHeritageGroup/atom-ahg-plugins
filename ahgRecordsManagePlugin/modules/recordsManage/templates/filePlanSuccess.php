@@ -3,13 +3,15 @@ $rows = $sf_data->getRaw('nodes');
 $dropdown = $sf_data->getRaw('dropdown');
 $stats = $sf_data->getRaw('stats');
 $edit = $sf_data->getRaw('editNode');
+$functionNames = (array) $sf_data->getRaw('functionNames');
 $types = ['function', 'series', 'subseries', 'file', 'class'];
 $actions = ['', 'destroy', 'transfer', 'retain_permanent', 'review'];
 ?>
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <span class="h2"><i class="fas fa-sitemap me-2"></i><?php echo __('File plan / classification scheme'); ?></span>
-        <span class="text-muted"><?php echo (int) ($stats['total_nodes'] ?? 0); ?> <?php echo __('nodes'); ?></span>
+        <span class="text-muted"><?php echo (int) ($stats['total_nodes'] ?? 0); ?> <?php echo __('nodes'); ?>
+            <a href="<?php echo url_for(['module' => 'recordsManage', 'action' => 'functionMapping']); ?>" class="btn btn-sm btn-outline-primary ms-2"><i class="fas fa-link me-1"></i><?php echo __('Classes and functions'); ?></a></span>
     </div>
 
     <?php if ($sf_user->hasFlash('success')): ?><div class="alert alert-success"><?php echo $sf_user->getFlash('success'); ?></div><?php endif; ?>
@@ -19,14 +21,15 @@ $actions = ['', 'destroy', 'transfer', 'retain_permanent', 'review'];
         <div class="col-lg-7">
             <div class="card"><div class="card-header fw-bold"><?php echo __('Classification tree'); ?></div>
             <div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
-                <thead class="table-light"><tr><th><?php echo __('Code / Title'); ?></th><th><?php echo __('Type'); ?></th><th><?php echo __('Retention'); ?></th><th><?php echo __('Records'); ?></th><th></th></tr></thead>
+                <thead class="table-light"><tr><th><?php echo __('Code / Title'); ?></th><th><?php echo __('Type'); ?></th><th><?php echo __('Function'); ?></th><th><?php echo __('Retention'); ?></th><th><?php echo __('Records'); ?></th><th></th></tr></thead>
                 <tbody>
                 <?php if (empty($rows)): ?>
-                <tr><td colspan="5" class="text-center text-muted py-4"><?php echo __('No classification nodes yet - add one →'); ?></td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-4"><?php echo __('No classification nodes yet - add one →'); ?></td></tr>
                 <?php else: foreach ($rows as $n): ?>
                 <tr>
                     <td><span data-ahg-style="padding-left: <?php echo (int) $n->depth * 18; ?>px"><code><?php echo htmlspecialchars($n->code); ?></code> <?php echo htmlspecialchars($n->title); ?></span></td>
                     <td><span class="badge bg-light text-dark"><?php echo htmlspecialchars($n->node_type); ?></span></td>
+                    <td class="small"><?php echo $n->function_object_id ? htmlspecialchars((string) ($functionNames[(int) $n->function_object_id] ?? '?')) : ''; ?></td>
                     <td class="small"><?php echo htmlspecialchars((string) $n->retention_period); ?><?php echo $n->disposal_action ? ' <span class="text-muted">('.htmlspecialchars($n->disposal_action).')</span>' : ''; ?></td>
                     <td><?php echo (int) ($n->record_count ?? 0); ?></td>
                     <td class="text-end">

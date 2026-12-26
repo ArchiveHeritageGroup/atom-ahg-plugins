@@ -23,6 +23,11 @@ class ahgFunctionManagePluginConfiguration extends sfPluginConfiguration
 
         $this->registerAutoloader();
 
+        // An agent's functions, with dates, on the authority record page (#258).
+        // Nothing renders display panels on the actor page, so the plugin adds
+        // its own; see FunctionPanelInjector.
+        $this->dispatcher->connect('response.filter_content', ['\\AhgFunctionManage\\Listeners\\FunctionPanelInjector', 'filter']);
+
         $this->dispatcher->connect('routing.load_configuration', [$this, 'loadRoutes']);
 
         $enabledModules = sfConfig::get('sf_enabled_modules', []);
@@ -57,6 +62,9 @@ class ahgFunctionManagePluginConfiguration extends sfPluginConfiguration
         $router->any('function_view_override', '/function/:slug', 'view');
         $router->any('function_delete_override', '/function/:slug/delete', 'delete');
         $router->any('function_edit_override', '/function/:slug/edit', 'edit');
+        // #258: agent links with dates (POST), and the RiC-O export.
+        $router->post('function_agents', '/function/:slug/agents', 'agents');
+        $router->get('function_ric', '/function/:slug/ric', 'ric');
 
         // Specific routes (checked first after prepending)
         $router->any('function_add_override', '/function/add', 'edit');

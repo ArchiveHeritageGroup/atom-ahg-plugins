@@ -64,3 +64,36 @@ CREATE TABLE IF NOT EXISTS `rm_email_capture` (
   KEY `idx_email_status` (`status`),
   KEY `idx_email_node` (`fileplan_node_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- #258 functions as one entity. The ISDF function (base function_object) is
+-- the only function store; a class points at it through
+-- rm_fileplan_node.function_object_id. These two tables add only what was
+-- missing: which class a record was declared under, and the mapping log.
+-- ---------------------------------------------------------------------------
+
+-- A record (information object) declared under a file plan class.
+CREATE TABLE IF NOT EXISTS `rm_record_fileplan` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `information_object_id` INT NOT NULL COMMENT 'information_object.id',
+  `fileplan_node_id` INT UNSIGNED NOT NULL COMMENT 'rm_fileplan_node.id',
+  `declared_by` INT DEFAULT NULL COMMENT 'user.id',
+  `declared_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_record_fileplan_io` (`information_object_id`),
+  KEY `idx_record_fileplan_node` (`fileplan_node_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The mapping step between file plan classes and ISDF functions: one row per
+-- class with the last decision and the link it replaced, so nothing is lost.
+CREATE TABLE IF NOT EXISTS `rm_function_mapping` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `fileplan_node_id` INT UNSIGNED NOT NULL COMMENT 'rm_fileplan_node.id',
+  `decision` VARCHAR(20) NOT NULL COMMENT 'linked, created, kept_apart, unlinked',
+  `function_object_id` INT DEFAULT NULL COMMENT 'function_object.id after the decision',
+  `previous_function_object_id` INT DEFAULT NULL COMMENT 'function_object.id before the decision',
+  `decided_by` INT DEFAULT NULL COMMENT 'user.id',
+  `decided_at` DATETIME DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_function_mapping_node` (`fileplan_node_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

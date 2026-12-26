@@ -49,21 +49,25 @@
   $relatedFunctions = $rawFunc['relatedFunctions'] ?? [];
   $relatedResources = $rawFunc['relatedResources'] ?? [];
 ?>
-<?php if (!empty($relatedActors) || !empty($relatedFunctions) || !empty($relatedResources)) { ?>
+<?php if (!empty($relatedActors) || !empty($relatedFunctions) || !empty($relatedResources) || $canEdit) { ?>
 <div class="section border-bottom" id="relationshipsArea">
 
   <h2 class="h5 mb-0 atom-section-header d-flex p-3 border-bottom text-primary"><?php echo __('Relationships area'); ?></h2>
 
   <?php foreach ($relatedActors as $rel) { ?>
     <?php
-      $relatedName = ($rel->subject_id == $rawFunc['id']) ? $rel->object_name : $rel->subject_name;
-      $relatedSlug = ($rel->subject_id == $rawFunc['id']) ? $rel->object_slug : $rel->subject_slug;
+      $value = $rel->slug
+        ? link_to(esc_specialchars($rel->name ?: __('Untitled')), '@actor_view_override?slug=' . $rel->slug)
+        : esc_specialchars($rel->name ?: __('Untitled'));
+      $dates = $rel->date_text ?: trim(($rel->start_date ?: '') . ($rel->end_date ? ' - ' . $rel->end_date : ''));
+      if ($dates) {
+          $value .= ' <span class="text-muted">(' . esc_specialchars($dates) . ')</span>';
+      }
+      if (!empty($rel->description)) {
+          $value .= '<br><span class="small">' . esc_specialchars($rel->description) . '</span>';
+      }
     ?>
-    <?php if ($relatedSlug) { ?>
-      <?php echo render_show(__('Related authority record'), link_to(esc_specialchars($relatedName ?: __('Untitled')), '@actor_view_override?slug=' . $relatedSlug)); ?>
-    <?php } else { ?>
-      <?php echo render_show(__('Related authority record'), render_value_inline($relatedName)); ?>
-    <?php } ?>
+    <?php echo render_show(__('Related authority record'), $value); ?>
   <?php } ?>
 
   <?php foreach ($relatedFunctions as $rel) { ?>
@@ -92,6 +96,90 @@
     <?php echo render_show(__('Related resource'), $value); ?>
   <?php } ?>
 
+  <?php if ($canEdit) { ?>
+    <form method="post" action="<?php echo url_for('@function_agents?slug=' . $func['slug']); ?>" class="row g-2 align-items-end p-3">
+      <?php echo class_exists('\\AtomFramework\\Services\\CsrfService') ? \AtomFramework\Services\CsrfService::renderHiddenField() : ''; ?>
+      <div class="col-md-4"><label class="form-label small" for="fa-actor"><?php echo __('Link an agent (authorised name or slug)'); ?></label>
+        <input name="actor" id="fa-actor" class="form-control form-control-sm" required></div>
+      <div class="col-md-2"><label class="form-label small" for="fa-start"><?php echo __('From (YYYY-MM-DD)'); ?></label>
+        <input name="start_date" id="fa-start" class="form-control form-control-sm" pattern="\d{4}(-\d{2}(-\d{2})?)?"></div>
+      <div class="col-md-2"><label class="form-label small" for="fa-end"><?php echo __('To (YYYY-MM-DD)'); ?></label>
+        <input name="end_date" id="fa-end" class="form-control form-control-sm" pattern="\d{4}(-\d{2}(-\d{2})?)?"></div>
+      <div class="col-md-2"><label class="form-label small" for="fa-desc"><?php echo __('Nature of relationship'); ?></label>
+        <input name="description" id="fa-desc" class="form-control form-control-sm"></div>
+      <div class="col-md-2"><button type="submit" name="do" value="link" class="btn btn-sm atom-btn-outline-light"><?php echo __('Link agent'); ?></button></div>
+    </form>
+    <?php foreach ($relatedActors as $rel) { ?>
+      <form method="post" action="<?php echo url_for('@function_agents?slug=' . $func['slug']); ?>" class="d-inline ms-3">
+        <?php echo class_exists('\\AtomFramework\\Services\\CsrfService') ? \AtomFramework\Services\CsrfService::renderHiddenField() : ''; ?>
+        <input type="hidden" name="relation_id" value="<?php echo (int) $rel->relation_id; ?>">
+        <button type="submit" name="do" value="unlink" class="btn btn-sm atom-btn-outline-danger"><?php echo __('Remove link to %1%', ['%1%' => esc_specialchars($rel->name ?: __('Untitled'))]); ?></button>
+      </form>
+    <?php } ?>
+  <?php } ?>
+
+</div>
+<?php } ?>
+
+<?php
+  $rawRecords = $sf_data->getRaw('records');
+  $rawPositions = $sf_data->getRaw('positions');
+  $rawMandates = $sf_data->getRaw('mandates');
+?>
+<?php if (!empty($rawRecords)) { ?>
+<div class="section border-bottom" id="functionRecordsArea">
+  <h2 class="h5 mb-0 atom-section-header d-flex p-3 border-bottom text-primary"><?php echo __('Records'); ?></h2>
+  <?php foreach ($rawRecords as $r) { ?>
+    <?php
+      $label = $r->title ?: ($r->identifier ?: __('Untitled'));
+      $value = $r->slug ? link_to(esc_specialchars($label), '/' . $r->slug) : esc_specialchars($label);
+      if ($r->identifier) {
+          $value .= ' <span class="text-muted">' . esc_specialchars($r->identifier) . '</span>';
+      }
+      $via = ['related' => __('Related resource'), 'fileplan' => __('Declared under the file plan'), 'both' => __('Related resource; declared under the file plan')][$r->via] ?? '';
+    ?>
+    <?php echo render_show($via, $value); ?>
+  <?php } ?>
+</div>
+<?php } ?>
+
+<?php if (!empty($rawPositions)) { ?>
+<div class="section border-bottom" id="filePlanArea">
+  <h2 class="h5 mb-0 atom-section-header d-flex p-3 border-bottom text-primary"><?php echo __('File plan and retention'); ?></h2>
+  <?php foreach ($rawPositions as $p) { ?>
+    <?php
+      $value = implode(' &rsaquo; ', array_map(fn ($n) => '<code>' . esc_specialchars($n->code) . '</code> ' . esc_specialchars($n->title), $p['breadcrumb']));
+      $r = $p['retention'];
+      if ($showRetention && ($r['retention_period'] || $r['disposal_action'] || $r['schedule'] || $r['disposal_class'])) {
+          $rule = trim(($r['retention_period'] ?? '') . ($r['disposal_action'] ? ' (' . $r['disposal_action'] . ')' : ''));
+          if ($r['disposal_class']) {
+              $rule .= '; ' . __('disposal class') . ' ' . $r['disposal_class'];
+          }
+          if ($r['schedule']) {
+              $rule .= '; ' . __('retention schedule') . ' ' . $r['schedule']['code'] . ' ' . $r['schedule']['title']
+                  . ' (' . $r['schedule']['active_period_years'] . '+' . $r['schedule']['dormant_period_years'] . ' ' . __('years') . ', ' . $r['schedule']['disposal_action'] . ')';
+          }
+          $value .= '<br><span class="small">' . __('Retention rule') . ': ' . esc_specialchars($rule) . '</span>';
+      }
+    ?>
+    <?php echo render_show(__('File plan class'), $value); ?>
+  <?php } ?>
+</div>
+<?php } ?>
+
+<?php if (!empty($rawMandates)) { ?>
+<div class="section border-bottom" id="functionMandatesArea">
+  <h2 class="h5 mb-0 atom-section-header d-flex p-3 border-bottom text-primary"><?php echo __('Mandates'); ?></h2>
+  <?php foreach ($rawMandates as $m) { ?>
+    <?php
+      $value = link_to(esc_specialchars($m->title), '@mandate_view?id=' . (int) $m->mandate_id);
+      $dates = trim(($m->start_date ?: '') . ($m->end_date ? ' - ' . $m->end_date : ''));
+      if ($dates) {
+          $value .= ' <span class="text-muted">(' . esc_specialchars($dates) . ')</span>';
+      }
+    ?>
+    <?php echo render_show(__('Governed by'), $value); ?>
+  <?php } ?>
 </div>
 <?php } ?>
 
@@ -123,6 +211,7 @@
     <?php if ($canCreate) { ?>
       <li><?php echo link_to(__('Add new'), '@function_add_override', ['class' => 'btn atom-btn-outline-light']); ?></li>
     <?php } ?>
+    <li><?php echo link_to(__('RiC-O export'), '@function_ric?slug=' . $func['slug'], ['class' => 'btn atom-btn-outline-light']); ?></li>
     <li><?php echo link_to(__('Return to function list'), '@function_browse_override', ['class' => 'btn atom-btn-outline-light']); ?></li>
   </ul>
 <?php end_slot(); ?>

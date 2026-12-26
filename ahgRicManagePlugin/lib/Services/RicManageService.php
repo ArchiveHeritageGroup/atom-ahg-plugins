@@ -508,6 +508,23 @@ class RicManageService
             ]);
         }
 
+        // The functions the record documents (#258): those related to it in base
+        // AtoM, and the function of the file plan class it was declared under.
+        // The function is a rico:ActivityType; the record documents the activity
+        // of that type. Each source is optional.
+        foreach ($this->functionIdsForRecord($objectId) as $fid) {
+            $fUri = $uri($fid, 'function');
+            $fName = (string) (DB::table('function_object_i18n')->where('id', $fid)->where('culture', $culture)->value('authorized_form_of_name')
+                ?: DB::table('function_object_i18n')->where('id', $fid)->value('authorized_form_of_name'));
+            $add(['@id' => $fUri, '@type' => 'rico:ActivityType', 'rico:name' => $fName]);
+            $record['rico:documents'][] = $add([
+                '@id' => $fUri.'#activity',
+                '@type' => 'rico:Activity',
+                'rico:name' => $fName,
+                'rico:hasActivityType' => ['@id' => $fUri],
+            ]);
+        }
+
         return [
             '@context' => [
                 'rico' => 'https://www.ica.org/standards/RiC/ontology#',
@@ -517,6 +534,30 @@ class RicManageService
             ],
             '@graph' => array_values(array_merge([$record['@id'] => $record], $nodes)),
         ];
+    }
+
+    /**
+     * Function ids for a record: base relations (function -> description) and,
+     * when ahgRecordsManagePlugin is enabled, the function of its file plan class.
+     *
+     * @return int[]
+     */
+    private function functionIdsForRecord(int $objectId): array
+    {
+        $ids = DB::table('relation as r')->join('function_object as f', 'f.id', '=', 'r.subject_id')
+            ->where('r.object_id', $objectId)->pluck('f.id')->map('intval')->all();
+        if (class_exists('\\AhgRecordsManage\\Services\\FunctionLinkService')) {
+            try {
+                $ctx = (new \AhgRecordsManage\Services\FunctionLinkService())->contextForRecord($objectId);
+                if (!empty($ctx['function_id'])) {
+                    $ids[] = (int) $ctx['function_id'];
+                }
+            } catch (\Throwable $e) {
+                // the file plan is optional
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /**
