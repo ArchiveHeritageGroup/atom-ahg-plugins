@@ -132,6 +132,13 @@ class EmailService
             return $ok;
         }
 
+        if (self::isSuppressed($to)) {
+            error_log("Email not sent (address on the suppression list): To: {$to}, Subject: {$subject}");
+            self::logFailure($options, $to.' is on the email suppression list (/admin/email/suppressions).');
+
+            return false;
+        }
+
         if (!self::isEnabled()) {
             error_log("Email not sent (disabled): To: {$to}, Subject: {$subject}");
             self::logFailure($options, 'email is switched off in AHG Settings > Email.');
@@ -207,6 +214,39 @@ class EmailService
             }
 
             return $wait;
+        }
+    }
+
+    /** Null until the first send: whether ahgEmailDeliveryPlugin is present and enabled. */
+    private static ?bool $suppressionOn = null;
+
+    /**
+     * The send-time gate of ahgEmailDeliveryPlugin: true when the address has
+     * bounced, complained, unsubscribed or was blocked by hand. Only while that
+     * plugin is enabled. Reads its service by path because bin/atom does not
+     * load plugin configurations. A database error lets the email go, as before.
+     */
+    public static function isSuppressed(string $to): bool
+    {
+        if (null === self::$suppressionOn) {
+            $file = dirname(__DIR__, 3).'/ahgEmailDeliveryPlugin/lib/Services/EmailSuppressionService.php';
+            try {
+                self::$suppressionOn = is_file($file)
+                    && DB::table('atom_plugin')->where('name', 'ahgEmailDeliveryPlugin')->where('is_enabled', 1)->exists();
+            } catch (\Throwable $e) {
+                self::$suppressionOn = false;
+            }
+            if (self::$suppressionOn) {
+                require_once $file;
+            }
+        }
+        if (!self::$suppressionOn) {
+            return false;
+        }
+        try {
+            return \EmailSuppressionService::isSuppressed($to);
+        } catch (\Throwable $e) {
+            return false;
         }
     }
 
