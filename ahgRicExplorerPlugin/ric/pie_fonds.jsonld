@@ -281,7 +281,7 @@
       },
       "rico:hasOrHadLocation": {
         "@type": "rico:Place",
-        "rico:hasPlaceName": {
+        "rico:hasOrHadPlaceName": {
           "@type": "rico:PlaceName",
           "rico:textualValue": ""
         }
