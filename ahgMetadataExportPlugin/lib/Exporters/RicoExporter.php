@@ -216,6 +216,11 @@ class RicoExporter extends AbstractRdfExporter
         // History (administrative/biographical)
         $this->addHistory($node, $resource);
 
+        // Accessions the record came in through (#259)
+        if (!empty($this->options['includeAccessions'])) {
+            $this->addAccessions($node, $resource);
+        }
+
         // Digital objects (instantiations)
         if ($this->options['includeDigitalObjects']) {
             $this->addInstantiations($node, $resource);
@@ -493,6 +498,60 @@ class RicoExporter extends AbstractRdfExporter
                     // Ignore
                 }
             }
+        }
+    }
+
+    /**
+     * Each linked accession as a rico:Event of type Accession, with its source
+     * agents as participants (#259). Reads the accession provenance service of
+     * ahgAccessionManagePlugin when that plugin is present; confidential CAAIS
+     * sources are already left out there. Fails soft.
+     */
+    protected function addAccessions(array &$node, $resource): void
+    {
+        $ioId = (int) ($resource->id ?? 0);
+        $file = dirname(__DIR__, 3).'/ahgAccessionManagePlugin/lib/Services/ProvenanceProposalService.php';
+        if ($ioId <= 0 || !is_file($file)) {
+            return;
+        }
+
+        try {
+            if (!class_exists('AhgAccessionManage\\Services\\ProvenanceProposalService', false)) {
+                require_once $file;
+            }
+            $events = [];
+            foreach ((new \AhgAccessionManage\Services\ProvenanceProposalService())->sourcesFor($ioId) as $a) {
+                $event = [
+                    '@id' => $this->baseUri.'/accession/'.$a['id'],
+                    '@type' => 'rico:Event',
+                    'rico:hasEventType' => ['@type' => 'rico:EventType', 'rico:name' => 'Accession'],
+                    'rico:name' => 'Accession '.$a['identifier'],
+                    'rico:identifier' => ['@type' => 'rico:Identifier', 'rico:textualValue' => $a['identifier']],
+                ];
+                if (!empty($a['date'])) {
+                    $event['rico:date'] = ['@type' => 'rico:SingleDate', 'rico:normalizedDateValue' => $a['date']];
+                }
+                if (!empty($a['method'])) {
+                    $event['rico:descriptiveNote'] = 'Acquisition method: '.$a['method'];
+                }
+                $participants = [];
+                foreach ($a['sources'] as $s) {
+                    $participants[] = [
+                        '@id' => $this->createAgentUri(['id' => $s['id']]),
+                        '@type' => 'rico:Agent',
+                        'rico:name' => $s['name'],
+                    ];
+                }
+                if ($participants) {
+                    $event['rico:hasOrHadParticipant'] = $participants;
+                }
+                $events[] = $event;
+            }
+            if ($events) {
+                $node['rico:isAssociatedWithEvent'] = $events;
+            }
+        } catch (\Throwable $e) {
+            error_log('rico accessions: '.$e->getMessage());
         }
     }
 

@@ -234,6 +234,8 @@ abstract class AbstractRdfExporter implements ExporterInterface
             'prettyPrint' => true,
             'outputFormat' => self::FORMAT_JSONLD,
             'includeContext' => true,
+            // Accessions name donors: off unless the caller is an editor or administrator.
+            'includeAccessions' => false,
         ];
     }
 
@@ -246,7 +248,7 @@ abstract class AbstractRdfExporter implements ExporterInterface
         $validated = array_merge($defaults, $options);
 
         // Ensure boolean options are boolean
-        foreach (['includeDigitalObjects', 'includeDrafts', 'includeChildren', 'prettyPrint', 'includeContext'] as $key) {
+        foreach (['includeDigitalObjects', 'includeDrafts', 'includeChildren', 'prettyPrint', 'includeContext', 'includeAccessions'] as $key) {
             if (isset($validated[$key])) {
                 $validated[$key] = (bool) $validated[$key];
             }

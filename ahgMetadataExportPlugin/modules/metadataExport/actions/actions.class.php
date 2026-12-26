@@ -87,6 +87,7 @@ class metadataExportActions extends AhgController
                 'includeDrafts' => false,
                 'includeChildren' => true,
                 'prettyPrint' => true,
+                'includeAccessions' => $this->getUser()->isAdministrator() || $this->getUser()->hasCredential('editor'),
             ]);
             $this->mimeType = $exportService->getMimeType($format);
         } catch (\Exception $e) {
@@ -136,6 +137,7 @@ class metadataExportActions extends AhgController
             $options = [
                 'includeDigitalObjects' => $request->getParameter('include_digital_objects', true),
                 'includeDrafts' => ($this->getUser()->isAdministrator() || $this->getUser()->hasCredential('editor')) ? $request->getParameter('include_drafts', false) : false, // SECURITY: drafts only for editors
+                'includeAccessions' => $this->getUser()->isAdministrator() || $this->getUser()->hasCredential('editor'), // accessions name donors
                 'includeChildren' => $request->getParameter('include_children', true),
                 'maxDepth' => (int) $request->getParameter('max_depth', 0),
                 'prettyPrint' => true,
@@ -247,6 +249,7 @@ class metadataExportActions extends AhgController
             $options = [
                 'includeDigitalObjects' => $request->getParameter('include_digital_objects', true),
                 'includeDrafts' => ($this->getUser()->isAdministrator() || $this->getUser()->hasCredential('editor')) ? $request->getParameter('include_drafts', false) : false, // SECURITY: drafts only for editors
+                'includeAccessions' => $this->getUser()->isAdministrator() || $this->getUser()->hasCredential('editor'), // accessions name donors
                 'includeChildren' => $request->getParameter('include_children', true),
                 'maxDepth' => (int) $request->getParameter('max_depth', 0),
                 'prettyPrint' => true,
