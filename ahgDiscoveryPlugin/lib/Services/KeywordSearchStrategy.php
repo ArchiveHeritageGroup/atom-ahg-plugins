@@ -129,7 +129,7 @@ class KeywordSearchStrategy
         }
 
         if (!empty(trim($keywordText))) {
-            $must[] = [
+            $keywordMatch = [
                 'multi_match' => [
                     'query'    => trim($keywordText),
                     'fields'   => $fields,
@@ -138,6 +138,25 @@ class KeywordSearchStrategy
                     'minimum_should_match' => '50%',
                 ],
             ];
+            if (empty($expanded['synonyms'])) {
+                $must[] = $keywordMatch;
+            } else {
+                // A record matches the words typed or any synonym of them (a thesaurus
+                // synonym, or a place's current name for a former name). Before, synonyms
+                // only lifted the score, so a search for a former place name found nothing
+                // indexed under the current name.
+                $alternatives = [$keywordMatch];
+                foreach ($expanded['synonyms'] as $synonym) {
+                    $alternatives[] = [
+                        'multi_match' => [
+                            'query'    => $synonym,
+                            'fields'   => $fields,
+                            'operator' => 'and',
+                        ],
+                    ];
+                }
+                $must[] = ['bool' => ['should' => $alternatives, 'minimum_should_match' => 1]];
+            }
         }
 
         // Synonym boosting
@@ -324,7 +343,19 @@ class KeywordSearchStrategy
             // Fall through to default
         }
 
-        $index = \sfConfig::get('app_elasticsearch_index', 'atom');
+        // Same order as the framework SearchService: the configured index name,
+        // else the database name, which is AtoM's default index name. The old
+        // fallback 'atom' searched another site's index (or none) wherever
+        // app.yml did not set elasticsearch_index, so keyword search found nothing.
+        $index = \sfConfig::get('app_opensearch_index_name', '') ?: \sfConfig::get('app_elasticsearch_index', '');
+        if ('' === (string) $index) {
+            try {
+                $index = \Illuminate\Database\Capsule\Manager::connection()->getDatabaseName();
+            } catch (\Throwable $e) {
+                $index = 'atom';
+            }
+        }
+
         return $index . '_qubitinformationobject';
     }
 }
