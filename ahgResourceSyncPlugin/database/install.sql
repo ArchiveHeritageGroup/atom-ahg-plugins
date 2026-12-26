@@ -25,3 +25,18 @@ CREATE TABLE IF NOT EXISTS `oai_deleted_record` (
     UNIQUE KEY `uq_oai_deleted_record_oai_local_identifier` (`oai_local_identifier`),
     KEY `idx_oai_deleted_record_deleted_at` (`deleted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Records the public Resource List shows, and when each one stopped showing
+-- (unpublished, deleted, embargoed or restricted). Filled by the Resource List
+-- and Change List themselves; withdrawn rows are the Change List's
+-- change="deleted" entries. loc is the root-relative URL the record was listed
+-- under. No foreign key: information_object is upstream-locked, and the row must
+-- outlive a deleted record.
+CREATE TABLE IF NOT EXISTS `resourcesync_listing` (
+    `object_id`     INT NOT NULL,
+    `loc`           VARCHAR(1024) NOT NULL,
+    `listed_at`     DATETIME NOT NULL,
+    `withdrawn_at`  DATETIME DEFAULT NULL COMMENT 'NULL = listed now; set = left the lists at this time (server local time)',
+    PRIMARY KEY (`object_id`),
+    KEY `idx_resourcesync_listing_withdrawn_at` (`withdrawn_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -158,6 +158,10 @@ class ResourceSyncService
         $page = max(1, $page);
         $offset = ($page - 1) * $pageSize;
 
+        if (1 === $page) {
+            $this->reconcileListing();
+        }
+
         $base = $this->publishedRecordQuery();
         $total = (clone $base)->count();
         $totalPages = max(1, (int) ceil($total / $pageSize));
@@ -215,6 +219,11 @@ class ResourceSyncService
         $horizonDays = $this->changelistDays();
         $cutoff = $this->cutoffDateTime($horizonDays);
 
+        if (1 === $page) {
+            $this->reconcileListing();
+        }
+        $tombstones = $this->tombstonesSince($cutoff);
+
         // Live record changes within the horizon.
         // reorder(): the base query sorts by id, which put the changes out of
         // date order; a Change List runs earliest first (ResourceSync 1.1, 12.1).
@@ -223,7 +232,7 @@ class ResourceSyncService
         $changesTotal = (clone $changesBase)->count();
 
         // Tombstones within the horizon.
-        $tombstonesTotal = $this->countTombstonesSince($cutoff);
+        $tombstonesTotal = count($tombstones);
 
         $grandTotal = $changesTotal + $tombstonesTotal;
         $totalPages = max(1, (int) ceil($grandTotal / $pageSize));
@@ -243,11 +252,11 @@ class ResourceSyncService
 
             $remaining = $pageSize - count($liveSlice);
             if ($remaining > 0 && $tombstonesTotal > 0) {
-                $tombSlice = $this->getTombstonesSince($cutoff, 0, $remaining);
+                $tombSlice = array_slice($tombstones, 0, $remaining);
             }
         } else {
             $tombOffset = $offset - $changesTotal;
-            $tombSlice = $this->getTombstonesSince($cutoff, $tombOffset, $pageSize);
+            $tombSlice = array_slice($tombstones, $tombOffset, $pageSize);
         }
 
         $writer = $this->openWriter();
@@ -348,45 +357,124 @@ class ResourceSyncService
         } catch (\Throwable $e) {
             error_log('resourcesync.visibility_failed: '.$e->getMessage());
             $query->whereRaw('1 = 0');
+            $this->visibilityFailed = true;
         }
 
         return $query;
     }
 
     /**
-     * Page of tombstones whose deleted_at falls within the horizon window.
+     * Set when the visibility filter could not be worked out, so the query
+     * listed nothing. reconcileListing() must not read that as "everything
+     * was withdrawn".
      *
-     * @return array<int, object>
+     * @var bool
      */
-    private function getTombstonesSince(string $cutoff, int $offset, int $limit): array
+    private $visibilityFailed = false;
+
+    /**
+     * Record which records the public lists show, and when one stops showing.
+     *
+     * A record can leave the lists in many ways - unpublished from the edit
+     * form or the publication status page, deleted, embargoed, restricted -
+     * and base AtoM sends no event for most of them, so there is nothing to
+     * hook. Instead, each time a harvester starts a Resource List or Change
+     * List (page 1), the published set is compared with resourcesync_listing:
+     * records that have gone get withdrawn_at = now and appear in the Change
+     * List as change="deleted", under the same URL they were listed with.
+     * Records that come back are listed again.
+     *
+     * ponytail: a full pass over the published ids on every page-1 request.
+     * Cheap at PSIS size (under 1,000 records); for very large sites, throttle
+     * it or move it to a cron. A slug change drops the old URL without a
+     * tombstone (one row per record).
+     */
+    private function reconcileListing(): void
     {
-        if (! $this->hasTable('oai_deleted_record')) {
-            return [];
+        if (! $this->hasTable('resourcesync_listing')) {
+            return;
         }
 
-        return DB::table('oai_deleted_record')
-            ->where('deleted_at', '>=', $cutoff)
-            ->orderBy('deleted_at')
-            ->orderBy('oai_local_identifier')
-            ->offset($offset)
-            ->limit($limit)
-            ->select('oai_local_identifier', 'deleted_at')
-            ->get()
-            ->all();
+        try {
+            $current = [];
+            foreach ($this->publishedRecordQuery()->reorder()->get() as $record) {
+                $current[(int) $record->id] = $this->locPath($record);
+            }
+            if ($this->visibilityFailed) {
+                return;
+            }
+
+            // Local time, like object.updated_at: isoDate() reads stored
+            // datetimes as local time.
+            $now = date('Y-m-d H:i:s');
+            $listed = DB::table('resourcesync_listing')
+                ->get(['object_id', 'loc', 'withdrawn_at'])
+                ->keyBy('object_id');
+
+            $gone = [];
+            foreach ($listed as $id => $row) {
+                if (null === $row->withdrawn_at && ! isset($current[(int) $id])) {
+                    $gone[] = (int) $id;
+                }
+            }
+            foreach (array_chunk($gone, 500) as $chunk) {
+                DB::table('resourcesync_listing')
+                    ->whereIn('object_id', $chunk)
+                    ->whereNull('withdrawn_at')
+                    ->update(['withdrawn_at' => $now]);
+            }
+
+            $rows = [];
+            foreach ($current as $id => $loc) {
+                $row = $listed[$id] ?? null;
+                if ($row && null === $row->withdrawn_at && $row->loc === $loc) {
+                    continue;
+                }
+                $rows[] = ['object_id' => $id, 'loc' => $loc, 'listed_at' => $now, 'withdrawn_at' => null];
+            }
+            foreach (array_chunk($rows, 500) as $chunk) {
+                DB::table('resourcesync_listing')->upsert($chunk, ['object_id'], ['loc', 'listed_at', 'withdrawn_at']);
+            }
+        } catch (\Throwable $e) {
+            error_log('resourcesync.reconcile_failed: '.$e->getMessage());
+        }
     }
 
     /**
-     * Count tombstones within the horizon window.
+     * Every tombstone within the horizon, earliest first: records withdrawn
+     * from the lists (resourcesync_listing) and tombstones recorded by hand
+     * with resourcesync:mark-deleted (oai_deleted_record).
+     *
+     * ponytail: held in memory; bounded by the horizon (30 days by default).
+     *
+     * @return array<int, object{loc: string, deleted_at: string}>
      */
-    private function countTombstonesSince(string $cutoff): int
+    private function tombstonesSince(string $cutoff): array
     {
-        if (! $this->hasTable('oai_deleted_record')) {
-            return 0;
+        $out = [];
+
+        if ($this->hasTable('resourcesync_listing')) {
+            foreach (DB::table('resourcesync_listing')
+                ->where('withdrawn_at', '>=', $cutoff)
+                ->get(['loc', 'withdrawn_at']) as $row) {
+                $out[] = (object) ['loc' => (string) $row->loc, 'deleted_at' => (string) $row->withdrawn_at];
+            }
         }
 
-        return (int) DB::table('oai_deleted_record')
-            ->where('deleted_at', '>=', $cutoff)
-            ->count();
+        if ($this->hasTable('oai_deleted_record')) {
+            foreach (DB::table('oai_deleted_record')
+                ->where('deleted_at', '>=', $cutoff)
+                ->get(['oai_local_identifier', 'deleted_at']) as $row) {
+                $out[] = (object) [
+                    'loc' => '/informationobject/by-oai/'.((int) $row->oai_local_identifier),
+                    'deleted_at' => (string) $row->deleted_at,
+                ];
+            }
+        }
+
+        usort($out, fn ($a, $b) => [$a->deleted_at, $a->loc] <=> [$b->deleted_at, $b->loc]);
+
+        return $out;
     }
 
     // ------------------------------------------------------------------
@@ -420,7 +508,7 @@ class ResourceSyncService
      */
     private function writeTombstoneEntry(\XMLWriter $writer, $tomb): void
     {
-        $loc = $this->url('/informationobject/by-oai/'.((int) $tomb->oai_local_identifier));
+        $loc = $this->url($tomb->loc);
 
         $writer->startElement('url');
         $writer->writeElement('loc', $loc);
@@ -438,13 +526,22 @@ class ResourceSyncService
      */
     private function locFor($record): string
     {
+        return $this->url($this->locPath($record));
+    }
+
+    /**
+     * Root-relative path of a record's URL (what resourcesync_listing keeps,
+     * so a tombstone carries the URL the record was listed with).
+     */
+    private function locPath($record): string
+    {
         if (! empty($record->slug)) {
-            return $this->url('/'.$record->slug);
+            return '/'.$record->slug;
         }
 
         $oaiId = isset($record->oai_local_identifier) ? (int) $record->oai_local_identifier : 0;
 
-        return $this->url('/informationobject/by-oai/'.$oaiId);
+        return '/informationobject/by-oai/'.$oaiId;
     }
 
     // ------------------------------------------------------------------
