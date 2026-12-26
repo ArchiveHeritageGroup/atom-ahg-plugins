@@ -572,7 +572,7 @@ class RiCExtractor:
             SELECT 
                 r.id, r.start_date, r.end_date, r.basis_id,
                 r.copyright_status_id, r.copyright_jurisdiction,
-                ri.rights_note, ri.copyright_note, ri.license_terms,
+                ri.rights_note, ri.copyright_note, ri.license_terms, ri.license_note,
                 ri.statute_jurisdiction, ri.statute_note,
                 rel.subject_id AS object_id, tb.name as basis_name, ts.name as status_name
             FROM rights r
@@ -609,6 +609,7 @@ class RiCExtractor:
                 if row['rights_note']: notes.append(row['rights_note'])
                 if row['copyright_note']: notes.append(row['copyright_note'])
                 if row['license_terms']: notes.append(f"License: {row['license_terms']}")
+                if row['license_note']: notes.append(f"License note: {row['license_note']}")
                 if row['statute_note']: notes.append(f"Statute: {row['statute_note']}")
                 if notes:
                     rule['rico:descriptiveNote'] = '; '.join(notes)
