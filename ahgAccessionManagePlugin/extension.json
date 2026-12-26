@@ -56,7 +56,8 @@
         "accession_rights_inherited",
         "accession_numbering_sequence",
         "accession_provenance_decision",
-        "accession_config"
+        "accession_config",
+        "accession_offer"
     ],
     "features": [
         "Accession browse via direct ES HTTP queries",

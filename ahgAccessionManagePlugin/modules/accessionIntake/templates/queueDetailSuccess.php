@@ -266,6 +266,9 @@
                 <a href="<?php echo url_for('@accession_intake_attachments?id=' . $accId); ?>" class="btn btn-outline-secondary btn-sm">
                   <i class="fas fa-paperclip me-1"></i><?php echo __('Attachments page'); ?>
                 </a>
+                <a href="<?php echo url_for('@accession_offer_browse') . '?accession_id=' . (int) $sf_request->getParameter('id'); ?>" class="btn btn-outline-secondary btn-sm">
+                  <i class="fas fa-handshake me-1"></i><?php echo __('Offer and material not kept'); ?>
+                </a>
               </div>
             </div>
           </div>

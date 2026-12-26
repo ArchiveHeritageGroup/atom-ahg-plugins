@@ -1,0 +1,15 @@
+# accessionOffer module access (#262). Offers carry donor details, so every
+# action is staff only. Double brackets are an OR. `all:` secures any action
+# not named here.
+
+edit:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]
+
+createAccession:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]
+
+all:
+  is_secure:   true
+  credentials: [[ contributor, editor, administrator ]]
