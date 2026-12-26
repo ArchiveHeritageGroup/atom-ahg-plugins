@@ -216,7 +216,9 @@ class ResourceSyncService
         $cutoff = $this->cutoffDateTime($horizonDays);
 
         // Live record changes within the horizon.
-        $changesBase = $this->publishedRecordQuery()
+        // reorder(): the base query sorts by id, which put the changes out of
+        // date order; a Change List runs earliest first (ResourceSync 1.1, 12.1).
+        $changesBase = $this->publishedRecordQuery()->reorder()
             ->where('o.updated_at', '>=', $cutoff);
         $changesTotal = (clone $changesBase)->count();
 
