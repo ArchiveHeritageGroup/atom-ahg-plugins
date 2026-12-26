@@ -35,13 +35,6 @@ class ahgResourceSyncPluginConfiguration extends sfPluginConfiguration
 
         $router = new \AtomFramework\Routing\RouteLoader('resourcesync');
 
-        // SourceDescription - well-known discovery file (ResourceSync spec §11).
-        $router->get(
-            'resourcesync_source_description',
-            '/.well-known/resourcesync',
-            'sourceDescription'
-        );
-
         // CapabilityList - advertises ResourceList + ChangeList.
         $router->get(
             'resourcesync_capability_list',
@@ -64,5 +57,16 @@ class ahgResourceSyncPluginConfiguration extends sfPluginConfiguration
         );
 
         $router->register($routing);
+
+        // SourceDescription - well-known discovery file (ResourceSync spec §11).
+        // Symfony treats "." as a segment separator, so a path starting "/."
+        // never matched and answered 404. With "/" as the only separator the
+        // dot is plain text (same fix as ahgC2paPlugin's /.well-known/c2pa-info).
+        $routing->prependRoute('resourcesync_source_description', new \ExplicitRoute(
+            '/.well-known/resourcesync',
+            ['module' => 'resourcesync', 'action' => 'sourceDescription'],
+            [],
+            ['segment_separators' => ['/']]
+        ));
     }
 }
