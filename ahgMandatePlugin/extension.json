@@ -3,6 +3,7 @@
     "machine_name": "ahgMandatePlugin",
     "version": "1.0.0",
     "status": "source",
+    "maturity": "preview",
     "description": "Mandates (legislation, regulation, policy, delegation) as linked entities: they authorise agents and govern functions, with dates, and export as RiC-O rico:Mandate.",
     "author": "The Archive and Heritage Group (Pty) Ltd",
     "email": "johan@theahg.co.za",

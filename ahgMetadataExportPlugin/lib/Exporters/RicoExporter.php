@@ -710,7 +710,10 @@ class RicoExporter extends AbstractRdfExporter
             foreach (array_unique($ids) as $fid) {
                 $name = (string) (\Illuminate\Database\Capsule\Manager::table('function_object_i18n')->where('id', $fid)->where('culture', $culture)->value('authorized_form_of_name')
                     ?: \Illuminate\Database\Capsule\Manager::table('function_object_i18n')->where('id', $fid)->value('authorized_form_of_name'));
-                $fUri = $this->baseUri.'/function/'.$fid;
+                // Same address as the function's own RiC-O (FunctionContextService::exportRicO):
+                // the function page, by slug; /function/ID only when it has no slug.
+                $fSlug = \Illuminate\Database\Capsule\Manager::table('slug')->where('object_id', $fid)->value('slug');
+                $fUri = rtrim($this->baseUri, '/').($fSlug ? '/'.$fSlug : '/function/'.$fid);
                 $node['rico:documents'][] = [
                     '@id' => $fUri.'#activity',
                     '@type' => 'rico:Activity',

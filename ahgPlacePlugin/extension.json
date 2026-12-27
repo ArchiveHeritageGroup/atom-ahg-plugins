@@ -3,6 +3,7 @@
     "machine_name": "ahgPlacePlugin",
     "version": "1.0.0",
     "status": "source",
+    "maturity": "preview",
     "description": "Places with a dated name history (official, former, local, colonial, Indigenous), a GeoNames or Wikidata link chosen by the archivist, coordinates or a shape, dated hierarchy, and RiC-O export. Builds on the base AtoM place term; no second place store.",
     "author": "The Archive and Heritage Group",
     "license": "AGPL-3.0-or-later",

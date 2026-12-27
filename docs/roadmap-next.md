@@ -225,6 +225,8 @@ Each is a shipped plugin with no record of use on a production or client site, o
 | ahgObservabilityPlugin | Metrics exporter; no scraper recorded | PSIS: see 2.5.1 |
 | ahgAiConditionPlugin | Image damage detection; needs a GPU model service not deployed for clients | PSIS: see 2.5.1 |
 | ahgRicLensPlugin | New in 4.0.0 (#236). Decided Preview by Dr Pieterse on 24 Dec 2026, kept as its own plugin | New; not on any site |
+| ahgPlacePlugin | New in 4.0.0 (#260). Decided Preview by Dr Pieterse on 27 Dec 2026; Stable in 4.1 after one real site has used it | New; not on any site |
+| ahgMandatePlugin | New in 4.0.0 (#258, #261). Decided Preview by Dr Pieterse on 27 Dec 2026; Stable in 4.1 after one real site has used it | New; not on any site |
 
 : Proposed Preview plugins
 
