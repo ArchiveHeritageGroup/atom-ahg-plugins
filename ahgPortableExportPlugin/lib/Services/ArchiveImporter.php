@@ -657,11 +657,13 @@ class ArchiveImporter
                 'authorized_form_of_name' => $user['display_name'] ?? $user['username'] ?? '',
             ]);
 
-            // Insert user with a random temporary password (must be reset).
-            // Argon2id over plaintext, empty salt - was a raw sha1() that
-            // AuthService could not verify (migration P3, 2026-06-15).
+            // Insert user with a random temporary password (must be reset), in
+            // the format this site's base verifies: stock base basic auth (SWORD,
+            // REST API) cannot read an empty-salt Argon2id hash. Framework older
+            // than hashForSite(): hash(), as before.
             $tempPassword = bin2hex(random_bytes(16));
-            $ph = \AtomFramework\Core\Security\PasswordService::hash($tempPassword);
+            $ps = \AtomFramework\Core\Security\PasswordService::class;
+            $ph = method_exists($ps, 'hashForSite') ? $ps::hashForSite($tempPassword) : $ps::hash($tempPassword);
             DB::table('user')->insert([
                 'id' => $objectId,
                 'username' => $user['username'] ?? $user['email'],

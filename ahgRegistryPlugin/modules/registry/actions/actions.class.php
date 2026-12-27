@@ -5132,8 +5132,7 @@ class registryActions extends AhgController
         }
 
         try {
-            // Argon2id over plaintext, empty salt (migration 2026-06-15).
-            $ph = \AtomFramework\Core\Security\PasswordService::hash((string) $newPassword);
+            $ph = self::sitePasswordFields((string) $newPassword);
 
             $db::table('user')->where('id', $userId)->update([
                 'salt' => $ph['salt'],
@@ -5808,8 +5807,7 @@ class registryActions extends AhgController
                 ]);
 
                 // 4. Insert into user table (active=0 - requires admin approval)
-                // Argon2id over plaintext, empty salt (migration 2026-06-15).
-                $ph = \AtomFramework\Core\Security\PasswordService::hash((string) $password);
+                $ph = self::sitePasswordFields((string) $password);
                 $db::table('user')->insert([
                     'id' => $objectId,
                     'username' => $email,
@@ -6010,8 +6008,8 @@ class registryActions extends AhgController
             }
 
             try {
-                // Update password - Argon2id over plaintext, empty salt (migration 2026-06-15).
-                $ph = \AtomFramework\Core\Security\PasswordService::hash((string) $password);
+                // Update password, in the format this site's base verifies.
+                $ph = self::sitePasswordFields((string) $password);
 
                 $db::table('user')->where('id', $reset->user_id)->update([
                     'salt' => $ph['salt'],
@@ -7213,5 +7211,18 @@ class registryActions extends AhgController
         if ($diff < 86400) return floor($diff / 3600) . 'h ago';
         if ($diff < 604800) return floor($diff / 86400) . 'd ago';
         return date('M j, Y', $ts);
+    }
+
+    /**
+     * Password columns in the format this site's base AtoM verifies. Stock base
+     * HTTP basic auth (SWORD, REST API) cannot read the empty-salt Argon2id hash
+     * of PasswordService::hash() and answered 401 (27 Dec 2026). Framework older
+     * than hashForSite(): hash(), as before.
+     */
+    private static function sitePasswordFields(string $plaintext): array
+    {
+        $ps = \AtomFramework\Core\Security\PasswordService::class;
+
+        return method_exists($ps, 'hashForSite') ? $ps::hashForSite($plaintext) : $ps::hash($plaintext);
     }
 }
