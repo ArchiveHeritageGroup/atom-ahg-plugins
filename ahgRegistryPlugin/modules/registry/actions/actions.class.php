@@ -5072,7 +5072,8 @@ class registryActions extends AhgController
 
                     // Insert selected
                     foreach ($selectedGroups as $gid) {
-                        if ($gid > 0 && !in_array($gid, [1, 98])) {
+                        // 99 (authenticated) is implicit in base; storing it breaks QubitAcl.
+                        if ($gid > 0 && !in_array($gid, [1, 98, \AtomExtensions\Constants\AclConstants::AUTHENTICATED_ID])) {
                             $db::table('acl_user_group')->insert([
                                 'user_id' => $userId,
                                 'group_id' => $gid,
@@ -5817,11 +5818,10 @@ class registryActions extends AhgController
                     'active' => 0,
                 ]);
 
-                // 5. Assign to authenticated group
-                $db::table('acl_user_group')->insert([
-                    'user_id' => $objectId,
-                    'group_id' => \AtomExtensions\Constants\AclConstants::AUTHENTICATED_ID,
-                ]);
+                // 5. No explicit authenticated-group row: base QubitUser adds the
+                // authenticated group to every user itself, and a stored row makes
+                // stock QubitAcl fail with "Role id '99' already exists" (500 on the
+                // user's first SWORD or API request).
 
                 $db::connection()->commit();
             } catch (\Throwable $e) {
