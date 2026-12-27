@@ -199,6 +199,7 @@ class functionManageActions extends AhgController
         $this->functionTypes = \AhgFunctionManage\Services\FunctionCrudService::getFunctionTypes($culture);
         $this->descriptionStatuses = \AhgFunctionManage\Services\FunctionCrudService::getDescriptionStatuses($culture);
         $this->descriptionDetails = \AhgFunctionManage\Services\FunctionCrudService::getDescriptionDetails($culture);
+        $this->isdfRelationTypes = \AhgFunctionManage\Services\FunctionCrudService::getIsdfRelationTypes($culture);
 
         if (!$this->isNew) {
             $this->func = \AhgFunctionManage\Services\FunctionCrudService::getBySlug($slug, $culture);
@@ -295,6 +296,70 @@ class functionManageActions extends AhgController
             $this->func['otherNames'] = self::splitParam($request->getParameter('otherNames', ''));
             $this->func['maintenanceNotes'] = $request->getParameter('maintenanceNotes', '');
         }
+    }
+
+    /**
+     * POST /function/:slug/relations - add, edit or delete a related function,
+     * authority record or resource, as base AtoM's ISDF edit form does.
+     *
+     * The framework CSRF token is checked by AhgController before this runs
+     * (the forms post _ahg_csrf_token and no base _csrf_token).
+     */
+    public function executeRelations($request)
+    {
+        $user = $this->getUser();
+        if (!$user->isAuthenticated()
+            || !($user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID) || $user->hasGroup(\AtomExtensions\Constants\AclConstants::EDITOR_ID))
+        ) {
+            \AtomExtensions\Services\AclService::forwardUnauthorized();
+        }
+        if (!$request->isMethod('post')) {
+            $this->forward404();
+        }
+
+        $slug = (string) $request->getParameter('slug');
+        $functionId = (int) \AhgCore\Services\ObjectService::resolveSlug($slug);
+        if (!$functionId || !\Illuminate\Database\Capsule\Manager::table('function_object')->where('id', $functionId)->exists()) {
+            $this->forward404();
+        }
+
+        $kind = (string) $request->getParameter('kind');
+        if (!in_array($kind, \AhgFunctionManage\Services\FunctionCrudService::RELATION_KINDS, true)) {
+            $this->forward404();
+        }
+        $relationId = (int) $request->getParameter('relation_id', 0) ?: null;
+        $back = '@function_edit_override?slug='.$slug;
+
+        if ('delete' === $request->getParameter('do')) {
+            $ok = $relationId && \AhgFunctionManage\Services\FunctionCrudService::deleteRelation($functionId, $kind, $relationId);
+            $user->setFlash($ok ? 'success' : 'error', $ok ? __('Relationship deleted.') : __('Could not delete the relationship.'));
+            $this->redirect($back);
+        }
+
+        $start = \AhgFunctionManage\Services\FunctionCrudService::normaliseRelationDate($request->getParameter('start_date'));
+        $end = \AhgFunctionManage\Services\FunctionCrudService::normaliseRelationDate($request->getParameter('end_date'));
+        if (false === $start || false === $end) {
+            $user->setFlash('error', __('Start and end dates must be a year (YYYY), YYYY-MM or YYYY-MM-DD.'));
+            $this->redirect($back);
+        }
+
+        $targetId = \AhgFunctionManage\Services\FunctionCrudService::resolveRelationTarget($kind, (string) $request->getParameter('target', ''));
+        if (!$targetId || $targetId === $functionId) {
+            $user->setFlash('error', __('No single matching record was found. Enter its slug, or its exact name or title.'));
+            $this->redirect($back);
+        }
+
+        $savedId = \AhgFunctionManage\Services\FunctionCrudService::saveRelation($functionId, $kind, [
+            'targetId' => $targetId,
+            'typeId' => $request->getParameter('type_id'),
+            'description' => (string) $request->getParameter('description', ''),
+            'date' => (string) $request->getParameter('date', ''),
+            'startDate' => $start,
+            'endDate' => $end,
+        ], $this->culture(), $relationId);
+
+        $user->setFlash($savedId ? 'success' : 'error', $savedId ? __('Relationship saved.') : __('Could not save the relationship.'));
+        $this->redirect($back);
     }
 
     /**

@@ -65,6 +65,7 @@ class ahgFunctionManagePluginConfiguration extends sfPluginConfiguration
         // #258: agent links with dates (POST), and the RiC-O export.
         $router->post('function_agents', '/function/:slug/agents', 'agents');
         $router->get('function_ric', '/function/:slug/ric', 'ric');
+        $router->post('function_relations', '/function/:slug/relations', 'relations');
 
         // Specific routes (checked first after prepending)
         $router->any('function_add_override', '/function/add', 'edit');

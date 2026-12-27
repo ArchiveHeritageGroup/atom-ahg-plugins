@@ -111,12 +111,27 @@ class RelationService
     }
 
     /**
-     * Delete a relation and its i18n records.
+     * Delete a relation the way base AtoM does.
+     *
+     * A relation is a QubitObject subtype: its id is an `object` row. Base
+     * QubitRelation::delete() goes through QubitObject::delete(), which removes
+     * the slug and other names and then the `object` row (the schema cascades
+     * that to relation and relation_i18n). Deleting only the relation row left
+     * the `object` row behind as an orphan.
      */
     public static function delete(int $id): void
     {
-        I18nService::delete('relation_i18n', $id);
-        DB::table('relation')->where('id', $id)->delete();
+        DB::transaction(function () use ($id) {
+            I18nService::delete('relation_i18n', $id);
+            DB::table('relation')->where('id', $id)->delete();
+
+            // Only touch `object` when the id really is a relation, so a wrong id
+            // can never take an actor, description or term with it.
+            if (DB::table('object')->where('id', $id)->where('class_name', 'QubitRelation')->exists()) {
+                OtherNameService::deleteByObjectId($id);
+                ObjectService::deleteObject($id);
+            }
+        });
     }
 
     /**

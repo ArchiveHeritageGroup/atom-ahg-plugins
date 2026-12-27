@@ -1,0 +1,17 @@
+# functionManage module access.
+#
+# A module with no security.yml inherits `default: is_secure: false` from
+# apps/qubit/config/security.yml. Browse, view, edit and delete keep their
+# existing behaviour: browse and view are public, and edit and delete refuse
+# anyone who is not an editor or administrator in code.
+#
+# relations changes data (related functions, authority records and resources),
+# so it is declared here as well as checked in code. Double-bracket credentials
+# are an OR.
+
+relations:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]
+
+all:
+  is_secure:   false

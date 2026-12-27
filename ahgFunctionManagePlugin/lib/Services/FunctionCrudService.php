@@ -132,12 +132,20 @@ class FunctionCrudService
                 ->leftJoin('slug as s', 'o.id', '=', 's.object_id')
                 ->where("relation.$thisCol", $id)
                 ->where('o.class_name', 'QubitFunctionObject')
+                ->leftJoin('term_i18n as ti', function ($j) use ($culture) {
+                    $j->on('relation.type_id', '=', 'ti.id')->where('ti.culture', '=', $culture);
+                })
                 ->select(
                     'relation.id as relationId',
                     'o.id',
                     'fi.authorized_form_of_name as name',
                     'ri.description as relationDescription',
-                    's.slug'
+                    's.slug',
+                    'relation.type_id',
+                    'ti.name as typeName',
+                    'relation.start_date',
+                    'relation.end_date',
+                    'ri.date as relationDate'
                 )
                 ->get()
                 ->all();
@@ -171,7 +179,10 @@ class FunctionCrudService
                 'ioi.title',
                 'io.identifier',
                 'ri.description as relationDescription',
-                's.slug'
+                's.slug',
+                'relation.start_date',
+                'relation.end_date',
+                'ri.date as relationDate'
             )
             ->get()
             ->all();
@@ -335,6 +346,224 @@ class FunctionCrudService
             // 4. Delete slug + object
             ObjectService::deleteObject($id);
         });
+    }
+
+    /**
+     * The three relation kinds base AtoM's ISDF form manages (sfIsdfPlugin):
+     * related functions, related authority records and related resources. Base
+     * stores each as a relation row with the function as subject; only a
+     * function-to-function link carries a type (ISDF relation types, taxonomy 61).
+     */
+    public const RELATION_KINDS = ['function', 'agent', 'resource'];
+
+    /** ISDF relation type taxonomy (QubitTaxonomy::ISDF_RELATION_TYPE_ID). */
+    public const ISDF_RELATION_TYPE_TAXONOMY = 61;
+
+    /**
+     * Get the ISDF relation type terms (category of relationship).
+     */
+    public static function getIsdfRelationTypes(string $culture = 'en'): array
+    {
+        return DB::table('term')
+            ->leftJoin('term_i18n', function ($join) use ($culture) {
+                $join->on('term.id', '=', 'term_i18n.id')
+                     ->where('term_i18n.culture', '=', $culture);
+            })
+            ->where('term.taxonomy_id', self::ISDF_RELATION_TYPE_TAXONOMY)
+            ->select(['term.id', 'term_i18n.name'])
+            ->orderBy('term_i18n.name')
+            ->get()
+            ->all();
+    }
+
+    /**
+     * Whether an object id is of the given relation kind: a function, an
+     * authority record (an actor that is not a repository, user, donor or
+     * rights holder) or a description (not the root).
+     */
+    public static function isOfKind(string $kind, int $id): bool
+    {
+        if ($id < 1) {
+            return false;
+        }
+        switch ($kind) {
+            case 'function':
+                return DB::table('function_object')->where('id', $id)->exists();
+
+            case 'agent':
+                if (!DB::table('actor')->where('id', $id)->exists()) {
+                    return false;
+                }
+                foreach (['repository', 'user', 'donor', 'rights_holder'] as $table) {
+                    if (DB::table($table)->where('id', $id)->exists()) {
+                        return false;
+                    }
+                }
+
+                return true;
+
+            case 'resource':
+                return 1 !== $id && DB::table('information_object')->where('id', $id)->exists();
+        }
+
+        return false;
+    }
+
+    /**
+     * Find the related record a user typed: its slug, or else its exact name
+     * (authorised form of name, or title for a description) when only one
+     * record of that kind has it.
+     */
+    public static function resolveRelationTarget(string $kind, string $value): ?int
+    {
+        $value = trim($value);
+        if ('' === $value || !in_array($kind, self::RELATION_KINDS, true)) {
+            return null;
+        }
+
+        $id = (int) DB::table('slug')->where('slug', $value)->value('object_id');
+        if ($id && self::isOfKind($kind, $id)) {
+            return $id;
+        }
+
+        $byName = [
+            'function' => ['function_object_i18n', 'authorized_form_of_name'],
+            'agent' => ['actor_i18n', 'authorized_form_of_name'],
+            'resource' => ['information_object_i18n', 'title'],
+        ][$kind];
+        $ids = array_values(array_filter(
+            array_map('intval', DB::table($byName[0])->where($byName[1], $value)->distinct()->pluck('id')->all()),
+            static fn ($candidate) => self::isOfKind($kind, $candidate)
+        ));
+
+        return 1 === count($ids) ? $ids[0] : null;
+    }
+
+    /**
+     * A relation date as base stores it (relation.start_date / end_date are DATE
+     * columns): YYYY, YYYY-MM or YYYY-MM-DD. Returns false when the value
+     * cannot be read, null when empty.
+     *
+     * @return string|false|null
+     */
+    public static function normaliseRelationDate(?string $value)
+    {
+        $value = trim((string) $value);
+        if ('' === $value) {
+            return null;
+        }
+        if (preg_match('/^(\d{4})$/', $value, $m)) {
+            return $m[1].'-01-01';
+        }
+        if (preg_match('/^(\d{4})-(\d{2})$/', $value, $m) && (int) $m[2] >= 1 && (int) $m[2] <= 12) {
+            return "{$m[1]}-{$m[2]}-01";
+        }
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return $value;
+        }
+
+        return false;
+    }
+
+    /**
+     * The relation of the given kind, if it belongs to this function.
+     */
+    public static function findRelation(int $functionId, string $kind, int $relationId): ?object
+    {
+        $rel = DB::table('relation')->where('id', $relationId)->first();
+        if (!$rel || ((int) $rel->subject_id !== $functionId && (int) $rel->object_id !== $functionId)) {
+            return null;
+        }
+        $other = (int) $rel->subject_id === $functionId ? (int) $rel->object_id : (int) $rel->subject_id;
+
+        return self::isOfKind($kind, $other) ? $rel : null;
+    }
+
+    /**
+     * Add a relation, or edit one that belongs to this function.
+     *
+     * $data: targetId, typeId (functions only), description, date, startDate,
+     * endDate. Dates must already be normalised.
+     *
+     * @return int|null the relation id, or null when refused
+     */
+    public static function saveRelation(int $functionId, string $kind, array $data, string $culture, ?int $relationId = null): ?int
+    {
+        $targetId = (int) ($data['targetId'] ?? 0);
+        if (!in_array($kind, self::RELATION_KINDS, true)
+            || !DB::table('function_object')->where('id', $functionId)->exists()
+            || $targetId === $functionId
+            || !self::isOfKind($kind, $targetId)) {
+            return null;
+        }
+
+        $typeId = null;
+        if ('function' === $kind && !empty($data['typeId'])) {
+            $typeId = (int) $data['typeId'];
+            if (!DB::table('term')->where('id', $typeId)->where('taxonomy_id', self::ISDF_RELATION_TYPE_TAXONOMY)->exists()) {
+                return null;
+            }
+        }
+
+        $base = [
+            'start_date' => $data['startDate'] ?? null,
+            'end_date' => $data['endDate'] ?? null,
+        ];
+        // Base sets a category only on function-to-function links; leave any
+        // type on another kind of link as it is.
+        if ('function' === $kind || !$relationId) {
+            $base['type_id'] = $typeId;
+        }
+
+        if ($relationId) {
+            $rel = self::findRelation($functionId, $kind, $relationId);
+            if (!$rel) {
+                return null;
+            }
+            // Keep the link's direction: change whichever side is not this function,
+            // as base's relatedFunction component does.
+            if ((int) $rel->subject_id === $functionId) {
+                $base['object_id'] = $targetId;
+            } else {
+                $base['subject_id'] = $targetId;
+            }
+            $base['id'] = $relationId;
+        } else {
+            $base['subject_id'] = $functionId;
+            $base['object_id'] = $targetId;
+        }
+
+        $i18n = [
+            'description' => ('' === trim((string) ($data['description'] ?? ''))) ? null : trim((string) $data['description']),
+            'date' => ('' === trim((string) ($data['date'] ?? ''))) ? null : trim((string) $data['date']),
+        ];
+        if (!$relationId && null === $i18n['description'] && null === $i18n['date']) {
+            $i18n = [];
+        }
+
+        return DB::transaction(function () use ($functionId, $base, $culture, $i18n) {
+            $id = RelationService::save($base, $culture, $i18n);
+            ObjectService::touch($id);
+            ObjectService::touch($functionId);
+
+            return $id;
+        });
+    }
+
+    /**
+     * Delete a relation of the given kind, only if it belongs to this function.
+     */
+    public static function deleteRelation(int $functionId, string $kind, int $relationId): bool
+    {
+        if (!self::findRelation($functionId, $kind, $relationId)) {
+            return false;
+        }
+        DB::transaction(function () use ($functionId, $relationId) {
+            RelationService::delete($relationId);
+            ObjectService::touch($functionId);
+        });
+
+        return true;
     }
 
     /**

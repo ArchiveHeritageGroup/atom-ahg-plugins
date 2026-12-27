@@ -54,46 +54,55 @@
 
   <h2 class="h5 mb-0 atom-section-header d-flex p-3 border-bottom text-primary"><?php echo __('Relationships area'); ?></h2>
 
-  <?php foreach ($relatedActors as $rel) { ?>
-    <?php
-      $value = $rel->slug
-        ? link_to(esc_specialchars($rel->name ?: __('Untitled')), '@actor_view_override?slug=' . $rel->slug)
-        : esc_specialchars($rel->name ?: __('Untitled'));
-      $dates = $rel->date_text ?: trim(($rel->start_date ?: '') . ($rel->end_date ? ' - ' . $rel->end_date : ''));
-      if ($dates) {
-          $value .= ' <span class="text-muted">(' . esc_specialchars($dates) . ')</span>';
-      }
-      if (!empty($rel->description)) {
-          $value .= '<br><span class="small">' . esc_specialchars($rel->description) . '</span>';
-      }
-    ?>
-    <?php echo render_show(__('Related authority record'), $value); ?>
-  <?php } ?>
+  <?php
+    // Laid out as base AtoM's ISDF page does: one field per relationship with
+    // the related record, its category (functions only), nature and dates.
+    $relDates = static fn ($rel) => render_value_inline(Qubit::renderDateStartEnd($rel->relationDate ?? null, $rel->start_date ?? null, $rel->end_date ?? null));
+    $relField = static function ($label, array $subs) {
+        $html = '<div class="field '.render_b5_show_field_css_classes().'">'.render_b5_show_label($label)
+            .'<div class="'.render_b5_show_value_css_classes().'">';
+        foreach ($subs as $subLabel => $value) {
+            $html .= render_show($subLabel, $value, ['isSubField' => true]);
+        }
+
+        return $html.'</div></div>';
+    };
+  ?>
 
   <?php foreach ($relatedFunctions as $rel) { ?>
     <?php
       $label = $rel->name ?: __('Untitled');
-      $value = $rel->slug
-        ? link_to(esc_specialchars($label), '@function_view_override?slug=' . $rel->slug)
-        : render_value_inline($label);
-      if (!empty($rel->relationDescription)) {
-          $value .= ' <span class="text-muted">(' . esc_specialchars($rel->relationDescription) . ')</span>';
-      }
+      $subs = [__('Authorized form of name') => $rel->slug ? link_to(esc_specialchars($label), '@function_view_override?slug=' . $rel->slug) : render_value_inline($label)];
+      $subs[__('Category of relationship')] = render_value_inline($rel->typeName ?? '');
+      $subs[__('Description of relationship')] = render_value($rel->relationDescription ?? '');
+      $subs[__('Dates of relationship')] = $relDates($rel);
+      echo $relField(__('Related function'), $subs);
     ?>
-    <?php echo render_show(__('Related function'), $value); ?>
+  <?php } ?>
+
+  <?php foreach ($relatedActors as $rel) { ?>
+    <?php
+      // agentsForFunction() shape: name, slug, description, date_text.
+      $subs = [__('Authorized form of name') => $rel->slug ? link_to(esc_specialchars($rel->name ?: __('Untitled')), '@actor_view_override?slug=' . $rel->slug) : render_value_inline($rel->name)];
+      if (null !== $rel->description) {
+          $subs[__('Nature of relationship')] = render_value($rel->description);
+      }
+      $subs[__('Dates of the relationship')] = render_value_inline(Qubit::renderDateStartEnd($rel->date_text ?? null, $rel->start_date ?? null, $rel->end_date ?? null));
+      echo $relField(__('Related authority record'), $subs);
+    ?>
   <?php } ?>
 
   <?php foreach ($relatedResources as $rel) { ?>
     <?php
       $label = $rel->title ?: ($rel->identifier ?: __('Untitled'));
-      $value = $rel->slug
-        ? link_to(esc_specialchars($label), '/' . $rel->slug)
-        : render_value_inline($label);
-      if (!empty($rel->relationDescription)) {
-          $value .= ' <span class="text-muted">(' . esc_specialchars($rel->relationDescription) . ')</span>';
+      $subs = [__('Title') => $rel->slug ? link_to(esc_specialchars($label), '/' . $rel->slug) : render_value_inline($label)];
+      $subs[__('Identifier')] = render_value_inline($rel->identifier ?? '');
+      if (null !== $rel->relationDescription) {
+          $subs[__('Nature of relationship')] = render_value($rel->relationDescription);
       }
+      $subs[__('Dates of the relationship')] = $relDates($rel);
+      echo $relField(__('Related resource'), $subs);
     ?>
-    <?php echo render_show(__('Related resource'), $value); ?>
   <?php } ?>
 
   <?php if ($canEdit) { ?>
