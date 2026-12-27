@@ -57,6 +57,7 @@ class ahgFunctionManagePluginConfiguration extends sfPluginConfiguration
         $router->any('function_view_override', '/function/:slug', 'view');
         $router->any('function_delete_override', '/function/:slug/delete', 'delete');
         $router->any('function_edit_override', '/function/:slug/edit', 'edit');
+        $router->post('function_relations', '/function/:slug/relations', 'relations');
 
         // Specific routes (checked first after prepending)
         $router->any('function_add_override', '/function/add', 'edit');

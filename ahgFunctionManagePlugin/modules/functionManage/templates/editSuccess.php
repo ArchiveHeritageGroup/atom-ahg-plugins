@@ -211,4 +211,98 @@
 
   </form>
 
+  <?php if (!$isNew) { ?>
+  <?php
+    $rawFunc = $sf_data->getRaw('func');
+    $relTypes = $sf_data->getRaw('isdfRelationTypes');
+    $relAction = url_for('@function_relations?slug='.$rawFunc['slug']);
+    $esc = static fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+    $year = static fn ($d) => $d ? (preg_match('/^(\d{4})-01-01$/', (string) $d, $m) ? $m[1] : (string) $d) : '';
+
+    // One row per relation, in the shape the forms need.
+    $rows = ['function' => [], 'agent' => [], 'resource' => []];
+    foreach ($rawFunc['relatedFunctions'] ?? [] as $r) {
+        $rows['function'][] = ['id' => $r->relationId, 'label' => $r->name, 'slug' => $r->slug, 'typeId' => $r->type_id,
+            'description' => $r->relationDescription, 'date' => $r->relationDate, 'start' => $r->start_date, 'end' => $r->end_date];
+    }
+    foreach ($rawFunc['relatedActors'] ?? [] as $r) {
+        $mine = ($r->subject_id == $rawFunc['id']);
+        $rows['agent'][] = ['id' => $r->relation_id, 'label' => $mine ? $r->object_name : $r->subject_name, 'slug' => $mine ? $r->object_slug : $r->subject_slug,
+            'typeId' => null, 'description' => $r->relationDescription, 'date' => $r->relationDate, 'start' => $r->start_date, 'end' => $r->end_date];
+    }
+    foreach ($rawFunc['relatedResources'] ?? [] as $r) {
+        $rows['resource'][] = ['id' => $r->relationId, 'label' => $r->title ?: $r->identifier, 'slug' => $r->slug, 'typeId' => null,
+            'description' => $r->relationDescription, 'date' => $r->relationDate, 'start' => $r->start_date, 'end' => $r->end_date];
+    }
+
+    $kinds = [
+        'function' => ['heading' => __('Related functions'), 'target' => __('Function (slug or exact authorized form of name)'), 'description' => __('Description of relationship'), 'add' => __('Add related function')],
+        'agent' => ['heading' => __('Related authority records'), 'target' => __('Authority record (slug or exact authorized form of name)'), 'description' => __('Nature of relationship'), 'add' => __('Add related authority record')],
+        'resource' => ['heading' => __('Related resources'), 'target' => __('Archival description (slug or exact title)'), 'description' => __('Nature of relationship'), 'add' => __('Add related resource')],
+    ];
+
+    $fields = function (string $kind, string $prefix, array $row) use ($kinds, $relTypes, $esc, $year) {
+        $html = '<div class="row g-2">';
+        $html .= '<div class="col-md-6"><label class="form-label small" for="'.$prefix.'-target">'.$esc($kinds[$kind]['target']).'</label>'
+            .'<input type="text" class="form-control form-control-sm" id="'.$prefix.'-target" name="target" required value="'.$esc($row['slug'] ?? '').'"></div>';
+        if ('function' === $kind) {
+            $html .= '<div class="col-md-6"><label class="form-label small" for="'.$prefix.'-type">'.$esc(__('Category of relationship')).'</label>'
+                .'<select class="form-select form-select-sm" id="'.$prefix.'-type" name="type_id"><option value=""></option>';
+            foreach ($relTypes as $t) {
+                $html .= '<option value="'.(int) $t->id.'"'.((int) $t->id === (int) ($row['typeId'] ?? 0) ? ' selected' : '').'>'.$esc($t->name).'</option>';
+            }
+            $html .= '</select></div>';
+        }
+        $html .= '<div class="col-12"><label class="form-label small" for="'.$prefix.'-desc">'.$esc($kinds[$kind]['description']).'</label>'
+            .'<textarea class="form-control form-control-sm" id="'.$prefix.'-desc" name="description" rows="2">'.$esc($row['description'] ?? '').'</textarea></div>';
+        $html .= '<div class="col-md-4"><label class="form-label small" for="'.$prefix.'-date">'.$esc(__('Date')).'</label>'
+            .'<input type="text" class="form-control form-control-sm" id="'.$prefix.'-date" name="date" value="'.$esc($row['date'] ?? '').'"></div>';
+        $html .= '<div class="col-md-4"><label class="form-label small" for="'.$prefix.'-start">'.$esc(__('Start')).'</label>'
+            .'<input type="text" class="form-control form-control-sm" id="'.$prefix.'-start" name="start_date" placeholder="YYYY" value="'.$esc($year($row['start'] ?? '')).'"></div>';
+        $html .= '<div class="col-md-4"><label class="form-label small" for="'.$prefix.'-end">'.$esc(__('End')).'</label>'
+            .'<input type="text" class="form-control form-control-sm" id="'.$prefix.'-end" name="end_date" placeholder="YYYY" value="'.$esc($year($row['end'] ?? '')).'"></div>';
+
+        return $html.'</div>';
+    };
+  ?>
+  <section class="mb-3" id="relationshipsArea" aria-labelledby="relationships-heading">
+    <h2 class="h5" id="relationships-heading"><?php echo __('Relationships area'); ?></h2>
+    <p class="form-text"><?php echo __('Each relationship is saved on its own, with its own Save or Delete button. Dates: a year (YYYY), YYYY-MM or YYYY-MM-DD; use the Date field for the date as it should be displayed.'); ?></p>
+
+    <?php foreach ($kinds as $kind => $k) { ?>
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="h6 mb-0"><?php echo $esc($k['heading']); ?></h3></div>
+        <div class="card-body">
+          <?php foreach ($rows[$kind] as $row) { $p = 'rel-'.$kind.'-'.(int) $row['id']; ?>
+            <div class="border rounded p-2 mb-2">
+              <p class="mb-1 fw-bold"><?php echo $esc($row['label'] ?: __('Untitled')); ?></p>
+              <form method="post" action="<?php echo $relAction; ?>">
+                <?php echo \AtomFramework\Services\CsrfService::renderHiddenField(); ?>
+                <input type="hidden" name="kind" value="<?php echo $kind; ?>">
+                <input type="hidden" name="relation_id" value="<?php echo (int) $row['id']; ?>">
+                <?php echo $fields($kind, $p, $row); ?>
+                <button type="submit" class="btn btn-sm atom-btn-outline-success mt-2"><?php echo __('Save'); ?></button>
+              </form>
+              <form method="post" action="<?php echo $relAction; ?>" class="mt-1">
+                <?php echo \AtomFramework\Services\CsrfService::renderHiddenField(); ?>
+                <input type="hidden" name="kind" value="<?php echo $kind; ?>">
+                <input type="hidden" name="relation_id" value="<?php echo (int) $row['id']; ?>">
+                <input type="hidden" name="do" value="delete">
+                <button type="submit" class="btn btn-sm atom-btn-outline-danger"><?php echo __('Delete'); ?></button>
+              </form>
+            </div>
+          <?php } ?>
+
+          <form method="post" action="<?php echo $relAction; ?>" class="border-top pt-2">
+            <?php echo \AtomFramework\Services\CsrfService::renderHiddenField(); ?>
+            <input type="hidden" name="kind" value="<?php echo $kind; ?>">
+            <?php echo $fields($kind, 'rel-'.$kind.'-new', []); ?>
+            <button type="submit" class="btn btn-sm atom-btn-outline-light mt-2"><?php echo $esc($k['add']); ?></button>
+          </form>
+        </div>
+      </div>
+    <?php } ?>
+  </section>
+  <?php } ?>
+
 <?php end_slot(); ?>
