@@ -126,6 +126,19 @@ class ProvenanceProposalService
         return $out;
     }
 
+    /**
+     * The proposal wording in the reviewer's language when a translation exists
+     * (symfony i18n catalogue), else English. Placeholders as in __().
+     */
+    private static function t(string $text, array $args = []): string
+    {
+        if (class_exists('sfContext', false) && \sfContext::hasInstance()) {
+            return (string) \sfContext::getInstance()->getI18N()->__($text, $args);
+        }
+
+        return strtr($text, $args);
+    }
+
     /** 3.2.3 from CAAIS 2.2. Several accessions: one labelled paragraph each. */
     public static function composeArchivalHistory(array $accessions): string
     {
@@ -135,7 +148,7 @@ class ProvenanceProposalService
         }
 
         return implode("\n\n", array_map(
-            fn ($a) => 'Accession '.$a['identifier'].': '.$a['custodial_history'],
+            fn ($a) => self::t('Accession %1%: %2%', ['%1%' => $a['identifier'], '%2%' => $a['custodial_history']]),
             $with
         ));
     }
@@ -153,11 +166,11 @@ class ProvenanceProposalService
             if ('' === $who && '' === $method) {
                 continue;
             }
-            $line = '' === $method ? 'From '.$who : ('' === $who ? $method : $method.' from '.$who);
+            $line = '' === $method ? self::t('From %1%', ['%1%' => $who]) : ('' === $who ? $method : self::t('%1% from %2%', ['%1%' => $method, '%2%' => $who]));
             if ($a['date']) {
                 $line .= ', '.$a['date'];
             }
-            $lines[] = $line.'. Accession '.$a['identifier'].'.';
+            $lines[] = $line.'. '.self::t('Accession %1%.', ['%1%' => $a['identifier']]);
         }
 
         return implode("\n", $lines);
