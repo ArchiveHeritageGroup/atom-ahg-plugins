@@ -208,6 +208,9 @@ class AhgSettingsPluginsAction extends AhgController
             // Redirect to refresh
             $this->redirect(['module' => 'ahgSettings', 'action' => 'plugins']);
 
+        } catch (\sfStopException $e) {
+            // The redirect above ends the action this way; it is not an error.
+            throw $e;
         } catch (Exception $e) {
             $errorMsg = $e->getMessage();
             error_log("Plugin Manager: Error: " . $errorMsg);
