@@ -32,18 +32,23 @@
                     <button type="button" class="btn btn-outline-secondary" data-status="disabled">
                         <i class="fas fa-times me-1"></i>Disabled
                     </button>
+                    <button type="button" class="btn btn-outline-dark" data-status="notinstalled">
+                        <i class="fas fa-download me-1"></i>{{ __('Not installed') }}
+                    </button>
                 </div>
             </div>
             <div class="col-auto ms-auto">
                 @php
                     $enabledCount = 0;
                     $disabledCount = 0;
+                    $notInstalledCount = 0;
                     foreach ($plugins as $p) {
-                        if (!empty($p['is_enabled'])) { $enabledCount++; } else { $disabledCount++; }
+                        if (!empty($p['not_installed'])) { $notInstalledCount++; } elseif (!empty($p['is_enabled'])) { $enabledCount++; } else { $disabledCount++; }
                     }
                 @endphp
                 <span class="badge bg-success">{{ $enabledCount }} Enabled</span>
                 <span class="badge bg-secondary">{{ $disabledCount }} Disabled</span>
+                <span class="badge bg-dark">{{ $notInstalledCount }} {{ __('Not installed') }}</span>
                 <span class="badge bg-primary">{{ count($plugins) }} Total</span>
             </div>
         </div>
@@ -68,12 +73,13 @@
     @foreach ($plugins as $plugin)
     @php
         $isEnabled = !empty($plugin['is_enabled']);
+        $notInstalled = !empty($plugin['not_installed']);
         $category = $plugin['category'] ?? 'other';
         $catInfo = $categories[$category] ?? $categories['other'];
     @endphp
     <div class="col-lg-4 col-md-6 mb-4 plugin-card"
          data-category="{{ $category }}"
-         data-status="{{ $isEnabled ? 'enabled' : 'disabled' }}">
+         data-status="{{ $notInstalled ? 'notinstalled' : ($isEnabled ? 'enabled' : 'disabled') }}">
         <div class="card h-100 {{ $isEnabled ? '' : 'border-secondary opacity-75' }}">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <span class="badge bg-{{ $catInfo['class'] }}">
@@ -85,9 +91,13 @@
                     @elseif (($plugin['maturity'] ?? 'stable') === 'deprecated')
                     <span class="badge bg-danger plugin-maturity" title="{{ __('Deprecated: still working; it will be removed no earlier than version 5.0.') }}"><i class="fas fa-hourglass-end me-1"></i>{{ __('Deprecated') }}</span>
                     @endif
+                    @if ($notInstalled)
+                    <span class="badge bg-dark plugin-not-installed">{{ __('Not installed') }}</span>
+                    @else
                     <span class="badge {{ $isEnabled ? 'bg-success' : 'bg-secondary' }}">
                         {{ $isEnabled ? 'Enabled' : 'Disabled' }}
                     </span>
+                    @endif
                 </span>
             </div>
             <div class="card-body">
@@ -114,7 +124,13 @@
                 <form method="post" action="{{ url_for(['module' => 'ahgSettings', 'action' => 'plugins']) }}" class="d-inline">
                     <input type="hidden" name="plugin_name" value="{{ e($plugin['name']) }}">
                     @php $isLocked = !empty($plugin['is_locked']); $isCore = !empty($plugin['is_core']); @endphp
-                    @if ($isCore)
+                    @if ($notInstalled)
+                    <button type="submit" name="plugin_action" value="install"
+                            class="btn btn-sm btn-primary btn-plugin-install"
+                            data-plugin-name="{{ e($plugin['name']) }}">
+                        <i class="fas fa-download me-1"></i>{{ __('Install') }}
+                    </button>
+                    @elseif ($isCore)
                     <span class="badge bg-primary"><i class="fas fa-shield-alt me-1"></i>Core</span>
                     @elseif ($isLocked)
                     <span class="badge bg-secondary"><i class="fas fa-lock me-1"></i>Locked</span>
@@ -172,6 +188,15 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.classList.add('active');
             activeStatus = btn.dataset.status;
             filterCards();
+        });
+    });
+
+    // Install button confirmation
+    document.querySelectorAll('.btn-plugin-install').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            if (!confirm({!! json_encode(__('Install and enable this plugin? Its database tables are created now.')) !!} + ' ' + btn.dataset.pluginName)) {
+                e.preventDefault();
+            }
         });
     });
 

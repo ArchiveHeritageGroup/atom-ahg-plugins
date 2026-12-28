@@ -33,18 +33,23 @@
                     <button type="button" class="btn btn-outline-secondary" data-status="disabled">
                         <i class="fas fa-times me-1"></i>Disabled
                     </button>
+                    <button type="button" class="btn btn-outline-dark" data-status="notinstalled">
+                        <i class="fas fa-download me-1"></i><?php echo __('Not installed'); ?>
+                    </button>
                 </div>
             </div>
             <div class="col-auto ms-auto">
                 <?php
                     $enabledCount = 0;
                     $disabledCount = 0;
+                    $notInstalledCount = 0;
                     foreach ($plugins as $p) {
-                        if (!empty($p['is_enabled'])) { $enabledCount++; } else { $disabledCount++; }
+                        if (!empty($p['not_installed'])) { $notInstalledCount++; } elseif (!empty($p['is_enabled'])) { $enabledCount++; } else { $disabledCount++; }
                     }
                 ?>
                 <span class="badge bg-success"><?php echo $enabledCount; ?> Enabled</span>
                 <span class="badge bg-secondary"><?php echo $disabledCount; ?> Disabled</span>
+                <span class="badge bg-dark"><?php echo $notInstalledCount; ?> <?php echo __('Not installed'); ?></span>
                 <span class="badge bg-primary"><?php echo count($plugins); ?> Total</span>
             </div>
         </div>
@@ -69,12 +74,13 @@
     <?php foreach ($plugins as $plugin): ?>
     <?php
         $isEnabled = !empty($plugin['is_enabled']);
+        $notInstalled = !empty($plugin['not_installed']);
         $category = $plugin['category'] ?? 'other';
         $catInfo = $categories[$category] ?? $categories['other'];
     ?>
     <div class="col-lg-4 col-md-6 mb-4 plugin-card"
          data-category="<?php echo $category; ?>"
-         data-status="<?php echo $isEnabled ? 'enabled' : 'disabled'; ?>">
+         data-status="<?php echo $notInstalled ? 'notinstalled' : ($isEnabled ? 'enabled' : 'disabled'); ?>">
         <div class="card h-100 <?php echo $isEnabled ? '' : 'border-secondary opacity-75'; ?>">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <span class="badge bg-<?php echo $catInfo['class']; ?>">
@@ -86,9 +92,13 @@
                     <?php elseif ('deprecated' === ($plugin['maturity'] ?? 'stable')): ?>
                     <span class="badge bg-danger plugin-maturity" title="<?php echo htmlspecialchars(__('Deprecated: still working; it will be removed no earlier than version 5.0.')); ?>"><i class="fas fa-hourglass-end me-1"></i><?php echo __('Deprecated'); ?></span>
                     <?php endif; ?>
+                    <?php if ($notInstalled): ?>
+                    <span class="badge bg-dark plugin-not-installed"><?php echo __('Not installed'); ?></span>
+                    <?php else: ?>
                     <span class="badge <?php echo $isEnabled ? 'bg-success' : 'bg-secondary'; ?>">
                         <?php echo $isEnabled ? 'Enabled' : 'Disabled'; ?>
                     </span>
+                    <?php endif; ?>
                 </span>
             </div>
             <div class="card-body">
@@ -116,7 +126,13 @@
                     <input type="hidden" name="plugin_name" value="<?php echo htmlspecialchars($plugin['name']); ?>">
                     <?php $isLocked = !empty($plugin['is_locked']); ?>
                     <?php $isCore = !empty($plugin['is_core']); ?>
-                    <?php if ($isCore): ?>
+                    <?php if ($notInstalled): ?>
+                    <button type="submit" name="plugin_action" value="install"
+                            class="btn btn-sm btn-primary btn-plugin-install"
+                            data-plugin-name="<?php echo htmlspecialchars($plugin['name']); ?>">
+                        <i class="fas fa-download me-1"></i><?php echo __('Install'); ?>
+                    </button>
+                    <?php elseif ($isCore): ?>
                     <span class="badge bg-primary"><i class="fas fa-shield-alt me-1"></i>Core</span>
                     <?php elseif ($isLocked): ?>
                     <span class="badge bg-secondary"><i class="fas fa-lock me-1"></i>Locked</span>
@@ -174,6 +190,15 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.classList.add('active');
             activeStatus = btn.dataset.status;
             filterCards();
+        });
+    });
+
+    // Install button confirmation
+    document.querySelectorAll('.btn-plugin-install').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            if (!confirm(<?php echo json_encode(__('Install and enable this plugin? Its database tables are created now.')); ?> + ' ' + btn.dataset.pluginName)) {
+                e.preventDefault();
+            }
         });
     });
 

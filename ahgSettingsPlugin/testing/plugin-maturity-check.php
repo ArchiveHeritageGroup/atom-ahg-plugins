@@ -14,6 +14,9 @@
  *      database and keeps an enabled one on when re-run. The SQL names the real
  *      atom_plugin table, so CHECK_DB must be an EMPTY scratch database; the
  *      check refuses any database that has tables, and drops its table after.
+ *   4. plugins with files but no atom_plugin row are listed as Not installed with
+ *      their badge and an Install button, and only a strict name from that list
+ *      is accepted for install.
  *
  * Environment:
  *   ATOM_FRAMEWORK  framework checkout (default /usr/share/nginx/archive/atom-framework)
@@ -86,7 +89,8 @@ if (!function_exists('slot')) {
     }
 }
 $rows = [
-    ['name' => 'ahgPlacePlugin', 'is_enabled' => 0, 'category' => 'ahg', 'maturity' => 'preview'],
+    ['name' => 'ahgPlacePlugin', 'is_enabled' => 0, 'category' => 'ahg', 'maturity' => 'preview', 'not_installed' => true],
+    ['name' => 'ahgBackupPlugin', 'is_enabled' => 0, 'category' => 'ahg', 'maturity' => 'stable'],
     ['name' => 'ahgFtpPlugin', 'is_enabled' => 1, 'category' => 'ahg', 'maturity' => 'deprecated'],
     ['name' => 'ahgCorePlugin', 'is_enabled' => 1, 'is_core' => 1, 'category' => 'core', 'maturity' => 'stable'],
 ];
@@ -98,6 +102,12 @@ $check = function (string $html, string $which) {
     ok(1 === substr_count($html, 'plugin-maturity" title="Preview:'), "$which: one Preview badge with its explanation");
     ok(1 === substr_count($html, 'plugin-maturity" title="Deprecated:'), "$which: one Deprecated badge with its explanation");
     ok(false !== strpos($html, 'id="plugin-maturity-legend"') && false !== strpos($html, 'no earlier than version 5.0'), "$which: legend shown");
+    ok(1 === substr_count($html, 'class="badge bg-dark plugin-not-installed"'), "$which: one Not installed badge");
+    ok(1 === substr_count($html, 'name="plugin_action" value="install"')
+        && 1 === preg_match('/name="plugin_name" value="ahgPlacePlugin">\s*<button type="submit" name="plugin_action" value="install"/', $html),
+        "$which: one Install button, on the not-installed plugin");
+    ok(1 === substr_count($html, 'name="plugin_action" value="enable"'), "$which: the registered disabled plugin keeps its Enable button");
+    ok(false !== strpos($html, 'data-status="notinstalled"'), "$which: card filterable as notinstalled");
 };
 
 $tmp = sys_get_temp_dir().'/t6-maturity-'.getmypid();
@@ -176,6 +186,35 @@ if (!$db) {
         $mysql('DROP TABLE atom_plugin;');
     }
 }
+
+// 4. Not installed listing and name validation -------------------------------
+$manifests = [];
+foreach (glob($plugins.'/*Plugin/extension.json') as $f) {
+    $m = json_decode((string) file_get_contents($f), true);
+    if (is_array($m)) {
+        $m['machine_name'] = $m['machine_name'] ?? $m['name'] ?? basename(dirname($f));
+        $m['path'] = dirname($f);
+        $manifests[] = $m;
+    }
+}
+$fake = [
+    ['machine_name' => 'bad;touch /tmp/xPlugin', 'path' => '/x/bad;touch /tmp/xPlugin'],
+    ['machine_name' => '../ahgEvilPlugin', 'path' => '/x/ahgEvilPlugin'],
+    ['machine_name' => 'ahgElsewherePlugin', 'path' => '/x/ahgOtherPlugin'],
+    ['machine_name' => 'ahgNoSuffix', 'path' => '/x/ahgNoSuffix'],
+];
+$list = AhgSettingsPluginsAction::notInstalledPlugins(['ahgCorePlugin', 'ahgSettingsPlugin'], array_merge($manifests, $fake));
+ok(isset($list['ahgPlacePlugin']) && 'preview' === $list['ahgPlacePlugin']['maturity'] && !empty($list['ahgPlacePlugin']['not_installed']),
+    'an unregistered Preview plugin is listed as not installed, with maturity preview');
+ok(isset($list['ahgFtpPlugin']) && 'deprecated' === $list['ahgFtpPlugin']['maturity'], 'an unregistered Deprecated plugin keeps its maturity');
+ok(!isset($list['ahgCorePlugin']) && !isset($list['ahgSettingsPlugin']), 'registered plugins are not listed as not installed');
+$bad = array_filter(array_keys($list), fn ($n) => !preg_match('/^[A-Za-z0-9_]+Plugin$/', $n));
+ok(!$bad && !isset($list['ahgElsewherePlugin']) && !isset($list['ahgNoSuffix']), 'unsafe names and folder mismatches are not listed ('.count($list).' listed)');
+foreach (['ahgPlacePlugin' => true, 'ahg_X9Plugin' => true, 'ahgPlacePlugin;id' => false, 'ahgPlacePlugin ' => false,
+    '../ahgPlacePlugin' => false, 'ahg-placePlugin' => false, 'Plugin' => false, '' => false, "ahgPlacePlugin\n" => false] as $n => $want) {
+    ok($want === AhgSettingsPluginsAction::isValidPluginName($n), 'name '.json_encode($n).' is '.($want ? 'accepted' : 'refused'));
+}
+ok(false === AhgSettingsPluginsAction::isValidPluginName(['ahgPlacePlugin']), 'an array parameter is refused');
 
 echo $fail ? "\n$fail FAILED\n" : "\nALL PASSED\n";
 exit($fail ? 1 : 0);
