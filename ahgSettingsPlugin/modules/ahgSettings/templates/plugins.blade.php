@@ -48,6 +48,12 @@
             </div>
         </div>
     </div>
+    <div class="card-body py-2 small text-muted" id="plugin-maturity-legend">
+        <span class="badge bg-warning text-dark"><i class="fas fa-flask me-1"></i>{{ __('Preview') }}</span>
+        {{ __('Off on new installs; an administrator may switch it on. A site where it is already on keeps it on.') }}
+        <span class="badge bg-danger ms-3"><i class="fas fa-hourglass-end me-1"></i>{{ __('Deprecated') }}</span>
+        {{ __('Still working; it will be removed no earlier than version 5.0.') }}
+    </div>
 </div>
 
 <div class="row" id="plugins-grid">
@@ -73,8 +79,15 @@
                 <span class="badge bg-{{ $catInfo['class'] }}">
                     <i class="fas {{ $catInfo['icon'] }} me-1"></i>{{ $catInfo['label'] }}
                 </span>
-                <span class="badge {{ $isEnabled ? 'bg-success' : 'bg-secondary' }}">
-                    {{ $isEnabled ? 'Enabled' : 'Disabled' }}
+                <span>
+                    @if (($plugin['maturity'] ?? 'stable') === 'preview')
+                    <span class="badge bg-warning text-dark plugin-maturity" title="{{ __('Preview: off on new installs; an administrator may switch it on.') }}"><i class="fas fa-flask me-1"></i>{{ __('Preview') }}</span>
+                    @elseif (($plugin['maturity'] ?? 'stable') === 'deprecated')
+                    <span class="badge bg-danger plugin-maturity" title="{{ __('Deprecated: still working; it will be removed no earlier than version 5.0.') }}"><i class="fas fa-hourglass-end me-1"></i>{{ __('Deprecated') }}</span>
+                    @endif
+                    <span class="badge {{ $isEnabled ? 'bg-success' : 'bg-secondary' }}">
+                        {{ $isEnabled ? 'Enabled' : 'Disabled' }}
+                    </span>
                 </span>
             </div>
             <div class="card-body">

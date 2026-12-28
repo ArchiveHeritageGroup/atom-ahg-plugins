@@ -41,12 +41,28 @@ class AhgSettingsPluginsAction extends AhgController
                 if (strpos($plugin['name'], 'ahg') === 0 && !in_array($plugin['category'], ['core', 'theme'])) {
                     $plugin['category'] = 'ahg';
                 }
+                $plugin['maturity'] = self::maturity($plugin['name']);
                 $plugins[] = $plugin;
             }
         } catch (Exception $e) {
             error_log("Plugin Manager: Error loading plugins: " . $e->getMessage());
         }
         return $plugins;
+    }
+
+    /**
+     * "maturity" from the plugin's extension.json: stable (the default when the
+     * key is absent), preview or deprecated. Read here rather than through the
+     * framework so the label still works on an older framework.
+     */
+    public static function maturity(string $name, ?string $pluginsDir = null): string
+    {
+        $pluginsDir = $pluginsDir ?? \sfConfig::get('sf_plugins_dir');
+        $file = $pluginsDir.'/'.basename($name).'/extension.json';
+        $manifest = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $m = is_array($manifest) ? strtolower(trim((string) ($manifest['maturity'] ?? ''))) : '';
+
+        return in_array($m, ['preview', 'deprecated'], true) ? $m : 'stable';
     }
 
     protected function getCategories()
