@@ -4,7 +4,7 @@ Prepared 23 December 2026. Status: APPROVED by Dr Johan Pieterse on 23 December 
 
 Covers the plugins (atom-ahg-plugins), the framework (atom-framework) and the help catalogue (atom-extensions-catalog). The base stays stock AtoM and permanently locked: nothing in this roadmap patches or shadows it.
 
-## Progress (updated 29 December 2026)
+## Progress (updated 29 December 2026, evening)
 
 Each item links to the issue that holds its requirements: [atom-ahg-plugins](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) unless marked "catalogue" ([atom-extensions-catalog](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues)). Items with no issue link to the section of this roadmap that sets them out. "Completed" means built and tested on the major branch `atom-plugins-4`; nothing here reaches PSIS or a client site before the 4.0.0 release at the end of March 2027.
 
@@ -72,6 +72,31 @@ The ten museum issues were closed as completed on 24 December 2026 (decided by D
 | Full embargo enforcement on every access path | catalogue [#252](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252) | March 2027 | Approved by Dr Pieterse 29 Dec 2026 (was parked). In progress: the restricted-files test now covers every access path (record pages, files, IIIF, search, CSV, REST and GraphQL APIs, linked data, labels, heritage and discovery search, RiC explorer, OAI, metadata export); first run 29 Dec 2026 on a stock-base VM site, all four roles; fixes for what it found go to `main` first |
 | Heratio standalone full-page rendering (WP7), identical to the Symfony pages | catalogue [#253](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253) | March 2027 | Approved by Dr Pieterse 29 Dec 2026 (was parked); stays on the Symfony fallback for any page not yet identical |
 | Redaction: prove ahgRedactionPlugin (role test, redacted copy really drops the content), then Stable and on PSIS | [#276](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/276) | March 2027 | Opened 29 Dec 2026 from the product comparison; plugin exists, never installed on PSIS |
+| SharePoint: dashboard counts, column mapping editor, subscriptions list, live tenant test | issue to follow | March 2027 | ahgSharePointPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| Exhibition space builder: live-data simulation and guided-tour audio upload | issue to follow | March 2027 | ahgExhibitionPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| Multi-tenant: per-tenant uploads, search indices and caches, cross-tenant leak tests | issue to follow | March 2027 | ahgMultiTenantPlugin (Preview); Added by Dr Pieterse 29 Dec 2026 |
+| Library KBART sync delta between runs | issue to follow | March 2027 | ahgLibraryPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| Repository theme upload: PNG conversion (defect, fixed on `main` first) | issue to follow | March 2027 | ahgUiOverridesPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| NARSSA disposal onto 4.0.0, with shared-storage handling | issue to follow | March 2027 | Built on branch narssa-disposal-20261201; Added by Dr Pieterse 29 Dec 2026 |
+| Ask the Archive: Elasticsearch keyword search | issue to follow | March 2027 | ahgChatbotPlugin; plan of 7 Oct 2026; Added by Dr Pieterse 29 Dec 2026 |
+| Grid editing of many descriptions | issue to follow | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
+| Archival tree: drag and drop to a new parent, Move form kept | issue to follow | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
+| Search: regular expressions and a documented query syntax | issue to follow | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
+| Search: explainable ranking panel | issue to follow | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
+| Batch edit: roll back as one step | issue to follow | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
+| Outbound HTTP policy | issue to follow | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
+| Named-entity recognition in Afrikaans, isiZulu and Sesotho | issue to follow | March 2027 | Through the AI gateway; Added by Dr Pieterse 29 Dec 2026 |
+| Discussion threads on records | issue to follow | March 2027 | Added by Dr Pieterse 29 Dec 2026 |
+| Self-service hosted platform | issue to follow | March 2027 | Needs the multi-tenant or one-instance-per-client decision first; Added by Dr Pieterse 29 Dec 2026 |
+| JSON-LD export | issue to follow | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
+| Library interchange: Z39.50 server, BIBFRAME import, FRBR | catalogue [#337](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/337) | March 2027 | Added by Dr Pieterse 29 Dec 2026 |
+| Archivematica integration | catalogue [#42](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
+| Mobile PWA | catalogue [#47](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | March 2027 | Was parked; overlaps #307, to be merged into it; Added by Dr Pieterse 29 Dec 2026 |
+| Standalone Preservica converter tool | catalogue [#77](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77) | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
+| Scan into AtoM with Active Directory | catalogue [#124](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124) | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
+| HTR vital records extraction | catalogue [#168](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168) | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
+| Site names: authority records that identify the site | catalogue [#310](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) | March 2027 | Needs the client decision; defect side on `main`; Added by Dr Pieterse 29 Dec 2026 |
+| WCAG 2.1 AA screen-reader pass by a person | [#249](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/249) | March 2027 | Conformance, released on `main` as found; Added by Dr Pieterse 29 Dec 2026 |
 | Deprecation warnings on admin pages | [2.4](#24-proposed-deprecated-notice-from-now-removed-no-earlier-than-50) | March 2027 | Not started |
 | Release readiness: cut-off 12 March, clean installs, role tests, upgrade rehearsal, help, notes | [section 3.2](#32-monthly-objectives) | March 2027 | Not started |
 
@@ -126,6 +151,12 @@ Every issue the roadmap names, with a link to it on GitHub. The Status badge is 
 | [#252](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252) | Full embargo enforcement | catalogue | [![#252 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/252)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252) | Not started |
 | [#253](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253) | Heratio standalone full-page rendering (WP7) | catalogue | [![#253 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/253)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253) | Not started |
 | [#276](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/276) | Redaction: prove ahgRedactionPlugin and install it on the reference instance | plugins | [![#276 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-ahg-plugins/276)](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/276) | Not started |
+| [#310](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) | Site catalogue: 31% of named sites share a name with another site, so the authority record does not identify the site | catalogue | [![#310 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/310)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) | Not started |
+| [#42](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | Archivematica Integration | catalogue | [![#42 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/42)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | Not started |
+| [#47](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | Mobile PWA | catalogue | [![#47 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/47)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | Not started |
+| [#77](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77) | Standalone Preservica Converter Tool | catalogue | [![#77 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/77)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77) | Not started |
+| [#124](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124) | Scan into AtoM with Active Directory Integration | catalogue | [![#124 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/124)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124) | Not started |
+| [#168](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168) | HTR Vital Records Extraction POC | catalogue | [![#168 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/168)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168) | Not started |
 
 : Issues - in scope for the March 2027 release (plugins 4.0.0, framework 3.0.0)
 
@@ -141,7 +172,7 @@ Every issue the roadmap names, with a link to it on GitHub. The Status badge is 
 
 | Issue | Title | Repository | Status | Work |
 |---|---|---|---|---|
-| [#310](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) | Site catalogue: 31% of named sites share a name with another site, so the authority record does not identify the site | catalogue | [![#310 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/310)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/310) | Not started |
+| - | None: everything was added to 4.0.0 on 29 Dec 2026 | - | - | - |
 
 : Issues - out of scope (needs a separate yes)
 
@@ -149,11 +180,7 @@ Every issue the roadmap names, with a link to it on GitHub. The Status badge is 
 
 | Issue | Title | Repository | Status | Work |
 |---|---|---|---|---|
-| [#42](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | [PARKED] Archivematica Integration | catalogue | [![#42 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/42)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | Not started |
-| [#47](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | [PARKED] Mobile PWA | catalogue | [![#47 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/47)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | Not started |
-| [#77](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77) | [PARKED] Standalone Preservica Converter Tool | catalogue | [![#77 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/77)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/77) | Not started |
-| [#124](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124) | [PARKED] Scan into AtoM with Active Directory Integration | catalogue | [![#124 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/124)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/124) | Not started |
-| [#168](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168) | [PARKED] HTR Vital Records Extraction POC | catalogue | [![#168 status](https://img.shields.io/github/issues/detail/state/ArchiveHeritageGroup/atom-extensions-catalog/168)](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/168) | Not started |
+| - | None: everything was added to 4.0.0 on 29 Dec 2026 | - | - | - |
 
 : Issues - parked
 
@@ -358,6 +385,8 @@ Added 27 Dec 2026 with Dr Pieterse's yes: [#274](https://github.com/ArchiveHerit
 Also added 27 Dec 2026 with Dr Pieterse's yes, in this priority order: priority 1 finishes what is built (Preview mechanics T6 first, then #258-#262, #236, #196, #194, #200 and release readiness); priority 2 builds #274, [#268](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/268), [#264](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/264), [#263](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/263), [#265](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/265), [#267](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/267), [#266](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/266); priority 3, the 3D and immersive set [#269](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/269), [#270](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/270), [#271](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/271), [#272](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/272), [#273](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/273), follows in a 4.x minor after 4.0.0.
 
 Added 29 Dec 2026 with Dr Pieterse's yes: [#307](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/307) and [#308](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/308) mobile field work (offline web app first, native app on the same API), [#252](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252) full embargo enforcement and [#253](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253) Heratio standalone full-page rendering (both were parked).
+
+Also added 29 Dec 2026 with Dr Pieterse's yes ("add all of them to 4.0.0"): every item outside the roadmap. That covers the gaps from the #275 plugin assessment, the open items of the catalogue roadmap, the formerly parked catalogue issues #42, #47, #77, #124 and #168, catalogue #310 and #337, and #249. They are listed in the outstanding table under Progress. Defect and conformance parts still release on `main` first.
 
 ### 3.4 Out of scope (needs a separate yes)
 
