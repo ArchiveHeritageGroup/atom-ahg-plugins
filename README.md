@@ -146,12 +146,13 @@ It is developed on the [`atom-plugins-4`](https://github.com/ArchiveHeritageGrou
 branch; `main` carries the stable 3.121.x line, which receives defect and security fixes only.
 After 4.0.0, a minor release with new features follows every three months (4.1.0 at the end of June 2027, and so on), and a new major comes only with a big new add-on ([roadmap section 1.2](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#12-version-numbers-release-name-and-release-rhythm-24-dec-2026)).
 
-- [Roadmap and progress](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#progress-updated-23-december-2026):
+- [Roadmap and progress](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#progress-updated-29-december-2026):
   what is completed, what is still outstanding, and the monthly objectives. Each item links to the
   issue that holds its requirements.
 - [Issues](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) and the
   [catalogue issues](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues).
 - New features are asked for through the wish list form in the catalogue (section 6 of the roadmap).
+- Every issue planned for the March 2027 release carries the [`4.0.0` label](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues?q=label%3A4.0.0), here and in the [catalogue](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues?q=label%3A4.0.0).
 
 ## Full catalogue and developer documentation
 
@@ -320,6 +321,7 @@ Install top to bottom: nothing in a section depends on anything below it.
 | [`ahgLandingPagePlugin`](ahgLandingPagePlugin/) | 8 | [`ahgCorePlugin`](ahgCorePlugin/) | Visual landing page builder with drag-and-drop blocks |
 | [`ahgLibraryPlugin`](ahgLibraryPlugin/) | 44 | [`ahgCorePlugin`](ahgCorePlugin/) | Library cataloging with MARC-inspired fields, ISBN lookup, and bibliographic management |
 | [`ahgLoanPlugin`](ahgLoanPlugin/) | 19 | [`ahgCorePlugin`](ahgCorePlugin/) | Shared loan management for GLAM institutions - Museums, Galleries, Archives, Libraries, and Digital Assets. Based on Collections Procedures and international GLAM standards |
+| [`ahgMandatePlugin`](ahgMandatePlugin/) | 2 | [`ahgCorePlugin`](ahgCorePlugin/) | Mandates (legislation, regulation, policy, delegation) as linked records: they authorise agents and govern functions, with dates, and export as RiC-O `rico:Mandate`. ISAAR mandate text can be turned into links. Preview |
 | [`ahgMarketplacePlugin`](ahgMarketplacePlugin/) | 16 | [`ahgCorePlugin`](ahgCorePlugin/) | Online art/gallery marketplace with multi-GLAM sector support. Fixed pricing, make-an-offer negotiations, and timed auctions. Multi-currency, seller verification, commission tracking, and payout management |
 | [`ahgMenuManagePlugin`](ahgMenuManagePlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | Menu configuration management - list, edit, and delete AtoM navigation menus via Laravel Query Builder |
 | [`ahgMetadataExtractionPlugin`](ahgMetadataExtractionPlugin/) | 2 | [`ahgCorePlugin`](ahgCorePlugin/) | Universal metadata extraction from digital objects using ExifTool, with automatic field mapping and preservation metadata support |
@@ -328,6 +330,7 @@ Install top to bottom: nothing in a section depends on anything below it.
 | [`ahgNAZPlugin`](ahgNAZPlugin/) | 10 | [`ahgCorePlugin`](ahgCorePlugin/) | Zimbabwe National Archives Act [Chapter 25:06] compliance - 25-year closure rule, researcher permits, records schedules, transfers, and protected records management |
 | [`ahgNMMZPlugin`](ahgNMMZPlugin/) | 9 | [`ahgCorePlugin`](ahgCorePlugin/) | Zimbabwe National Museums and Monuments Act [Chapter 25:11] compliance - monument register, antiquities, export permits, archaeological sites, heritage impact assessments |
 | [`ahgOcflPlugin`](ahgOcflPlugin/) | 1 | [`ahgCorePlugin`](ahgCorePlugin/) | OCFL v1.1 (Oxford Common File Layout) preservation storage: storage-root management, content-addressed object versioning with deterministic inventory.json + SHA-512 digests, per-version directories, fixity verification and tar export |
+| [`ahgPlacePlugin`](ahgPlacePlugin/) | 3 | [`ahgCorePlugin`](ahgCorePlugin/) | Places with a dated name history (official, former, local, colonial, Indigenous), a GeoNames or Wikidata link chosen by the archivist, coordinates or a shape, dated hierarchy and RiC-O export. Preview |
 | [`ahgPortableExportPlugin`](ahgPortableExportPlugin/) | 3 | [`ahgCorePlugin`](ahgCorePlugin/) | Full-system portable export and import for AtoM. Export complete instances with 15 entity types, SHA-256 checksummed manifests, and self-documenting packages. Import archives into fresh instances with ID remapping, merge/replace/dry-run modes. Also supports offline HTML viewer export for CD/USB/ZIP distribution |
 | [`ahgPreservationPlugin`](ahgPreservationPlugin/) | 30 | [`ahgCorePlugin`](ahgCorePlugin/) | Digital preservation: checksums, fixity verification, PREMIS events, format registry, and a read-only triage that ranks records by preservation risk ([triage video](https://youtu.be/ZTZNwKV1BB0)) |
 | [`ahgPrivacyPlugin`](ahgPrivacyPlugin/) | 34 | [`ahgCorePlugin`](ahgCorePlugin/) | POPIA/GDPR Privacy Compliance Management - DSAR tracking, Breach register, ROPA, Consent management |
@@ -341,6 +344,7 @@ Install top to bottom: nothing in a section depends on anything below it.
 | [`ahgRequestToPublishPlugin`](ahgRequestToPublishPlugin/) | 4 | [`ahgCorePlugin`](ahgCorePlugin/) | Manage publication requests for archival images and digital objects |
 | [`ahgResearcherPlugin`](ahgResearcherPlugin/) | 4 | [`ahgCorePlugin`](ahgCorePlugin/) | Researcher collection upload and approval workflow - online submissions and offline exchange import with two-step archivist review |
 | [`ahgRicExplorerPlugin`](ahgRicExplorerPlugin/) | 6 | [`ahgCorePlugin`](ahgCorePlugin/) | Records in Context (RiC) visualization, exploration, and Fuseki triplestore integration |
+| [`ahgRicLensPlugin`](ahgRicLensPlugin/) | 4 | [`ahgCorePlugin`](ahgCorePlugin/) | Contextual lenses after the OpenRiC CDKR framework: a lens names starting points, the RiC-O relations to follow, the direction, a depth of 0 to 3 and its limits. Editors and administrators make lenses; donors are kept out. Preview |
 | [`ahgRicManagePlugin`](ahgRicManagePlugin/) | 1 | [`ahgCorePlugin`](ahgCorePlugin/) | Adds Records in Context (RiC-O) as a selectable descriptive standard. A record captured as RiC keeps its RiC-O entity type, record-centric RiC properties, and typed RiC relations, all sourced from MySQL. Record-centric now, extensible to further RiC entity types later |
 | [`ahgRightsHolderManagePlugin`](ahgRightsHolderManagePlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | Rights holder browse and management using Laravel Query Builder |
 | [`ahgRightsPlugin`](ahgRightsPlugin/) | 24 | [`ahgCorePlugin`](ahgCorePlugin/) | Core rights management including PREMIS rights, Creative Commons, rights holders, and orphan works tracking |
@@ -354,7 +358,6 @@ Install top to bottom: nothing in a section depends on anything below it.
 | [`ahgStatisticsPlugin`](ahgStatisticsPlugin/) | 5 | [`ahgCorePlugin`](ahgCorePlugin/) | Usage statistics tracking with page views, downloads, GeoIP lookup, bot filtering, and reporting dashboards |
 | [`ahgStorageManagePlugin`](ahgStorageManagePlugin/) | 3 | [`ahgCorePlugin`](ahgCorePlugin/) | Physical storage browse and management using Laravel Query Builder ([video](https://youtu.be/cTexvvCn9u0)) |
 | [`ahgTermTaxonomyPlugin`](ahgTermTaxonomyPlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | High-performance term and taxonomy browse (subjects, places, genres) using Laravel Query Builder and direct ES queries ([term move video](https://youtu.be/fToBdHKfrjQ)) |
-| [`ahgTiffPdfMergePlugin`](ahgTiffPdfMergePlugin/) | 3 | [`ahgCorePlugin`](ahgCorePlugin/) | TIFF and PDF merge job management for digital preservation |
 | [`ahgTimeLimitedShareLinkPlugin`](ahgTimeLimitedShareLinkPlugin/) | 2 | [`ahgCorePlugin`](ahgCorePlugin/) | Time-limited, auditable share links for information_object records. Anonymous bearer-token access with HMAC-derived URL-safe tokens, optional max-access count, expiry caps, classified-record gating, and admin revocation. Integrates with ahgAuditTrailPlugin and ahgSecurityClearancePlugin |
 | [`ahgUiOverridesPlugin`](ahgUiOverridesPlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | UI action overrides for AtoM modules - centralized location for action customizations |
 | [`ahgUserManagePlugin`](ahgUserManagePlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | User browse and management using Laravel Query Builder |
@@ -416,7 +419,7 @@ listed last because nothing else waits on them.
 | [`ahgSubtreeExportPlugin`](ahgSubtreeExportPlugin/) | 0 | Export a record and the next N descriptions in tree order, with their digital objects, to external storage. CLI only |
 | [`ahgTranslationPlugin`](ahgTranslationPlugin/) | 3 | On-prem translation integration for AtoM via local MT endpoint (supports Afrikaans/Dutch and SA languages -> English depending on MT service) |
 
-Totals: 122 plugins - 1 generated prerequisite, 1 core, 108 dependent, 12 independent.
+Totals: 124 plugins - 1 generated prerequisite, 1 core, 110 dependent, 12 independent.
 
 ---
 
