@@ -6,7 +6,7 @@ users.json (mode 600, never committed): {"researcher": ["email", "pw"], "editor"
 "api": {"researcher": "key"}}. Roles missing from it are reported as not run, never as passed.
 Exit 1 when a leak, or a published control that stopped working, is found.
 """
-import json, re, sys, collections
+import urllib.parse, json, re, sys, collections
 import requests
 
 BASE, FX, USERS = sys.argv[1].rstrip('/'), json.load(open(sys.argv[2])), json.load(open(sys.argv[3]))
@@ -61,7 +61,20 @@ def routes(c):
         'api v2 asset': f'/api/v2/descriptions/{s}/asset', 'api v2 citation': f'/api/v2/descriptions/{s}/citation',
         'api v2 browse': '/api/v2/descriptions?limit=100&sort=updated', 'api v2 search': f'/api/v2/search?q=t{c["token"]}',
         'api stock': f'/api/informationobjects/{s}',
+        # #252: paths added to the full embargo check (29 Dec 2026).
+        'graphql item': '/api/graphql?query=' + urllib.parse.quote('{ item(slug: "%s") { title } }' % s),
+        'linked data record': f'/linkedData/record?slug={s}',
+        'linked data sitemap': '/linkedData/sitemap', 'linked data feed': '/linkedData/feed',
+        'label': f'/label/{s}',
+        'heritage search': f'/heritage/search?q=t{c["token"]}',
+        'heritage api discover': f'/heritage/api/discover?q=t{c["token"]}',
+        'heritage autocomplete': f'/heritage/api/autocomplete?q=t{c["token"]}',
+        'discovery search': f'/discovery/search?q=t{c["token"]}',
+        'ric explorer data': f'/ricExplorer/getData?id={i}',
+        'oai list records': '/;oai?verb=ListRecords&metadataPrefix=oai_dc',
     })
+    for f in ('ead3', 'rico', 'mods', 'marc21', 'bibframe', 'mets', 'lido', 'pbcore', 'ebucore', 'premis'):
+        r['metadata export ' + f] = f'/metadataExport/download?format={f}&slug={s}'
     return r
 
 
