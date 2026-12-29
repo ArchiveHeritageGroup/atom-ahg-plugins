@@ -6,7 +6,7 @@ users.json (mode 600, never committed): {"researcher": ["email", "pw"], "editor"
 "api": {"researcher": "key"}}. Roles missing from it are reported as not run, never as passed.
 Exit 1 when a leak, or a published control that stopped working, is found.
 """
-import urllib.parse, json, re, sys, collections
+import urllib.parse, json, re, sys, collections, time
 import requests
 
 BASE, FX, USERS = sys.argv[1].rstrip('/'), json.load(open(sys.argv[2])), json.load(open(sys.argv[3]))
@@ -119,6 +119,7 @@ for role in ('anon', 'researcher', 'editor', 'admin'):
             found = leaks(r.content, c, hidden, hide_record, name) if r.ok else leaks(r.content, c, hidden, False, name)
             res.append(dict(role=role, case=name, route=label, status=r.status_code, leaks=found, observe=c['observe'],
                             got=[USAGE[u] for u in (140, 141, 142) if b'RFX-%s-%d-RFX' % (c['token'].encode(), u) in r.content]))
+        print(f'progress {role} {name} {time.strftime("%H:%M:%S")}', file=sys.stderr, flush=True)
         if role == 'anon':  # the image server's own decision; BASE must be the local host for this
             for u, d in c['do'].items():
                 ident = d['path'].lstrip('/').replace('/', '_SL_')
