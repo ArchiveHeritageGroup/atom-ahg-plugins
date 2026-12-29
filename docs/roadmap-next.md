@@ -4,7 +4,7 @@ Prepared 23 December 2026. Status: APPROVED by Dr Johan Pieterse on 23 December 
 
 Covers the plugins (atom-ahg-plugins), the framework (atom-framework) and the help catalogue (atom-extensions-catalog). The base stays stock AtoM and permanently locked: nothing in this roadmap patches or shadows it.
 
-## Progress (updated 29 December 2026, evening)
+## Progress (updated 29 December 2026)
 
 Each item links to the issue that holds its requirements: [atom-ahg-plugins](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) unless marked "catalogue" ([atom-extensions-catalog](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues)). Items with no issue link to the section of this roadmap that sets them out. "Completed" means built and tested on the major branch `atom-plugins-4`; nothing here reaches PSIS or a client site before the 4.0.0 release at the end of March 2027.
 
