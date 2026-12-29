@@ -21,6 +21,19 @@ class workflowActions extends AhgController
         }
     }
 
+    /**
+     * #252: a record's workflow pages show its title and contents, so they are for staff who may see
+     * that record (drafts included); a signed-in researcher gets the same answer as for a missing record.
+     */
+    protected function requireObjectAccess(int $objectId): void
+    {
+        $this->requireAuth();
+        [$userId, $staff] = \AtomExtensions\Services\Search\SearchAccessFilterService::viewer();
+        if (!$staff || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->canSee($objectId, $userId, true)) {
+            $this->forward404('Not found');
+        }
+    }
+
     protected function requireAdmin(): void
     {
         $this->requireAuth();
@@ -220,6 +233,7 @@ class workflowActions extends AhgController
     {
         $this->requireAuth();
         $objectId = (int) $request->getParameter('object_id');
+        $this->requireObjectAccess($objectId);
 
         $this->objectId = $objectId;
         $this->history = $this->getService()->getObjectHistory($objectId);
@@ -239,6 +253,7 @@ class workflowActions extends AhgController
     {
         $this->requireAuth();
         $objectId = (int) $request->getParameter('object_id');
+        $this->requireObjectAccess($objectId);
         $service = $this->getService();
 
         // A record already in a workflow goes to its task.
@@ -504,6 +519,7 @@ class workflowActions extends AhgController
     {
         $this->requireAuth();
         $objectId = (int) $request->getParameter('object_id');
+        $this->requireObjectAccess($objectId);
 
         if (!$objectId) {
             $this->forward404('Object ID required');
@@ -782,6 +798,7 @@ class workflowActions extends AhgController
     {
         $this->requireAuth();
         $objectId = (int) $request->getParameter('object_id');
+        $this->requireObjectAccess($objectId);
 
         $gateService = $this->getGateService();
         $this->results = $gateService->evaluate($objectId, $this->getCurrentUserId());
@@ -811,6 +828,7 @@ class workflowActions extends AhgController
     {
         $this->requireAuth();
         $objectId = (int) $request->getParameter('object_id');
+        $this->requireObjectAccess($objectId);
 
         $this->objectId = $objectId;
         $this->preview = $this->getGateService()->simulatePublish(

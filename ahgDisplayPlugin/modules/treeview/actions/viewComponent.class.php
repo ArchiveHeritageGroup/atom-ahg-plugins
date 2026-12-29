@@ -41,6 +41,8 @@ class treeviewViewComponent extends AhgComponents
                 $this->siblingCountNext
             );
             $this->children = TreeviewVisibility::filter($this->children);
+            // The "more" node links from the last child shown; with none left there is nothing to link from.
+            $this->hasNextSiblings = $this->hasNextSiblings && $this->children;
         }
         // Show siblings if no children, but not for root descriptions
         elseif (QubitInformationObject::ROOT_ID != $this->resource->parentId) {
@@ -56,6 +58,7 @@ class treeviewViewComponent extends AhgComponents
             }
 
             $this->prevSiblings = TreeviewVisibility::filter(array_reverse($this->prevSiblings));
+            $this->hasPrevSiblings = $this->hasPrevSiblings && $this->prevSiblings; // template reads $prevSiblings[0]
 
             // Next siblings
             $this->nextSiblings = $this->resource->getTreeViewSiblings(

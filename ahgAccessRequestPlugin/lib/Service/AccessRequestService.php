@@ -1028,6 +1028,11 @@ class AccessRequestService
                 $j->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', $culture);
             })
             ->where('io.id', '>', 1)
+            // #252: restricted records stay findable (asking for access to them is the point), drafts do not.
+            ->when(!\AtomExtensions\Services\Search\SearchAccessFilterService::viewer()[1], fn ($q) => $q->whereExists(function ($s) {
+                $s->selectRaw('1')->from('status')->whereColumn('status.object_id', 'io.id')
+                    ->where('status.type_id', 158)->where('status.status_id', 160);
+            }))
             ->where('ioi.title', 'like', '%' . $term . '%')
             ->orderByRaw('CASE WHEN ioi.title LIKE ? THEN 0 ELSE 1 END', [$term . '%'])
             ->orderBy('ioi.title')

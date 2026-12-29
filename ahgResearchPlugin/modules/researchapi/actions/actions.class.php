@@ -250,6 +250,10 @@ class researchapiActions extends AhgController
         if (!$objectId) {
             return $this->sendError('Object ID is required', 400);
         }
+        // #252: no citation for a draft or restricted record; the same answer as a record that does not exist.
+        if (!\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee($objectId)) {
+            return $this->sendError('Not found', 404);
+        }
 
         $result = $this->apiService->getCitation($objectId, $format);
 

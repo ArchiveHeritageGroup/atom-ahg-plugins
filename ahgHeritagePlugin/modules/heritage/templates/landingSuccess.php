@@ -426,8 +426,17 @@ $firstHero = !empty($heroImagesArray) ? $heroImagesArray[0] : null;
                 ->whereNotNull('digital_object.id')
                 ->where('information_object.id', '!=', 1) // Skip root
                 ->orderByDesc('object.created_at')
-                ->limit(12)
+                ->limit(60)
                 ->get();
+            // #252: drafts, restricted records and embargoed thumbnails stay off the public wall.
+            $wallAccess = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance();
+            [$wallUser, $wallStaff] = \AtomExtensions\Services\Search\SearchAccessFilterService::viewer();
+            $wallKeep = array_flip($wallAccess->visibleToViewer($recentItems->pluck('id')->map(fn ($i) => (int) $i)->all()));
+            $recentItems = $recentItems
+                ->filter(fn ($i) => isset($wallKeep[(int) $i->id]) && ($wallStaff || !$wallAccess->isFileEmbargoed((int) $i->id, 142, $wallUser)))
+                ->unique('id')
+                ->take(12)
+                ->values();
             ?>
             <?php if ($recentItems->count() > 0): ?>
                 <?php foreach ($recentItems as $item): ?>

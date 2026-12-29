@@ -4,6 +4,7 @@ namespace AtomAhgPlugins\ahgCartPlugin\Services;
 
 require_once dirname(__DIR__) . '/Repositories/EcommerceRepository.php';
 require_once dirname(__DIR__) . '/Repositories/CartRepository.php';
+require_once __DIR__ . '/CartService.php';
 
 use AtomAhgPlugins\ahgCartPlugin\Repositories\EcommerceRepository;
 use AtomAhgPlugins\ahgCartPlugin\Repositories\CartRepository;
@@ -54,7 +55,7 @@ class EcommerceService
      */
     public function getCartWithPricing($userId = null, ?int $repositoryId = null, $sessionId = null): array
     {
-        $items = $this->cartRepo->getCart($userId, $sessionId);
+        $items = CartService::visibleOnly($this->cartRepo->getCart($userId, $sessionId)); // #252
         $result = [];
         $settings = $this->getSettings($repositoryId);
         $vatRate = $settings->vat_rate ?? 15.00;

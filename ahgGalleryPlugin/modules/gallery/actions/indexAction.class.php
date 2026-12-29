@@ -72,6 +72,10 @@ class galleryIndexAction extends AhgController
         if ($this->resource->id == 1) {
             $this->forward404();
         }
+        // #252: a draft is for staff, not any signed-in account.
+        if (!\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerMaySeeDraftState((int) $this->resource->id)) {
+            $this->forward404();
+        }
 
         // Load gallery data from property
         $prop = DB::table('property as p')

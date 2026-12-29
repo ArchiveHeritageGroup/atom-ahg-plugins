@@ -114,6 +114,11 @@ class accessRequestActions extends AhgController
         if (!$objectId) {
             $this->forward404('Invalid object');
         }
+        // #252: a restricted record can be asked for; a draft is not shown to non-staff at all.
+        if ('information_object' === $objectType
+            && !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerMaySeeDraftState($objectId)) {
+            $this->forward404('Invalid object');
+        }
 
         $this->objectType = $objectType;
         $this->objectId = $objectId;
@@ -249,6 +254,11 @@ class accessRequestActions extends AhgController
             $justification = trim($request->getParameter('justification'));
             $urgency = $request->getParameter('urgency', 'normal');
             $accessLevel = $request->getParameter('access_level', 'view');
+
+            if ('information_object' === $objectType && $objectId
+                && !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerMaySeeDraftState($objectId)) {
+                $this->forward404('Invalid object'); // #252
+            }
 
             if (empty($objectId) || empty($reason)) {
                 $this->getUser()->setFlash('error', 'Please fill in all required fields.');

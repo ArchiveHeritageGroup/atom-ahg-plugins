@@ -26,6 +26,10 @@ class accessibilityActions extends AhgController
     /** GET /accessibility/alt-text - coverage dashboard + authoring list. */
     public function executeIndex($request)
     {
+        // #252: the alt-text worklist lists every image record, closed ones included: staff only.
+        if (!$this->getUser()->hasCredential(['administrator', 'editor'], false)) {
+            $this->forward('admin', 'secure');
+        }
         $this->requireAuth();
 
         $svc = new \AhgAccessibility\Service\AltTextService();
@@ -158,6 +162,11 @@ class accessibilityActions extends AhgController
     {
         $doId = (int) $request->getParameter('id');
         $svc = new \AhgAccessibility\Service\AltTextService();
+        // #252: alt text describes the image; none for a draft or restricted record.
+        $ioId = (int) \Illuminate\Database\Capsule\Manager::table('digital_object')->where('id', $doId)->value('object_id');
+        if (!$ioId || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee($ioId)) {
+            return $this->renderJson(['digital_object_id' => $doId, 'alt' => []]);
+        }
 
         return $this->renderJson(['digital_object_id' => $doId, 'alt' => $svc->map($doId)]);
     }
@@ -168,7 +177,7 @@ class accessibilityActions extends AhgController
         $slug = (string) $request->getParameter('slug');
         $row = \Illuminate\Database\Capsule\Manager::table('slug')
             ->where('slug', $slug)->first(['object_id']);
-        if (!$row) {
+        if (!$row || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $row->object_id)) { // #252
             return $this->renderJson(['slug' => $slug, 'images' => []]);
         }
 

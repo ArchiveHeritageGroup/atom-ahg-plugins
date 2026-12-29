@@ -48,6 +48,9 @@ $n = sfConfig::get('csp_nonce', '');
       if (in_array($favorite->object_type ?? '', $researchTypes) && !empty($favorite->slug) && str_starts_with($favorite->slug, '/')) {
           return $favorite->slug;
       }
+      if (empty($favorite->slug)) {
+          return '#'; // #252: record no longer available to this user
+      }
       return url_for(['module' => 'informationobject', 'slug' => $favorite->slug]);
   }
   // Build base URL for pagination/filtering links

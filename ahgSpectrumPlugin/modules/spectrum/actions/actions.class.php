@@ -34,7 +34,9 @@ class spectrumActions extends AhgController
             ->where('slug', $slug)
             ->first();
 
-        if (!$slugRecord) {
+        // #252: every procedures page for a record starts here, and each one 404s on null, so a draft or
+        // restricted record is refused to those who may not see it on all of them at once.
+        if (!$slugRecord || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $slugRecord->object_id)) {
             return null;
         }
 
