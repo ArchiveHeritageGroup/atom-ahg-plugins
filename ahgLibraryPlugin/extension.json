@@ -29,6 +29,7 @@
         "library_entity_subject_map",
         "library_kbart_vendor",
         "library_kbart_import_log",
+        "library_kbart_snapshot",
         "library_z3950_server_config",
         "library_z3950_server_request",
         "library_item_frbr_override",

@@ -246,31 +246,43 @@ class KbartRemoteService
      */
     public function detectChanges(array $newRows, int $vendorId): array
     {
-        // Build key set from new rows
         $newKeys = [];
         foreach ($newRows as $row) {
             $key = $this->buildRowKey($row);
             if ($key !== '') {
-                $newKeys[$key] = true;
+                $newKeys[hash('sha256', $key)] = true;
             }
         }
 
-        // Count new (rows in new set that weren't in the last fetch)
-        // We track via import log - last successful fetch row_count is in vendor.last_row_count
-        // For precise new/removed detection we need a snapshot table; for now estimate:
-        // "new" = rows added since last fetch (would need prior snapshot)
-        // For v1 we return totals; real delta would require library_kbart_snapshot table
-        // which is planned for future enhancement.
+        // ponytail: sites that have not run the installer since #286 have no snapshot table; they keep the old totals.
+        if (!DB::schema()->hasTable('library_kbart_snapshot')) {
+            return ['new' => count($newRows), 'removed' => 0];
+        }
 
-        $new = count($newRows);
-        $removed = 0;
+        $oldKeys = array_flip(DB::table('library_kbart_snapshot')->where('vendor_id', $vendorId)->pluck('row_key')->all());
+        $added = array_diff_key($newKeys, $oldKeys);
+        $gone = array_diff_key($oldKeys, $newKeys);
 
-        // TODO: when library_kbart_snapshot table exists, compare keys for delta
-        // For now return total counts
-        return [
-            'new' => $new,
-            'removed' => $removed,
-        ];
+        // An empty list is more likely a broken feed than a vendor dropping every title: report it, keep the snapshot.
+        if (!$newKeys) {
+            return ['new' => 0, 'removed' => count($gone)];
+        }
+
+        // The snapshot becomes this fetch, so the next run compares against it.
+        DB::connection()->transaction(function () use ($vendorId, $added, $gone) {
+            foreach (array_chunk(array_keys($gone), 1000) as $chunk) {
+                DB::table('library_kbart_snapshot')->where('vendor_id', $vendorId)->whereIn('row_key', $chunk)->delete();
+            }
+            $now = date('Y-m-d H:i:s');
+            foreach (array_chunk(array_keys($added), 1000) as $chunk) {
+                DB::table('library_kbart_snapshot')->insert(array_map(
+                    fn ($k) => ['vendor_id' => $vendorId, 'row_key' => $k, 'first_seen_at' => $now],
+                    $chunk
+                ));
+            }
+        });
+
+        return ['new' => count($added), 'removed' => count($gone)];
     }
 
     /**

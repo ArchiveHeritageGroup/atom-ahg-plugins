@@ -542,6 +542,15 @@ CREATE TABLE IF NOT EXISTS library_kbart_import_log (
     FOREIGN KEY (vendor_id) REFERENCES library_kbart_vendor(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- KBART snapshot: the title keys of the last fetch per vendor, so each fetch reports titles added and removed (#286)
+CREATE TABLE IF NOT EXISTS library_kbart_snapshot (
+    vendor_id INT UNSIGNED NOT NULL,
+    row_key CHAR(64) NOT NULL COMMENT 'sha256 of title|print id|online id, lower case',
+    first_seen_at DATETIME NOT NULL,
+    PRIMARY KEY (vendor_id, row_key),
+    FOREIGN KEY (vendor_id) REFERENCES library_kbart_vendor(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ============================================================
 -- Z39.50 server (parity) (registered for fresh installs)
 -- ============================================================
