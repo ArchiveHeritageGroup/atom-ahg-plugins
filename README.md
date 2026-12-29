@@ -88,9 +88,9 @@ and the issues split from it.
 ### To do
 
 - [x] CAAIS-compliant accessions and a CAAIS export, with each accession linked to its repository (2026; 2020 #7) - [#199](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/199), [#203](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/203) ([video](https://youtu.be/BzX_U1qephw)) ([training](https://youtu.be/LpKUEkOb-E4))
-- [ ] Single sign-on with SAML or OIDC (2026; 2020 #59-60) - OIDC done (Google first); SAML built, waiting for its library - [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200)
+- [ ] Single sign-on with SAML or OIDC (2026; 2020 #59-60) - OIDC done (Google first); SAML built, waiting for a live test against a real identity provider - [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200)
 - [x] Custom fields in EAD, PDF finding aids, CSV, the API and GraphQL (2026) - [#202](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/202) ([video](https://youtu.be/A07MF2HrzN4))
-- [ ] Bulk relocation screen for physical storage; containers nested in containers; capacity roll-up (2026) - [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193)
+- [x] Bulk relocation screen for physical storage (v3.112.0); containers nested in containers and capacity counted down the tree (v3.115.0) (2026) - [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193)
 - [x] Batch edit and batch rename of descriptions (2020 #37) - [#204](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/204) ([video](https://youtu.be/EDY8W2qkO3E))
 - [x] Sort a description's children numerically (2020 #55) - [#205](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/205) ([video](https://youtu.be/b8BLKU32rjQ))
 - [x] Remote logging (2020 #13) - [#206](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/206)
@@ -146,12 +146,13 @@ It is developed on the [`atom-plugins-4`](https://github.com/ArchiveHeritageGrou
 branch; `main` carries the stable 3.121.x line, which receives defect and security fixes only.
 After 4.0.0, a minor release with new features follows every three months (4.1.0 at the end of June 2027, and so on), and a new major comes only with a big new add-on ([roadmap section 1.2](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#12-version-numbers-release-name-and-release-rhythm-24-dec-2026)).
 
-- [Roadmap and progress](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#progress-updated-23-december-2026):
+- [Roadmap and progress](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/blob/atom-plugins-4/docs/roadmap-next.md#progress-updated-29-december-2026):
   what is completed, what is still outstanding, and the monthly objectives. Each item links to the
   issue that holds its requirements.
 - [Issues](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues) and the
   [catalogue issues](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues).
 - New features are asked for through the wish list form in the catalogue (section 6 of the roadmap).
+- Every issue planned for the March 2027 release carries the [`4.0.0` label](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues?q=label%3A4.0.0), here and in the [catalogue](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues?q=label%3A4.0.0).
 
 ## Full catalogue and developer documentation
 
@@ -354,7 +355,6 @@ Install top to bottom: nothing in a section depends on anything below it.
 | [`ahgStatisticsPlugin`](ahgStatisticsPlugin/) | 5 | [`ahgCorePlugin`](ahgCorePlugin/) | Usage statistics tracking with page views, downloads, GeoIP lookup, bot filtering, and reporting dashboards |
 | [`ahgStorageManagePlugin`](ahgStorageManagePlugin/) | 3 | [`ahgCorePlugin`](ahgCorePlugin/) | Physical storage browse and management using Laravel Query Builder ([video](https://youtu.be/cTexvvCn9u0)) |
 | [`ahgTermTaxonomyPlugin`](ahgTermTaxonomyPlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | High-performance term and taxonomy browse (subjects, places, genres) using Laravel Query Builder and direct ES queries ([term move video](https://youtu.be/fToBdHKfrjQ)) |
-| [`ahgTiffPdfMergePlugin`](ahgTiffPdfMergePlugin/) | 3 | [`ahgCorePlugin`](ahgCorePlugin/) | TIFF and PDF merge job management for digital preservation |
 | [`ahgTimeLimitedShareLinkPlugin`](ahgTimeLimitedShareLinkPlugin/) | 2 | [`ahgCorePlugin`](ahgCorePlugin/) | Time-limited, auditable share links for information_object records. Anonymous bearer-token access with HMAC-derived URL-safe tokens, optional max-access count, expiry caps, classified-record gating, and admin revocation. Integrates with ahgAuditTrailPlugin and ahgSecurityClearancePlugin |
 | [`ahgUiOverridesPlugin`](ahgUiOverridesPlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | UI action overrides for AtoM modules - centralized location for action customizations |
 | [`ahgUserManagePlugin`](ahgUserManagePlugin/) | 0 | [`ahgCorePlugin`](ahgCorePlugin/) | User browse and management using Laravel Query Builder |
@@ -416,7 +416,7 @@ listed last because nothing else waits on them.
 | [`ahgSubtreeExportPlugin`](ahgSubtreeExportPlugin/) | 0 | Export a record and the next N descriptions in tree order, with their digital objects, to external storage. CLI only |
 | [`ahgTranslationPlugin`](ahgTranslationPlugin/) | 3 | On-prem translation integration for AtoM via local MT endpoint (supports Afrikaans/Dutch and SA languages -> English depending on MT service) |
 
-Totals: 122 plugins - 1 generated prerequisite, 1 core, 108 dependent, 12 independent.
+Totals: 121 plugins - 1 generated prerequisite, 1 core, 107 dependent, 12 independent.
 
 ---
 

@@ -64,7 +64,7 @@ class metadataExportActions extends AhgController
 
         // Get resource
         $this->resource = QubitInformationObject::getBySlug($slug);
-        if (!$this->resource) {
+        if (!$this->resource || !$this->mayExport((int) $this->resource->id)) {
             $this->forward404();
         }
 
@@ -116,7 +116,7 @@ class metadataExportActions extends AhgController
 
         // Get resource
         $resource = QubitInformationObject::getBySlug($slug);
-        if (!$resource) {
+        if (!$resource || !$this->mayExport((int) $resource->id)) {
             $this->forward404();
         }
 
@@ -235,7 +235,12 @@ class metadataExportActions extends AhgController
             $criteria->add(QubitInformationObject::REPOSITORY_ID, $repositoryId);
             $criteria->add(QubitInformationObject::PARENT_ID, QubitInformationObject::ROOT_ID);
 
-            $resources = QubitInformationObject::get($criteria);
+            $resources = [];
+            foreach (QubitInformationObject::get($criteria) as $candidate) {
+                if ($this->mayExport((int) $candidate->id)) {
+                    $resources[] = $candidate;
+                }
+            }
 
             if (0 === count($resources)) {
                 $this->getUser()->setFlash('error', 'No records found for this repository');
@@ -319,6 +324,29 @@ class metadataExportActions extends AhgController
         } catch (\Exception $e) {
             return [];
         }
+    }
+
+    /**
+     * Whether the signed-in user may export this record. Editors and administrators
+     * may export anything; everyone else only a published record that no
+     * classification, donor restriction, full embargo or ODRL prohibition hides
+     * from them. The requested record was never checked, so a researcher could
+     * export a draft in any format (found 29 Dec 2026).
+     */
+    protected function mayExport(int $objectId): bool
+    {
+        $user = $this->getUser();
+        if ($user->isAdministrator() || $user->hasCredential('editor')) {
+            return true;
+        }
+        $published = DB::table('status')->where('object_id', $objectId)->where('type_id', 158)->value('status_id');
+        if (160 !== (int) $published) {
+            return false;
+        }
+        $userId = $user->getAttribute('user_id');
+
+        return !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()
+            ->isRestricted($objectId, $userId ? (int) $userId : null);
     }
 
     /**
