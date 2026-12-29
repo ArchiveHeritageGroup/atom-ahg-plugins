@@ -88,9 +88,9 @@ and the issues split from it.
 ### To do
 
 - [x] CAAIS-compliant accessions and a CAAIS export, with each accession linked to its repository (2026; 2020 #7) - [#199](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/199), [#203](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/203) ([video](https://youtu.be/BzX_U1qephw)) ([training](https://youtu.be/LpKUEkOb-E4))
-- [ ] Single sign-on with SAML or OIDC (2026; 2020 #59-60) - OIDC done (Google first); SAML built, waiting for its library - [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200)
+- [ ] Single sign-on with SAML or OIDC (2026; 2020 #59-60) - OIDC done (Google first); SAML built, waiting for a live test against a real identity provider - [#200](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/200)
 - [x] Custom fields in EAD, PDF finding aids, CSV, the API and GraphQL (2026) - [#202](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/202) ([video](https://youtu.be/A07MF2HrzN4))
-- [ ] Bulk relocation screen for physical storage; containers nested in containers; capacity roll-up (2026) - [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193)
+- [x] Bulk relocation screen for physical storage (v3.112.0); containers nested in containers and capacity counted down the tree (v3.115.0) (2026) - [#193](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/193)
 - [x] Batch edit and batch rename of descriptions (2020 #37) - [#204](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/204) ([video](https://youtu.be/EDY8W2qkO3E))
 - [x] Sort a description's children numerically (2020 #55) - [#205](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/205) ([video](https://youtu.be/b8BLKU32rjQ))
 - [x] Remote logging (2020 #13) - [#206](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/206)
