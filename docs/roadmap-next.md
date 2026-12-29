@@ -72,23 +72,23 @@ The ten museum issues were closed as completed on 24 December 2026 (decided by D
 | Full embargo enforcement on every access path | catalogue [#252](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/252) | March 2027 | Approved by Dr Pieterse 29 Dec 2026 (was parked). In progress: the restricted-files test now covers every access path (record pages, files, IIIF, search, CSV, REST and GraphQL APIs, linked data, labels, heritage and discovery search, RiC explorer, OAI, metadata export); first run 29 Dec 2026 on a stock-base VM site, all four roles; fixes for what it found go to `main` first |
 | Heratio standalone full-page rendering (WP7), identical to the Symfony pages | catalogue [#253](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/253) | March 2027 | Approved by Dr Pieterse 29 Dec 2026 (was parked); stays on the Symfony fallback for any page not yet identical |
 | Redaction: prove ahgRedactionPlugin (role test, redacted copy really drops the content), then Stable and on PSIS | [#276](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/276) | March 2027 | Opened 29 Dec 2026 from the product comparison; plugin exists, never installed on PSIS |
-| SharePoint: dashboard counts, column mapping editor, subscriptions list, live tenant test | issue to follow | March 2027 | ahgSharePointPlugin; Added by Dr Pieterse 29 Dec 2026 |
-| Exhibition space builder: live-data simulation and guided-tour audio upload | issue to follow | March 2027 | ahgExhibitionPlugin; Added by Dr Pieterse 29 Dec 2026 |
-| Multi-tenant: per-tenant uploads, search indices and caches, cross-tenant leak tests | issue to follow | March 2027 | ahgMultiTenantPlugin (Preview); Added by Dr Pieterse 29 Dec 2026 |
-| Library KBART sync delta between runs | issue to follow | March 2027 | ahgLibraryPlugin; Added by Dr Pieterse 29 Dec 2026 |
-| Repository theme upload: PNG conversion (defect, fixed on `main` first) | issue to follow | March 2027 | ahgUiOverridesPlugin; Added by Dr Pieterse 29 Dec 2026 |
-| NARSSA disposal onto 4.0.0, with shared-storage handling | issue to follow | March 2027 | Built on branch narssa-disposal-20261201; Added by Dr Pieterse 29 Dec 2026 |
-| Ask the Archive: Elasticsearch keyword search | issue to follow | March 2027 | ahgChatbotPlugin; plan of 7 Oct 2026; Added by Dr Pieterse 29 Dec 2026 |
-| Grid editing of many descriptions | issue to follow | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
-| Archival tree: drag and drop to a new parent, Move form kept | issue to follow | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
-| Search: regular expressions and a documented query syntax | issue to follow | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
-| Search: explainable ranking panel | issue to follow | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
-| Batch edit: roll back as one step | issue to follow | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
-| Outbound HTTP policy | issue to follow | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
-| Named-entity recognition in Afrikaans, isiZulu and Sesotho | issue to follow | March 2027 | Through the AI gateway; Added by Dr Pieterse 29 Dec 2026 |
-| Discussion threads on records | issue to follow | March 2027 | Added by Dr Pieterse 29 Dec 2026 |
-| Self-service hosted platform | issue to follow | March 2027 | Needs the multi-tenant or one-instance-per-client decision first; Added by Dr Pieterse 29 Dec 2026 |
-| JSON-LD export | issue to follow | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
+| SharePoint: dashboard counts, column mapping editor, subscriptions list, live tenant test | [#282](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/282) | March 2027 | ahgSharePointPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| Exhibition space builder: live-data simulation and guided-tour audio upload | [#283](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/283) | March 2027 | ahgExhibitionPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| Multi-tenant: per-tenant uploads, search indices and caches, cross-tenant leak tests | [#284](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/284) | March 2027 | ahgMultiTenantPlugin (Preview); Added by Dr Pieterse 29 Dec 2026 |
+| Library KBART sync delta between runs | [#286](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/286) | March 2027 | ahgLibraryPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| Repository theme upload: PNG conversion (defect, fixed on `main` first) | [#285](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/285) | March 2027 | ahgUiOverridesPlugin; Added by Dr Pieterse 29 Dec 2026 |
+| NARSSA disposal onto 4.0.0, with shared-storage handling | [#287](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/287) | March 2027 | Built on branch narssa-disposal-20261201; Added by Dr Pieterse 29 Dec 2026 |
+| Ask the Archive: Elasticsearch keyword search | [#288](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/288) | March 2027 | ahgChatbotPlugin; plan of 7 Oct 2026; Added by Dr Pieterse 29 Dec 2026 |
+| Grid editing of many descriptions | [#289](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/289) | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
+| Archival tree: drag and drop to a new parent, Move form kept | [#290](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/290) | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
+| Search: regular expressions and a documented query syntax | [#291](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/291) | March 2027 | From the catalogue roadmap (9 Nov 2026); Added by Dr Pieterse 29 Dec 2026 |
+| Search: explainable ranking panel | [#292](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/292) | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
+| Batch edit: roll back as one step | [#293](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/293) | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
+| Outbound HTTP policy | [#294](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/294) | March 2027 | From the closed #198; Added by Dr Pieterse 29 Dec 2026 |
+| Named-entity recognition in Afrikaans, isiZulu and Sesotho | [#295](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/295) | March 2027 | Through the AI gateway; Added by Dr Pieterse 29 Dec 2026 |
+| Discussion threads on records | [#296](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/296) | March 2027 | Added by Dr Pieterse 29 Dec 2026 |
+| Self-service hosted platform | catalogue [#338](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/338) | March 2027 | Needs the multi-tenant or one-instance-per-client decision first; Added by Dr Pieterse 29 Dec 2026 |
+| JSON-LD export | [#297](https://github.com/ArchiveHeritageGroup/atom-ahg-plugins/issues/297) | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
 | Library interchange: Z39.50 server, BIBFRAME import, FRBR | catalogue [#337](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/337) | March 2027 | Added by Dr Pieterse 29 Dec 2026 |
 | Archivematica integration | catalogue [#42](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/42) | March 2027 | Was parked; Added by Dr Pieterse 29 Dec 2026 |
 | Mobile PWA | catalogue [#47](https://github.com/ArchiveHeritageGroup/atom-extensions-catalog/issues/47) | March 2027 | Was parked; overlaps #307, to be merged into it; Added by Dr Pieterse 29 Dec 2026 |
