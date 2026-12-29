@@ -61,7 +61,7 @@ $make = function (string $name, array $case, int $parent) use (&$make, &$pos, &$
     $lft = $pos++;
     $slug = "rfx-{$name}";
     $token = 'k'.substr(md5($slug.microtime()), 0, 12);
-    $ins("insert into information_object (id,identifier,level_of_description_id,parent_id,display_standard_id,lft,rgt,source_culture) values ({$id},'RFX{$id}',(select level_of_description_id from (select level_of_description_id from information_object where level_of_description_id is not null limit 1) x),{$parent},1154,{$lft},0,'en')");
+    $ins("insert into information_object (id,identifier,level_of_description_id,parent_id,display_standard_id,lft,rgt,source_culture) values ({$id},'RFX{$id}',(select level_of_description_id from (select level_of_description_id from information_object where level_of_description_id is not null limit 1) x),{$parent},(select id from term where taxonomy_id=70 and code='isad' limit 1),{$lft},0,'en')");
     $ins("insert into information_object_i18n (id,culture,title,scope_and_content) values ({$id},'en','Restricted fixture {$name} t{$token}','Scope of {$name}')");
     $ins("insert into slug (object_id,slug) values ({$id},'{$slug}')");
     $ins("insert into status (object_id,type_id,status_id,serial_number) values ({$id},158,".(empty($case['draft']) ? 160 : 159).',0)');
