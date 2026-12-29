@@ -31,7 +31,8 @@ class requestToPublishSubmitAction extends AhgController
             }
         }
 
-        if (!$objectId) {
+        // #252: no request form, and so no title, for a draft or restricted record.
+        if (!$objectId || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $objectId)) {
             $this->forward404();
         }
 

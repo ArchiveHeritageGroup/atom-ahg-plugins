@@ -116,6 +116,12 @@ class FavoritesService
 
             // Check object accessibility
             $itemAccessible = $objectId && DB::table('object')->where('id', $objectId)->exists();
+            // #252: a favourite whose record is now a draft or restricted keeps its row but not its title.
+            $itemHidden = $itemAccessible && 'information_object' === ($fav->object_type ?? 'information_object')
+                && !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $objectId);
+            if ($itemHidden) {
+                $itemAccessible = false;
+            }
 
             // Resolve title in user's culture
             $title = null;
@@ -217,11 +223,11 @@ class FavoritesService
                 'id' => $fav->id,
                 'user_id' => $fav->user_id,
                 'archival_description_id' => $objectId,
-                'title' => $title ?? $fav->archival_description ?? \__('Untitled'),
-                'slug' => $slug ?? $fav->slug,
+                'title' => $itemHidden ? \__('Item no longer available') : ($title ?? $fav->archival_description ?? \__('Untitled')),
+                'slug' => $itemHidden ? null : ($slug ?? $fav->slug),
                 'notes' => $fav->notes ?? null,
                 'object_type' => $objectType,
-                'reference_code' => $fav->reference_code ?? null,
+                'reference_code' => $itemHidden ? null : ($fav->reference_code ?? null),
                 'level_of_description' => $lod,
                 'date_range' => $dateRange,
                 'repository_name' => $repositoryName,

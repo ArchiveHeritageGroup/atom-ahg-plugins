@@ -167,8 +167,10 @@ class displayActions extends AhgController
         $this->esAssistedSearch = false;
 
         $noCorrect = $request->getParameter('noCorrect');
+        // A query written with search operators (AND, OR, NOT, quotes, wildcards, field:) is run as written (#291).
+        $this->syntaxMode = $this->queryFilter && $this->looksLikeQuerySyntax((string) $this->queryFilter);
         // An identifier is matched as typed, never "corrected" into a word.
-        if ($this->queryFilter && !$noCorrect && !$this->looksLikeIdentifier($this->queryFilter)) {
+        if ($this->queryFilter && !$noCorrect && !$this->syntaxMode && !$this->looksLikeIdentifier($this->queryFilter)) {
             try {
                 $fuzzyService = new \AhgDisplay\Services\FuzzySearchService();
                 $correction = $fuzzyService->correctQuery($this->queryFilter);
@@ -353,6 +355,7 @@ class displayActions extends AhgController
             && !$hasFieldFilters
             && $request->getParameter('discovery', '1') !== '0'
             && !$this->looksLikeIdentifier($this->queryFilter)
+            && !$this->syntaxMode
             && file_exists(\sfConfig::get('sf_plugins_dir') . '/ahgDiscoveryPlugin/lib/Services/QueryExpander.php');
 
         if ($useDiscovery) {
@@ -386,7 +389,22 @@ class displayActions extends AhgController
             }
         }
 
-        if (!$this->discoveryMode) {
+        // Operator queries: Elasticsearch query_string, then the same facet, publication and visibility
+        // filters as Discovery results. Falls back to the classic path when the search engine cannot answer.
+        $syntaxDone = false;
+        if ($this->syntaxMode && !$this->discoveryMode && !$hasFieldFilters) {
+            $syntaxIds = $this->tryElasticsearchSyntax((string) $this->queryFilter);
+            if (null !== $syntaxIds) {
+                $syntaxIds = $this->withoutHidden($this->applyFacetFiltersToIds($syntaxIds));
+                // [0] matches nothing; an empty list would make the listing fall back to the text filters.
+                $this->esIds = $syntaxIds ?: [0];
+                $this->total = count($syntaxIds);
+                $this->recomputeDiscoveryFacets($syntaxIds);
+                $syntaxDone = true;
+            }
+        }
+
+        if (!$this->discoveryMode && !$syntaxDone) {
             // Classic path: SQL count + optional ES fuzzy fallback
             $countQuery = DB::table('information_object as io')
                 ->leftJoin('display_object_config as doc', 'io.id', '=', 'doc.object_id')
@@ -1540,6 +1558,92 @@ class displayActions extends AhgController
      * the Discovery semantic pipeline for queries it can't reason about so
      * the SQL applySectorSearchClauses path matches library_item directly.
      */
+    /**
+     * Does the query use search operators: AND / OR / NOT, a quoted phrase, a wildcard or regular expression,
+     * fuzzy or proximity (~), boosting (^), or a field name (title:boat)? (#291)
+     */
+    protected function looksLikeQuerySyntax(string $query): bool
+    {
+        return (bool) preg_match('#(^|\s)(AND|OR|NOT)(\s|$)|"[^"]+"|[\pL\pN]\*|\*[\pL\pN]|\?[\pL\pN]|^/.+/$|(^|\s)/[^/\s][^/]*/(\s|$)|[\pL\pN"]~\d*|[\pL\pN"]\^\d|(^|\s)[a-zA-Z][\w.]*:[^\s/]#u', $query);
+    }
+
+    /** Field names a person may type, mapped to the index fields. */
+    protected const SYNTAX_FIELDS = [
+        'title' => 'i18n.en.title', 'alternatetitle' => 'i18n.en.alternateTitle', 'scope' => 'i18n.en.scopeAndContent',
+        'scopeandcontent' => 'i18n.en.scopeAndContent', 'extent' => 'i18n.en.extentAndMedium',
+        'archivalhistory' => 'i18n.en.archivalHistory', 'identifier' => 'identifier', 'referencecode' => 'referenceCode',
+        'creator' => 'creators.i18n.en.authorizedFormOfName', 'name' => 'names.i18n.en.authorizedFormOfName',
+        'subject' => 'subjects.i18n.en.name', 'place' => 'places.i18n.en.name', 'genre' => 'genres.i18n.en.name',
+    ];
+
+    /**
+     * Run an operator query as Elasticsearch query_string. Returns matching ids (best first), or null when the
+     * search engine cannot answer, so the caller falls back to the classic search.
+     */
+    protected function tryElasticsearchSyntax(string $query): ?array
+    {
+        $indexName = $this->config('app_opensearch_index_name', '');
+        if (empty($indexName)) {
+            try {
+                $indexName = DB::connection()->getDatabaseName().'_qubitinformationobject';
+            } catch (\Exception $e) {
+                return null;
+            }
+        }
+        // title:boat -> i18n.en.title:boat, outside quoted phrases only.
+        $parts = preg_split('~("[^"]*")~', $query, -1, PREG_SPLIT_DELIM_CAPTURE);
+        foreach ($parts as $i => $part) {
+            if (0 === $i % 2) {
+                $parts[$i] = preg_replace_callback('~(^|[\s(])([a-zA-Z]+):~', function ($m) {
+                    $f = self::SYNTAX_FIELDS[strtolower($m[2])] ?? null;
+
+                    return $m[1].($f ?? $m[2]).':';
+                }, $part);
+            }
+        }
+        $queryString = [
+            'query_string' => [
+                'query' => implode('', $parts),
+                'default_operator' => 'AND',
+                'fields' => [
+                    'i18n.en.title^3', 'i18n.en.alternateTitle^2', 'i18n.en.scopeAndContent', 'identifier^5',
+                    'referenceCode^5', 'creators.i18n.en.authorizedFormOfName^2', 'names.i18n.en.authorizedFormOfName',
+                    'subjects.i18n.en.name', 'places.i18n.en.name', 'genres.i18n.en.name',
+                ],
+                'lenient' => true,
+                'allow_leading_wildcard' => false,
+                // Caps what one regular expression or wildcard may cost the search engine.
+                'max_determinized_states' => 10000,
+            ],
+        ];
+        $body = [
+            // ponytail: the first 1000 hits; an operator search wider than that is narrowed with facets.
+            'size' => 1000,
+            '_source' => false,
+            'query' => $this->seesDrafts ? $queryString
+                : ['bool' => ['must' => [$queryString], 'filter' => [['term' => ['publicationStatusId' => 160]]]]],
+        ];
+        $ch = curl_init(\AtomFramework\Services\Search\SearchConnection::url('/'.$indexName.'/_search'));
+        curl_setopt_array($ch, \AtomFramework\Services\Search\SearchConnection::curlOptions());
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($body), CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        ]);
+        $response = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if (false === $response) {
+            return null;
+        }
+        $data = json_decode($response, true);
+        if (200 !== $code) {
+            // A malformed operator query (unbalanced quote or bracket) matches nothing rather than everything.
+            return 400 === $code ? [] : null;
+        }
+
+        return array_map(static fn ($h) => (int) $h['_id'], $data['hits']['hits'] ?? []);
+    }
+
     protected function looksLikeIdentifier(string $query): bool
     {
         // Reference code / object number: one token holding letters and digits

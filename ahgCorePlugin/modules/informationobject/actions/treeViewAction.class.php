@@ -66,5 +66,12 @@ class InformationObjectTreeViewAction extends sfAction
             default:
                 list($this->items, $this->hasNextSiblings) = $this->resource->getTreeViewChildren(['numberOfPreviousOrNextSiblings' => $numberOfPreviousOrNextSiblings], $this->siblingCountNext);
         }
+
+        // #252: base drops only drafts; embargoed, classified, donor-restricted, ICIP and ODRL records go too.
+        // ponytail: filtered after paging, so a page of hidden records ends the "more" link; page in SQL if that bites.
+        $this->items = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->filterVisible($this->items);
+        if (!$this->items) {
+            $this->hasPrevSiblings = $this->hasNextSiblings = false;
+        }
     }
 }

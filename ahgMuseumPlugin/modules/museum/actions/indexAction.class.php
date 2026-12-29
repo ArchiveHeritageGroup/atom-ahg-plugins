@@ -56,6 +56,10 @@ class museumIndexAction extends AhgController
         if (!QubitAcl::check($this->resource, 'read')) {
             $this->forward('admin', 'secure');
         }
+        // #252: QubitAcl grants read to every signed-in account, so a draft also needs staff.
+        if (!\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerMaySeeDraftState((int) $this->resource->id)) {
+            $this->forward404();
+        }
         
         // Check embargo access - blocks full embargo for public users
         if (!\AhgCore\Access\AhgAccessGate::canView($this->resource->id, $this)) {

@@ -20,6 +20,13 @@ class ImageArService
 
     public function resolveById(int $ioId): ?array
     {
+        // #252: nothing for a draft or restricted record, or when an embargo withholds its image.
+        $access = \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance();
+        [$userId, $staff] = \AtomExtensions\Services\Search\SearchAccessFilterService::viewer();
+        if (!$access->canSee($ioId, $userId, $staff)
+            || (!$staff && ($access->isFileEmbargoed($ioId, 141, $userId) || $access->isFileEmbargoed($ioId, 140, $userId)))) {
+            return null;
+        }
         // Master digital object is linked directly to the information object.
         $master = DB::table('digital_object')->where('object_id', $ioId)->first();
         if (!$master) {

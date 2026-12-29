@@ -1724,7 +1724,8 @@ class heritageActions extends AhgController
             ])
             ->first();
 
-        if (!$item) {
+        // #252: contributions only on records this viewer may see.
+        if (!$item || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $item->id)) {
             $this->forward404();
         }
 

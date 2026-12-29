@@ -64,9 +64,21 @@ class CartService
             return [];
         }
         
-        return $query->orderBy('created_at', 'desc')->get()->toArray();
+        return self::visibleOnly($query->orderBy('created_at', 'desc')->get()->toArray());
     }
-    
+
+    /**
+     * #252: cart lines whose record is now a draft or restricted are neither shown nor ordered.
+     * The rows stay, so they come back if the record opens again.
+     */
+    public static function visibleOnly(array $items): array
+    {
+        $ids = array_map(static fn ($i) => (int) $i->archival_description_id, $items);
+        $keep = array_flip(\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($ids));
+
+        return array_values(array_filter($items, static fn ($i) => isset($keep[(int) $i->archival_description_id])));
+    }
+
     /**
      * Get cart for user (backward compatibility)
      */

@@ -29,6 +29,10 @@ class feedbackSubmitAction extends AhgController
         if (!isset($this->informationObject)) {
             $this->forward404();
         }
+        // #252: no feedback form, and so no title, for a record this viewer may not see.
+        if (!\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $this->informationObject->id)) {
+            $this->forward404();
+        }
 
         $this->form = new sfForm();
         $this->form->getValidatorSchema()->setOption('allow_extra_fields', true);

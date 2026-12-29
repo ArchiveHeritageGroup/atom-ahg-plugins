@@ -959,7 +959,8 @@ class researchActions extends AhgController
     {
         $slug = $request->getParameter('slug');
         $object = DB::table('slug')->where('slug', $slug)->first();
-        if (!$object) { $this->forward404('Not found'); }
+        // #252: drafts and restricted records are not cited for those who may not see them.
+        if (!$object || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $object->object_id)) { $this->forward404('Not found'); }
         $this->objectId = $object->object_id;
         $this->styles = ['chicago', 'mla', 'turabian', 'apa', 'harvard', 'unisa'];
         $this->citations = [];
@@ -993,7 +994,7 @@ class researchActions extends AhgController
         }
 
         $object = DB::table('slug')->where('slug', $slug)->first();
-        if (!$object) {
+        if (!$object || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $object->object_id)) { // #252
             $this->forward404('Record not found');
         }
 
@@ -1654,8 +1655,11 @@ class researchActions extends AhgController
             })
             ->select('io.id', 'io.identifier', 'ioi.title', 's.slug')
             ->orderBy('ioi.title')
-            ->limit(20)
-            ->get()
+            ->limit(100)
+            ->get();
+        // #252: drafts and restricted records are left out for those who may not see them.
+        $keep = array_flip(\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($items->pluck('id')->all()));
+        $items = $items->filter(fn ($i) => isset($keep[(int) $i->id]))->take(20)
             ->map(function($item) {
                 // Check if has children
                 $hasChildren = \Illuminate\Database\Capsule\Manager::table('information_object')
@@ -1669,6 +1673,7 @@ class researchActions extends AhgController
                     'has_children' => $hasChildren,
                 ];
             })
+            ->values()
             ->toArray();
         
         return $this->renderText(json_encode(['items' => $items]));
@@ -1824,6 +1829,8 @@ class researchActions extends AhgController
                 ->limit(20)->get()->map(function ($b) {
                     return (object) ['id' => $b->id, 'title' => $b->title, 'slug' => null];
                 })->toArray();
+        } elseif ($type === 'accession' && !\AtomExtensions\Services\Search\SearchAccessFilterService::viewer()[1]) {
+            $items = []; // #252: accessions are staff records
         } elseif ($type === 'accession') {
             $items = DB::table('accession as a')
                 ->leftJoin('accession_i18n as ai', function ($j) { $j->on('a.id', '=', 'ai.id')->where('ai.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture()); })
@@ -1847,13 +1854,16 @@ class researchActions extends AhgController
                       ->orWhere('io.identifier', 'LIKE', '%' . $query . '%');
                 })
                 ->select('io.id', 'ioi.title', 'io.identifier', 's.slug')
-                ->orderBy('ioi.title')->limit(20)->get()->toArray();
+                ->orderBy('ioi.title')->limit(100)->get();
+            $keep = array_flip(\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($items->pluck('id')->all())); // #252
+            $items = $items->filter(fn ($i) => isset($keep[(int) $i->id]))->take(20)->values()->toArray();
         }
 
-        return $this->renderText(json_encode(['items' => array_values(array_map(function ($i) {
+        $staff = \AtomExtensions\Services\Search\SearchAccessFilterService::viewer()[1];
+        return $this->renderText(json_encode(['items' => array_values(array_map(function ($i) use ($staff) {
             $o = is_object($i) ? $i : (object) $i;
             $item = ['id' => $o->id ?? null, 'title' => $o->title ?? 'Untitled', 'slug' => $o->slug ?? null];
-            if (isset($o->email)) { $item['email'] = $o->email; }
+            if (isset($o->email) && $staff) { $item['email'] = $o->email; } // #252: researchers' email addresses are for staff
             if (isset($o->institution)) { $item['institution'] = $o->institution; }
             if (isset($o->identifier)) { $item['identifier'] = $o->identifier; }
             if (isset($o->description)) { $item['description'] = $o->description; }
@@ -5935,7 +5945,7 @@ class researchActions extends AhgController
                 ->select('s.object_id as id', 'ioi.title', 's.slug', 'io.identifier')
                 ->first();
 
-            if ($row) {
+            if ($row && \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $row->id)) { // #252
                 $row->thumbnailUrl = $this->resolveThumbnailUrl($row->id);
                 $row->url = '/index.php/' . $row->slug;
                 $results[] = $row;
@@ -5954,8 +5964,10 @@ class researchActions extends AhgController
                 })
                 ->select('io.id', 'ioi.title', 's.slug', 'io.identifier')
                 ->orderBy('ioi.title')
-                ->limit(12)
+                ->limit(60)
                 ->get();
+            $keep = array_flip(\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->visibleToViewer($rows->pluck('id')->all())); // #252
+            $rows = $rows->filter(fn ($r) => isset($keep[(int) $r->id]))->take(12);
 
             foreach ($rows as $row) {
                 $row->thumbnailUrl = $this->resolveThumbnailUrl($row->id);

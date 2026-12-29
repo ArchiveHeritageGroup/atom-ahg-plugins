@@ -163,6 +163,12 @@ class artworkRequestActions extends sfActions
         }
 
         $objectId = $found['id'];
+        // #252: a draft or restricted record is answered as not found, so its title is not given away.
+        if (!\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $objectId)) {
+            $this->getResponse()->setStatusCode(404);
+
+            return $this->renderText(json_encode(['object_id' => 0, 'found' => false, 'error' => 'Not found']));
+        }
         $work = Requests::worksByIds([$objectId])[0];
 
         $conflicts = ($objectId && $from && $to)

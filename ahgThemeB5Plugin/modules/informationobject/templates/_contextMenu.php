@@ -3,7 +3,10 @@
 <?php } else { ?>
   <?php echo get_component('repository', 'logo'); ?>
 <?php } ?>
-<?php echo get_component('informationobject', 'treeView'); ?>
+<?php // #252: ahgDisplayPlugin's tree drops embargoed, classified, donor-restricted, ICIP and ODRL records as well as drafts; base's drops drafts only. ?>
+<?php echo in_array('ahgDisplayPlugin', sfContext::getInstance()->getConfiguration()->getPlugins(), true)
+    ? get_component('treeview', 'view')
+    : get_component('informationobject', 'treeView'); ?>
 <?php echo get_component('menu', 'staticPagesMenu'); ?>
 <?php
 // Check if a plugin is enabled

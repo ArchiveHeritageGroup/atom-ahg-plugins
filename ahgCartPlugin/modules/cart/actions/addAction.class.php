@@ -20,7 +20,8 @@ class cartAddAction extends AhgController
             ->where('slug', $slug)
             ->value('object_id');
         
-        if (!$objectId) {
+        // #252: a draft or restricted record is answered as not found.
+        if (!$objectId || !\AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->viewerCanSee((int) $objectId)) {
             $this->getUser()->setFlash('error', 'Item not found.');
             $this->redirect(['module' => 'informationobject', 'action' => 'browse']);
             return;
