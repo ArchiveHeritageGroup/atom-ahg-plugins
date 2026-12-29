@@ -39,7 +39,7 @@ class linkedDataActions extends AhgController
         }
 
         // Check publication status
-        if (!$this->isPublished($resource->id)) {
+        if (!$this->isPublished($resource->id) || in_array((int) $resource->id, $this->hiddenFromPublic(), true)) {
             $this->forward404();
         }
 
@@ -119,6 +119,7 @@ class linkedDataActions extends AhgController
                     ->where('s.type_id', '=', 158) // Publication status type
                     ->where('s.status_id', '=', 160); // Published
             })
+            ->join('object as o', 'o.id', '=', 'io.id')
             ->join('slug', 'io.id', '=', 'slug.object_id')
             ->leftJoin('information_object_i18n as ioi', function ($join) {
                 $join->on('io.id', '=', 'ioi.id')
@@ -127,8 +128,9 @@ class linkedDataActions extends AhgController
             ->where('io.id', '>', 1)
             ->whereNotNull('ioi.title')
             ->where('ioi.title', '!=', '')
-            ->select('slug.slug', 'io.updated_at')
-            ->orderBy('io.updated_at', 'desc')
+            ->whereNotIn('io.id', $this->hiddenFromPublic())
+            ->select('slug.slug', 'o.updated_at')
+            ->orderBy('o.updated_at', 'desc')
             ->limit(50000) // Sitemap limit
             ->get();
 
@@ -145,13 +147,14 @@ class linkedDataActions extends AhgController
 
         // Add repositories
         $repos = DB::table('repository as r')
+            ->join('object as o', 'o.id', '=', 'r.id')
             ->join('slug', 'r.id', '=', 'slug.object_id')
             ->leftJoin('actor_i18n as ai', function ($join) {
                 $join->on('r.id', '=', 'ai.id')
                     ->where('ai.culture', '=', \AtomExtensions\Helpers\CultureHelper::getCulture());
             })
             ->whereNotNull('ai.authorized_form_of_name')
-            ->select('slug.slug', 'r.updated_at')
+            ->select('slug.slug', 'o.updated_at')
             ->get();
 
         foreach ($repos as $repo) {
@@ -167,6 +170,7 @@ class linkedDataActions extends AhgController
 
         // Add actors
         $actors = DB::table('actor as a')
+            ->join('object as o', 'o.id', '=', 'a.id')
             ->join('slug', 'a.id', '=', 'slug.object_id')
             ->leftJoin('actor_i18n as ai', function ($join) {
                 $join->on('a.id', '=', 'ai.id')
@@ -174,7 +178,7 @@ class linkedDataActions extends AhgController
             })
             ->where('a.id', '>', 1) // Skip root
             ->whereNotNull('ai.authorized_form_of_name')
-            ->select('slug.slug', 'a.updated_at')
+            ->select('slug.slug', 'o.updated_at')
             ->limit(10000)
             ->get();
 
@@ -214,13 +218,15 @@ class linkedDataActions extends AhgController
             ->join('status as s', function ($j) {
                 $j->on('io.id', '=', 's.object_id')->where('s.type_id', '=', 158)->where('s.status_id', '=', 160);
             })
+            ->join('object as o', 'o.id', '=', 'io.id')
             ->join('slug', 'io.id', '=', 'slug.object_id')
             ->leftJoin('information_object_i18n as ioi', function ($j) use ($culture) {
                 $j->on('io.id', '=', 'ioi.id')->where('ioi.culture', '=', $culture);
             })
             ->where('io.id', '>', 1)->whereNotNull('ioi.title')->where('ioi.title', '!=', '')
-            ->select('slug.slug', 'ioi.title', 'ioi.scope_and_content', 'io.updated_at')
-            ->orderBy('io.updated_at', 'desc')->limit($limit)->get();
+            ->whereNotIn('io.id', $this->hiddenFromPublic())
+            ->select('slug.slug', 'ioi.title', 'ioi.scope_and_content', 'o.updated_at')
+            ->orderBy('o.updated_at', 'desc')->limit($limit)->get();
 
         $xml = new XMLWriter();
         $xml->openMemory();
@@ -499,6 +505,20 @@ class linkedDataActions extends AhgController
     /**
      * Check if resource is published
      */
+    /**
+     * Records hidden from a signed-out visitor: classification, donor restriction,
+     * full embargo (and everything below it), ICIP and ODRL. These endpoints are
+     * public and cached publicly, so they always answer as a signed-out visitor.
+     *
+     * @return int[]
+     */
+    protected function hiddenFromPublic(): array
+    {
+        static $hidden = null;
+
+        return $hidden ??= array_map('intval', \AtomExtensions\Services\Search\SearchAccessFilterService::getInstance()->getRestrictedObjectIds(null));
+    }
+
     protected function isPublished(int $objectId): bool
     {
         $status = DB::table('status')
