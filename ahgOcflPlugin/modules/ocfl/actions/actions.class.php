@@ -184,16 +184,11 @@ class ocflActions extends AhgController
     /** @return array{0:?string,1:?string} */
     protected function resolveUser(): array
     {
+        // myUser has no getUserObject(), so this always fell back to 'admin'. Base keeps the signed-in
+        // QubitUser in myUser::$user and the username as an attribute.
         $user = $this->getUser();
-        $name = 'admin';
-        try {
-            $u = $user->getUserObject();
-            if (is_object($u)) {
-                $name = (string) ($u->email ?? $u->username ?? 'admin');
-            }
-        } catch (\Throwable $e) {
-            $name = 'admin';
-        }
+        $u = $user->user ?? null;
+        $name = (string) (($u->email ?? null) ?: (($u->username ?? null) ?: ($user->getAttribute('user_name') ?: 'admin')));
 
         return ['' !== $name ? $name : 'admin', null];
     }

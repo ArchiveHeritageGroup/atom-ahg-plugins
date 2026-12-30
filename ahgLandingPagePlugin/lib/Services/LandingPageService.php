@@ -29,6 +29,11 @@ class LandingPageService
      */
     public function getLandingPageForDisplay(?string $slug = null): ?array
     {
+        // A personal dashboard is shown to its owner under My dashboard, never on the public route.
+        if ($slug && \AtomExtensions\Repositories\LandingPageRepository::isDashboardSlug($slug)) {
+            return null;
+        }
+
         $page = $slug
             ? $this->repository->getPageBySlug($slug)
             : $this->repository->getDefaultPage();
@@ -967,10 +972,10 @@ class LandingPageService
         // A personal dashboard is never the site default (see getOrCreateUserDashboard).
         $data['is_default'] = 0;
 
-        // Ensure slug is unique for this user
-        if (empty($data['slug'])) {
-            $data['slug'] = $this->generateSlug($data['name'] . '-' . $userId);
-        }
+        // The slug marks the page as this user's dashboard (see dashboardSlugStem), so it is always
+        // built here and never taken from the request.
+        $stem = \AtomExtensions\Repositories\LandingPageRepository::dashboardSlugStem($userId);
+        $data['slug'] = $this->repository->slugExists($stem) ? $this->generateSlug($stem.'-'.$data['name']) : $stem;
 
         return $this->createPage($data, $userId);
     }
