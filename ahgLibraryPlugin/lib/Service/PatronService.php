@@ -124,7 +124,9 @@ class PatronService
      */
     public function findByUserId(int $userId): ?object
     {
-        return DB::table('library_patron')->where('user_id', $userId)->first();
+        // library_patron has no user_id column: a patron is linked to a person through actor_id,
+        // and an AtoM user's id is its actor id. The query on user_id answered 500 on every call.
+        return DB::table('library_patron')->where('actor_id', $userId)->first();
     }
 
     /**

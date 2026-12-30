@@ -5,6 +5,13 @@ namespace AhgAuditTrail\Services;
 use AhgCore\Contracts\AuditServiceInterface;
 use AhgCore\Core\AhgDb;
 
+// Eight other plugins load this file by path (plugins/ahgAuditTrailPlugin/...) while Symfony's
+// autoloader can load it by plain require. If two copies of the path ever differ, the class would
+// be declared twice; a file that is already loaded returns at once, as AuditLog does.
+if (\class_exists(AhgAuditService::class, false)) {
+    return;
+}
+
 /**
  * AhgAuditService - Centralized Audit Logging Service
  *

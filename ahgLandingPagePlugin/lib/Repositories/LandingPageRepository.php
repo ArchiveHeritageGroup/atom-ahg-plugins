@@ -33,9 +33,12 @@ class LandingPageRepository
      */
     public function getDefaultPage(): ?object
     {
+        // Only a site page (no owner) can be the site's landing page; personal dashboards
+        // carry is_default too, as the owner's own default among their dashboards.
         return DB::table('atom_landing_page')
             ->where('is_default', 1)
             ->where('is_active', 1)
+            ->whereNull('user_id')
             ->first();
     }
 
@@ -141,13 +144,22 @@ class LandingPageRepository
     // =========================================================================
 
     /**
+     * Limit a page query to one owner: a user's dashboards, or the site pages (no owner).
+     */
+    private function sameOwner($query, $userId)
+    {
+        return null === $userId ? $query->whereNull('user_id') : $query->where('user_id', (int) $userId);
+    }
+
+    /**
      * Create new page
      */
     public function createPage(array $data): int
     {
-        // If this is default, unset other defaults
+        // If this is default, unset the other defaults of the same owner only: a personal
+        // dashboard must never take the default away from the site's landing page.
         if (!empty($data['is_default'])) {
-            DB::table('atom_landing_page')
+            $this->sameOwner(DB::table('atom_landing_page'), $data['user_id'] ?? null)
                 ->where('is_default', 1)
                 ->update(['is_default' => 0]);
         }
@@ -175,9 +187,12 @@ class LandingPageRepository
      */
     public function updatePage(int $pageId, array $data): bool
     {
-        // If setting as default, unset other defaults
+        // If setting as default, unset the other defaults of the same owner only
         if (!empty($data['is_default'])) {
-            DB::table('atom_landing_page')
+            $owner = array_key_exists('user_id', $data) && null !== $data['user_id']
+                ? $data['user_id']
+                : DB::table('atom_landing_page')->where('id', $pageId)->value('user_id');
+            $this->sameOwner(DB::table('atom_landing_page'), $owner)
                 ->where('is_default', 1)
                 ->where('id', '!=', $pageId)
                 ->update(['is_default' => 0]);

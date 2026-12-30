@@ -89,21 +89,30 @@ document.addEventListener('DOMContentLoaded', function() {
 <?php } ?>
 
 <?php // Site footer with the accessibility statement link (#213 F-23, F-15 contentinfo).
-      // It appears once a static page with the slug "accessibility" exists, so the
-      // link is never dead on a site that has not published a statement yet. ?>
+      // It appears once a static page with the slug "accessibility" or "accessibility-statement"
+      // exists, so the link is never dead on a site that has not published a statement yet. Base
+      // AtoM will not give a page the slug "accessibility" where ahgAccessibilityPlugin is on (the
+      // slug matches that plugin's module URL, so the page gets "accessibility-2"), which is why
+      // "accessibility-statement" is accepted too. ?>
 <?php
-$ahgA11yStatement = false;
+$ahgA11yStatement = null;
 try {
     $ahgA11yStatement = \Illuminate\Database\Capsule\Manager::table('slug')
         ->join('static_page', 'static_page.id', '=', 'slug.object_id')
-        ->where('slug.slug', 'accessibility')
-        ->exists();
+        ->whereIn('slug.slug', ['accessibility', 'accessibility-statement'])
+        ->orderBy('slug.slug')
+        ->value('slug.slug');
 } catch (\Throwable $e) {
     \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
 }
 ?>
 <?php // The footer element is always there, empty until a statement exists: plugins that add
       // to the page before </footer> (as stock AtoM's theme allows) need it on every site. ?>
+<footer class="ahg-site-footer<?php echo $ahgA11yStatement ? ' border-top py-2 text-center small' : ''; ?>">
+<?php if ($ahgA11yStatement) { ?>
+  <a href="<?php echo url_for(['module' => 'staticpage', 'slug' => $ahgA11yStatement]); ?>"><?php echo __('Accessibility'); ?></a>
+<?php } ?>
+</footer> (as stock AtoM's theme allows) need it on every site. ?>
 <footer class="ahg-site-footer<?php echo $ahgA11yStatement ? ' border-top py-2 text-center small' : ''; ?>">
 <?php if ($ahgA11yStatement) { ?>
   <a href="<?php echo url_for(['module' => 'staticpage', 'slug' => 'accessibility']); ?>"><?php echo __('Accessibility'); ?></a>
