@@ -45,8 +45,59 @@ class ahgThemeB5PluginConfiguration extends sfPluginConfiguration
             $event->getSubject()->prependRoute('ahg_session_signed_in', new sfRoute('/session/signed-in', ['module' => 'sessionStatus', 'action' => 'signedIn']));
         });
 
+        // Translations shipped by this theme (Afrikaans and eight more South
+        // African languages) are read before base AtoM's own catalogues.
+        $this->dispatcher->connect('context.load_factories', [$this, 'listenToLoadFactories']);
+
         // Check for and warn about competing themes
         $this->checkCompetingThemes($plugins, $pluginsDir);
+    }
+
+    /**
+     * Put this theme's i18n folder first once the i18n service exists.
+     *
+     * Symfony reads the application's catalogues before any plugin's, and the
+     * first catalogue that lists a string wins even when its translation is
+     * empty. Stock AtoM's Afrikaans file lists every string with an empty
+     * translation, so a plugin catalogue alone never shows. sfI18N rebuilds its
+     * message source on every controller.change_action; connecting here, after
+     * sfI18N has connected its own listener, makes ours run after it each time.
+     */
+    public function listenToLoadFactories(sfEvent $event)
+    {
+        if (!sfConfig::get('sf_i18n')) {
+            return;
+        }
+
+        $context = $event->getSubject();
+        $this->applyI18nOrder($context->getI18N(), null);
+
+        $this->dispatcher->connect('controller.change_action', function (sfEvent $event) use ($context) {
+            $this->applyI18nOrder($context->getI18N(), $event['module']);
+        });
+    }
+
+    protected function applyI18nOrder(sfI18N $i18n, ?string $module)
+    {
+        $own = $this->getRootDir().'/i18n';
+        $configuration = $i18n->getConfiguration();
+        $dirs = null === $module ? $configuration->getI18NGlobalDirs() : $configuration->getI18NDirs($module);
+
+        // Plugin folders may be listed by their real path or through the
+        // plugins/ symlink, so compare resolved paths.
+        $ownReal = realpath($own);
+        $dirs = array_values(array_filter($dirs, function ($dir) use ($ownReal) {
+            return realpath($dir) !== $ownReal;
+        }));
+        array_unshift($dirs, $own);
+
+        $i18n->setMessageSource($dirs, $i18n->getCulture());
+
+        // The merged catalogue is cached under a key that ignores folder order,
+        // so keep this order's cache apart from base's.
+        $i18n->getMessageSource()->setCache(new sfFileCache([
+            'cache_dir' => sfConfig::get('sf_template_cache_dir').'/ahg-i18n',
+        ]));
     }
 
     /**
