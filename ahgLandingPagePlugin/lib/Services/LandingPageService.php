@@ -903,7 +903,9 @@ class LandingPageService
             'name' => $userName . "'s Dashboard",
             'slug' => 'user-dashboard-' . $userId,
             'description' => 'Personal dashboard',
-            'is_default' => 1,
+            // Never 1: is_default marks the site's landing page, and setting it on any page clears it
+            // everywhere else, so a personal dashboard saved as default took the site's away.
+            'is_default' => 0,
             'is_active' => 1,
             'user_id' => $userId,
         ]);
@@ -962,6 +964,8 @@ class LandingPageService
     public function createUserDashboard(int $userId, array $data): array
     {
         $data['user_id'] = $userId;
+        // A personal dashboard is never the site default (see getOrCreateUserDashboard).
+        $data['is_default'] = 0;
 
         // Ensure slug is unique for this user
         if (empty($data['slug'])) {

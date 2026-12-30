@@ -30,7 +30,7 @@
       <?php if (!$hasDashboards): ?>
         <div class="alert alert-info">
           <i class="bi bi-info-circle"></i>
-          This will be your first dashboard. It will be set as your default.
+          This will be your first dashboard. It opens when you go to My dashboard.
         </div>
       <?php endif ?>
 
@@ -49,19 +49,6 @@
                     placeholder="Optional description"><?php echo esc_entities($sf_request->getParameter('description', '')) ?></textarea>
         </div>
 
-        <?php if ($hasDashboards): ?>
-        <div class="mb-4">
-          <div class="form-check">
-            <input type="checkbox" name="is_default" id="is_default" class="form-check-input" value="1"
-                   <?php echo $sf_request->getParameter('is_default') ? 'checked' : '' ?>>
-            <label class="form-check-label" for="is_default">
-              Set as my default dashboard
-            </label>
-          </div>
-        </div>
-        <?php else: ?>
-        <input type="hidden" name="is_default" value="1">
-        <?php endif ?>
 
         <div class="d-flex gap-2">
           <button type="submit" class="btn btn-primary">
