@@ -102,11 +102,13 @@ try {
     \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
 }
 ?>
+<?php // The footer element is always there, empty until a statement exists: plugins that add
+      // to the page before </footer> (as stock AtoM's theme allows) need it on every site. ?>
+<footer class="ahg-site-footer<?php echo $ahgA11yStatement ? ' border-top py-2 text-center small' : ''; ?>">
 <?php if ($ahgA11yStatement) { ?>
-<footer class="ahg-site-footer border-top py-2 text-center small">
   <a href="<?php echo url_for(['module' => 'staticpage', 'slug' => 'accessibility']); ?>"><?php echo __('Accessibility'); ?></a>
-</footer>
 <?php } ?>
+</footer>
 
 <?php include(sfConfig::get('sf_plugins_dir').'/ahgThemeB5Plugin/templates/_whatsappBubble.php'); ?>
 

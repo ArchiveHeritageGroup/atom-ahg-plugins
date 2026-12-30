@@ -7,6 +7,13 @@ namespace AtoM\Framework\Plugins\AuditTrail\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+// Symfony's plugin autoloader indexes class names without their namespace, so the Propel plugin's
+// check for base AtoM's AuditLog model loads this file with a plain require, once per sfContext.
+// A second context in one process (sfBrowser, some CLI paths) would declare the class twice.
+if (\class_exists(AuditLog::class, false)) {
+    return;
+}
+
 class AuditLog extends Model
 {
     protected $table = 'ahg_audit_log';
