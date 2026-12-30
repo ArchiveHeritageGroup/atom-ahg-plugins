@@ -55,6 +55,7 @@ class PatronService
         $now = date('Y-m-d H:i:s');
 
         $id = DB::table('library_patron')->insertGetId([
+            'actor_id'           => $data['actor_id'] ?? null,
             'card_number'        => $data['card_number'] ?? $data['patron_barcode'] ?? ($this->getSetting('barcode_auto_generate', '1') === '1' ? $this->generateBarcode() : null),
             'first_name'         => $data['first_name'],
             'last_name'          => $data['last_name'],
@@ -89,7 +90,7 @@ class PatronService
         $allowed = [
             'first_name', 'last_name', 'email', 'phone', 'id_number', 'address',
             'patron_type', 'borrowing_status', 'max_checkouts', 'max_holds',
-            'membership_expiry', 'notes', 'updated_at',
+            'membership_expiry', 'notes', 'updated_at', 'actor_id',
         ];
 
         $update = array_intersect_key($data, array_flip($allowed));
@@ -101,6 +102,25 @@ class PatronService
         }
 
         return $affected > 0;
+    }
+
+    /**
+     * The user id for a username or email, or null when there is no such account.
+     * A user's id is its actor id, which is how a patron is linked (library_patron.actor_id).
+     */
+    public function resolveUserAccount(string $usernameOrEmail): ?int
+    {
+        $id = DB::table('user')->where('username', $usernameOrEmail)->orWhere('email', $usernameOrEmail)->value('id');
+
+        return null === $id ? null : (int) $id;
+    }
+
+    /**
+     * Username of the account a patron is linked to, or null.
+     */
+    public function linkedUserName(?int $actorId): ?string
+    {
+        return $actorId ? DB::table('user')->where('id', $actorId)->value('username') : null;
     }
 
     /**

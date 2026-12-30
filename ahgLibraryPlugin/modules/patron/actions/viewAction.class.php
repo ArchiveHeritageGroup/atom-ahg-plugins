@@ -25,6 +25,7 @@ class patronViewAction extends AhgController
         }
 
         // Current checkouts
+        $this->linkedAccount = $service->linkedUserName($this->patron->actor_id ? (int) $this->patron->actor_id : null);
         $this->checkouts = $service->getCheckouts($id);
 
         // Active holds

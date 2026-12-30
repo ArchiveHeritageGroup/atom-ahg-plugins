@@ -89,8 +89,7 @@ class LandingPageRepository
      */
     public function getUserDashboard(int $userId): ?object
     {
-        return DB::table('atom_landing_page')
-            ->where('user_id', $userId)
+        return $this->dashboardsOf(DB::table('atom_landing_page'), $userId)
             ->where('is_active', 1)
             ->orderBy('is_default', 'desc')
             ->first();
@@ -101,11 +100,39 @@ class LandingPageRepository
      */
     public function getUserDashboards(int $userId): Collection
     {
-        return DB::table('atom_landing_page')
-            ->where('user_id', $userId)
+        return $this->dashboardsOf(DB::table('atom_landing_page'), $userId)
             ->orderBy('is_default', 'desc')
             ->orderBy('name', 'asc')
             ->get();
+    }
+
+    /**
+     * Slug every personal dashboard of a user starts with. user_id alone cannot tell a dashboard
+     * from a site page, because it records whoever created or last edited the page.
+     */
+    public static function dashboardSlugStem(int $userId): string
+    {
+        return 'user-dashboard-'.$userId;
+    }
+
+    /**
+     * True for the slug of any user's personal dashboard.
+     */
+    public static function isDashboardSlug(string $slug): bool
+    {
+        return 1 === preg_match('/^user-dashboard-\d+(-|$)/', $slug);
+    }
+
+    /**
+     * Limit a page query to one user's personal dashboards.
+     */
+    private function dashboardsOf($query, int $userId)
+    {
+        $stem = self::dashboardSlugStem($userId);
+
+        return $query->where('user_id', $userId)->where(function ($q) use ($stem) {
+            $q->where('slug', $stem)->orWhere('slug', 'like', $stem.'-%');
+        });
     }
 
     /**

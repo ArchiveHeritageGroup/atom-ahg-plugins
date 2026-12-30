@@ -30,6 +30,9 @@
         <?php if (!empty($rawPatron->email)): ?>
           <div class="text-muted"><i class="fas fa-envelope me-1"></i><?php echo esc_entities($rawPatron->email); ?></div>
         <?php endif; ?>
+        <?php if ($sf_data->getRaw('linkedAccount')): ?>
+          <div class="text-muted"><i class="fas fa-user me-1"></i><?php echo __('User account: %1%', ['%1%' => esc_entities($sf_data->getRaw('linkedAccount'))]); ?></div>
+        <?php endif; ?>
         <?php if (!empty($rawPatron->phone)): ?>
           <div class="text-muted"><i class="fas fa-phone me-1"></i><?php echo esc_entities($rawPatron->phone); ?></div>
         <?php endif; ?>

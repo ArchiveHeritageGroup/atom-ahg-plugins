@@ -43,6 +43,12 @@
                  value="<?php echo esc_entities($rawPatron->email ?? ''); ?>">
         </div>
         <div class="col-md-6 mb-3">
+          <label class="form-label" for="user_account"><?php echo __('User account'); ?></label>
+          <input type="text" name="user_account" id="user_account" class="form-control" aria-describedby="user_account_help"
+                 value="<?php echo esc_entities($sf_data->getRaw('linkedAccount') ?? ''); ?>">
+          <div class="form-text" id="user_account_help"><?php echo __('Username or email of the site account this patron signs in with, so they can see their loans, holds and fines under My library account. Leave empty for no link.'); ?></div>
+        </div>
+        <div class="col-md-6 mb-3">
           <label class="form-label"><?php echo __('Phone'); ?></label>
           <input type="text" name="phone" class="form-control"
                  value="<?php echo esc_entities($rawPatron->phone ?? ''); ?>">
