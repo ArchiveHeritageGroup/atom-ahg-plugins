@@ -56,11 +56,14 @@ if (in_array('ahgPrivacyPlugin', sfProjectConfiguration::getActive()->getPlugins
     require_once sfConfig::get('sf_plugins_dir') . '/ahgPrivacyPlugin/lib/helper/PiiHelper.php';
 }
 // Helper function for this template
-function pii_filter($objectId, $content) {
-    if (function_exists('pii_mask')) {
-        return pii_mask($objectId, $content);
+// Guarded: a process that renders more than one description page (sfBrowser, some CLI paths) includes this template again.
+if (!function_exists('pii_filter')) {
+    function pii_filter($objectId, $content) {
+        if (function_exists('pii_mask')) {
+            return pii_mask($objectId, $content);
+        }
+        return $content;
     }
-    return $content;
 }
 ?>
 <?php
