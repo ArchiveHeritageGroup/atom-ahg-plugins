@@ -95,27 +95,34 @@ document.addEventListener('DOMContentLoaded', function() {
       // slug matches that plugin's module URL, so the page gets "accessibility-2"), which is why
       // "accessibility-statement" is accepted too. ?>
 <?php
+// Footer text and branding come from Admin > AHG Settings (ahg_footer_text, ahg_show_branding).
 $ahgA11yStatement = null;
+$ahgFooterText = '';
 try {
     $ahgA11yStatement = \Illuminate\Database\Capsule\Manager::table('slug')
         ->join('static_page', 'static_page.id', '=', 'slug.object_id')
         ->whereIn('slug.slug', ['accessibility', 'accessibility-statement'])
         ->orderBy('slug.slug')
         ->value('slug.slug');
+    $ahgFooterSettings = \Illuminate\Database\Capsule\Manager::table('ahg_settings')
+        ->whereIn('setting_key', ['ahg_footer_text', 'ahg_show_branding'])
+        ->pluck('setting_value', 'setting_key');
+    if ('false' !== ($ahgFooterSettings['ahg_show_branding'] ?? 'true')) {
+        $ahgFooterText = trim((string) ($ahgFooterSettings['ahg_footer_text'] ?? ''));
+    }
 } catch (\Throwable $e) {
     \class_exists('AhgCore\\Core\\AhgLog') && \AhgCore\Core\AhgLog::swallowed($e, basename(__FILE__).':'.__LINE__);
 }
+$ahgFooterFilled = $ahgA11yStatement || '' !== $ahgFooterText;
 ?>
-<?php // The footer element is always there, empty until a statement exists: plugins that add
-      // to the page before </footer> (as stock AtoM's theme allows) need it on every site. ?>
-<footer class="ahg-site-footer<?php echo $ahgA11yStatement ? ' border-top py-2 text-center small' : ''; ?>">
+<?php // One footer element, always there (empty until it has content): plugins that add to the
+      // page before </footer> (as stock AtoM's theme allows) need it on every site. ?>
+<footer class="ahg-site-footer<?php echo $ahgFooterFilled ? ' border-top py-2 text-center small' : ''; ?>">
+<?php if ('' !== $ahgFooterText) { ?>
+  <div><?php echo esc_specialchars($ahgFooterText); ?></div>
+<?php } ?>
 <?php if ($ahgA11yStatement) { ?>
   <a href="<?php echo url_for(['module' => 'staticpage', 'slug' => $ahgA11yStatement]); ?>"><?php echo __('Accessibility'); ?></a>
-<?php } ?>
-</footer> (as stock AtoM's theme allows) need it on every site. ?>
-<footer class="ahg-site-footer<?php echo $ahgA11yStatement ? ' border-top py-2 text-center small' : ''; ?>">
-<?php if ($ahgA11yStatement) { ?>
-  <a href="<?php echo url_for(['module' => 'staticpage', 'slug' => 'accessibility']); ?>"><?php echo __('Accessibility'); ?></a>
 <?php } ?>
 </footer>
 

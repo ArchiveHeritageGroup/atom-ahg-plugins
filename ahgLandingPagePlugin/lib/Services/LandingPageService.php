@@ -38,7 +38,7 @@ class LandingPageService
             ? $this->repository->getPageBySlug($slug)
             : $this->repository->getDefaultPage();
 
-        if (!$page) {
+        if (!$page || \AtomExtensions\Repositories\LandingPageRepository::isDashboardPage($page)) {
             return null;
         }
 

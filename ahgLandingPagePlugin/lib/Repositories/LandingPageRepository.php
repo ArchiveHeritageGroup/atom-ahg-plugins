@@ -124,14 +124,33 @@ class LandingPageRepository
     }
 
     /**
-     * Limit a page query to one user's personal dashboards.
+     * True for a page row that is someone's personal dashboard: the current slug form, or the form
+     * the create page used before v3.121.366, "<name>-<owner id>" (generateSlug may add "-2"), which
+     * only counts when the number is the row's own user and the page is not the site default.
+     */
+    public static function isDashboardPage(object $page): bool
+    {
+        $slug = (string) ($page->slug ?? '');
+        if (self::isDashboardSlug($slug)) {
+            return true;
+        }
+        $uid = (int) ($page->user_id ?? 0);
+
+        return $uid > 0 && empty($page->is_default) && 1 === preg_match('/-'.$uid.'(-\d+)?$/', $slug);
+    }
+
+    /**
+     * Limit a page query to one user's personal dashboards (both slug forms, see isDashboardPage).
      */
     private function dashboardsOf($query, int $userId)
     {
         $stem = self::dashboardSlugStem($userId);
 
-        return $query->where('user_id', $userId)->where(function ($q) use ($stem) {
-            $q->where('slug', $stem)->orWhere('slug', 'like', $stem.'-%');
+        return $query->where('user_id', $userId)->where(function ($q) use ($stem, $userId) {
+            $q->where('slug', $stem)->orWhere('slug', 'like', $stem.'-%')
+                ->orWhere(function ($old) use ($userId) {
+                    $old->where('is_default', 0)->whereRaw('slug REGEXP ?', ['-'.$userId.'(-[0-9]+)?$']);
+                });
         });
     }
 
