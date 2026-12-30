@@ -551,8 +551,8 @@ class landingPageBuilderActions extends AhgController
         }
 
         // Get or create user's dashboard
-        $user = $this->getUser()->getUserObject();
-        $userName = $user ? $user->username : 'User';
+        // myUser has no getUserObject(); base keeps the signed-in username as an attribute.
+        $userName = (string) ($this->getUser()->getAttribute('user_name') ?: 'User');
         $dashboardData = $service->getOrCreateUserDashboard($userId, $userName);
         $pageId = $dashboardData['page']->id;
 

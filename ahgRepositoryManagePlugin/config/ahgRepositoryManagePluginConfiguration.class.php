@@ -46,14 +46,16 @@ class ahgRepositoryManagePluginConfiguration extends sfPluginConfiguration
     {
         $routing = $event->getSubject();
 
-        // sfIsdiahPlugin module routes (QubitResourceRoute with requirements - registered directly)
-        // Catch-all slug routes (checked last after prepending)
-        $routing->prependRoute('repository_view_override', new \QubitResourceRoute(
+        // sfIsdiahPlugin module routes (RepositoryResourceRoute with requirements - registered directly)
+        // Catch-all slug routes (checked last after prepending). RepositoryResourceRoute answers 404
+        // for a slug that belongs to anything but a repository.
+        require_once dirname(__DIR__).'/lib/Routing/RepositoryResourceRoute.class.php';
+        $routing->prependRoute('repository_view_override', new \RepositoryResourceRoute(
             '/repository/:slug',
             ['module' => 'sfIsdiahPlugin', 'action' => 'index'],
             ['slug' => '[a-zA-Z0-9_.-]+']
         ));
-        $routing->prependRoute('repository_delete_override', new \QubitResourceRoute(
+        $routing->prependRoute('repository_delete_override', new \RepositoryResourceRoute(
             '/repository/:slug/delete',
             ['module' => 'sfIsdiahPlugin', 'action' => 'delete'],
             ['slug' => '[a-zA-Z0-9_.-]+']
@@ -68,7 +70,7 @@ class ahgRepositoryManagePluginConfiguration extends sfPluginConfiguration
         // module sfIsdiahPlugin and action edit, and the add route has no :slug, so when it came first
         // every generated edit link (the language menu on the edit page) became /repository/add?slug=...
         // The edit route needs a slug, so add links still fall through to the add route.
-        $routing->prependRoute('repository_edit_override', new \QubitResourceRoute(
+        $routing->prependRoute('repository_edit_override', new \RepositoryResourceRoute(
             '/repository/:slug/edit',
             ['module' => 'sfIsdiahPlugin', 'action' => 'edit'],
             ['slug' => '[a-zA-Z0-9_.-]+']

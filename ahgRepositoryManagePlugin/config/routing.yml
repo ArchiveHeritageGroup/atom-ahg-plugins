@@ -1,18 +1,18 @@
 # Catch-all FIRST in file = checked LAST after prepending
 repository_view_override:
-  class: QubitResourceRoute
+  class: RepositoryResourceRoute
   url: /repository/:slug
   param: { module: sfIsdiahPlugin, action: index }
   requirements: { slug: "[a-zA-Z0-9_.-]+" }
 
 repository_delete_override:
-  class: QubitResourceRoute
+  class: RepositoryResourceRoute
   url: /repository/:slug/delete
   param: { module: sfIsdiahPlugin, action: delete }
   requirements: { slug: "[a-zA-Z0-9_.-]+" }
 
 repository_edit_override:
-  class: QubitResourceRoute
+  class: RepositoryResourceRoute
   url: /repository/:slug/edit
   param: { module: sfIsdiahPlugin, action: edit }
   requirements: { slug: "[a-zA-Z0-9_.-]+" }

@@ -101,9 +101,8 @@ class ahgLibraryPluginConfiguration extends sfPluginConfiguration
         // IMPORTANT: Use 'isbn' module, NOT 'informationobject' to avoid URL generation conflicts
         $isbn = new \AtomFramework\Routing\RouteLoader('isbn');
         $isbn->any('isbn_lookup', '/isbn/lookup', 'lookup');
-        $isbn->any('isbn_test', '/isbn/test', 'test');
         $isbn->any('isbn_api_test', '/isbn/apiTest', 'apiTest');
-        $isbn->any('isbn_stats', '/admin/isbn/stats', 'stats');
+        // /isbn/test and /admin/isbn/stats are gone: their actions never had templates and always answered 500.
         $isbn->register($routing);
 
         // OPAC (Online Public Access Catalog) routes

@@ -22,6 +22,14 @@ function get_museum_adapter()
 
     $attempted = true;
 
+    // The adapter implements framework museum contracts that atom-framework no longer ships.
+    // Loading it without them is a fatal error that no catch stops, so it is only loaded when
+    // they exist. Until then there is no adapter, which is what a normal page request already
+    // gets: the description template only reaches this on a second render in one process.
+    if (!interface_exists('AtomFramework\\Museum\\Contracts\\MuseumMetadataInterface')) {
+        return null;
+    }
+
     try {
         require_once sfConfig::get('sf_plugins_dir').'/ahgMuseumPlugin/lib/Adapters/LaravelMuseumAdapter.php';
         $adapter = new \ahgMuseumPlugin\Adapters\LaravelMuseumAdapter();

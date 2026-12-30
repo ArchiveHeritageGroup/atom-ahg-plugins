@@ -18,21 +18,6 @@ require_once dirname(__DIR__, 3).'/lib/Service/IsbnMetadataMapper.php';
  */
 class isbnActions extends AhgController
 {
-    /**
-     * Statistics page - requires authentication.
-     */
-    public function executeStats($request)
-    {
-        if (!$this->getUser()->isAuthenticated()) {
-            $this->redirect('user/login');
-        }
-
-        $repository = new \ahgLibraryPlugin\Repository\IsbnLookupRepository();
-        $this->stats = $repository->getStatistics(30);
-        $this->recentLookups = $repository->getRecentLookups(20);
-        $this->providers = $repository->getProviders();
-    }
-
     // ========================================================================
     // resolve - primary action: auto-detects DOI / ISSN / ISBN
     // ========================================================================
@@ -235,16 +220,6 @@ class isbnActions extends AhgController
                 'success' => false,
                 'error'   => $e->getMessage(),
             ], JSON_PRETTY_PRINT));
-        }
-    }
-
-    /**
-     * Test page - requires authentication.
-     */
-    public function executeTest($request)
-    {
-        if (!$this->getUser()->isAuthenticated()) {
-            $this->redirect('user/login');
         }
     }
 }
