@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xliff PUBLIC "-//XLIFF//DTD XLIFF//EN" "http://www.oasis-open.org/committees/xliff/documents/xliff.dtd">
+<xliff version="1.0">
+  <file source-language="en" target-language="nso" datatype="plaintext" original="messages" date="2026-12-30T00:00:00Z" product-name="messages">
+    <header/>
+    <body>
+      <trans-unit id="1">
+        <source xml:space="preserve"> report</source>
+        <target xml:space="preserve"> pego</target>
+      </trans-unit>
+      <trans-unit id="2">
+        <source xml:space="preserve">Add</source>
+        <target xml:space="preserve">Oketša</target>
+      </trans-unit>
+      <trans-unit id="3">
+        <source xml:space="preserve">Back</source>
+        <target xml:space="preserve">Morago</target>
+      </trans-unit>
+      <trans-unit id="4">
+        <source xml:space="preserve">Close</source>
+        <target xml:space="preserve">Tswalela</target>
+      </trans-unit>
+      <trans-unit id="5">
+        <source xml:space="preserve">Country</source>
+        <target xml:space="preserve">Naga</target>
+      </trans-unit>
+      <trans-unit id="6">
+        <source xml:space="preserve">Create</source>
+        <target xml:space="preserve">Dira</target>
+      </trans-unit>
+      <trans-unit id="7">
+        <source xml:space="preserve">Date</source>
+        <target xml:space="preserve">Letšatšikgwedi</target>
+      </trans-unit>
+      <trans-unit id="8">
+        <source xml:space="preserve">Delete</source>
+        <target xml:space="preserve">Phumula</target>
+      </trans-unit>
+      <trans-unit id="9">
+        <source xml:space="preserve">Description</source>
+        <target xml:space="preserve">Tlhaloso</target>
+      </trans-unit>
+      <trans-unit id="10">
+        <source xml:space="preserve">Error</source>
+        <target xml:space="preserve">Phošo</target>
+      </trans-unit>
+      <trans-unit id="11">
+        <source xml:space="preserve">Help</source>
+        <target xml:space="preserve">Thušo</target>
+      </trans-unit>
+      <trans-unit id="12">
+        <source xml:space="preserve">Home</source>
+        <target xml:space="preserve">Gae</target>
+      </trans-unit>
+      <trans-unit id="13">
+        <source xml:space="preserve">Language</source>
+        <target xml:space="preserve">Polelo</target>
+      </trans-unit>
+      <trans-unit id="14">
+        <source xml:space="preserve">Level</source>
+        <target xml:space="preserve">Legato</target>
+      </trans-unit>
+      <trans-unit id="15">
+        <source xml:space="preserve">Name</source>
+        <target xml:space="preserve">Leina</target>
+      </trans-unit>
+      <trans-unit id="16">
+        <source xml:space="preserve">Names</source>
+        <target xml:space="preserve">Maina</target>
+      </trans-unit>
+      <trans-unit id="17">
+        <source xml:space="preserve">No</source>
+        <target xml:space="preserve">Aowa</target>
+      </trans-unit>
+      <trans-unit id="18">
+        <source xml:space="preserve">Place</source>
+        <target xml:space="preserve">Lefelo</target>
+      </trans-unit>
+      <trans-unit id="19">
+        <source xml:space="preserve">Print</source>
+        <target xml:space="preserve">Gatiša</target>
+      </trans-unit>
+      <trans-unit id="20">
+        <source xml:space="preserve">Results</source>
+        <target xml:space="preserve">Dipoelo</target>
+      </trans-unit>
+      <trans-unit id="21">
+        <source xml:space="preserve">Save</source>
+        <target xml:space="preserve">Boloka</target>
+      </trans-unit>
+      <trans-unit id="22">
+        <source xml:space="preserve">Search</source>
+        <target xml:space="preserve">Nyaka</target>
+      </trans-unit>
+      <trans-unit id="23">
+        <source xml:space="preserve">Send</source>
+        <target xml:space="preserve">Romela</target>
+      </trans-unit>
+      <trans-unit id="24">
+        <source xml:space="preserve">Title</source>
+        <target xml:space="preserve">Sehlogo</target>
+      </trans-unit>
+      <trans-unit id="25">
+        <source xml:space="preserve">Type</source>
+        <target xml:space="preserve">Mohuta</target>
+      </trans-unit>
+      <trans-unit id="26">
+        <source xml:space="preserve">User</source>
+        <target xml:space="preserve">Mošomiši</target>
+      </trans-unit>
+      <trans-unit id="27">
+        <source xml:space="preserve">Yes</source>
+        <target xml:space="preserve">Ee</target>
+      </trans-unit>
+      <trans-unit id="28">
+        <source xml:space="preserve">results</source>
+        <target xml:space="preserve">dipoelo</target>
+      </trans-unit>
+      <trans-unit id="29">
+        <source xml:space="preserve">title</source>
+        <target xml:space="preserve">sehlogo</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

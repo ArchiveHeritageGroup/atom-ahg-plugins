@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xliff PUBLIC "-//XLIFF//DTD XLIFF//EN" "http://www.oasis-open.org/committees/xliff/documents/xliff.dtd">
+<xliff version="1.0">
+  <file source-language="en" target-language="xh" datatype="plaintext" original="messages" date="2026-12-30T00:00:00Z" product-name="messages">
+    <header/>
+    <body>
+      <trans-unit id="1">
+        <source xml:space="preserve"> report</source>
+        <target xml:space="preserve"> ingxelo</target>
+      </trans-unit>
+      <trans-unit id="2">
+        <source xml:space="preserve">Add</source>
+        <target xml:space="preserve">Yongeza</target>
+      </trans-unit>
+      <trans-unit id="3">
+        <source xml:space="preserve">Address</source>
+        <target xml:space="preserve">Idilesi</target>
+      </trans-unit>
+      <trans-unit id="4">
+        <source xml:space="preserve">All</source>
+        <target xml:space="preserve">Konke</target>
+      </trans-unit>
+      <trans-unit id="5">
+        <source xml:space="preserve">Back</source>
+        <target xml:space="preserve">Emva</target>
+      </trans-unit>
+      <trans-unit id="6">
+        <source xml:space="preserve">Cancel</source>
+        <target xml:space="preserve">Rhoxisa</target>
+      </trans-unit>
+      <trans-unit id="7">
+        <source xml:space="preserve">City</source>
+        <target xml:space="preserve">Isixeko</target>
+      </trans-unit>
+      <trans-unit id="8">
+        <source xml:space="preserve">Close</source>
+        <target xml:space="preserve">Vala</target>
+      </trans-unit>
+      <trans-unit id="9">
+        <source xml:space="preserve">Content</source>
+        <target xml:space="preserve">Umxholo</target>
+      </trans-unit>
+      <trans-unit id="10">
+        <source xml:space="preserve">Continue</source>
+        <target xml:space="preserve">Qhubeka</target>
+      </trans-unit>
+      <trans-unit id="11">
+        <source xml:space="preserve">Country</source>
+        <target xml:space="preserve">Ilizwe</target>
+      </trans-unit>
+      <trans-unit id="12">
+        <source xml:space="preserve">Create</source>
+        <target xml:space="preserve">Yenza</target>
+      </trans-unit>
+      <trans-unit id="13">
+        <source xml:space="preserve">Date</source>
+        <target xml:space="preserve">Umhla</target>
+      </trans-unit>
+      <trans-unit id="14">
+        <source xml:space="preserve">Delete</source>
+        <target xml:space="preserve">Cima</target>
+      </trans-unit>
+      <trans-unit id="15">
+        <source xml:space="preserve">Description</source>
+        <target xml:space="preserve">Inkcazelo</target>
+      </trans-unit>
+      <trans-unit id="16">
+        <source xml:space="preserve">Download</source>
+        <target xml:space="preserve">Khuphela</target>
+      </trans-unit>
+      <trans-unit id="17">
+        <source xml:space="preserve">Edit</source>
+        <target xml:space="preserve">Hlela</target>
+      </trans-unit>
+      <trans-unit id="18">
+        <source xml:space="preserve">Error</source>
+        <target xml:space="preserve">Impazamo</target>
+      </trans-unit>
+      <trans-unit id="19">
+        <source xml:space="preserve">Help</source>
+        <target xml:space="preserve">Uncedo</target>
+      </trans-unit>
+      <trans-unit id="20">
+        <source xml:space="preserve">History</source>
+        <target xml:space="preserve">Imbali</target>
+      </trans-unit>
+      <trans-unit id="21">
+        <source xml:space="preserve">Home</source>
+        <target xml:space="preserve">Ikhaya</target>
+      </trans-unit>
+      <trans-unit id="22">
+        <source xml:space="preserve">Language</source>
+        <target xml:space="preserve">Ulwimi</target>
+      </trans-unit>
+      <trans-unit id="23">
+        <source xml:space="preserve">Level</source>
+        <target xml:space="preserve">Inqanaba</target>
+      </trans-unit>
+      <trans-unit id="24">
+        <source xml:space="preserve">List</source>
+        <target xml:space="preserve">Uluhlu</target>
+      </trans-unit>
+      <trans-unit id="25">
+        <source xml:space="preserve">Name</source>
+        <target xml:space="preserve">Igama</target>
+      </trans-unit>
+      <trans-unit id="26">
+        <source xml:space="preserve">Names</source>
+        <target xml:space="preserve">Amagama</target>
+      </trans-unit>
+      <trans-unit id="27">
+        <source xml:space="preserve">Next</source>
+        <target xml:space="preserve">Okulandelayo</target>
+      </trans-unit>
+      <trans-unit id="28">
+        <source xml:space="preserve">No</source>
+        <target xml:space="preserve">Hayi</target>
+      </trans-unit>
+      <trans-unit id="29">
+        <source xml:space="preserve">Note</source>
+        <target xml:space="preserve">Inqaku</target>
+      </trans-unit>
+      <trans-unit id="30">
+        <source xml:space="preserve">Place</source>
+        <target xml:space="preserve">Indawo</target>
+      </trans-unit>
+      <trans-unit id="31">
+        <source xml:space="preserve">Print</source>
+        <target xml:space="preserve">Shicilela</target>
+      </trans-unit>
+      <trans-unit id="32">
+        <source xml:space="preserve">Reports</source>
+        <target xml:space="preserve">Iingxelo</target>
+      </trans-unit>
+      <trans-unit id="33">
+        <source xml:space="preserve">Results</source>
+        <target xml:space="preserve">Iziphumo</target>
+      </trans-unit>
+      <trans-unit id="34">
+        <source xml:space="preserve">Save</source>
+        <target xml:space="preserve">Gcina</target>
+      </trans-unit>
+      <trans-unit id="35">
+        <source xml:space="preserve">Search</source>
+        <target xml:space="preserve">Khangela</target>
+      </trans-unit>
+      <trans-unit id="36">
+        <source xml:space="preserve">Send</source>
+        <target xml:space="preserve">Thumela</target>
+      </trans-unit>
+      <trans-unit id="37">
+        <source xml:space="preserve">Status</source>
+        <target xml:space="preserve">Imeko</target>
+      </trans-unit>
+      <trans-unit id="38">
+        <source xml:space="preserve">Title</source>
+        <target xml:space="preserve">Isihloko</target>
+      </trans-unit>
+      <trans-unit id="39">
+        <source xml:space="preserve">Type</source>
+        <target xml:space="preserve">Uhlobo</target>
+      </trans-unit>
+      <trans-unit id="40">
+        <source xml:space="preserve">Upload</source>
+        <target xml:space="preserve">Layisha</target>
+      </trans-unit>
+      <trans-unit id="41">
+        <source xml:space="preserve">User</source>
+        <target xml:space="preserve">Umsebenzisi</target>
+      </trans-unit>
+      <trans-unit id="42">
+        <source xml:space="preserve">View</source>
+        <target xml:space="preserve">Jonga</target>
+      </trans-unit>
+      <trans-unit id="43">
+        <source xml:space="preserve">Yes</source>
+        <target xml:space="preserve">Ewe</target>
+      </trans-unit>
+      <trans-unit id="44">
+        <source xml:space="preserve">results</source>
+        <target xml:space="preserve">iziphumo</target>
+      </trans-unit>
+      <trans-unit id="45">
+        <source xml:space="preserve">title</source>
+        <target xml:space="preserve">isihloko</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
