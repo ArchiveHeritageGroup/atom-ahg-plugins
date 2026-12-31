@@ -44,6 +44,69 @@ class redactionActions extends AhgController
             : 'CSRF token validation failed';
     }
 
+    /**
+     * Whether the current user may work on this record's redactions.
+     *
+     * security.yml lets in editors and administrators, but that is a role, not
+     * a right over this record: an editor limited to one repository, or one
+     * without the clearance for a classified file, could open any record's
+     * unredacted document by changing the id. Now the user needs AtoM's
+     * "update" on the record, must be able to read it under the same rules as
+     * every other AHG output (drafts, classification, donor restriction,
+     * embargo), and, for anything that reads the file itself (the editor, apply,
+     * download), must be allowed the master file. Fails closed.
+     */
+    protected function mayRedact(int $objectId, bool $needsFile = true): bool
+    {
+        try {
+            if ($objectId <= 1 || !class_exists('\AtomExtensions\Services\RecordAccess')) {
+                return false;
+            }
+
+            $resource = QubitInformationObject::getById($objectId);
+            if (null === $resource || !QubitAcl::check($resource, 'update')) {
+                return false;
+            }
+
+            if (!\AtomExtensions\Services\RecordAccess::canReadRecord($objectId)) {
+                return false;
+            }
+
+            if (!$needsFile) {
+                return true;
+            }
+
+            $master = DB::table('digital_object')->where('object_id', $objectId)->whereNull('parent_id')->value('id');
+
+            return $master && \AtomExtensions\Services\RecordAccess::canReadFile((int) $master);
+        } catch (\Throwable $e) {
+            error_log('redaction.access_check_failed: '.$e->getMessage());
+
+            return false;
+        }
+    }
+
+    protected function denied(): string
+    {
+        $this->getResponse()->setStatusCode(403);
+
+        return $this->json(['success' => false, 'error' => 'You do not have permission to redact this record.']);
+    }
+
+    /**
+     * Document info for the browser: never the server path of the master.
+     */
+    protected function publicDocInfo(?array $info, int $objectId): ?array
+    {
+        if (!$info) {
+            return null;
+        }
+        unset($info['path']);
+        $info['url'] = $this->displayUrl($objectId);
+
+        return $info;
+    }
+
     protected function json(array $payload): string
     {
         $this->getResponse()->setContentType('application/json');
@@ -72,12 +135,16 @@ class redactionActions extends AhgController
             return;
         }
 
-        $service = $this->service();
-        $this->docInfo = $service->getDocumentInfo($objectId);
+        if (!$this->mayRedact($objectId)) {
+            $this->getResponse()->setStatusCode(403);
+            $this->forward('admin', 'secure');
 
-        if ($this->docInfo) {
-            $this->docInfo['url'] = $this->displayUrl($objectId);
+            return;
         }
+
+        $service = $this->service();
+        $this->docInfo = $this->publicDocInfo($service->getDocumentInfo($objectId), $objectId);
+        $this->hasRedactedCopy = null !== $service->getCachedRedaction($objectId);
 
         $this->regions = $service->getRegionsForObject($objectId);
         $this->csrfToken = class_exists('\AtomFramework\Services\CsrfService')
@@ -94,6 +161,10 @@ class redactionActions extends AhgController
 
         if (!$objectId) {
             return $this->json(['success' => false, 'error' => 'Object id required']);
+        }
+
+        if (!$this->mayRedact($objectId, false)) {
+            return $this->denied();
         }
 
         try {
@@ -133,10 +204,25 @@ class redactionActions extends AhgController
             return $this->json(['success' => false, 'error' => 'Object id required']);
         }
 
+        if (!$this->mayRedact($objectId)) {
+            return $this->denied();
+        }
+
+        if (!is_array($data['regions'] ?? [])) {
+            return $this->json(['success' => false, 'error' => 'Regions must be a list']);
+        }
+
         try {
             $service = $this->service();
-            $saved = $service->batchSaveRegions($objectId, $page, $data['regions'] ?? [], $this->userId());
-            $regions = $service->getRegionsForObject($objectId, $page);
+            $info = $service->getDocumentInfo($objectId);
+            if (!$info) {
+                return $this->json(['success' => false, 'error' => 'No digital object for this record']);
+            }
+
+            // Every region, on every page: the editor posts the whole set and
+            // gets the whole set back.
+            $saved = $service->batchSaveRegions($objectId, $page, $data['regions'] ?? [], $this->userId(), (int) $info['page_count']);
+            $regions = $service->getRegionsForObject($objectId);
 
             return $this->json([
                 'success' => true,
@@ -162,6 +248,11 @@ class redactionActions extends AhgController
 
         if (!$regionId) {
             return $this->json(['success' => false, 'error' => 'Region id required']);
+        }
+
+        $region = $this->service()->getRegion($regionId);
+        if (!$region || !$this->mayRedact((int) $region->object_id)) {
+            return $this->denied();
         }
 
         try {
@@ -204,8 +295,22 @@ class redactionActions extends AhgController
             return $this->json(['success' => false, 'error' => 'Object id required']);
         }
 
+        if (!$this->mayRedact($objectId)) {
+            return $this->denied();
+        }
+
         try {
-            return $this->json($this->service()->applyRedactions($objectId, $this->userId()));
+            $result = $this->service()->applyRedactions($objectId, $this->userId());
+
+            // The server path of the copy is no business of the browser's; it
+            // gets the download link instead.
+            $hasCopy = !empty($result['redacted_path']);
+            unset($result['redacted_path'], $result['output'], $result['input']);
+            if ($hasCopy) {
+                $result['download_url'] = sfContext::getInstance()->getRouting()->generate('redaction_download', ['id' => $objectId]);
+            }
+
+            return $this->json($result);
         } catch (\Exception $e) {
             return $this->json(['success' => false, 'error' => $e->getMessage()]);
         }
@@ -223,14 +328,16 @@ class redactionActions extends AhgController
             return $this->json(['success' => false, 'error' => 'Object id required']);
         }
 
+        if (!$this->mayRedact($objectId)) {
+            return $this->denied();
+        }
+
         try {
-            $info = $this->service()->getDocumentInfo($objectId);
+            $info = $this->publicDocInfo($this->service()->getDocumentInfo($objectId), $objectId);
 
             if (!$info) {
                 return $this->json(['success' => false, 'error' => 'No digital object for this record']);
             }
-
-            $info['url'] = $this->displayUrl($objectId);
 
             return $this->json(['success' => true, 'document' => $info]);
         } catch (\Exception $e) {
@@ -238,6 +345,51 @@ class redactionActions extends AhgController
         }
     }
 
+
+    /**
+     * Download the redacted copy.
+     *
+     * Before this there was no way to get the copy at all: Apply wrote it into
+     * the cache and answered with its server path. Only the generated copy is
+     * served here, never the original, and only a file inside the plugin's own
+     * cache directory, whatever the database row says.
+     */
+    public function executeDownload($request)
+    {
+        $objectId = (int) $request->getParameter('id');
+
+        if (!$objectId || !$this->mayRedact($objectId)) {
+            $this->getResponse()->setStatusCode(403);
+            $this->forward('admin', 'secure');
+
+            return;
+        }
+
+        $service = $this->service();
+        $path = $service->getCachedRedaction($objectId);
+        $root = realpath(sfConfig::get('sf_cache_dir').'/redacted');
+        $real = $path ? realpath($path) : false;
+
+        if (!$real || !$root || 0 !== strpos($real, $root.DIRECTORY_SEPARATOR) || !is_file($real)) {
+            $this->forward404('No redacted copy has been generated for this record. Open the editor and choose Apply & Generate.');
+
+            return;
+        }
+
+        $info = $service->getDocumentInfo($objectId);
+        $name = 'redacted-'.preg_replace('/[^A-Za-z0-9._-]+/', '_', pathinfo((string) ($info['name'] ?? 'document'), PATHINFO_FILENAME))
+            .'.'.strtolower(pathinfo($real, PATHINFO_EXTENSION));
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($real) ?: 'application/octet-stream';
+
+        $response = $this->getResponse();
+        $response->setContentType($mime);
+        $response->setHttpHeader('Content-Disposition', 'attachment; filename="'.$name.'"');
+        $response->setHttpHeader('Content-Length', (string) filesize($real));
+        $response->setHttpHeader('X-Content-Type-Options', 'nosniff');
+        $response->setHttpHeader('Cache-Control', 'private, no-store');
+
+        return $this->renderText(file_get_contents($real));
+    }
 
     /**
      * The image the editor draws on.

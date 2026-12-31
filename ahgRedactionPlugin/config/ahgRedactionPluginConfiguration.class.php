@@ -11,7 +11,7 @@
 class ahgRedactionPluginConfiguration extends sfPluginConfiguration
 {
     public static $summary = 'Manual visual redaction of digital objects';
-    public static $version = '1.0.0';
+    public static $version = '1.1.0';
 
     public function initialize()
     {
@@ -33,6 +33,7 @@ class ahgRedactionPluginConfiguration extends sfPluginConfiguration
         $r->any('redaction_delete', '/redaction/delete', 'delete');
         $r->any('redaction_apply', '/redaction/apply', 'apply');
         $r->any('redaction_document', '/redaction/document', 'document');
+        $r->get('redaction_download', '/admin/redaction/:id/download', 'download', ['id' => '\d+']);
 
         $r->register($event->getSubject());
     }
@@ -46,9 +47,9 @@ class ahgRedactionPluginConfiguration extends sfPluginConfiguration
      * both 404'd and the editor rendered an inert canvas. That is still the case on
      * PSIS today; both URLs were checked.
      *
-     * Fabric and PDF.js are vendored into this plugin rather than borrowed from
-     * ahgCorePlugin and ahgIiifPlugin, so redaction works on an install that has
-     * neither.
+     * Fabric and PDF.js are loaded by the editor template from ahgCorePlugin's
+     * vendor folder (ahgCorePlugin is a required core plugin on every AHG
+     * install). They are not vendored here, whatever older notes said.
      */
     public function addAssets(sfEvent $event, $content)
     {

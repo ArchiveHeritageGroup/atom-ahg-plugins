@@ -223,75 +223,99 @@ class PdfRedactor:
             doc = fitz.open(input_path)
             total_pages = len(doc)
 
-            # Group regions by page
+            # Group regions by page. A region that names a page the file does not
+            # have is an error, not something to skip: skipping it reported
+            # success while the content the archivist meant to cover stayed in.
             regions_by_page = {}
             for region in regions:
-                page_num = region.get('page', 1)
+                page_num = int(region.get('page', 1))
                 if page_num < 1 or page_num > total_pages:
-                    continue
-                if page_num not in regions_by_page:
-                    regions_by_page[page_num] = []
-                regions_by_page[page_num].append(region)
+                    doc.close()
+                    return {
+                        'success': False,
+                        'error': f'Region on page {page_num}, but the document has {total_pages} page(s)',
+                    }
+                regions_by_page.setdefault(page_num, []).append(region)
 
-            # Process each page with regions
             for page_num, page_regions in regions_by_page.items():
                 page = doc[page_num - 1]  # 0-indexed
                 page_width = page.rect.width
                 page_height = page.rect.height
-                page_redactions = 0
+                rects = []
 
                 for region in page_regions:
-                    try:
-                        # Get coordinates
-                        x = float(region.get('x', 0))
-                        y = float(region.get('y', 0))
-                        w = float(region.get('width', 0))
-                        h = float(region.get('height', 0))
-                        color = region.get('color', '#000000')
-                        normalized = region.get('normalized', True)
+                    x = float(region.get('x', 0))
+                    y = float(region.get('y', 0))
+                    w = float(region.get('width', 0))
+                    h = float(region.get('height', 0))
 
-                        # Convert normalized coordinates to absolute
-                        if normalized:
-                            x = x * page_width
-                            y = y * page_height
-                            w = w * page_width
-                            h = h * page_height
+                    if region.get('normalized', True):
+                        x, w = x * page_width, w * page_width
+                        y, h = y * page_height, h * page_height
 
-                        # Create rectangle
-                        rect = fitz.Rect(x, y, x + w, y + h)
+                    # Regions are drawn on the displayed page, which is the
+                    # cropbox; map them into the page's own coordinates so a
+                    # rotated or cropped page is covered where the user drew.
+                    rect = fitz.Rect(x, y, x + w, y + h) & page.rect
+                    if rect.is_empty or rect.is_infinite:
+                        doc.close()
+                        return {
+                            'success': False,
+                            'error': f'Region on page {page_num} has no area inside the page',
+                        }
 
-                        # Validate rectangle
-                        if rect.is_empty or rect.is_infinite:
-                            continue
+                    rect = rect * page.derotation_matrix
+                    page.add_redact_annot(rect, text="", fill=self.hex_to_rgb(region.get('color', '#000000')))
+                    rects.append(rect)
 
-                        # Clip to page bounds
-                        rect = rect & page.rect
+                # Annotations and form fields are separate objects that carry
+                # their own text; redaction does not touch them. Remove any that
+                # overlap a region before the region is applied.
+                for annot in list(page.annots() or []):
+                    if annot.type[0] != fitz.PDF_ANNOT_REDACT and any(annot.rect.intersects(r) for r in rects):
+                        page.delete_annot(annot)
+                for widget in list(page.widgets() or []):
+                    if any(widget.rect.intersects(r) for r in rects):
+                        page.delete_widget(widget)
 
-                        # Parse color
-                        fill_color = self.hex_to_rgb(color)
+                # True removal, not an overlay: text under a region is deleted
+                # from the content stream, image pixels under it are blanked,
+                # and vector drawing that touches it is removed (text drawn as
+                # outlines is vector drawing).
+                page.apply_redactions(
+                    images=fitz.PDF_REDACT_IMAGE_PIXELS,
+                    graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+                    text=fitz.PDF_REDACT_TEXT_REMOVE,
+                )
+                stats['pages_processed'].add(page_num)
+                stats['regions_applied'] += len(rects)
+                stats['regions_by_page'][page_num] = len(rects)
 
-                        # Add redaction annotation
-                        page.add_redact_annot(
-                            rect,
-                            text="",
-                            fill=fill_color,
-                            text_color=(1, 1, 1)
-                        )
-                        page_redactions += 1
-
-                    except Exception as e:
-                        print(f"Warning: Failed to apply region: {e}", file=sys.stderr)
-                        continue
-
-                # Apply all redactions for this page
-                if page_redactions > 0:
-                    page.apply_redactions()
-                    stats['pages_processed'].add(page_num)
-                    stats['regions_applied'] += page_redactions
-                    stats['regions_by_page'][page_num] = page_redactions
+            # The document can also hold the covered content outside the page
+            # text: metadata (title, subject, keywords), XMP, embedded or
+            # attached files, page thumbnails and JavaScript. Remove them from
+            # the release copy. Hidden text (an OCR layer) is kept: what lay
+            # under a region is already gone from it, and the rest keeps the
+            # copy searchable.
+            doc.scrub(
+                attached_files=True,
+                clean_pages=True,
+                embedded_files=True,
+                hidden_text=False,
+                javascript=True,
+                metadata=True,
+                redactions=False,
+                remove_links=False,
+                reset_fields=False,
+                reset_responses=True,
+                thumbnails=True,
+                xml_metadata=True,
+            )
 
             # Save the redacted PDF
-            doc.save(output_path, garbage=4, deflate=True)
+            # A full rewrite, never an incremental save: an incremental save
+            # appends the change and leaves the original objects in the file.
+            doc.save(output_path, garbage=4, deflate=True, incremental=False)
             doc.close()
 
             return {

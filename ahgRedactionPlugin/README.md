@@ -5,7 +5,7 @@ Manual visual redaction of digital objects: draw regions over a PDF or image, sa
 | | |
 |---|---|
 | Machine name | `ahgRedactionPlugin` |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Category | compliance |
 | Licence | AGPL-3.0-or-later |
 | Author | The Archive and Heritage Group |
