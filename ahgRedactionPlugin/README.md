@@ -18,6 +18,22 @@ Manual visual redaction of digital objects: draw regions over a PDF or image, sa
 | atom | `>=2.8` |
 | php | `>=8.1` |
 
+## PDF and image requirements
+
+- PDF redaction: Python 3 with PyMuPDF 1.23 or later (tested on 1.23.7, the
+  Ubuntu 24.04 `python3-fitz` package, and on 1.27.2). Older PyMuPDF is refused
+  with "PyMuPDF 1.23.0 or later is required" before anything is written.
+- PyMuPDF releases whose `Page.apply_redactions()` has no `graphics` option
+  (1.23.x) cannot remove vector drawing. On those, a document with vector
+  drawing under a region (outlined text, a drawn signature) is refused as a
+  whole, with no copy written; text and image pixels are removed as usual.
+  1.27.2 removes vector drawing and has no such limit.
+- Image redaction: the PHP GD extension (JPEG, PNG, GIF, WebP).
+
+If any region cannot be applied, no redacted copy is kept or offered for
+download. Check a server with `php ahgRedactionPlugin/tests/redaction-check.php
+[path/to/atom-framework/vendor/autoload.php]`.
+
 ## Database tables
 
 Creates 2 table(s):
