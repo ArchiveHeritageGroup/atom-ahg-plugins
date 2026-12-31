@@ -1,4 +1,4 @@
-<?php /* AtoM escaping_strategy=true wraps action vars in sfOutputEscaper; unescape before json_encode/use. */ foreach (["space","days","data","visitors","heatmap","sensor","rooms","timeline","building","placements","roomDims","guidedTour","walls","doors","windows","shape","capacityUnits","furniture","tourObjects","plan","navBtns","stairs","corridorObjects","bootData","wtConfig"] as $__ev) { if (isset($$__ev)) { $$__ev = sfOutputEscaper::unescape($$__ev); } } ?>
+<?php /* AtoM escaping_strategy=true wraps action vars in sfOutputEscaper; unescape before json_encode/use. */ foreach (["space","days","data","visitors","heatmap","sensor","rooms","timeline","building","placements","roomDims","guidedTour","walls","doors","windows","shape","capacityUnits","furniture","tourObjects","plan","navBtns","stairs","corridorObjects","bootData","wtConfig","liveRooms"] as $__ev) { if (isset($$__ev)) { $$__ev = sfOutputEscaper::unescape($$__ev); } } ?>
 <?php
 /*
  * Exhibition Space - Digital Twin Builder (Konva.js 2D floor-plan builder).
@@ -12,9 +12,13 @@
  * Object search uses the existing JSON endpoint /api/autocomplete/glam (ahgAPIPlugin),
  * which returns [{id,label,value,...}] - not part of the builder contract but already shipped.
  *
- * Phase-2 stubs (no CONTRACT endpoint):
- * floorplan/ceiling/wall-paint/floor-image/scan-shell uploads, furniture library, AI recs,
- * live-data sim, guided-tour audio upload. Their UI is rendered but clearly marked TODO.
+ * Not ported (no UI rendered for them): floorplan/ceiling/wall-paint/floor-image/scan-shell
+ * uploads, furniture library, AI recs.
+ *
+ * #283: "Live conditions" (latest readings per room, with the objects placed there, and a
+ * "Simulate live data" button that seeds demo readings) and "Guided tour (audio)" authoring
+ * (stops from placed objects, narration that doubles as transcript, per-stop clip upload)
+ * are built: tourSave / tourAudio / simulateReadings actions.
  */
 $n = sfConfig::get('csp_nonce', '');
 $nonce = $n ? ' '.preg_replace('/^nonce=/', 'nonce="', $n).'"' : '';
@@ -31,6 +35,7 @@ $roomDims = isset($roomDims) && is_array($roomDims) ? $roomDims : ['w' => 18, 'd
 $furniture = isset($furniture) && is_array($furniture) ? $furniture : [];
 $guidedTour = isset($guidedTour) && is_array($guidedTour) ? $guidedTour : [];
 $tourObjects = isset($tourObjects) && is_array($tourObjects) ? $tourObjects : [];
+$liveRooms = isset($liveRooms) && is_array($liveRooms) ? $liveRooms : [];
 
 $JSON = JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT;
 
@@ -56,6 +61,9 @@ $urls = [
     'planWindows' => url_for(['module' => 'exhibitionSpace', 'action' => 'planWindows', 'slug' => $space->slug]),
     'planShape' => url_for(['module' => 'exhibitionSpace', 'action' => 'planShape', 'slug' => $space->slug]),
     'walkthrough' => url_for(['module' => 'exhibitionSpace', 'action' => 'walkthrough', 'slug' => $space->slug]),
+    'simLive' => url_for(['module' => 'exhibitionSpace', 'action' => 'simulateReadings', 'slug' => $space->slug]),
+    'tourSave' => url_for(['module' => 'exhibitionSpace', 'action' => 'tourSave', 'slug' => $space->slug]),
+    'tourAudio' => url_for(['module' => 'exhibitionSpace', 'action' => 'tourAudio', 'slug' => $space->slug]),
 ];
 
 $bootData = [
@@ -72,6 +80,41 @@ $bootData = [
     'roomW' => (float) ($roomDims['w'] ?? 18),
     'roomD' => (float) ($roomDims['d'] ?? 14),
     'roomH' => (float) ($roomDims['h'] ?? 4),
+    'liveRooms' => $liveRooms,
+    'csrf' => class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '',
+    'msg' => [
+        'tourDefault' => __('Tour'),
+        'stop' => __('Stop'),
+        'narration' => __('Narration / transcript'),
+        'narrationHelp' => __('Spoken by the browser voice when there is no clip. With a clip it is the transcript visitors can show.'),
+        'dwell' => __('Seconds at this stop'),
+        'clip' => __('Narration clip'),
+        'removeClip' => __('Remove clip'),
+        'up' => __('Move up'),
+        'down' => __('Move down'),
+        'remove' => __('Remove stop'),
+        'noStops' => __('No stops yet. Add placed objects in the order the tour should visit them.'),
+        'uploading' => __('Uploading clip...'),
+        'uploadFailed' => __('Audio upload failed.'),
+        'needTranscript' => __('A stop with a clip needs its transcript.'),
+        'saved' => __('Tours saved.'),
+        'saveFailed' => __('Save failed.'),
+        'deleteTour' => __('Delete this tour? It is removed when you save.'),
+        'simConfirm' => __('This writes one set of demonstration readings (light, temperature, humidity, visitors) for every room of this building into its analytics. Continue?'),
+        'simDone' => __('Demonstration readings added.'),
+        'thisRoom' => __('this room'),
+        'noReadings' => __('No readings yet. Connect sensors (Analytics page) or simulate live data.'),
+        'atRisk' => __('Objects at risk here:'),
+        'placed' => __('Objects placed here:'),
+        'st_ok' => __('Within targets'),
+        'st_warn' => __('Outside ideal'),
+        'st_alert' => __('Out of safe range'),
+        'st_none' => __('No data'),
+        'lux' => __('Light (lux)'),
+        'temp_c' => __('Temperature (C)'),
+        'humidity' => __('Humidity (%)'),
+        'visitors' => __('Visitors'),
+    ],
 ];
 ?>
 <div class="container-fluid px-4 py-3 exhibition-space builder">
@@ -240,6 +283,54 @@ $bootData = [
           </div>
         </div>
       </div>
+      <!-- #283: live conditions + guided tour authoring -->
+      <div class="row g-3 mt-1">
+        <div class="col-xl-5">
+          <div class="card mb-0">
+            <div class="card-header py-2 d-flex justify-content-between align-items-center gap-2">
+              <strong><i class="fas fa-temperature-half me-1" aria-hidden="true"></i><?php echo __('Live conditions') ?></strong>
+              <button type="button" id="simLiveBtn" class="btn btn-sm btn-outline-success"><?php echo __('Simulate live data') ?></button>
+            </div>
+            <div class="card-body small">
+              <p class="text-muted mb-2"><?php echo __('Latest light, temperature, humidity and visitor readings for each room, checked against conservation targets, with the objects placed in that room. Simulate live data adds one set of demonstration readings so you can preview this and the walkthrough Live overlay before sensors are connected.') ?></p>
+              <div id="liveRooms" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-7">
+          <div class="card mb-0">
+            <div class="card-header py-2"><strong><i class="fas fa-route me-1" aria-hidden="true"></i><?php echo __('Guided tour (audio)') ?></strong></div>
+            <div class="card-body small">
+              <div class="row g-2 align-items-end mb-2">
+                <div class="col-sm-5">
+                  <label for="tourPick" class="form-label mb-1"><?php echo __('Tour') ?></label>
+                  <select id="tourPick" class="form-select form-select-sm"></select>
+                </div>
+                <div class="col-sm-4">
+                  <label for="tourName" class="form-label mb-1"><?php echo __('Tour name') ?></label>
+                  <input type="text" id="tourName" class="form-control form-control-sm" maxlength="80">
+                </div>
+                <div class="col-sm-3 d-flex gap-1">
+                  <button type="button" id="tourNew" class="btn btn-sm btn-outline-primary flex-fill"><?php echo __('New tour') ?></button>
+                  <button type="button" id="tourDel" class="btn btn-sm btn-outline-danger" aria-label="<?php echo __('Delete tour') ?>"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <div class="input-group input-group-sm mb-2">
+                <label class="input-group-text" for="tourAddPick"><?php echo __('Add stop') ?></label>
+                <select id="tourAddPick" class="form-select"></select>
+                <button type="button" id="tourAddBtn" class="btn btn-outline-primary"><?php echo __('Add') ?></button>
+                <button type="button" id="tourRouteBtn" class="btn btn-outline-secondary" aria-pressed="false"><?php echo __('Pick on plan') ?></button>
+              </div>
+              <ol id="tourStops" class="list-unstyled mb-2"></ol>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <small class="text-muted"><?php echo __('Clips: MP3, M4A, OGG, WAV or AAC, up to 25 MB. A stop with a clip needs its transcript; visitors can show it with the captions button in the walkthrough.') ?></small>
+                <button type="button" id="tourSave" class="btn btn-sm btn-primary"><?php echo __('Save tours') ?></button>
+              </div>
+              <div id="tourMsg" class="mt-2" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
       <?php endif ?>
     </div>
   </div>
@@ -265,7 +356,7 @@ $bootData = [
   var SPACE_ID = BOOT.spaceId || 0;
   var ROOM_W = BOOT.roomW || 18, ROOM_D = BOOT.roomD || 14, ROOM_H = BOOT.roomH || 4;
 
-  function jhdr() { return { 'Content-Type': 'application/json', 'Accept': 'application/json' }; }
+  function jhdr() { return { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': BOOT.csrf || '' }; }
   function postJSON(url, body) {
     return fetch(url, { method: 'POST', headers: jhdr(), body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
   }
@@ -1065,15 +1156,187 @@ $bootData = [
     });
   })();
 
-  // ---- Guided tours (audio) authoring (multiple named tours) ----
+  // ---- Live conditions + demo readings (#283) ----
+  var M = BOOT.msg || {};
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   (function () {
-    // Guided-tour authoring writes via the walkthrough/guided-tour endpoint, which is NOT
-    // part of the builder CONTRACT on PSIS. The full authoring UI is heavy; for parity we
-    // expose visual route-mode bridges so plan clicks build a stop list, but tour persistence
-    // and audio upload are TODO(parity-phase-2).
+    var box = document.getElementById('liveRooms'); if (!box) return;
+    var badgeCls = { ok: 'bg-success', warn: 'bg-warning text-dark', alert: 'bg-danger', none: 'bg-secondary' };
+    function render(rooms) {
+      box.innerHTML = '';
+      if (!rooms || !rooms.length) { box.appendChild(mk('div', 'text-muted', M.noReadings)); return; }
+      rooms.forEach(function (r) {
+        var lv = r.live || { status: 'none' }, st = lv.status || 'none';
+        var card = mk('div', 'border rounded p-2 mb-2');
+        var head = mk('div', 'd-flex justify-content-between align-items-center gap-2');
+        head.appendChild(mk('strong', '', (r.name || ('#' + r.id)) + (r.is_current ? ' (' + M.thisRoom + ')' : '')));
+        head.appendChild(mk('span', 'badge ' + (badgeCls[st] || 'bg-secondary'), M['st_' + st] || st));
+        card.appendChild(head);
+        var rd = lv.readings || {}, parts = [];
+        ['lux', 'temp_c', 'humidity', 'visitors'].forEach(function (k) { if (rd[k]) parts.push(M[k] + ': ' + rd[k].value); });
+        card.appendChild(mk('div', 'text-muted', parts.length ? parts.join('  |  ') : M.noReadings));
+        if ((lv.reasons || []).length) {
+          var ul = mk('ul', 'mb-1 ps-3');
+          lv.reasons.forEach(function (t) { ul.appendChild(mk('li', '', t)); });
+          card.appendChild(ul);
+        }
+        if ((r.objects || []).length) {
+          var risk = (st === 'warn' || st === 'alert');
+          card.appendChild(mk('div', risk ? 'text-danger' : 'text-muted', (risk ? M.atRisk : M.placed) + ' ' + r.objects.join(', ')));
+        }
+        box.appendChild(card);
+      });
+    }
+    render(BOOT.liveRooms || []);
+    var b = document.getElementById('simLiveBtn'); if (!b) return;
+    b.addEventListener('click', function () {
+      if (!window.confirm(M.simConfirm)) return;
+      b.disabled = true;
+      postJSON(URLS.simLive, {})
+        .then(function (d) { b.disabled = false; if (d && d.ok) { render(d.rooms || []); b.textContent = M.simDone; } else { window.alert((d && d.error) || M.saveFailed); } })
+        .catch(function () { b.disabled = false; window.alert(M.saveFailed); });
+    });
+  })();
+
+  // ---- Guided tours (audio) authoring (#283). Saved per building via tourSave;
+  // the walkthrough plays a stop's clip, or speaks its narration when it has none.
+  (function () {
     window.__exhibStops = function () { return []; };
     window.__exhibAddStop = function () {};
     window.__exhibRouteMode = false;
+    var list = document.getElementById('tourStops'); if (!list) return;
+    var pick = document.getElementById('tourPick'), nameIn = document.getElementById('tourName');
+    var addPick = document.getElementById('tourAddPick'), routeBtn = document.getElementById('tourRouteBtn');
+    var msg = document.getElementById('tourMsg');
+    function norm(ts) {
+      return (ts || []).map(function (t) {
+        return { name: t.name || '', stops: (t.stops || []).map(function (s) {
+          return { io_id: +s.io_id, title: s.title || ('#' + s.io_id), narration: s.narration || '', dwell: +s.dwell || 6, audio: s.audio || '' };
+        }) };
+      });
+    }
+    var tours = norm(GUIDED_TOUR), cur = 0;
+    if (!tours.length) tours.push({ name: M.tourDefault, stops: [] });
+    function tour() { return tours[cur]; }
+    function say(text, ok) { msg.className = 'mt-2 ' + (ok ? 'text-success' : 'text-danger'); msg.textContent = text || ''; }
+    function titleFor(io) { var n = nodeByIo(io); return n ? (n.getAttr('titleText') || ('#' + io)) : ('#' + io); }
+    window.__exhibStops = function () { return tour().stops.map(function (s) { return s.io_id; }); };
+    window.__exhibAddStop = function (io) { addStop(io); };
+    function addStop(io) {
+      if (!io) return;
+      tour().stops.push({ io_id: +io, title: titleFor(io), narration: '', dwell: 6, audio: '' });
+      render();
+    }
+    function fillPick() {
+      pick.innerHTML = '';
+      tours.forEach(function (t, i) { var o = mk('option', '', t.name || (M.tourDefault + ' ' + (i + 1))); o.value = i; o.selected = (i === cur); pick.appendChild(o); });
+      nameIn.value = tour().name;
+    }
+    function fillAddPick() {
+      var keep = addPick.value; addPick.innerHTML = '';
+      layer.find('.placement').forEach(function (n) { var o = mk('option', '', n.getAttr('titleText') || ('#' + n.getAttr('ioId'))); o.value = n.getAttr('ioId'); addPick.appendChild(o); });
+      if (keep) addPick.value = keep;
+    }
+    function btn(cls, label, icon, data) {
+      var x = mk('button', 'btn btn-sm ' + cls); x.type = 'button'; x.setAttribute('aria-label', label); x.title = label;
+      x.appendChild(mk('i', 'fas ' + icon)).setAttribute('aria-hidden', 'true');
+      Object.keys(data).forEach(function (k) { x.dataset[k] = data[k]; });
+      return x;
+    }
+    function render() {
+      list.innerHTML = '';
+      var st = tour().stops;
+      if (!st.length) list.appendChild(mk('li', 'text-muted', M.noStops));
+      st.forEach(function (s, i) {
+        var li = mk('li', 'border rounded p-2 mb-2');
+        var fs = mk('fieldset'); var lg = mk('legend', 'fs-6 fw-bold mb-1 d-flex justify-content-between align-items-center gap-2');
+        lg.appendChild(mk('span', '', M.stop + ' ' + (i + 1) + ': ' + s.title));
+        var tools = mk('span', 'btn-group');
+        tools.appendChild(btn('btn-outline-secondary', M.up, 'fa-arrow-up', { move: i + ':-1' }));
+        tools.appendChild(btn('btn-outline-secondary', M.down, 'fa-arrow-down', { move: i + ':1' }));
+        tools.appendChild(btn('btn-outline-danger', M.remove, 'fa-times', { del: i }));
+        lg.appendChild(tools); fs.appendChild(lg);
+        var nid = 'tourNarr' + i, did = 'tourDwell' + i, fid = 'tourFile' + i;
+        var l1 = mk('label', 'form-label mb-1', M.narration); l1.htmlFor = nid; fs.appendChild(l1);
+        var ta = mk('textarea', 'form-control form-control-sm'); ta.id = nid; ta.rows = 2; ta.maxLength = 1200; ta.value = s.narration; ta.dataset.narr = i;
+        ta.setAttribute('aria-describedby', nid + 'h'); if (s.audio && !s.narration.trim()) ta.setAttribute('aria-invalid', 'true');
+        fs.appendChild(ta); var h = mk('div', 'form-text', M.narrationHelp); h.id = nid + 'h'; fs.appendChild(h);
+        var row = mk('div', 'row g-2 align-items-end mt-1');
+        var c1 = mk('div', 'col-sm-3'); var l2 = mk('label', 'form-label mb-1', M.dwell); l2.htmlFor = did; c1.appendChild(l2);
+        var dw = mk('input', 'form-control form-control-sm'); dw.type = 'number'; dw.id = did; dw.min = 2; dw.max = 60; dw.value = s.dwell; dw.dataset.dwell = i; c1.appendChild(dw);
+        var c2 = mk('div', 'col-sm-9'); var l3 = mk('label', 'form-label mb-1', M.clip); l3.htmlFor = fid; c2.appendChild(l3);
+        var fi = mk('input', 'form-control form-control-sm'); fi.type = 'file'; fi.id = fid; fi.accept = '.mp3,.m4a,.ogg,.wav,.aac,audio/*'; fi.dataset.file = i; c2.appendChild(fi);
+        if (s.audio) {
+          var pl = mk('div', 'd-flex align-items-center gap-2 mt-1');
+          var au = mk('audio'); au.controls = true; au.preload = 'none'; au.src = s.audio; au.setAttribute('aria-label', M.clip + ': ' + s.title); pl.appendChild(au);
+          var rc = mk('button', 'btn btn-sm btn-outline-danger', M.removeClip); rc.type = 'button'; rc.dataset.unclip = i; pl.appendChild(rc);
+          c2.appendChild(pl);
+        }
+        row.appendChild(c1); row.appendChild(c2); fs.appendChild(row);
+        li.appendChild(fs); list.appendChild(li);
+      });
+      drawTourRoute();
+    }
+    list.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.dataset.narr != null) { tour().stops[+t.dataset.narr].narration = t.value; t.removeAttribute('aria-invalid'); }
+      if (t.dataset.dwell != null) { tour().stops[+t.dataset.dwell].dwell = Math.max(2, Math.min(60, +t.value || 6)); }
+    });
+    list.addEventListener('change', function (e) {
+      var t = e.target; if (t.dataset.file == null || !t.files || !t.files[0]) return;
+      var idx = +t.dataset.file, fd = new FormData();
+      fd.append('audio', t.files[0]); fd.append('_ahg_csrf_token', BOOT.csrf || '');
+      say(M.uploading, true);
+      fetch(URLS.tourAudio, { method: 'POST', headers: { 'X-CSRF-TOKEN': BOOT.csrf || '', 'Accept': 'application/json' }, body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok && d.path) { tour().stops[idx].audio = d.path; render(); say('', true); var n = document.getElementById('tourNarr' + idx); if (n && !n.value.trim()) { n.focus(); say(M.needTranscript, false); } }
+          else { t.value = ''; say((d && d.error) || M.uploadFailed, false); }
+        })
+        .catch(function () { t.value = ''; say(M.uploadFailed, false); });
+    });
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var st = tour().stops;
+      if (b.dataset.del != null) { st.splice(+b.dataset.del, 1); render(); return; }
+      if (b.dataset.unclip != null) { st[+b.dataset.unclip].audio = ''; render(); return; }
+      if (b.dataset.move != null) {
+        var p = b.dataset.move.split(':'), i = +p[0], j = i + (+p[1]);
+        if (j < 0 || j >= st.length) return;
+        var tmp = st[i]; st[i] = st[j]; st[j] = tmp; render();
+        var again = list.querySelector('[data-move="' + j + ':' + p[1] + '"]'); if (again) again.focus();
+      }
+    });
+    pick.addEventListener('change', function () { cur = +pick.value || 0; fillPick(); render(); });
+    nameIn.addEventListener('input', function () { tour().name = nameIn.value; var o = pick.options[cur]; if (o) o.textContent = nameIn.value || (M.tourDefault + ' ' + (cur + 1)); });
+    document.getElementById('tourNew').addEventListener('click', function () { tours.push({ name: M.tourDefault + ' ' + (tours.length + 1), stops: [] }); cur = tours.length - 1; fillPick(); render(); nameIn.focus(); });
+    document.getElementById('tourDel').addEventListener('click', function () {
+      if (!window.confirm(M.deleteTour)) return;
+      tours.splice(cur, 1); if (!tours.length) tours.push({ name: M.tourDefault, stops: [] });
+      cur = 0; fillPick(); render();
+    });
+    addPick.addEventListener('focus', fillAddPick);
+    document.getElementById('tourAddBtn').addEventListener('click', function () { fillAddPick(); addStop(addPick.value); });
+    routeBtn.addEventListener('click', function () {
+      window.__exhibRouteMode = !window.__exhibRouteMode;
+      routeBtn.setAttribute('aria-pressed', window.__exhibRouteMode ? 'true' : 'false');
+      routeBtn.classList.toggle('active', window.__exhibRouteMode);
+      drawTourRoute();
+    });
+    document.getElementById('tourSave').addEventListener('click', function () {
+      for (var i = 0; i < tour().stops.length; i++) {
+        var s = tour().stops[i];
+        if (s.audio && !s.narration.trim()) { say(M.needTranscript, false); var n = document.getElementById('tourNarr' + i); if (n) { n.setAttribute('aria-invalid', 'true'); n.focus(); } return; }
+      }
+      var payload = tours.map(function (t) { return { name: t.name, stops: t.stops.map(function (s) { return { io_id: s.io_id, narration: s.narration, dwell: s.dwell, audio: s.audio }; }) }; });
+      postJSON(URLS.tourSave, { tours: payload })
+        .then(function (d) {
+          if (d && d.ok) { tours = norm(d.tours); if (!tours.length) tours.push({ name: M.tourDefault, stops: [] }); cur = Math.min(cur, tours.length - 1); fillPick(); render(); say(M.saved, true); }
+          else { say((d && d.error) || M.saveFailed, false); }
+        })
+        .catch(function () { say(M.saveFailed, false); });
+    });
+    fillPick(); fillAddPick(); render();
   })();
 })();
 </script>

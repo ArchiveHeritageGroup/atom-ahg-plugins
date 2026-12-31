@@ -224,6 +224,7 @@ class exhibitionSpaceActions extends AhgController
         $this->furniture = [];
         $this->guidedTour = $svc->getGuidedTour($space) ?: [];
         $this->tourObjects = [];
+        $this->liveRooms = $svc->liveOverview($space);   // #283
     }
 
     /** AJAX: bulk-save the builder layout (JSON body `positions`). */
@@ -1113,7 +1114,70 @@ class exhibitionSpaceActions extends AhgController
         }
         $n = $this->getService()->simulateReadings($space);
 
-        return $this->jsonOk(['recorded' => $n]);
+        return $this->jsonOk(['recorded' => $n, 'rooms' => $this->getService()->liveOverview($space)]);
+    }
+
+    /**
+     * POST (editor): save the authored guided tours for the space's building (#283).
+     * JSON body {tours:[{name, stops:[{io_id, narration, dwell, audio}]}]}. The
+     * narration doubles as the transcript; a stop with a clip must have one.
+     */
+    public function executeTourSave($request)
+    {
+        $space = $this->ajaxSpace($request);   // editor only
+        if (!$space) {
+            return sfView::NONE;
+        }
+        if (!$request->isMethod('post')) {
+            return $this->jsonErr('POST required');
+        }
+        $tours = $this->jsonBody($request)['tours'] ?? null;
+        if (!is_array($tours) || count($tours) > 20) {
+            return $this->jsonErr('Send between 0 and 20 tours.');
+        }
+        $svc = $this->getService();
+        $errors = ExhibitionSpaceService::tourErrors($tours, $svc->buildingObjectIds($space));
+        if ($errors) {
+            return $this->json(['ok' => false, 'error' => implode(' ', $errors), 'errors' => $errors]);
+        }
+        $svc->saveGuidedTour($space, $tours);
+
+        return $this->jsonOk(['tours' => $svc->getGuidedTour($space)]);
+    }
+
+    /**
+     * POST (editor): upload a narration clip for a tour stop (#283). Multipart
+     * field `audio`. Stored beside the plan images under the plugin's upload
+     * area; returns the web path to put on the stop. Type is checked on both
+     * the extension and the detected content.
+     */
+    public function executeTourAudio($request)
+    {
+        $space = $this->ajaxSpace($request);   // editor only
+        if (!$space) {
+            return sfView::NONE;
+        }
+        $file = $request->getFiles()['audio'] ?? null;
+        if (!is_array($file) || !empty($file['error']) || empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+            return $this->jsonErr('No audio file uploaded (the server limit may be lower than 25 MB).');
+        }
+        $mime = (string) ((new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '');
+        $orig = (string) ($file['name'] ?? '');
+        if ($err = ExhibitionSpaceService::tourAudioError($orig, (int) ($file['size'] ?? 0), $mime)) {
+            return $this->jsonErr($err);
+        }
+        $absDir = $this->config('sf_web_dir').ExhibitionSpaceService::TOUR_AUDIO_DIR;
+        if (!is_dir($absDir) && !@mkdir($absDir, 0775, true) && !is_dir($absDir)) {
+            return $this->jsonErr('Could not create upload directory');
+        }
+        $ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
+        $base = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower((string) ($space->building_id ?: $space->slug))), '-') ?: 'tour';
+        $filename = substr($base, 0, 60).'-'.bin2hex(random_bytes(6)).'.'.$ext;
+        if (!@move_uploaded_file($file['tmp_name'], $absDir.'/'.$filename)) {
+            return $this->jsonErr('Could not store uploaded file');
+        }
+
+        return $this->jsonOk(['path' => ExhibitionSpaceService::TOUR_AUDIO_DIR.'/'.$filename]);
     }
 
     /** POST (auth): rotate a space's sensor token (heratio#1188). */

@@ -109,7 +109,27 @@ foreach ($standardsAllFlat as $code => $info) {
 
 <?php if ($selectedDriveId): ?>
 
-<div id="discovery-status" class="mb-2"></div>
+<div id="discovery-status" class="mb-2" role="status" aria-live="polite"></div>
+
+<section id="sp-columns-panel" class="card mb-3" hidden aria-labelledby="sp-columns-heading">
+    <div class="card-header"><h2 class="h6 mb-0" id="sp-columns-heading"><?php echo __('SharePoint columns in this library') ?></h2></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col"><?php echo __('Column') ?></th>
+                    <th scope="col"><?php echo __('Internal name') ?></th>
+                    <th scope="col"><?php echo __('Type') ?></th>
+                    <th scope="col"><?php echo __('Mapped to') ?></th>
+                    <th scope="col"><span class="visually-hidden"><?php echo __('Actions') ?></span></th>
+                </tr>
+            </thead>
+            <tbody id="sp-columns-tbody"></tbody>
+        </table>
+        </div>
+    </div>
+</section>
 
 <form method="post" action="<?php echo url_for(['module' => 'sharepoint', 'action' => 'mappingsSave']) ?>">
     <input type="hidden" name="drive_id" value="<?php echo $selectedDriveId ?>">
@@ -244,6 +264,46 @@ foreach ($standardsAllFlat as $code => $info) {
     var discoverBtn = document.getElementById('discover-btn');
     var statusEl = document.getElementById('discovery-status');
     var countEl = document.getElementById('sp-columns-count');
+    var colPanel = document.getElementById('sp-columns-panel');
+    var colBody = document.getElementById('sp-columns-tbody');
+    var spColumns = [];
+    var T = <?php echo json_encode(['notMapped' => __('Not mapped'), 'readOnly' => __('read-only'), 'addRow' => __('Add mapping row'), 'mapped' => __('Already mapped')], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+
+    // #282: list the library's columns read through Graph beside the current rows,
+    // showing which ones a row already maps and offering a row for the rest.
+    function renderColumns() {
+        if (!colPanel) return;
+        var mapped = {};
+        tbody.querySelectorAll('tr.mapping-row').forEach(function (row) {
+            var src = row.querySelector('.sp-source'), tgt = row.querySelector('select.atom-target');
+            if (src && src.value) (mapped[src.value] = mapped[src.value] || []).push(tgt && tgt.value ? tgt.value : '?');
+        });
+        colBody.innerHTML = '';
+        spColumns.forEach(function (c) {
+            var tr = document.createElement('tr');
+            function td(text, cls) { var x = document.createElement('td'); if (cls) x.className = cls; x.textContent = text; tr.appendChild(x); return x; }
+            var th = document.createElement('th'); th.scope = 'row'; th.textContent = c.displayName; tr.appendChild(th);
+            td(c.name, 'small text-muted');
+            td(c.type + (c.readOnly ? ' (' + T.readOnly + ')' : ''), 'small');
+            td(mapped[c.name] ? mapped[c.name].join(', ') : T.notMapped, mapped[c.name] ? '' : 'text-muted');
+            var act = td('', 'text-end');
+            if (!mapped[c.name]) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn btn-sm btn-outline-primary'; b.textContent = T.addRow;
+                b.setAttribute('aria-label', T.addRow + ': ' + c.displayName);
+                b.addEventListener('click', function () {
+                    document.getElementById('add-row').click();
+                    var src = tbody.lastElementChild.querySelector('.sp-source');
+                    src.value = c.name; renderColumns(); src.closest('tr').querySelector('select.atom-target').focus();
+                });
+                act.appendChild(b);
+            }
+            colBody.appendChild(tr);
+        });
+        colPanel.hidden = spColumns.length === 0;
+    }
+    tbody.addEventListener('input', renderColumns);
+    tbody.addEventListener('change', renderColumns);
     var sectorSel = document.getElementById('sector');
     var standardSel = document.getElementById('standard');
     var targetFieldsByStandard = <?php echo json_encode($targetFieldsForStandard, JSON_UNESCAPED_SLASHES) ?>;
@@ -344,7 +404,7 @@ foreach ($standardsAllFlat as $code => $info) {
 
     tbody.addEventListener('click', function (e) {
         var btn = e.target.closest('.row-remove');
-        if (btn) btn.closest('tr').remove();
+        if (btn) { btn.closest('tr').remove(); renderColumns(); }
     });
 
     var deleteBtn = document.getElementById('delete-template-btn');
@@ -370,6 +430,7 @@ foreach ($standardsAllFlat as $code => $info) {
             }).then(function (json) {
                 var cols = json.columns || [];
                 var userCols = cols.filter(function (c) { return !c.isSystem; });
+                spColumns = userCols.slice().sort(function (a, b) { return a.displayName.localeCompare(b.displayName); });
                 datalist.innerHTML = '';
                 userCols.forEach(function (c) {
                     var opt = document.createElement('option');
@@ -402,8 +463,12 @@ foreach ($standardsAllFlat as $code => $info) {
                         }
                     });
                 }
+                renderColumns();
             }).catch(function (e) {
-                statusEl.innerHTML = '<div class="alert alert-danger py-2 mb-0">' + e.message + '</div>';
+                var box = document.createElement('div');
+                box.className = 'alert alert-danger py-2 mb-0';
+                box.textContent = e.message;   // Graph error text: never as HTML
+                statusEl.innerHTML = ''; statusEl.appendChild(box);
             });
         });
         // Auto-trigger discovery only when there are no rows yet

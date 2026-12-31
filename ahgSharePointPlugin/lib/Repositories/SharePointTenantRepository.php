@@ -26,10 +26,40 @@ class SharePointTenantRepository
         return DB::table('sharepoint_tenant')->orderBy('name')->get()->all();
     }
 
+    /** Keys a new tenant row cannot be created without. */
+    public const REQUIRED_KEYS = ['name', 'tenant_id', 'client_id'];
+
     public function create(array $attributes): int
     {
-        // TODO: validate required keys; generate webhook_client_state if absent.
-        return (int) DB::table('sharepoint_tenant')->insertGetId($attributes);
+        return (int) DB::table('sharepoint_tenant')->insertGetId(self::prepareCreate($attributes));
+    }
+
+    /**
+     * Validate a new tenant row and fill what the table needs: refuses a row
+     * missing a required key, defaults the secret reference (persistSecret()
+     * fills it) and creates the webhook client state when absent. The error
+     * names keys only, never values, so a secret can never reach a log.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function prepareCreate(array $attributes): array
+    {
+        $missing = [];
+        foreach (self::REQUIRED_KEYS as $key) {
+            if (!isset($attributes[$key]) || '' === trim((string) $attributes[$key])) {
+                $missing[] = $key;
+            }
+        }
+        if ($missing) {
+            throw new \InvalidArgumentException('SharePoint tenant is missing: '.implode(', ', $missing));
+        }
+        unset($attributes['client_secret']);   // plaintext never goes in this table
+        $attributes['client_secret_ref'] = (string) ($attributes['client_secret_ref'] ?? '');
+        if ('' === trim((string) ($attributes['webhook_client_state'] ?? ''))) {
+            $attributes['webhook_client_state'] = bin2hex(random_bytes(16));
+        }
+
+        return $attributes;
     }
 
     public function update(int $id, array $attributes): void

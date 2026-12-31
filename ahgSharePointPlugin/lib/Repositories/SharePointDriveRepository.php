@@ -65,4 +65,70 @@ class SharePointDriveRepository
     {
         DB::table('sharepoint_drive')->where('id', $id)->delete();
     }
+
+    /** Sync states shown on the dashboard; a drive with no sync_state row is "never". */
+    public const SYNC_STATES = ['ok', 'error', 'in_progress', 'never'];
+
+    /**
+     * Dashboard tile counts (#282): tenants by status, drives and ingest-enabled
+     * drives per tenant, and drives per sync state, plus webhook subscriptions.
+     */
+    public function dashboardCounts(?int $now = null): array
+    {
+        $tenants = DB::table('sharepoint_tenant')->orderBy('name')
+            ->get(['id', 'name', 'status', 'last_token_at', 'last_error'])->all();
+        $drives = DB::table('sharepoint_drive as d')
+            ->leftJoin('sharepoint_sync_state as s', 's.drive_id', '=', 'd.id')
+            ->get(['d.id', 'd.tenant_id', 'd.ingest_enabled', 's.last_status'])->all();
+        $subs = DB::table('sharepoint_subscription')->where('status', 'active')->pluck('expires_at')->all();
+
+        $out = self::summarise($tenants, $drives);
+        $now = $now ?? time();
+        $out['subscriptions'] = ['active' => count($subs), 'expiring_24h' => 0];
+        foreach ($subs as $exp) {
+            if (strtotime((string) $exp) - $now < 86400) {
+                ++$out['subscriptions']['expiring_24h'];
+            }
+        }
+
+        return $out;
+    }
+
+    /** Pure aggregation behind dashboardCounts(), kept apart so it can be checked offline. */
+    public static function summarise(array $tenants, array $drives): array
+    {
+        $blank = array_fill_keys(self::SYNC_STATES, 0);
+        $totals = ['tenants' => count($tenants), 'tenants_by_status' => [], 'drives' => 0, 'ingest_enabled' => 0, 'sync' => $blank];
+        $per = [];
+        foreach ($tenants as $t) {
+            $status = (string) ($t->status ?? 'active');
+            $totals['tenants_by_status'][$status] = ($totals['tenants_by_status'][$status] ?? 0) + 1;
+            $per[(int) $t->id] = [
+                'id' => (int) $t->id,
+                'name' => (string) $t->name,
+                'status' => $status,
+                'last_token_at' => $t->last_token_at ?? null,
+                'has_error' => !empty($t->last_error),
+                'drives' => 0,
+                'ingest_enabled' => 0,
+                'sync' => $blank,
+            ];
+        }
+        foreach ($drives as $d) {
+            $state = (string) ($d->last_status ?? '');
+            $state = in_array($state, self::SYNC_STATES, true) && 'never' !== $state ? $state : ('' === $state ? 'never' : 'error');
+            $enabled = (int) ($d->ingest_enabled ?? 0) === 1 ? 1 : 0;
+            ++$totals['drives'];
+            $totals['ingest_enabled'] += $enabled;
+            ++$totals['sync'][$state];
+            $tid = (int) $d->tenant_id;
+            if (isset($per[$tid])) {
+                ++$per[$tid]['drives'];
+                $per[$tid]['ingest_enabled'] += $enabled;
+                ++$per[$tid]['sync'][$state];
+            }
+        }
+
+        return ['totals' => $totals, 'tenants' => array_values($per)];
+    }
 }

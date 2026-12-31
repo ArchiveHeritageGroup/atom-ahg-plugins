@@ -14,7 +14,8 @@ class sharepointActions extends sfActions
     public function executeIndex(sfWebRequest $request)
     {
         $this->checkAdmin();
-        // TODO (Phase 1): aggregate tenant/drive/sync_state counts for the dashboard tile grid.
+        require_once __DIR__ . '/../../../lib/Repositories/SharePointDriveRepository.php';
+        $this->counts = (new \AtomExtensions\SharePoint\Repositories\SharePointDriveRepository())->dashboardCounts();
         return sfView::SUCCESS;
     }
 
@@ -98,10 +99,7 @@ class sharepointActions extends sfActions
                 if ($id > 0) {
                     $repo->update($id, $row);
                 } else {
-                    $id = $repo->create($row + [
-                        'client_secret_ref' => '',
-                        'webhook_client_state' => bin2hex(random_bytes(16)),
-                    ]);
+                    $id = $repo->create($row);   // validates + creates the webhook client state
                 }
                 if ('' !== trim($secret)) {
                     $repo->persistSecret($id, trim($secret));
@@ -441,12 +439,15 @@ class sharepointActions extends sfActions
         require_once dirname($base) . '/Repositories/SharePointDriveRepository.php';
     }
 
+    /**
+     * /sharepoint/drives/:id/mapping - the per-drive editor is the mapping
+     * templates page (current rows + SharePoint columns read through Graph),
+     * so this route opens it on the drive (#282).
+     */
     public function executeMapping(sfWebRequest $request)
     {
         $this->checkAdmin();
-        // TODO: GET = render mapping editor (current rows + SP columns inferred via Graph).
-        // POST = persist rows in sharepoint_mapping.
-        return sfView::SUCCESS;
+        $this->redirect(['module' => 'sharepoint', 'action' => 'mappings', 'drive_id' => (int) $request->getParameter('id')]);
     }
 
     // ---- Phase 2 stubs ----
@@ -455,11 +456,7 @@ class sharepointActions extends sfActions
     {
         $this->checkAdmin();
         require_once __DIR__ . '/../../../lib/Repositories/SharePointSubscriptionRepository.php';
-        $repo = new \AtomExtensions\SharePoint\Repositories\SharePointSubscriptionRepository();
-        // TODO render: list subs grouped by drive with countdown to expiry.
-        $this->subscriptions = \Illuminate\Database\Capsule\Manager::table('sharepoint_subscription')
-            ->orderBy('expires_at')
-            ->get();
+        $this->groups = (new \AtomExtensions\SharePoint\Repositories\SharePointSubscriptionRepository())->groupedByDrive();
         return sfView::SUCCESS;
     }
 

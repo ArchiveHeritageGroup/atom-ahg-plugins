@@ -2026,6 +2026,126 @@ class ExhibitionSpaceService
         return $n;
     }
 
+    /**
+     * Live conditions for every room of the space's building, each with the
+     * titles of the objects placed in it, so the builder can show which real
+     * objects sit in a room whose readings are outside conservation targets (#283).
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function liveOverview(object $space): array
+    {
+        $rooms = $this->buildingRoomsOrdered($space);
+        $ids = array_map(fn ($r) => (int) $r->id, $rooms);
+        $titles = [];
+        if ($ids) {
+            $rows = DB::table('ahg_exhibition_placement as ep')
+                ->leftJoin('information_object_i18n as ioi', function ($j) {
+                    $j->on('ioi.id', '=', 'ep.information_object_id')->where('ioi.culture', '=', 'en');
+                })
+                ->whereIn('ep.exhibition_space_id', $ids)
+                ->select('ep.exhibition_space_id', 'ep.information_object_id', 'ioi.title')
+                ->orderBy('ep.z_order')->get();
+            foreach ($rows as $r) {
+                $titles[(int) $r->exhibition_space_id][] = $r->title ?: ('#'.$r->information_object_id);
+            }
+        }
+        $out = [];
+        foreach ($rooms as $r) {
+            $out[] = [
+                'id' => (int) $r->id,
+                'name' => (string) ($r->name ?? ''),
+                'is_current' => (int) $r->id === (int) $space->id,
+                'live' => $this->liveState($r),
+                'objects' => $titles[(int) $r->id] ?? [],
+            ];
+        }
+
+        return $out;
+    }
+
+    // -------- Guided-tour narration clips (#283) --------
+
+    /** Web path the clips are served from (same plugin upload area as plan images). */
+    public const TOUR_AUDIO_DIR = '/plugins/ahgExhibitionPlugin/web/uploads/exhibition/tour-audio';
+    public const TOUR_AUDIO_MAX_BYTES = 25 * 1024 * 1024;
+    /** Allowed extension => MIME types finfo may report for it. */
+    public const TOUR_AUDIO_TYPES = [
+        'mp3' => ['audio/mpeg', 'audio/mp3', 'audio/x-mpeg'],
+        'm4a' => ['audio/mp4', 'audio/x-m4a', 'audio/m4a', 'video/mp4'],
+        'ogg' => ['audio/ogg', 'application/ogg', 'audio/x-ogg'],
+        'wav' => ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave'],
+        'aac' => ['audio/aac', 'audio/x-aac', 'audio/aacp', 'audio/x-hx-aac-adts'],
+    ];
+
+    /** Why an uploaded clip is refused, or null when it is acceptable. */
+    public static function tourAudioError(string $originalName, int $size, string $detectedMime): ?string
+    {
+        $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        if (! isset(self::TOUR_AUDIO_TYPES[$ext])) {
+            return 'Unsupported audio type: use MP3, M4A, OGG, WAV or AAC.';
+        }
+        if ($size <= 0) {
+            return 'The file is empty.';
+        }
+        if ($size > self::TOUR_AUDIO_MAX_BYTES) {
+            return 'Audio too large (max 25 MB).';
+        }
+        if (! in_array(strtolower($detectedMime), self::TOUR_AUDIO_TYPES[$ext], true)) {
+            return 'The file content is not '.strtoupper($ext).' audio.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Problems that stop a set of authored tours being saved: a clip that is not
+     * one of our uploads, a clip without a transcript (WCAG 1.2.1), or a stop
+     * whose object is not placed in this building.
+     *
+     * @param  array<int,mixed>  $tours
+     * @param  array<int,int>|null  $allowedIoIds  null = do not check placement
+     * @return array<int,string>
+     */
+    public static function tourErrors(array $tours, ?array $allowedIoIds = null): array
+    {
+        $errors = [];
+        $clip = '#^'.preg_quote(self::TOUR_AUDIO_DIR, '#').'/[a-z0-9-]+\.(mp3|m4a|ogg|wav|aac)$#';
+        $allowed = $allowedIoIds === null ? null : array_flip(array_map('intval', $allowedIoIds));
+        foreach ($tours as $ti => $t) {
+            if (! is_array($t)) {
+                $errors[] = 'Tour '.($ti + 1).' is not valid.';
+                continue;
+            }
+            $name = trim((string) ($t['name'] ?? '')) ?: 'Tour '.($ti + 1);
+            foreach ((array) ($t['stops'] ?? []) as $si => $s) {
+                if (! is_array($s)) {
+                    continue;
+                }
+                $label = $name.', stop '.($si + 1);
+                $audio = trim((string) ($s['audio'] ?? ''));
+                if ($audio !== '' && ! preg_match($clip, $audio)) {
+                    $errors[] = $label.': the audio is not an uploaded tour clip.';
+                }
+                if ($audio !== '' && trim((string) ($s['narration'] ?? '')) === '') {
+                    $errors[] = $label.': a stop with audio needs its transcript.';
+                }
+                if ($allowed !== null && ! empty($s['io_id']) && ! isset($allowed[(int) $s['io_id']])) {
+                    $errors[] = $label.': the object is not placed in this exhibition.';
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /** Information object ids placed anywhere in the space's building. */
+    public function buildingObjectIds(object $space): array
+    {
+        return DB::table('ahg_exhibition_placement')->whereIn('exhibition_space_id', $this->buildingSpaceIds($space))
+            ->pluck('information_object_id')->map(fn ($v) => (int) $v)->unique()->values()->all();
+    }
+
     // -------- Visitor analytics (heratio#1173 / #1187) --------
 
     /** heratio#1173 - record a visit heartbeat (presence + room dwell tracking). */
