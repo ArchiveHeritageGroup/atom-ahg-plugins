@@ -1,7 +1,7 @@
 {
     "name": "AI Tools",
     "machine_name": "ahgAIPlugin",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "status": "source",
     "description": "AI-powered tools for archival management: Named Entity Recognition (NER), Translation, Summarization, Spellcheck, and LLM Description Suggestions",
     "author": "The Archive and Heritage Group",

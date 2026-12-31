@@ -34,6 +34,9 @@ class ahgAIPluginConfiguration extends sfPluginConfiguration
         // AI use for one record: exclude or allow (catalogue#334)
         $router->any('ahg_ai_use', '/ai/use/:id', 'aiUse');
 
+        // NER in Afrikaans, isiZulu and Sesotho: per-language switches (catalogue#295)
+        $router->any('ahg_ai_ner_languages', '/ai/ner/languages', 'nerLanguages');
+
         // Settings & Health
         $router->any('ahg_ai_health', '/ai/health', 'health');
 

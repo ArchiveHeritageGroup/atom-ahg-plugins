@@ -245,7 +245,9 @@ class NerExtractCommand extends BaseCommand
     private function callNerApi(int $objectId, string $text, array $settings): void
     {
         // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
-        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/ner/extract', ['text' => $text], 120);
+        // Routed by language when one is switched on (catalogue#295).
+        require_once __DIR__.'/../Services/NerLanguageRouter.php';
+        $gw = \ahgNerLanguageRouter::service($text, 120);
         $response = null === $gw['data'] ? '' : json_encode($gw['data']);
         $httpCode = $gw['status'];
 
@@ -310,6 +312,7 @@ class NerExtractCommand extends BaseCommand
                     'entity_type' => $rec['type'],
                     'entity_value' => $rec['value'],
                     'confidence' => isset($rec['score']) ? (float) $rec['score'] : null,
+                    'language' => $rec['language'] ?? null,
                 ];
             }
         } else {

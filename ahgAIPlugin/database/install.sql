@@ -143,6 +143,7 @@ CREATE TABLE IF NOT EXISTS ahg_ner_entity (
     reviewed_by INT DEFAULT NULL,
     reviewed_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    language VARCHAR(10) DEFAULT NULL COMMENT 'ISO 639-1 code the entity was found in: en, af, zu, st; NULL before catalogue#295',
     INDEX idx_ner_entity_extraction (extraction_id),
     INDEX idx_ner_entity_object (object_id),
     INDEX idx_ner_entity_status (status),
@@ -1222,3 +1223,20 @@ CREATE TABLE IF NOT EXISTS `ahg_ai_place_review` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `ahg_ai_place_review_key` (`name_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- NER in Afrikaans, isiZulu and Sesotho (catalogue#295): the language each
+-- entity was found in, added to existing installs.
+SET @ner_lang_col = (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'ahg_ner_entity' AND column_name = 'language');
+SET @ner_lang_sql = IF(@ner_lang_col = 0,
+    'ALTER TABLE ahg_ner_entity ADD COLUMN language VARCHAR(10) DEFAULT NULL COMMENT ''ISO 639-1 code the entity was found in: en, af, zu, st; NULL before catalogue#295''',
+    'SELECT 1');
+PREPARE ner_lang_stmt FROM @ner_lang_sql;
+EXECUTE ner_lang_stmt;
+DEALLOCATE PREPARE ner_lang_stmt;
+
+-- Every language switched off until an administrator switches it on at
+-- /ai/ner/languages, after measuring its accuracy (testing/ner-accuracy.php).
+INSERT IGNORE INTO ahg_ai_settings (feature, setting_key, setting_value) VALUES
+    ('ner', 'ner_lang_af_enabled', '0'), ('ner', 'ner_lang_af_route', '/ner/extract'),
+    ('ner', 'ner_lang_zu_enabled', '0'), ('ner', 'ner_lang_zu_route', '/ner/extract'),
+    ('ner', 'ner_lang_st_enabled', '0'), ('ner', 'ner_lang_st_route', '/ner/extract');

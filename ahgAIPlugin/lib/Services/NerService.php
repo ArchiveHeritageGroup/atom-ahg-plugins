@@ -2,6 +2,8 @@
 /**
  * AHG AI Service - Calls AHG AI API (NER + Summarization)
  */
+require_once __DIR__.'/NerLanguageRouter.php';
+
 class ahgNerService
 {
     private $timeout;
@@ -65,10 +67,13 @@ class ahgNerService
      */
     public function extract($text, $clean = true)
     {
-        $response = $this->request('POST', '/ner/extract', [
-            'text' => $text,
-            'clean' => $clean
-        ]);
+        // Blocks in a switched-on language (Afrikaans, isiZulu, Sesotho) go to
+        // that language's gateway route (catalogue#295); the rest as before.
+        $res = \ahgNerLanguageRouter::service((string) $text, $this->timeout, ['clean' => $clean]);
+        if (0 === $res['status']) {
+            error_log('AI API error: ' . $res['error']);
+        }
+        $response = 0 === $res['status'] ? null : $res['data'];
 
         if ($response === null) {
             return [
@@ -268,9 +273,17 @@ class ahgNerService
             $seen[$key($e->entity_type, $e->entity_value)] = true;
         }
 
+        // The language column (catalogue#295) arrives with install.sql; until
+        // it is there, rows are written without it.
+        static $hasLanguage = null;
+        $hasLanguage ??= $db::schema()->hasColumn('ahg_ner_entity', 'language');
+
         $ids = [];
         $now = date('Y-m-d H:i:s');
         foreach ($rows as $i => $row) {
+            if (!$hasLanguage || !isset($row['language']) || '' === (string) $row['language']) {
+                unset($row['language']);
+            }
             if (!isset($row['entity_type'], $row['entity_value']) || trim((string) $row['entity_value']) === '') {
                 continue;
             }

@@ -7,6 +7,9 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1><i class="fas fa-brain me-2"></i>NER Review Dashboard</h1>
+        <?php if ($sf_user->hasCredential('administrator')): ?>
+            <a class="btn btn-outline-secondary btn-sm" href="<?php echo url_for(['module' => 'ai', 'action' => 'nerLanguages']) ?>"><i class="fas fa-language me-1" aria-hidden="true"></i><?php echo __('Languages') ?></a>
+        <?php endif ?>
     </div>
 
     <div class="row mb-4">
@@ -214,6 +217,11 @@ function renderEntities(entities) {
             html += '<input type="text" class="form-control entity-value" id="value-' + entity.id + '" value="' + escapeHtml(entity.value) + '" data-ahg-call="updateEntityValue" data-ahg-on="change" data-ahg-types="x" data-ahg-a0="' + entity.id + '">';
             html += '<button class="btn btn-outline-secondary" type="button" data-ahg-call="resetValue" data-ahg-types="x,s" data-ahg-a0="' + entity.id + '" data-ahg-a1="' + escapeHtml(entity.value) + '" title="Reset"><i class="fas fa-undo"></i></button>';
             html += '</div>';
+            // Language the entity was found in, when extraction was routed by language (catalogue#295).
+            if (entity.language && entity.language !== 'en') {
+                var langNames = {af: 'Afrikaans', zu: 'isiZulu', st: 'Sesotho'};
+                html += '<small class="d-block text-muted mt-1"><span class="badge bg-secondary">' + escapeHtml(langNames[entity.language] || entity.language) + '</span></small>';
+            }
             // Why it was proposed (proposals from the API carry evidence and sources).
             if (entity.evidence || (entity.sources && entity.sources.length)) {
                 html += '<small class="d-block text-muted mt-1"><i class="fas fa-quote-left me-1"></i>' + escapeHtml(entity.evidence || '');

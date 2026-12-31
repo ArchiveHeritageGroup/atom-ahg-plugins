@@ -249,7 +249,9 @@ EOD;
     protected function callNerApi($objectId, $text, $settings)
     {
         // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
-        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/ner/extract', ['text' => $text], 60);
+        // Routed by language when one is switched on (catalogue#295).
+        require_once __DIR__.'/../Services/NerLanguageRouter.php';
+        $gw = \ahgNerLanguageRouter::service($text, 60);
         $response = null === $gw['data'] ? '' : json_encode($gw['data']);
         $httpCode = $gw['status'];
 
@@ -315,6 +317,7 @@ EOD;
                     'entity_type' => $rec['type'],
                     'entity_value' => $rec['value'],
                     'confidence' => isset($rec['score']) ? (float) $rec['score'] : null,
+                    'language' => $rec['language'] ?? null,
                 ];
             }
         } else {

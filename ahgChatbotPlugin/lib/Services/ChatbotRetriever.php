@@ -5,14 +5,17 @@ namespace AhgChatbotPlugin\Services;
 use AtomExtensions\Services\Search\SearchAccessFilterService;
 use Illuminate\Database\Capsule\Manager as DB;
 
+require_once __DIR__.'/ChatbotKeywordSearch.php';
+
 /**
  * Finds the catalogue records a question is about, and only ones this visitor
  * may see.
  *
- * Three paths, merged semantic-first: gateway-fed vector search (Qdrant) over
- * descriptions, the same over passages of digital object text (transcripts),
- * and MySQL FULLTEXT on title and scope. ponytail: transcripts have no MySQL
- * full-text index in AtoM, so without Qdrant they are not searched. Neither index decides visibility. Every
+ * Three paths, merged by reciprocal rank fusion: gateway-fed vector search
+ * (Qdrant) over descriptions, the same over passages of digital object text
+ * (transcripts), and keyword search - AtoM's Elasticsearch index by default
+ * (names, reference codes, years, transcripts), MySQL FULLTEXT on title and
+ * scope as the fallback (chatbot_keyword_backend). No index decides visibility. Every
  * hit is re-checked when it is used (visibleOnly), because the vector index can
  * hold records unpublished or restricted since it was built.
  */
@@ -53,26 +56,31 @@ class ChatbotRetriever
         // Passages from digital object text (PDF / OCR transcripts), keyed by
         // the description they belong to.
         $passages = [];
+        $described = $inText = [];
         try {
             $index = new ChatbotVectorIndex();
             $described = $index->search($question, self::CANDIDATES);
-            $inText = [];
             foreach ($index->searchText($question, self::CANDIDATES) as $hit) {
                 $inText[] = $hit['object_id'];
                 if (count($passages[$hit['object_id']] ?? []) < self::PASSAGES_PER_RECORD) {
                     $passages[$hit['object_id']][] = $hit['text'];
                 }
             }
-            // Take turns, so a strong match inside a document is not pushed
-            // below every weaker match on a description.
-            $inText = array_values(array_unique($inText));
-            for ($i = 0, $n = max(count($described), count($inText)); $i < $n; ++$i) {
-                array_push($ids, ...array_slice($described, $i, 1), ...array_slice($inText, $i, 1));
-            }
         } catch (\Throwable $e) {
             error_log('chatbot.semantic_failed: '.$e->getMessage());
         }
-        $ids = array_merge($ids, self::fulltextIds($question, $culture));
+        [$keyword, $keywordPassages] = self::keywordIds($question, $culture, $userId);
+        foreach ($keywordPassages as $id => $texts) {
+            foreach ($texts as $t) {
+                if (count($passages[$id] ?? []) < self::PASSAGES_PER_RECORD) {
+                    $passages[$id][] = $t;
+                }
+            }
+        }
+        // Fused, so a strong exact-name match is not pushed below every weaker
+        // meaning match, and a record found by two paths rises. Ties go to the
+        // keyword list, which is where exact codes and names come from.
+        $ids = array_merge($ids, self::fuse($keyword, $described, array_values(array_unique($inText))));
 
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
         $visible = array_slice(self::visibleOnly($ids, $userId), 0, self::MAX_RECORDS);
@@ -246,6 +254,54 @@ class ChatbotRetriever
             ->where('action_type', 'use')
             ->whereIn('target_id', $ids)
             ->pluck('target_id')->all());
+    }
+
+    /**
+     * Reciprocal rank fusion: each list adds 1/(k + rank) to an id's score.
+     * Ties keep the order ids were first seen.
+     *
+     * @param int[] ...$lists ranked ids, best first
+     *
+     * @return int[]
+     */
+    public static function fuse(array ...$lists): array
+    {
+        $k = 60;
+        $score = $first = [];
+        $seen = 0;
+        foreach ($lists as $list) {
+            foreach (array_values(array_unique(array_map('intval', $list))) as $rank => $id) {
+                $score[$id] = ($score[$id] ?? 0) + 1 / ($k + $rank + 1);
+                $first[$id] ??= $seen++;
+            }
+        }
+        uksort($score, static fn ($a, $b) => [$score[$b], $first[$a]] <=> [$score[$a], $first[$b]]);
+
+        return array_keys($score);
+    }
+
+    /**
+     * Keyword path. chatbot_keyword_backend: auto (default) = the search index,
+     * MySQL when the index cannot be reached; elasticsearch = the index only;
+     * mysql = MySQL only.
+     *
+     * @return array{0:int[],1:array<int,string[]>}
+     */
+    private static function keywordIds(string $question, string $culture, ?int $userId): array
+    {
+        $backend = strtolower((string) \AtomExtensions\Services\AhgSettingsService::get('chatbot_keyword_backend', 'auto'));
+        if ('mysql' !== $backend) {
+            try {
+                return ChatbotKeywordSearch::search($question, $culture, $userId, self::CANDIDATES);
+            } catch (\Throwable $e) {
+                error_log('chatbot.keyword_index_failed: '.$e->getMessage());
+                if ('elasticsearch' === $backend) {
+                    return [[], []];
+                }
+            }
+        }
+
+        return [self::fulltextIds($question, $culture), []];
     }
 
     /**
