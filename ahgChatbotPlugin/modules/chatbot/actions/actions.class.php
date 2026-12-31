@@ -118,7 +118,7 @@ class chatbotActions extends sfActions
         }
 
         $this->settings = [];
-        foreach (['chatbot_enabled', 'chatbot_public', 'chatbot_daily_cap', 'chatbot_retention_days', 'chatbot_model', 'chatbot_button_label', 'chatbot_info_pages', 'chatbot_help_categories_public', 'chatbot_help_categories_staff'] as $key) {
+        foreach (['chatbot_enabled', 'chatbot_public', 'chatbot_daily_cap', 'chatbot_retention_days', 'chatbot_model', 'chatbot_keyword_backend', 'chatbot_button_label', 'chatbot_info_pages', 'chatbot_help_categories_public', 'chatbot_help_categories_staff'] as $key) {
             $this->settings[$key] = AhgSettingsService::get($key, '');
         }
     }

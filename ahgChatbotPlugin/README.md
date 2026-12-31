@@ -7,10 +7,10 @@ The plugin is self-contained. It touches no base AtoM file and does not depend o
 ## What it does
 
 - A launcher button on every HTML page, injected by the plugin itself. It opens a chat panel. On a description page, a question like "who made this?" is taken to mean that record.
-- Retrieval comes from three paths, merged:
+- Retrieval comes from three paths, merged by reciprocal rank fusion (each path adds 1/(60 + rank) to a record's score, so a record two paths agree on rises, and a strong exact match is not buried under weaker meaning matches):
   - semantic search over descriptions: Qdrant, with embeddings through the AI gateway;
   - semantic search over **digital object text** - the text AtoM extracts from PDFs and OCR'd scans (the "transcript" property), split into overlapping passages of about 1,000 characters in a second collection, `{collection}_text`. Matching passages are given to the model with their record, only after the record has passed the visibility check;
-  - MySQL full-text on title and scope, with a prefix retry so plurals still match. (Transcripts have no MySQL full-text index, so without Qdrant they are not searched.)
+  - keyword search in AtoM's own search index (`{index}_qubitinformationobject`, host, port and name from `config/search.yml`). It finds exact names, reference codes and years: title, reference code, identifier, scope and content, creator, name, subject and place access points, and the transcript and finding aid text. A token that looks like a code is also tried as an exact reference code or identifier, and a year lifts records whose dates cover it. Matching transcript fragments become passages. The query itself carries the public search filters (published only, and not restricted by security classification, donor agreement or embargo); every hit is still re-checked below. Setting `chatbot_keyword_backend`: `auto` (default) falls back to MySQL full-text on title and scope when the index cannot be reached, `elasticsearch` uses the index only, `mysql` uses MySQL only. Known limit: AtoM's transcript field has no stemming, so plurals inside PDF text match only where the title or scope matches.
 - **Visibility is decided on every hit when it is used, never trusted from an index.** A record must be published and not restricted (security classification, donor agreement, full embargo, an active ICIP access restriction or access-blocking cultural notice inherited from ancestors, or an ODRL "use" prohibition). If the check cannot run, nothing is returned.
 - Generation goes through the AHG AI gateway only. No provider setting can send it elsewhere.
 - Limits are checked before any model call:
@@ -60,6 +60,7 @@ php symfony chatbot:index --prune
 | chatbot_daily_cap | 1000 | Questions per day for the whole installation |
 | chatbot_retention_days | 30 | Days a conversation is kept |
 | chatbot_model | (gateway default) | Chat model on the gateway, e.g. qwen3:8b |
+| chatbot_keyword_backend | auto | Keyword path: auto (search index, MySQL if it is down), elasticsearch, mysql |
 | chatbot_button_label | Ask the archive | Launcher text |
 | chatbot_notice | (AI notice) | Shown under the conversation |
 | chatbot_info_pages | contact,about,accessibility | Static pages used for visiting and contact questions |
@@ -78,6 +79,12 @@ php atom-ahg-plugins/ahgChatbotPlugin/testing/visibility-check.php
 ```
 
 This is read only. It confirms that drafts, restricted records and missing ids never pass the filter, that every hit is published, and that masking and the length limit work. Run it before every release of this plugin.
+
+The keyword and fusion check needs no database. Give it the search URL (host plus index name) to also send one read-only query to the index:
+
+```bash
+php atom-ahg-plugins/ahgChatbotPlugin/testing/keyword-fusion-check.php http://localhost:9200/archive
+```
 
 Two more checks cover what the visibility check cannot. Run both before every release of this plugin, and on a site after updating it:
 
