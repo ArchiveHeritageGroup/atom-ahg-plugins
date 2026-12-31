@@ -1,0 +1,17 @@
+# ahgDiscussionPlugin routes (#296)
+
+ahg_discussion_thread:
+  url: /informationobject/:slug/discussion
+  param: { module: discussion, action: thread }
+
+ahg_discussion_moderate:
+  url: /discussion/moderate
+  param: { module: discussion, action: moderate }
+
+ahg_discussion_notifications:
+  url: /discussion/notifications
+  param: { module: discussion, action: notifications }
+
+ahg_discussion_settings:
+  url: /discussion/settings
+  param: { module: discussion, action: settings }

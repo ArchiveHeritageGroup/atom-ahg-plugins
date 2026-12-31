@@ -1,0 +1,44 @@
+{
+    "name": "Discussion Threads",
+    "machine_name": "ahgDiscussionPlugin",
+    "version": "1.0.0",
+    "status": "source",
+    "description": "Discussion threads on archival descriptions for signed-in staff and, where switched on, researchers: @mentions, in-app and email notifications, and recorded moderation.",
+    "author": "The Archive and Heritage Group",
+    "license": "AGPL-3.0-or-later",
+    "requires": {
+        "atom_framework": ">=1.0.0",
+        "atom": ">=2.8",
+        "php": ">=8.1"
+    },
+    "dependencies": [
+        "ahgCorePlugin"
+    ],
+    "modules": [
+        "discussion"
+    ],
+    "database": {
+        "install": "database/install.sql",
+        "uninstall": null,
+        "migrations": []
+    },
+    "tables": [
+        "discussion_post",
+        "discussion_notification",
+        "discussion_moderation"
+    ],
+    "shared_tables": [],
+    "settings": {
+        "discussion_researchers_enabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Researchers (signed-in users who are not staff) may take part"
+        },
+        "discussion_email_notifications": {
+            "type": "boolean",
+            "default": true,
+            "description": "Email mentions and replies through the core email service"
+        }
+    },
+    "category": "user-engagement"
+}

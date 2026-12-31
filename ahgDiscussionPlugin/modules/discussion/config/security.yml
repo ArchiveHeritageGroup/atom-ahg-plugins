@@ -1,0 +1,9 @@
+# Guests never see threads: every action needs a signed-in user. The finer
+# rules (staff, researchers when switched on, the record's own access filter,
+# moderators) are checked in the actions through DiscussionService.
+all:
+  is_secure: true
+
+settings:
+  is_secure:   true
+  credentials: [ administrator ]
