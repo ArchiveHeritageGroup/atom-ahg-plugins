@@ -185,7 +185,9 @@ EOF;
         $settings = $this->getSettings();
 
         // #242: through the AI gateway client (one key, one URL, SSRF-guarded).
-        $gw = \AtomFramework\Services\AI\AiGatewayClient::fromSettings()->service('/ner/extract', ['text' => substr($text, 0, 100000)], (int) ($settings['api_timeout'] ?? 60));
+        // Routed by language when one is switched on (catalogue#295).
+        require_once __DIR__.'/../Services/NerLanguageRouter.php';
+        $gw = \ahgNerLanguageRouter::service(substr($text, 0, 100000), (int) ($settings['api_timeout'] ?? 60));
         $response = null === $gw['data'] ? '' : json_encode($gw['data']);
         $httpCode = $gw['status'];
         $error = 0 === $gw['status'] ? (string) $gw['error'] : '';
@@ -371,6 +373,7 @@ EOF;
                     'entity_type' => $rec['type'],
                     'entity_value' => $rec['value'],
                     'confidence' => isset($rec['score']) ? (float) $rec['score'] : null,
+                    'language' => $rec['language'] ?? null,
                 ];
             }
         } else {

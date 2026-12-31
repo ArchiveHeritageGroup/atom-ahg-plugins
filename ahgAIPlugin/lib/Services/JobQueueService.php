@@ -708,6 +708,7 @@ class JobQueueService
                     'entity_type' => $rec['type'],
                     'entity_value' => $rec['value'],
                     'confidence' => isset($rec['score']) ? (float) $rec['score'] : null,
+                    'language' => $rec['language'] ?? null,
                 ];
             }
         } else {

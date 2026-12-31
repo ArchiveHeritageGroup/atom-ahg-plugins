@@ -33,6 +33,10 @@ class aiActions extends AhgController
         if (!$user->hasCredential(['administrator', 'editor', 'contributor'], false)) {
             \QubitAcl::forwardUnauthorized();
         }
+        // Switching a NER language on changes what every extraction does: administrators only.
+        if ('nerLanguages' === $action && !$user->hasCredential('administrator')) {
+            \QubitAcl::forwardUnauthorized();
+        }
         if (in_array($action, ['review', 'bulkSave', 'suggestReview', 'suggestDecision', 'relationshipReview', 'relationshipDecision',
             'llmConfigs', 'llmHealth', 'templates', 'batch', 'batchCreate', 'batchView', 'batchProgress', 'batchAction', 'batchProcess',
             'jobView', 'governance', 'governanceModels', 'governanceInferences'], true)
@@ -272,7 +276,7 @@ class aiActions extends AhgController
             return $this->renderText(json_encode($result));
         }
 
-        $this->saveExtraction($objectId, $result['entities']);
+        $this->saveExtraction($objectId, $result['entities'], $result['entities_v2'] ?? null);
 
         // issue #140 - record the NER inference into ahg_ai_inference.
         $entitiesJson = (string) json_encode($result['entities'], JSON_UNESCAPED_UNICODE);
@@ -382,6 +386,7 @@ class aiActions extends AhgController
                 'id' => $entity->id,
                 'value' => $entity->entity_value,
                 'status' => $entity->status,
+                'language' => $entity->language ?? null,
                 'evidence' => $evidence[$entity->id]->evidence ?? null,
                 'sources' => json_decode((string) ($evidence[$entity->id]->sources ?? '[]'), true) ?: [],
                 'exact_matches' => $matches['exact'],
@@ -728,8 +733,15 @@ class aiActions extends AhgController
         return null;
     }
 
-    private function saveExtraction($objectId, $entities)
+    private function saveExtraction($objectId, $entities, ?array $entitiesV2 = null)
     {
+        // Language of each value, when the extraction was routed by language (catalogue#295).
+        $language = [];
+        foreach ((array) $entitiesV2 as $rec) {
+            if (is_array($rec) && isset($rec['type'], $rec['value'], $rec['language'])) {
+                $language[strtoupper($rec['type']).'|'.mb_strtolower(trim((string) $rec['value']))] = $rec['language'];
+            }
+        }
         try {
             $extractionId = Illuminate\Database\Capsule\Manager::table('ahg_ner_extraction')->insertGetId([
                 'object_id' => $objectId,
@@ -743,7 +755,8 @@ class aiActions extends AhgController
             $rows = [];
             foreach ($entities as $type => $values) {
                 foreach ((array) $values as $value) {
-                    $rows[] = ['entity_type' => $type, 'entity_value' => $value];
+                    $rows[] = ['entity_type' => $type, 'entity_value' => $value,
+                        'language' => $language[strtoupper($type).'|'.mb_strtolower(trim((string) $value))] ?? null];
                 }
             }
             ahgNerService::storeEntitiesForObject((int) $objectId, (int) $extractionId, $rows);
@@ -2869,6 +2882,44 @@ class aiActions extends AhgController
      * ==================================================================== */
 
     /** GET /ai/governance - the dashboard page. */
+    /**
+     * NER in Afrikaans, isiZulu and Sesotho (catalogue#295): switch each language
+     * on or off, and set its gateway route and model. Administrators only (boot).
+     * Every language stays off until switched on here; measure its accuracy first
+     * (testing/ner-accuracy.php) and record the result in the note.
+     */
+    public function executeNerLanguages($request)
+    {
+        require_once dirname(__DIR__, 3).'/lib/Services/NerLanguageRouter.php';
+        $this->formError = null;
+
+        if ($request->isMethod('post')) {
+            $db = Illuminate\Database\Capsule\Manager::class;
+            $values = [];
+            foreach (array_keys(\ahgNerLanguageRouter::LANGUAGES) as $c) {
+                $route = trim((string) $request->getParameter("route_{$c}"));
+                if ('' !== $route && !\ahgNerLanguageRouter::validRoute($route)) {
+                    $this->formError = __('A route is a path on the AI gateway, such as /ner/extract - not a web address.');
+                    break;
+                }
+                $values["ner_lang_{$c}_enabled"] = $request->getParameter("enabled_{$c}") ? '1' : '0';
+                $values["ner_lang_{$c}_route"] = $route;
+                $values["ner_lang_{$c}_model"] = mb_substr(trim((string) $request->getParameter("model_{$c}")), 0, 100);
+                $values["ner_lang_{$c}_measured"] = mb_substr(trim((string) $request->getParameter("measured_{$c}")), 0, 500);
+            }
+            if (null === $this->formError) {
+                foreach ($values as $key => $value) {
+                    $db::table('ahg_ai_settings')->updateOrInsert(['feature' => 'ner', 'setting_key' => $key], ['setting_value' => $value]);
+                }
+                $this->getUser()->setFlash('notice', __('NER language settings saved.'));
+                $this->redirect(['module' => 'ai', 'action' => 'nerLanguages']);
+            }
+        }
+
+        $this->languages = \ahgNerLanguageRouter::LANGUAGES;
+        $this->settings = \ahgNerLanguageRouter::settings();
+    }
+
     public function executeGovernance($request)
     {
         $this->stats      = $this->governanceStats();
