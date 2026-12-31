@@ -104,6 +104,7 @@ class displayActions extends AhgController
     {
         $this->isAuthenticated = $this->getContext()->getUser()->isAuthenticated();
         $this->seesDrafts = TreeviewVisibility::seesDrafts();
+        $this->explainRankOn = $this->canExplainRank();
 
         // Get all filter parameters
         $this->typeFilter = $request->getParameter('type');
@@ -1582,40 +1583,11 @@ class displayActions extends AhgController
      */
     protected function tryElasticsearchSyntax(string $query): ?array
     {
-        $indexName = $this->config('app_opensearch_index_name', '');
-        if (empty($indexName)) {
-            try {
-                $indexName = DB::connection()->getDatabaseName().'_qubitinformationobject';
-            } catch (\Exception $e) {
-                return null;
-            }
+        $indexName = $this->descriptionIndexName();
+        if (null === $indexName) {
+            return null;
         }
-        // title:boat -> i18n.en.title:boat, outside quoted phrases only.
-        $parts = preg_split('~("[^"]*")~', $query, -1, PREG_SPLIT_DELIM_CAPTURE);
-        foreach ($parts as $i => $part) {
-            if (0 === $i % 2) {
-                $parts[$i] = preg_replace_callback('~(^|[\s(])([a-zA-Z]+):~', function ($m) {
-                    $f = self::SYNTAX_FIELDS[strtolower($m[2])] ?? null;
-
-                    return $m[1].($f ?? $m[2]).':';
-                }, $part);
-            }
-        }
-        $queryString = [
-            'query_string' => [
-                'query' => implode('', $parts),
-                'default_operator' => 'AND',
-                'fields' => [
-                    'i18n.en.title^3', 'i18n.en.alternateTitle^2', 'i18n.en.scopeAndContent', 'identifier^5',
-                    'referenceCode^5', 'creators.i18n.en.authorizedFormOfName^2', 'names.i18n.en.authorizedFormOfName',
-                    'subjects.i18n.en.name', 'places.i18n.en.name', 'genres.i18n.en.name',
-                ],
-                'lenient' => true,
-                'allow_leading_wildcard' => false,
-                // Caps what one regular expression or wildcard may cost the search engine.
-                'max_determinized_states' => 10000,
-            ],
-        ];
+        $queryString = $this->syntaxQueryClause($query);
         $body = [
             // ponytail: the first 1000 hits; an operator search wider than that is narrowed with facets.
             'size' => 1000,
@@ -1642,6 +1614,221 @@ class displayActions extends AhgController
         }
 
         return array_map(static fn ($h) => (int) $h['_id'], $data['hits']['hits'] ?? []);
+    }
+
+    /**
+     * Explainable ranking (#292): editors and administrators, or everyone when
+     * the "search_explain_public" setting is on (Admin > GLAM browse settings).
+     */
+    protected function canExplainRank(): bool
+    {
+        $user = $this->getContext()->getUser();
+        if ($user->isAuthenticated() && $user->hasCredential(['administrator', 'editor'], false)) {
+            return true;
+        }
+
+        return \AtomExtensions\Services\AhgSettingsService::getBool('search_explain_public', false);
+    }
+
+    /**
+     * GET /glam/explainRank?id=&query=&sort= - why one result sits where it does (#292).
+     *
+     * Runs only when someone opens the panel for one result, never with the search.
+     * The record must pass the same visibility checks as the result list (publication
+     * status, and the security, embargo, donor, ICIP and ODRL restrictions), and the
+     * search engine is asked about that one record only, with the same publication filter.
+     */
+    public function executeExplainRank($request)
+    {
+        require_once $this->config('sf_plugins_dir').'/ahgDisplayPlugin/lib/Elasticsearch/RankExplanation.php';
+        $this->getResponse()->setContentType('application/json');
+        $i18n = $this->getContext()->getI18N();
+        $reply = function (int $status, array $body) {
+            $this->getResponse()->setStatusCode($status);
+
+            return $this->renderText(json_encode($body));
+        };
+
+        if (!$this->canExplainRank()) {
+            return $reply(403, ['error' => $i18n->__('Only editors and administrators can see why a result ranks where it does.')]);
+        }
+        $id = (int) $request->getParameter('id');
+        $query = trim((string) $request->getParameter('query', ''));
+        if ($id <= 1 || '' === $query || mb_strlen($query) > 500) {
+            return $reply(400, ['error' => $i18n->__('Give a record and the search text.')]);
+        }
+
+        $this->seesDrafts = TreeviewVisibility::seesDrafts();
+        $visible = DB::table('information_object as io')->where('io.id', $id);
+        $this->applyVisibility($visible);
+        if (!$visible->exists()) {
+            return $reply(404, ['error' => $i18n->__('That record is not available.')]);
+        }
+
+        $sections = [];
+        $sort = (string) $request->getParameter('sort', 'date');
+        $syntax = $this->looksLikeQuerySyntax($query);
+        $discovery = !$syntax && !$this->looksLikeIdentifier($query)
+            && file_exists(\sfConfig::get('sf_plugins_dir').'/ahgDiscoveryPlugin/lib/Services/QueryExpander.php');
+
+        // 1. Placed first, whatever the ranking says
+        $pinned = [];
+        if (in_array($id, $this->exactIdentifierIds($query), true)) {
+            $pinned[] = $i18n->__('Its identifier or object number is exactly the search text, so it is placed first.');
+        } elseif (in_array($id, $this->titleMatchIds($query), true)) {
+            $pinned[] = $i18n->__('Its title holds every word of the search, so it is placed ahead of other matches.');
+        }
+        if ($pinned) {
+            $sections[] = ['heading' => $i18n->__('Placed at the top'), 'items' => $pinned];
+        }
+
+        // 2. How the list is ordered
+        $sortNames = ['identifier' => 'reference code', 'refcode' => 'reference code', 'startdate' => 'start date', 'enddate' => 'end date', 'date' => 'date added', 'relevance' => 'relevance'];
+        $order = [];
+        if ($syntax) {
+            $order[] = $i18n->__('Your search uses search operators, so the search engine ran it as written.');
+        }
+        if ($discovery && in_array($sort, ['relevance', 'date'], true)) {
+            $order[] = $i18n->__('The list is in relevance order: a keyword search, a search of names, places and subjects, and related records are combined into one score.');
+        } else {
+            $order[] = $i18n->__('The list is in %1% order, not by relevance. The search decides which records are listed; the sort decides where.', ['%1%' => $i18n->__($sortNames[$sort] ?? 'title')]);
+        }
+        $sections[] = ['heading' => $i18n->__('How the list is ordered'), 'items' => $order];
+
+        // 3. Discovery's own reasons for this record (the same pipeline the search ran)
+        if ($discovery && in_array($sort, ['relevance', 'date'], true)) {
+            $items = [];
+            try {
+                $found = $this->withoutHidden($this->runDiscoveryPipeline($query));
+                $meta = $this->discoveryMeta[$id] ?? null;
+                if (null !== $meta && in_array($id, $found, true)) {
+                    $items[] = $i18n->__('Relevance score %1% out of 100, compared with the best result.', ['%1%' => (int) round(($meta['score'] ?? 0) * 100)]);
+                    $plain = ['keyword' => 'the keyword search', 'semantic' => 'meaning (semantic) search', 'sibling' => 'it sits beside a strong match', 'child' => 'it sits below a strong match'];
+                    foreach ((array) ($meta['match_reasons'] ?? []) as $reason) {
+                        $text = $reason;
+                        foreach ($plain as $k => $v) {
+                            if (false !== stripos($reason, $k)) {
+                                $text = $v;
+                                break;
+                            }
+                        }
+                        if (0 === stripos($reason, 'entity')) {
+                            $text = trim(str_ireplace('entity:', '', $reason));
+                            $text = $i18n->__('a name, place or subject match: %1%', ['%1%' => $text]);
+                        }
+                        $items[] = $i18n->__('Found by %1%.', ['%1%' => $text]);
+                    }
+                    $multi = count((array) ($meta['match_reasons'] ?? []));
+                    if ($multi > 1) {
+                        $items[] = $i18n->__('Found in more than one way, which raises its score.');
+                    }
+                } else {
+                    $items[] = $i18n->__('The relevance search did not find this record itself; it is listed because the title or text search found it.');
+                }
+            } catch (\Throwable $e) {
+                error_log('display.explain_rank_discovery: '.$e->getMessage());
+                $items[] = $i18n->__('The relevance details could not be worked out just now.');
+            }
+            $sections[] = ['heading' => $i18n->__('Relevance'), 'items' => $items];
+        }
+
+        // 4. Which fields matched, and the weight each field carries
+        $clause = $syntax ? $this->syntaxQueryClause($query)
+            : ['multi_match' => ['query' => $query, 'fields' => self::KEYWORD_FIELDS, 'type' => 'best_fields', 'fuzziness' => 'AUTO']];
+        $filter = [['ids' => ['values' => [(string) $id]]]];
+        if (!$this->seesDrafts) {
+            $filter[] = ['term' => ['publicationStatusId' => 160]];
+        }
+        $body = ['size' => 1, '_source' => false, 'explain' => true, 'query' => ['bool' => ['must' => [$clause], 'filter' => $filter]]];
+        $hit = null;
+        $indexName = $this->descriptionIndexName();
+        if (null !== $indexName) {
+            $ch = curl_init(\AtomFramework\Services\Search\SearchConnection::url('/'.$indexName.'/_search'));
+            curl_setopt_array($ch, \AtomFramework\Services\Search\SearchConnection::curlOptions());
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => json_encode($body), CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            ]);
+            $response = curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            $data = false !== $response && 200 === $code ? json_decode($response, true) : null;
+            $hit = is_array($data) ? ($data['hits']['hits'][0] ?? false) : null;
+        }
+        $items = [];
+        if (null === $hit) {
+            $items[] = $i18n->__('The search engine could not be asked just now.');
+        } elseif (false === $hit || empty($hit['_explanation'])) {
+            $items[] = $i18n->__('No indexed field matches the search words, so the search engine gives it no score. It is listed because the title or text search in the database found it.');
+        } else {
+            $sum = RankExplanation::summarise($hit['_explanation'], RankExplanation::weights(self::KEYWORD_FIELDS));
+            foreach ($sum['fields'] as $f) {
+                $items[] = $i18n->__('%1% matched %2% - field weight %3%, %4% points.', [
+                    '%1%' => $i18n->__($f['label']),
+                    '%2%' => '"'.implode('", "', $f['words']).'"',
+                    '%3%' => rtrim(rtrim(number_format($f['weight'], 1), '0'), '.'),
+                    '%4%' => number_format($f['points'], 2),
+                ]);
+            }
+            if ($discovery) {
+                $items[] = $i18n->__('These are the field weights of the search engine keyword query. The relevance search above keeps its own field weights (Discovery settings), so its keyword part can weigh fields differently.');
+            }
+            $items[] = $syntax
+                ? $i18n->__('Search engine score %1%: the points of every matching word added up.', ['%1%' => number_format($sum['total'], 2)])
+                : $i18n->__('Search engine score %1%: the best-matching field sets the score; words spelt slightly differently count as matches.', ['%1%' => number_format($sum['total'], 2)]);
+        }
+        $sections[] = ['heading' => $i18n->__('Fields that matched'), 'items' => $items];
+
+        return $reply(200, ['sections' => $sections]);
+    }
+
+    /** The description index: app_opensearch_index_name, else {database}_qubitinformationobject; null when unknown. */
+    protected function descriptionIndexName(): ?string
+    {
+        $indexName = $this->config('app_opensearch_index_name', '');
+        if (empty($indexName)) {
+            try {
+                $indexName = DB::connection()->getDatabaseName().'_qubitinformationobject';
+            } catch (\Exception $e) {
+                return null;
+            }
+        }
+
+        return $indexName;
+    }
+
+    /** Fields and weights of the operator search; the ranking explanation (#292) uses the same list. */
+    protected const KEYWORD_FIELDS = [
+        'i18n.en.title^3', 'i18n.en.alternateTitle^2', 'i18n.en.scopeAndContent', 'identifier^5',
+        'referenceCode^5', 'creators.i18n.en.authorizedFormOfName^2', 'names.i18n.en.authorizedFormOfName',
+        'subjects.i18n.en.name', 'places.i18n.en.name', 'genres.i18n.en.name',
+    ];
+
+    /** The Elasticsearch query_string clause for an operator query. */
+    protected function syntaxQueryClause(string $query): array
+    {
+        // title:boat -> i18n.en.title:boat, outside quoted phrases only.
+        $parts = preg_split('~("[^"]*")~', $query, -1, PREG_SPLIT_DELIM_CAPTURE);
+        foreach ($parts as $i => $part) {
+            if (0 === $i % 2) {
+                $parts[$i] = preg_replace_callback('~(^|[\s(])([a-zA-Z]+):~', function ($m) {
+                    $f = self::SYNTAX_FIELDS[strtolower($m[2])] ?? null;
+
+                    return $m[1].($f ?? $m[2]).':';
+                }, $part);
+            }
+        }
+        return [
+            'query_string' => [
+                'query' => implode('', $parts),
+                'default_operator' => 'AND',
+                'fields' => self::KEYWORD_FIELDS,
+                'lenient' => true,
+                'allow_leading_wildcard' => false,
+                // Caps what one regular expression or wildcard may cost the search engine.
+                'max_determinized_states' => 10000,
+            ],
+        ];
     }
 
     protected function looksLikeIdentifier(string $query): bool
@@ -2620,6 +2807,14 @@ class displayActions extends AhgController
                 $this->getUser()->setFlash('success', 'Vocabulary filters saved');
                 $this->redirect('display/browseSettings');
             }
+        }
+
+        // Who sees "Why is this result here?" on search results (#292): administrators only.
+        $this->explainRankPublic = \AtomExtensions\Services\AhgSettingsService::getBool('search_explain_public', false);
+        if ($this->getUser()->isAdministrator() && $request->isMethod('post') && 'explain_rank' === $request->getParameter('form_section')) {
+            \AtomExtensions\Services\AhgSettingsService::set('search_explain_public', $request->getParameter('search_explain_public') ? '1' : '0', 'display');
+            $this->getUser()->setFlash('success', 'Ranking explanation setting saved');
+            $this->redirect('display/browseSettings');
         }
 
         if ($request->isMethod('post')) {

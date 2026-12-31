@@ -101,6 +101,7 @@ class ahgDisplayPluginConfiguration extends sfPluginConfiguration
         $display->any('glam_save_browse_settings', '/glam/saveBrowseSettings', 'saveBrowseSettings');
         $display->any('glam_get_browse_settings', '/glam/getBrowseSettings', 'getBrowseSettings');
         $display->any('glam_reset_browse_settings', '/glam/resetBrowseSettings', 'resetBrowseSettings');
+        $display->any('glam_explain_rank', '/glam/explainRank', 'explainRank');
         $display->register($routing);
 
         // Display search module routes
@@ -126,6 +127,12 @@ class ahgDisplayPluginConfiguration extends sfPluginConfiguration
         $routing->prependRoute('treeview_sort_override', new \QubitResourceRoute(
             '/:slug/treeViewSort',
             ['module' => 'treeview', 'action' => 'sort'],
+            ['slug' => '[a-zA-Z0-9_-]+']
+        ));
+        // Drag and drop to a new parent (#290)
+        $routing->prependRoute('treeview_move_parent_override', new \QubitResourceRoute(
+            '/:slug/treeViewMoveParent',
+            ['module' => 'treeview', 'action' => 'moveParent'],
             ['slug' => '[a-zA-Z0-9_-]+']
         ));
 

@@ -12,6 +12,12 @@ class treeviewViewComponent extends AhgComponents
     {
         $this->resource = $request->getAttribute('sf_route')->resource;
 
+        // Drag a unit onto a new parent (#290). The server checks rights on the unit
+        // and both parents for every move; this only decides whether to offer it.
+        $this->canMoveParent = $this->getUser()->isAuthenticated()
+            && $this->resource instanceof QubitInformationObject
+            && \AtomExtensions\Services\AclService::check($this->resource, 'update');
+
         $this->treeviewType = sfConfig::get('app_treeview_type__source', 'sidebar');
         if ('sidebar' !== $this->treeviewType) {
             $this->collapsible = sfConfig::get('app_treeview_allow_full_width_collapse');

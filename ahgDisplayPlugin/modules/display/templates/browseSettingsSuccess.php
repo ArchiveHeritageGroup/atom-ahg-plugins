@@ -139,6 +139,25 @@
     </div>
   </div>
 
+  <?php if ($sf_user->isAdministrator()): ?>
+  <div class="card mt-4">
+    <div class="card-header">
+      <h2 class="h5 mb-0"><i class="bi bi-question-circle" aria-hidden="true"></i> <?php echo __('Ranking explanation'); ?></h2>
+    </div>
+    <div class="card-body">
+      <p class="form-text mt-0"><?php echo __('After a search, each result can show a "Why is this result here?" button that explains which fields matched and the weights that applied. Editors and administrators always see it.'); ?></p>
+      <form method="post" action="<?php echo url_for(['module' => 'display', 'action' => 'browseSettings']) ?>">
+        <input type="hidden" name="form_section" value="explain_rank">
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="search_explain_public" value="1" id="search_explain_public" <?php echo $sf_data->getRaw('explainRankPublic') ? 'checked' : '' ?>>
+          <label class="form-check-label" for="search_explain_public"><?php echo __('Show it to everyone, including visitors who are not signed in'); ?></label>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> <?php echo __('Save ranking explanation setting'); ?></button>
+      </form>
+    </div>
+  </div>
+  <?php endif ?>
+
   <?php $vocabs = $sf_data->getRaw('vocabularies') ?: []; ?>
   <?php if (!empty($vocabs)): ?>
   <?php $chosen = $sf_data->getRaw('chosenVocabularies') ?: []; ?>
