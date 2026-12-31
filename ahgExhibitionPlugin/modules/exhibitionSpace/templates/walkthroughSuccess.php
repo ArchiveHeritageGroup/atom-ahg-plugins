@@ -150,7 +150,7 @@ $jsonFlags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JS
             <iframe id="wt360Frame" src="" allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer" allowfullscreen data-ahg-style="border:0;width:100%;height:100%;"></iframe>
             <button id="wt360Close" type="button" class="btn btn-light btn-sm rounded-pill shadow" data-ahg-style="position:absolute;top:10px;right:10px;z-index:21;"><i class="fas fa-times me-1"></i><?php echo __('Close 360 view') ?></button>
           </div>
-          <div id="wtTourBanner" class="bg-dark text-white px-3 py-2 rounded small" data-ahg-style="position:absolute;bottom:64px;left:50%;transform:translateX(-50%);z-index:7;display:none;max-width:86%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.5);">
+          <div id="wtTourBanner" role="status" aria-live="polite" class="bg-dark text-white px-3 py-2 rounded small" data-ahg-style="position:absolute;bottom:64px;left:50%;transform:translateX(-50%);z-index:7;display:none;max-width:86%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.5);">
             <div id="wtTourText" data-ahg-style="max-height:30vh;overflow-y:auto;"></div>
             <div class="mt-2 text-nowrap">
               <button type="button" id="wtTourTextBtn" class="btn btn-sm btn-outline-light py-0" title="<?php echo __('Show/hide narration text') ?>"><i class="fas fa-closed-captioning"></i></button>

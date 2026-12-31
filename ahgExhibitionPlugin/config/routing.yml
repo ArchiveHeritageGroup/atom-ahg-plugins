@@ -258,6 +258,15 @@ exhibition_space_sensor_regen:
   url: /exhibition-space/:slug/sensor/regenerate
   param: { module: exhibitionSpace, action: sensorRegen }
 
+# #283 guided-tour authoring (editor only): save tours, upload a narration clip.
+exhibition_space_tour_save:
+  url: /exhibition-space/:slug/tour/save
+  param: { module: exhibitionSpace, action: tourSave }
+
+exhibition_space_tour_audio:
+  url: /exhibition-space/:slug/tour/audio
+  param: { module: exhibitionSpace, action: tourAudio }
+
 exhibition_space_show:
   url: /exhibition-space/:slug
   param: { module: exhibitionSpace, action: show }
