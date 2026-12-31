@@ -276,19 +276,12 @@ class AuthorityLookupService
      */
     protected function httpGet(string $url): ?string
     {
-        $ctx = stream_context_create([
-            'http' => [
-                'method'  => 'GET',
-                'timeout' => $this->timeout,
-                'header'  => "Accept: application/json\r\nUser-Agent: AtoM-Heratio/2.8\r\n",
-            ],
-            'ssl' => [
-                'verify_peer' => true,
-            ],
-        ]);
+        // Outbound policy (#294): allow list, internal addresses refused, call logged.
+        $resp = \AtomFramework\Services\HttpClientService::get($url, [
+            'Accept' => 'application/json',
+            'User-Agent' => 'AtoM-Heratio/2.8',
+        ], ['timeout' => $this->timeout]);
 
-        $result = @file_get_contents($url, false, $ctx);
-
-        return $result !== false ? $result : null;
+        return (null === $resp['error'] && $resp['status'] >= 200 && $resp['status'] < 300) ? $resp['body'] : null;
     }
 }

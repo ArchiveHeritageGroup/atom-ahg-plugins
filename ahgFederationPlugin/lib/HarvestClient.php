@@ -253,59 +253,33 @@ class HarvestClient
     {
         $url = $baseUrl . '?' . http_build_query($params);
 
-        // SSRF protection: validate the OAI endpoint URL
-        $parsed = parse_url($baseUrl);
-        $host = $parsed['host'] ?? '';
-
-        $blockedHosts = ['169.254.169.254', 'metadata.google.internal', 'metadata.internal'];
-        if (in_array(strtolower($host), $blockedHosts, true)) {
-            throw new HarvestException('Blocked host (metadata endpoint): ' . $host);
-        }
-
-        $resolvedIps = @gethostbynamel($host);
-        if ($resolvedIps !== false) {
-            foreach ($resolvedIps as $ip) {
-                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
-                    throw new HarvestException('OAI endpoint resolves to private/reserved IP: ' . $ip);
-                }
-            }
-        }
-
-        $ch = curl_init();
-
-        $port = $parsed['port'] ?? (($parsed['scheme'] ?? 'https') === 'https' ? 443 : 80);
-
-        $curlOpts = [
-            CURLOPT_URL => $url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => false, // Disable auto-redirect; handle manually for SSRF safety
-            CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_USERAGENT => $this->userAgent,
-            CURLOPT_MAXFILESIZE => 50 * 1024 * 1024, // 50 MB response limit
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_HTTPHEADER => [
-                'Accept: text/xml, application/xml',
-            ],
+        // Outbound policy (#294): an administrator configured this peer, so the allow
+        // list is skipped, but internal and metadata addresses are always refused, the
+        // connection is pinned to the checked address, redirects are not followed and
+        // each attempt is logged.
+        $headers = ['Accept' => 'text/xml, application/xml', 'User-Agent' => $this->userAgent];
+        $options = [
+            'timeout' => $this->timeout,
+            'maxSize' => 50 * 1024 * 1024,
+            'followRedirects' => false,
+            'configuredTarget' => true,
+            'caller' => 'ahgFederationPlugin OAI-PMH harvest',
         ];
-
-        // Pin resolved IP to prevent DNS rebinding
-        if ($resolvedIps !== false && !empty($resolvedIps)) {
-            $curlOpts[CURLOPT_RESOLVE] = [$host . ':' . $port . ':' . $resolvedIps[0]];
-        }
-
-        curl_setopt_array($ch, $curlOpts);
 
         $retries = 0;
         $response = false;
         $error = '';
 
         while ($retries < $this->maxRetries) {
-            $response = curl_exec($ch);
+            $resp = \AtomFramework\Services\HttpClientService::get($url, $headers, $options);
+            if (!empty($resp['refused'])) {
+                throw new HarvestException($resp['error']);
+            }
 
-            if ($response !== false) {
-                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            if (null === $resp['error']) {
+                $httpCode = (int) $resp['status'];
                 if ($httpCode === 200) {
+                    $response = $resp['body'];
                     break;
                 }
                 if ($httpCode === 503) {
@@ -317,12 +291,10 @@ class HarvestClient
                 throw new HarvestException("HTTP error: $httpCode for URL: $url");
             }
 
-            $error = curl_error($ch);
+            $error = $resp['error'];
             $retries++;
             sleep($this->retryDelay * $retries);
         }
-
-        curl_close($ch);
 
         if ($response === false) {
             throw new HarvestException("Failed to fetch: $url - $error");

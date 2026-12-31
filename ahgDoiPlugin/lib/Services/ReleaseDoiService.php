@@ -117,23 +117,15 @@ class ReleaseDoiService extends DoiService
     /** @return array{status:int, body:array} */
     private function request(object $config, string $method, string $path, ?string $body = null): array
     {
-        $ch = curl_init(rtrim((string) ($config->datacite_url ?: 'https://api.datacite.org'), '/').$path);
-        $opts = [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_USERAGENT => self::USER_AGENT,
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/vnd.api+json', 'Accept: application/vnd.api+json'],
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_USERPWD => $config->datacite_repo_id.':'.$config->datacite_password,
-        ];
-        if (null !== $body) {
-            $opts[CURLOPT_POSTFIELDS] = $body;
-        }
-        curl_setopt_array($ch, $opts);
-        $response = curl_exec($ch);
-        $status = false === $response ? 0 : (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        // Outbound policy (#294): allow list, internal addresses refused, call logged.
+        $r = \AtomFramework\Services\HttpClientService::request($method, rtrim((string) ($config->datacite_url ?: 'https://api.datacite.org'), '/').$path, $body, [
+            'Content-Type' => 'application/vnd.api+json',
+            'Accept' => 'application/vnd.api+json',
+            'User-Agent' => self::USER_AGENT,
+            'Authorization' => 'Basic '.base64_encode($config->datacite_repo_id.':'.$config->datacite_password),
+        ], ['timeout' => 30]);
+        $status = null === $r['error'] ? (int) $r['status'] : 0;
 
-        return ['status' => $status, 'body' => (array) json_decode((string) $response, true)];
+        return ['status' => $status, 'body' => (array) json_decode((string) $r['body'], true)];
     }
 }

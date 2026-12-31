@@ -145,29 +145,29 @@ class DoiService
     /** @return array{0:int,1:string} HTTP status and body */
     private function dataciteRequest(string $method, string $url, ?string $body = null, ?string $auth = null): array
     {
-        $ch = curl_init($url);
-        $opts = [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_USERAGENT => self::USER_AGENT,
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/vnd.api+json'],
-            CURLOPT_TIMEOUT => 10,
-        ];
-        if (null !== $body) {
-            $opts[CURLOPT_POSTFIELDS] = $body;
-        }
-        if (null !== $auth) {
-            $opts[CURLOPT_USERPWD] = $auth;
-        }
-        curl_setopt_array($ch, $opts);
-        $response = curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        if (false === $response) {
-            throw new \RuntimeException('Could not reach DataCite at ' . $url);
+        $r = $this->http($method, $url, $body, $auth, 10);
+        if (null !== $r['error']) {
+            throw new \RuntimeException('Could not reach DataCite at ' . $url . ': ' . $r['error']);
         }
 
-        return [$code, (string) $response];
+        return [(int) $r['status'], (string) $r['body']];
+    }
+
+    /**
+     * Every DataCite and doi.org call goes through the framework HTTP client, so
+     * the outbound policy applies: allow list, internal addresses refused, call
+     * logged (#294). Credentials are dropped if a redirect leaves the host.
+     *
+     * @return array{status:int, body:string, headers:array, error:?string}
+     */
+    private function http(string $method, string $url, ?string $body, ?string $auth, int $timeout, array $options = []): array
+    {
+        $headers = ['Content-Type' => 'application/vnd.api+json', 'User-Agent' => self::USER_AGENT];
+        if (null !== $auth) {
+            $headers['Authorization'] = 'Basic ' . base64_encode($auth);
+        }
+
+        return \AtomFramework\Services\HttpClientService::request($method, $url, $body, $headers, ['timeout' => $timeout] + $options);
     }
 
     // =========================================
@@ -311,19 +311,12 @@ class DoiService
 
         $url = 'https://doi.org/' . $doiRecord->doi;
 
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_USERAGENT => self::USER_AGENT,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_NOBODY => true,
-            CURLOPT_TIMEOUT => 10,
-        ]);
-
-        curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $finalUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-        curl_close($ch);
+        // Ask doi.org only and read where it points: following on to the landing
+        // page would call this site itself, which the outbound policy refuses when
+        // the site resolves to an internal address (#294).
+        $r = $this->http('HEAD', $url, null, null, 10, ['followRedirects' => false]);
+        $httpCode = (int) $r['status'];
+        $finalUrl = $r['headers']['Location'] ?? $r['headers']['location'] ?? $url;
 
         $resolves = in_array($httpCode, [200, 301, 302]);
 
@@ -553,26 +546,12 @@ class DoiService
             $payload['data']['attributes']['language'] = $metadata['language'];
         }
 
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_USERAGENT => self::USER_AGENT,
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_POSTFIELDS => json_encode($payload),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/vnd.api+json',
-            ],
-            CURLOPT_USERPWD => $config->datacite_repo_id . ':' . $config->datacite_password,
-            CURLOPT_TIMEOUT => 30,
-        ]);
+        $r = $this->http($method, $url, json_encode($payload), $config->datacite_repo_id . ':' . $config->datacite_password, 30);
+        $response = $r['body'];
+        $httpCode = (int) $r['status'];
 
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
-        curl_close($ch);
-
-        if ($error) {
-            return ['success' => false, 'error' => 'cURL error: ' . $error];
+        if (null !== $r['error']) {
+            return ['success' => false, 'error' => 'HTTP error: ' . $r['error']];
         }
 
         $responseData = json_decode($response, true);
@@ -1281,26 +1260,12 @@ class DoiService
             ],
         ];
 
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_USERAGENT => self::USER_AGENT,
-            CURLOPT_CUSTOMREQUEST => 'PATCH',
-            CURLOPT_POSTFIELDS => json_encode($payload),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/vnd.api+json',
-            ],
-            CURLOPT_USERPWD => $config->datacite_repo_id . ':' . $config->datacite_password,
-            CURLOPT_TIMEOUT => 30,
-        ]);
+        $r = $this->http('PATCH', $url, json_encode($payload), $config->datacite_repo_id . ':' . $config->datacite_password, 30);
+        $response = $r['body'];
+        $httpCode = (int) $r['status'];
 
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
-        curl_close($ch);
-
-        if ($error) {
-            return ['success' => false, 'error' => 'cURL error: ' . $error];
+        if (null !== $r['error']) {
+            return ['success' => false, 'error' => 'HTTP error: ' . $r['error']];
         }
 
         $responseData = json_decode($response, true);

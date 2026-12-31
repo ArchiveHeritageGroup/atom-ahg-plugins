@@ -169,23 +169,15 @@ abstract class AbstractLookupAdapter implements LookupAdapterInterface
      */
     protected function httpGetJson(string $url, array $extraHeaders = []): array
     {
-        $ch = curl_init($url);
-        $headers = array_merge(['Accept: application/json'], $extraHeaders);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT => static::HTTP_TIMEOUT,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_USERAGENT => 'AHG-AuthorityResolution/0.1 (+https://heratio.theahg.co.za)',
-            CURLOPT_SSL_VERIFYPEER => true,
-        ]);
-        $body = curl_exec($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err = curl_error($ch);
-        curl_close($ch);
+        // Outbound policy (#294): allow list, internal addresses refused on every
+        // redirect hop, call logged.
+        $headers = array_merge(['Accept: application/json', 'User-Agent: AHG-AuthorityResolution/0.1 (+https://heratio.theahg.co.za)'], $extraHeaders);
+        $resp = \AtomFramework\Services\HttpClientService::get($url, $headers, ['timeout' => static::HTTP_TIMEOUT]);
+        $body = $resp['body'];
+        $status = (int) $resp['status'];
 
-        if ($err) {
-            return ['error' => 'curl: ' . $err];
+        if (null !== $resp['error']) {
+            return ['error' => 'http: ' . $resp['error']];
         }
         if ($status < 200 || $status >= 300) {
             $snippet = is_string($body) ? substr($body, 0, 200) : '';

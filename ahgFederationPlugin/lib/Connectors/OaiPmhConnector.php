@@ -56,27 +56,19 @@ final class OaiPmhConnector implements PeerConnector
             return [];
         }
 
-        $handle = curl_init($url);
-        if ($handle === false) {
-            return [];
-        }
-        curl_setopt_array($handle, [
-            CURLOPT_RETURNTRANSFER     => true,
-            CURLOPT_TIMEOUT_MS         => (int) ($this->peer->timeout_ms ?? 5000),
-            CURLOPT_CONNECTTIMEOUT_MS  => (int) min(2000, $this->peer->timeout_ms ?? 5000),
-            CURLOPT_FOLLOWLOCATION     => true,
-            CURLOPT_MAXREDIRS          => 3,
-            CURLOPT_SSL_VERIFYPEER     => true,
-            CURLOPT_SSL_VERIFYHOST     => 2,
-            CURLOPT_HTTPHEADER         => $this->buildHeaders(),
+        // Outbound policy (#294): a configured peer skips the allow list, never the
+        // internal-address refusal; redirects are re-checked hop by hop and logged.
+        $ms = (int) ($this->peer->timeout_ms ?? 5000);
+        $resp = \AtomFramework\Services\HttpClientService::get($url, $this->buildHeaders(), [
+            'timeout' => max(1, (int) ceil($ms / 1000)),
+            'connectTimeout' => max(1, (int) ceil(min(2000, $ms) / 1000)),
+            'configuredTarget' => true,
+            'caller' => 'ahgFederationPlugin OAI peer search',
         ]);
+        $response = $resp['body'];
+        $httpCode = (int) $resp['status'];
 
-        $response = curl_exec($handle);
-        $httpCode = curl_getinfo($handle, CURLINFO_HTTP_CODE);
-        $error    = curl_error($handle);
-        curl_close($handle);
-
-        if ($error !== '' || $httpCode !== 200 || !is_string($response)) {
+        if (null !== $resp['error'] || $httpCode !== 200 || !is_string($response)) {
             return [];
         }
         $decoded = json_decode($response, true);
