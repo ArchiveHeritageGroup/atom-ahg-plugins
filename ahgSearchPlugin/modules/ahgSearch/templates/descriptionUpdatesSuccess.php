@@ -73,9 +73,10 @@
               ]); ?>
             </td>
             <td>
-              <?php if (!empty($io->repository)) { ?>
-                <?php echo link_to(render_title($io->repository->authorizedFormOfName), [
-                    'slug' => $io->repository->slug,
+              <?php $ioRepository = $io->getRepository(['inherit' => true]); ?>
+              <?php if (!empty($ioRepository)) { ?>
+                <?php echo link_to(render_title($ioRepository->authorizedFormOfName), [
+                    'slug' => $ioRepository->slug,
                     'module' => 'repository',
                 ]); ?>
               <?php } ?>
@@ -209,7 +210,14 @@
                           ))
                           : null
                   ) { ?>
-                    <?php echo $repository; ?>
+                    <?php // An inherited repository is indexed without its slug: look it up by id (#317).
+                    $repoSlug = $doc['repository']['slug'] ?? null;
+                    if (empty($repoSlug) && !empty($doc['repository']['id'])) {
+                        $repoSlug = QubitRepository::getById((int) $doc['repository']['id'])->slug ?? null;
+                    } ?>
+                    <?php echo empty($repoSlug)
+                        ? $repository
+                        : link_to($repository, ['slug' => $repoSlug, 'module' => 'repository']); ?>
                   <?php } ?>
                 </td>
               <?php } elseif ('QubitTerm' == $className) { ?>

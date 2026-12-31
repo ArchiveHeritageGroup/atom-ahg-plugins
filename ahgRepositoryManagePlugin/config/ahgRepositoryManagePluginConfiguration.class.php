@@ -9,6 +9,17 @@ class ahgRepositoryManagePluginConfiguration extends sfPluginConfiguration
     {
         $this->registerAutoloader();
 
+        // config/routing.yml names this route class. Symfony reflects on it when it compiles
+        // the routing cache, and in a CLI task whose autoload cache lacks this plugin's lib
+        // the compile failed with 'Class "RepositoryResourceRoute" does not exist' (PSIS
+        // callhub:alerts cron, 30 Dec 2026). Load it on first use, not here: at this point
+        // its base parent QubitResourceRoute may not be loadable yet.
+        spl_autoload_register(function ($class) {
+            if ('RepositoryResourceRoute' === $class) {
+                require_once dirname(__DIR__).'/lib/Routing/RepositoryResourceRoute.class.php';
+            }
+        });
+
         $this->dispatcher->connect('routing.load_configuration', [$this, 'loadRoutes']);
 
         // Stop unresolvable term values reaching base AtoM's repository form.
