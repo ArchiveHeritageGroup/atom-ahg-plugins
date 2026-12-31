@@ -40,5 +40,5 @@ CREATE TABLE IF NOT EXISTS discussion_moderation (
 
 -- Settings: researchers off by default; email on.
 INSERT IGNORE INTO ahg_settings (setting_key, setting_value, setting_type, setting_group, description) VALUES
-('discussion_researchers_enabled', '0', 'boolean', 'discussion', 'Researchers (signed-in users who are not staff) may read and post in discussion threads'),
+('discussion_researchers_enabled', '1', 'boolean', 'discussion', 'Researchers (signed-in users who are not staff) may read and post in discussion threads'),
 ('discussion_email_notifications', '1', 'boolean', 'discussion', 'Email users when they are mentioned or a thread they posted in has a new post');

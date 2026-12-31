@@ -5,8 +5,8 @@ thread, reached from the **Discussion** button on the description page
 (`/informationobject/SLUG/discussion`).
 
 - **Who takes part:** staff (administrator, editor, contributor, translator)
-  always; researchers (other signed-in users) only when an administrator
-  switches it on at `/discussion/settings`. Off by default. Guests never see
+  always; researchers (other signed-in users) unless an administrator
+  switches it off at `/discussion/settings`. On by default. Guests never see
   threads or the button.
 - **Record access:** a thread is open only to users who may see the record:
   drafts are for staff, and classification, donor restriction, embargo, ICIP

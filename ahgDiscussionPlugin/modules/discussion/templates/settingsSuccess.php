@@ -10,7 +10,7 @@
   <div class="form-check mb-2">
     <input class="form-check-input" type="checkbox" name="discussion_researchers_enabled" id="discussion_researchers_enabled" value="1"<?php echo $values['discussion_researchers_enabled'] ? ' checked' : '' ?> aria-describedby="researchers-help">
     <label class="form-check-label" for="discussion_researchers_enabled"><?php echo __('Researchers may take part in discussions') ?></label>
-    <div id="researchers-help" class="form-text"><?php echo __('Signed-in users who are not staff. Off by default. Guests never see discussions.') ?></div>
+    <div id="researchers-help" class="form-text"><?php echo __('Signed-in users who are not staff. On by default. Guests never see discussions.') ?></div>
   </div>
   <div class="form-check mb-3">
     <input class="form-check-input" type="checkbox" name="discussion_email_notifications" id="discussion_email_notifications" value="1"<?php echo $values['discussion_email_notifications'] ? ' checked' : '' ?>>

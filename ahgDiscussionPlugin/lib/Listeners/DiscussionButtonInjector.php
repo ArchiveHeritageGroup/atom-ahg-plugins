@@ -10,7 +10,7 @@ use AtomFramework\Views\RecordActionBar;
 /**
  * The Discussion button on a description page, with the number of visible
  * posts. Shown only to users who may take part in that record's thread, so
- * guests and (by default) researchers never see it.
+ * guests never see it, nor researchers where an administrator has switched them off.
  */
 class DiscussionButtonInjector
 {

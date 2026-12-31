@@ -115,8 +115,8 @@ class discussionActions extends AhgController
         $this->values = [];
         foreach ($keys as $key) {
             $value = \Illuminate\Database\Capsule\Manager::table('ahg_settings')->where('setting_key', $key)->value('setting_value');
-            // Same defaults as DiscussionService: researchers off, email on.
-            $this->values[$key] = null === $value ? 'discussion_email_notifications' === $key : '1' === (string) $value;
+            // Same defaults as DiscussionService: researchers on, email on.
+            $this->values[$key] = null === $value ? true : '1' === (string) $value;
         }
     }
 }

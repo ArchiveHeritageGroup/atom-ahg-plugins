@@ -7,7 +7,7 @@
  *   - guests: never;
  *   - staff (administrator, editor, contributor, translator): always;
  *   - researchers (any other signed-in user): only while the setting
- *     discussion_researchers_enabled is on (off by default).
+ *     discussion_researchers_enabled is on (on by default).
  * Everyone must also be able to see the record itself: published (drafts are
  * for staff only) and not hidden from them by classification, donor
  * restriction, embargo, ICIP or ODRL (SearchAccessFilterService, the same filter
@@ -127,7 +127,8 @@ class DiscussionService
 
     public function researchersEnabled(): bool
     {
-        return '1' === (string) DB::table('ahg_settings')->where('setting_key', 'discussion_researchers_enabled')->value('setting_value');
+        // On unless an administrator has switched it off.
+        return '0' !== (string) (DB::table('ahg_settings')->where('setting_key', 'discussion_researchers_enabled')->value('setting_value') ?? '1');
     }
 
     /**
