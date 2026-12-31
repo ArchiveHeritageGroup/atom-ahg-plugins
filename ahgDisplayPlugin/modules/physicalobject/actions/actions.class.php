@@ -133,8 +133,9 @@ class physicalobjectActions extends AhgController
                 }
             }
 
-            $next = $request->getParameter('next');
-            if ($next) {
+            // Only a path on this site: never a full or protocol-relative address.
+            $next = (string) $request->getParameter('next');
+            if ('' !== $next && '/' === $next[0] && !str_starts_with($next, '//') && !str_contains($next, '\\')) {
                 $this->redirect($next);
             }
 

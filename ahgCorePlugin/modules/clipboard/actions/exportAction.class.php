@@ -310,8 +310,13 @@ class ClipboardExportAction extends DefaultEditAction
             'informationObject' => sfConfig::get('app_ui_label_informationobject'),
             'actor' => sfConfig::get('app_ui_label_actor'),
             'repository' => sfConfig::get('app_ui_label_repository'),
-            'accession' => sfConfig::get('app_ui_label_accession'),
         ];
+
+        // The export refuses accessions to anyone else (see below), so only
+        // editors and administrators are offered the option (upstream #2255).
+        if ($this->context->user->hasCredential(['editor', 'administrator'], false)) {
+            $this->typeChoices['accession'] = sfConfig::get('app_ui_label_accession');
+        }
 
         $this->form->getValidatorSchema()->setOption('allow_extra_fields', true);
     }

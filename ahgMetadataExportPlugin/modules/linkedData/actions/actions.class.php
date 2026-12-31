@@ -404,11 +404,21 @@ class linkedDataActions extends AhgController
 
         $exporter = new \AhgMetadataExport\Exporters\SchemaOrgExporter();
         $exporter->setOutputFormat('jsonld');
+        if ('informationobject' !== $type) {
+            // The exporter tells the type by class; the bare row it gets here was
+            // read as a description, so actor and repository graphs came out empty.
+            $classes = ['repository' => 'QubitRepository', 'actor' => 'QubitActor'];
+            $resource = $classes[$type]::getById((int) $resource->id) ?: $resource;
+        }
 
         return $exporter->export($resource, [
             'includeDigitalObjects' => true,
             'prettyPrint' => true,
             'includeContext' => true,
+            // Answer as a signed-out visitor: never name a draft or hidden parent.
+            'allowedParent' => function (int $parentId): bool {
+                return $this->isPublished($parentId) && !in_array($parentId, $this->hiddenFromPublic(), true);
+            },
         ]);
     }
 

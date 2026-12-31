@@ -145,8 +145,9 @@ class physicalobjectActions extends AhgController
                 $repo->saveExtendedData($this->resource->id, $extendedData);
             }
 
-            $next = $request->getParameter('next');
-            if ($next) {
+            // Only a path on this site: never a full or protocol-relative address.
+            $next = (string) $request->getParameter('next');
+            if ('' !== $next && '/' === $next[0] && !str_starts_with($next, '//') && !str_contains($next, '\\')) {
                 $this->redirect($next);
             }
 
@@ -189,8 +190,9 @@ class physicalobjectActions extends AhgController
                     $this->resource->delete();
                 }
 
-                $next = $this->form->getValue('next');
-                if (isset($next)) {
+                // Only a path on this site: never a full or protocol-relative address.
+                $next = (string) $this->form->getValue('next');
+                if ('' !== $next && '/' === $next[0] && !str_starts_with($next, '//') && !str_contains($next, '\\')) {
                     $this->redirect($next);
                 }
 
