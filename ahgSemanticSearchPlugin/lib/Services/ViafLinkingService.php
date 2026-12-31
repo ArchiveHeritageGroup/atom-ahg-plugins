@@ -214,21 +214,15 @@ class ViafLinkingService
             'query' => $name,
         ]);
 
-        $context = stream_context_create([
-            'http' => [
-                'timeout' => $this->config['timeout'],
-                'header' => [
-                    'User-Agent: AtoM-Framework/1.0 (https://theahg.co.za; johan@theahg.co.za)',
-                    'Accept: application/json',
-                ],
-            ],
-        ]);
-
-        $response = @file_get_contents($url, false, $context);
+        // Outbound policy (#294): allow list, internal addresses refused, call logged.
+        $resp = \AtomFramework\Services\HttpClientService::get($url, [
+            'User-Agent: AtoM-Framework/1.0 (https://theahg.co.za; johan@theahg.co.za)',
+            'Accept: application/json',
+        ], ['timeout' => (int) $this->config['timeout']]);
+        $response = (null === $resp['error'] && 200 === (int) $resp['status']) ? $resp['body'] : false;
 
         if ($response === false) {
-            $error = error_get_last();
-            $this->logger->error('VIAF request failed', ['error' => $error['message'] ?? 'Unknown']);
+            $this->logger->error('VIAF request failed', ['error' => $resp['error'] ?? 'HTTP '.$resp['status']]);
             return [];
         }
 
