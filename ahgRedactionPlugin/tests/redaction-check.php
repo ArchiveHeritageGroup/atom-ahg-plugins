@@ -138,6 +138,48 @@ check('image pixels under the region are gone (no red left)', 0 === $redLeft);
 $bad = $pdfMethod->invoke($service, $in, $out, new Collection([region(9, 7, 0.1, 0.1, 0.2, 0.2)]));
 check('region on a missing page fails and leaves no copy', empty($bad['success']) && !is_file($out));
 
+// ---- 1b. Vector drawing under a region --------------------------------
+// A filled blue vector rectangle (no image, no text), like a drawn signature.
+// A PyMuPDF that can remove line art must remove it; one that cannot must
+// refuse and leave no copy. Either way nothing blue may reach a copy.
+$vec = <<<'PY'
+import fitz, sys
+doc = fitz.open()
+p = doc.new_page(width=595, height=842)
+p.draw_rect(fitz.Rect(100, 500, 200, 560), color=(0, 0, 1), fill=(0, 0, 1))
+p.insert_text((72, 700), "VECTOR-PAGE-TEXT", fontsize=20)
+doc.save(sys.argv[1])
+PY;
+file_put_contents($dir.'/vec.py', $vec);
+$vin = $dir.'/vec.pdf';
+$vout = $dir.'/vec-out.pdf';
+exec('python3 '.escapeshellarg($dir.'/vec.py').' '.escapeshellarg($vin).' 2>&1', $o, $rc);
+$v = $pdfMethod->invoke($service, $vin, $vout, new Collection([region(1, 1, 90 / 595, 490 / 842, 120 / 595, 80 / 842)]));
+if (!empty($v['success'])) {
+    exec('pdftoppm -f 1 -l 1 -r 72 -png '.escapeshellarg($vout).' '.escapeshellarg($dir.'/vec').' 2>&1');
+    $blue = 0;
+    $vpng = glob($dir.'/vec*.png')[0] ?? null;
+    if ($vpng && $vimg = imagecreatefrompng($vpng)) {
+        for ($x = 105; $x < 195; $x += 5) {
+            for ($y = 505; $y < 555; $y += 5) {
+                $c = imagecolorsforindex($vimg, imagecolorat($vimg, $x, $y));
+                $blue += ($c['blue'] > 150 && $c['red'] < 100) ? 1 : 0;
+            }
+        }
+    }
+    check('vector drawing under a region removed (line-art capable PyMuPDF)', null !== $vpng && 0 === $blue);
+} else {
+    check('vector drawing under a region: refused with a clear message, no copy left', !is_file($vout) && false !== stripos((string) ($v['error'] ?? ''), 'vector drawing'));
+}
+
+// ---- 1c. Unsupported PyMuPDF is refused before anything is written ------
+$old = $dir.'/old-out.pdf';
+$py = 'import sys, json; sys.path.insert(0, sys.argv[1]); import fitz; fitz.VersionBind = "1.22.0"; import pdf_redactor; '
+    .'print(json.dumps(pdf_redactor.redact_pdf_regions(sys.argv[2], sys.argv[3], [{"page": 1, "x": 0.1, "y": 0.1, "width": 0.2, "height": 0.2}])))';
+$oldRes = json_decode((string) shell_exec('python3 -c '.escapeshellarg($py).' '.escapeshellarg(dirname(__DIR__).'/lib/python').' '.escapeshellarg($in).' '.escapeshellarg($old).' 2>/dev/null'), true);
+check('old PyMuPDF refused with "or later is required", no copy written', is_array($oldRes) && empty($oldRes['success'])
+    && false !== strpos((string) ($oldRes['error'] ?? ''), 'or later is required') && !is_file($old));
+
 // ---- 2. Image ------------------------------------------------------------
 $src = imagecreatetruecolor(200, 100);
 imagefill($src, 0, 0, imagecolorallocate($src, 255, 255, 255));

@@ -25,6 +25,30 @@ import tempfile
 import shutil
 
 
+# Oldest PyMuPDF this has been tested on (Ubuntu 24.04 python3-fitz).
+MIN_PYMUPDF = (1, 23, 0)
+
+
+def pymupdf_version() -> tuple:
+    try:
+        return tuple(int(p) for p in fitz.VersionBind.split('.')[:3])
+    except Exception:
+        return (0, 0, 0)
+
+
+def supports_line_art_removal() -> bool:
+    """Newer PyMuPDF can remove vector drawing under a region (graphics=...).
+
+    Older releases (1.23.x) accept only images=..., remove text and image
+    pixels, and leave vector drawing in place.
+    """
+    import inspect
+    try:
+        return 'graphics' in inspect.signature(fitz.Page.apply_redactions).parameters
+    except (TypeError, ValueError):
+        return False
+
+
 class PdfRedactor:
     """PDF Redaction Service"""
 
@@ -211,6 +235,16 @@ class PdfRedactor:
             shutil.copy(input_path, output_path)
             return {'success': True, 'redactions': 0, 'message': 'No regions to redact'}
 
+        # Checked before the file is opened, so an unsupported library never
+        # gets as far as writing anything.
+        if pymupdf_version() < MIN_PYMUPDF:
+            return {
+                'success': False,
+                'error': 'PyMuPDF %s or later is required for PDF redaction (found %s).'
+                % ('.'.join(map(str, MIN_PYMUPDF)), fitz.VersionBind),
+            }
+        line_art = supports_line_art_removal()
+
         # Reset stats
         stats = {
             'pages_processed': set(),
@@ -264,9 +298,29 @@ class PdfRedactor:
                             'error': f'Region on page {page_num} has no area inside the page',
                         }
 
-                    rect = rect * page.derotation_matrix
-                    page.add_redact_annot(rect, text="", fill=self.hex_to_rgb(region.get('color', '#000000')))
-                    rects.append(rect)
+                    rects.append((rect * page.derotation_matrix, self.hex_to_rgb(region.get('color', '#000000')), rect))
+
+                # Without line-art removal, vector drawing under a region would
+                # survive (outlined text, a drawn signature). Refuse the whole
+                # document rather than hand out a copy that may still show it.
+                # Checked before the redaction annotations are added, because
+                # older releases count annotation appearances as drawings.
+                if not line_art:
+                    drawings = [fitz.Rect(d['rect']) for d in page.get_drawings()]
+                    # Compared in both the displayed and the unrotated frame,
+                    # so a rotated page cannot slip past the check.
+                    if any(d.intersects(r) or d.intersects(v) for d in drawings for r, _, v in rects):
+                        doc.close()
+                        return {
+                            'success': False,
+                            'error': f'Page {page_num} has vector drawing under a redaction region, and this '
+                                     f'PyMuPDF ({fitz.VersionBind}) cannot remove vector drawing. Install a '
+                                     'PyMuPDF whose Page.apply_redactions() has the graphics option.',
+                        }
+
+                for rect, fill, _ in rects:
+                    page.add_redact_annot(rect, text="", fill=fill)
+                rects = [r for r, _, _ in rects]
 
                 # Annotations and form fields are separate objects that carry
                 # their own text; redaction does not touch them. Remove any that
@@ -278,15 +332,16 @@ class PdfRedactor:
                     if any(widget.rect.intersects(r) for r in rects):
                         page.delete_widget(widget)
 
-                # True removal, not an overlay: text under a region is deleted
-                # from the content stream, image pixels under it are blanked,
-                # and vector drawing that touches it is removed (text drawn as
-                # outlines is vector drawing).
-                page.apply_redactions(
-                    images=fitz.PDF_REDACT_IMAGE_PIXELS,
-                    graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
-                    text=fitz.PDF_REDACT_TEXT_REMOVE,
-                )
+                if line_art:
+                    page.apply_redactions(
+                        images=fitz.PDF_REDACT_IMAGE_PIXELS,
+                        graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+                        text=fitz.PDF_REDACT_TEXT_REMOVE,
+                    )
+                else:
+                    # Older API: text under the region is always removed;
+                    # vector drawing was ruled out above.
+                    page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_PIXELS)
                 stats['pages_processed'].add(page_num)
                 stats['regions_applied'] += len(rects)
                 stats['regions_by_page'][page_num] = len(rects)
