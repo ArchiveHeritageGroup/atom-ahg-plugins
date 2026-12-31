@@ -15,6 +15,8 @@
 
 namespace AhgMetadataExport\Exporters;
 
+use Illuminate\Database\Capsule\Manager as DB;
+
 class RicoExporter extends AbstractRdfExporter
 {
     /**
@@ -104,12 +106,33 @@ class RicoExporter extends AbstractRdfExporter
     /**
      * {@inheritdoc}
      */
+    public function getSupportedResourceTypes(): array
+    {
+        return ['QubitInformationObject', 'QubitRepository', 'QubitActor'];
+    }
+
     protected function buildGraph($resource): array
     {
-        $graph = [];
+        // Repositories and authority records (#297). QubitRepository extends
+        // QubitActor, so it is tested first.
+        if ($resource instanceof \QubitRepository) {
+            return $this->buildAgentNode((int) $resource->id, true);
+        }
+        if ($resource instanceof \QubitActor) {
+            return $this->buildAgentNode((int) $resource->id, false);
+        }
 
         // Build main record/recordset
         $graph = $this->buildRecordNode($resource);
+
+        // The parent, when the caller allows it to be named (#297): a flat bulk
+        // export keeps the hierarchy this way instead of nesting children.
+        $allowedParent = $this->options['allowedParent'] ?? null;
+        $parentId = (int) ($resource->parentId ?? 0);
+        if (is_callable($allowedParent) && $parentId > 1 && $allowedParent($parentId)) {
+            $parentSlug = DB::table('slug')->where('object_id', $parentId)->value('slug');
+            $graph['rico:isOrWasIncludedIn'] = ['@id' => rtrim($this->baseUri, '/').'/record/'.($parentSlug ?: $parentId)];
+        }
 
         // Add children if requested
         if ($this->options['includeChildren']) {
@@ -117,6 +140,75 @@ class RicoExporter extends AbstractRdfExporter
         }
 
         return $graph;
+    }
+
+    /**
+     * RiC-O node for an authority record (rico:Person, rico:CorporateBody or
+     * rico:Family) or a repository (rico:CorporateBody). The @id matches the one
+     * record nodes already use for creators (/agent/ID) and holders
+     * (/repository/ID), so a bulk graph of records and agents joins up (#297).
+     */
+    protected function buildAgentNode(int $id, bool $isRepository): array
+    {
+        $actor = DB::table('actor')->where('id', $id)->first();
+        if (!$actor) {
+            return [];
+        }
+        $culture = \AtomExtensions\Helpers\CultureHelper::getCulture();
+        $i18n = DB::table('actor_i18n')->where('id', $id)->where('culture', $culture)->first()
+            ?: DB::table('actor_i18n')->where('id', $id)->first();
+
+        $base = rtrim($this->baseUri, '/');
+        $types = [131 => 'CorporateBody', 132 => 'Person', 133 => 'Family'];
+        $node = [
+            '@id' => $base.($isRepository ? '/repository/' : '/agent/').$id,
+            '@type' => 'rico:'.($isRepository ? 'CorporateBody' : ($types[(int) $actor->entity_type_id] ?? 'Agent')),
+        ];
+        $slug = DB::table('slug')->where('object_id', $id)->value('slug');
+        if ($slug) {
+            $node['rdfs:seeAlso'] = ['@id' => $base.($isRepository ? '/repository/' : '/actor/').$slug];
+        }
+
+        $name = $i18n->authorized_form_of_name ?? null;
+        if ($name) {
+            $node['rico:name'] = $name;
+            $node['rico:hasOrHadAgentName'] = ['@type' => 'rico:AgentName', 'rico:textualValue' => $name];
+        }
+        $identifier = $isRepository
+            ? DB::table('repository')->where('id', $id)->value('identifier')
+            : ($actor->description_identifier ?? null);
+        if ($identifier) {
+            $node['rico:identifier'] = ['@type' => 'rico:Identifier', 'rico:textualValue' => $identifier];
+        }
+        $text = function (string $column) use ($i18n): string {
+            return trim((string) ($i18n->{$column} ?? ''));
+        };
+        if ('' !== $text('dates_of_existence')) {
+            $node['rico:isAssociatedWithDate'] = ['@type' => 'rico:Date', 'rico:expressedDate' => $text('dates_of_existence')];
+        }
+        if ('' !== $text('history')) {
+            $node['rico:history'] = $text('history');
+        }
+        if ('' !== $text('legal_status')) {
+            $node['rico:hasOrHadLegalStatus'] = ['@type' => 'rico:LegalStatus', 'rico:name' => $text('legal_status')];
+        }
+        if ('' !== $text('functions')) {
+            $node['rico:generalDescription'] = $text('functions');
+        }
+        if ('' !== $text('places')) {
+            $node['rico:descriptiveNote'] = $text('places');
+        }
+
+        if ($isRepository) {
+            $contact = DB::table('contact_information')->where('actor_id', $id)->where('primary_contact', 1)->first()
+                ?: DB::table('contact_information')->where('actor_id', $id)->first();
+            if ($contact && (!empty($contact->city) || !empty($contact->country_code))) {
+                $place = array_filter([$contact->street_address ?? null, $contact->city ?? null, $contact->region ?? null, $contact->country_code ?? null]);
+                $node['rico:hasOrHadLocation'] = ['@type' => 'rico:Place', 'rico:name' => implode(', ', $place)];
+            }
+        }
+
+        return $node;
     }
 
     /**
@@ -712,7 +804,7 @@ class RicoExporter extends AbstractRdfExporter
                     ?: \Illuminate\Database\Capsule\Manager::table('function_object_i18n')->where('id', $fid)->value('authorized_form_of_name'));
                 // Same address as the function's own RiC-O (FunctionContextService::exportRicO):
                 // the function page, by slug; /function/ID only when it has no slug.
-                $fSlug = \Illuminate\Database\Capsule\Manager::table('slug')->where('object_id', $fid)->value('slug');
+                $fSlug = DB::table('slug')->where('object_id', $fid)->value('slug');
                 $fUri = rtrim($this->baseUri, '/').($fSlug ? '/'.$fSlug : '/function/'.$fid);
                 $node['rico:documents'][] = [
                     '@id' => $fUri.'#activity',

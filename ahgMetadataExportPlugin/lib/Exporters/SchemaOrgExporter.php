@@ -26,9 +26,11 @@ class SchemaOrgExporter extends AbstractRdfExporter
      * Term type IDs
      */
     protected const TERM_CREATION_ID = 111;
-    protected const TERM_PERSON_ID = 160;
+    // Base AtoM QubitTerm ids. Person was 160 (the Published status) and family
+    // 132 (person), so families came out as Thing in authority exports (#297).
+    protected const TERM_PERSON_ID = 132;
     protected const TERM_CORPORATE_BODY_ID = 131;
-    protected const TERM_FAMILY_ID = 132;
+    protected const TERM_FAMILY_ID = 133;
     protected const ROOT_ID = 1;
 
     /**
@@ -216,8 +218,12 @@ class SchemaOrgExporter extends AbstractRdfExporter
             $graph['additionalType'] = $levelName;
         }
 
-        // Parent (part of)
-        if ($io->parent_id && $io->parent_id != self::ROOT_ID) {
+        // Parent (part of). A caller may pass 'allowedParent' (callable on the
+        // parent id) so a public or bulk export never names a parent the reader
+        // may not see, such as a draft or a classified file (#297).
+        $allowedParent = $this->options['allowedParent'] ?? null;
+        if ($io->parent_id && $io->parent_id != self::ROOT_ID
+            && (!is_callable($allowedParent) || $allowedParent((int) $io->parent_id))) {
             $parent = DB::table('information_object')
                 ->join('information_object_i18n', 'information_object.id', '=', 'information_object_i18n.id')
                 ->join('slug', 'information_object.id', '=', 'slug.object_id')

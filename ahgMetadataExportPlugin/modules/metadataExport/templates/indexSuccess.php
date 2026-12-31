@@ -127,6 +127,16 @@
 
     <div class="card mt-4">
       <div class="card-header">
+        <h3 class="card-title mb-0"><?php echo __('Bulk JSON-LD') ?></h3>
+      </div>
+      <div class="card-body">
+        <p class="small text-muted"><?php echo __('Descriptions, authority records or institutions as one linked data file, in schema.org or RiC-O.') ?></p>
+        <a href="<?php echo url_for('metadataExport/jsonld') ?>" class="btn btn-outline-primary w-100"><?php echo __('Bulk JSON-LD export') ?></a>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-header">
         <h3 class="card-title mb-0"><?php echo __('CLI Usage') ?></h3>
       </div>
       <div class="card-body">

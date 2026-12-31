@@ -307,6 +307,80 @@ class metadataExportActions extends AhgController
     }
 
     /**
+     * Bulk JSON-LD (#297): descriptions, authority records or repositories as one
+     * .jsonld file in schema.org or RiC-O. Descriptions go through the same rule
+     * as mayExport. Above the web limit the export is refused, not cut short, so
+     * nobody takes a partial file for the whole; the CLI has no limit.
+     */
+    public const JSONLD_WEB_LIMIT = 5000;
+
+    public function executeJsonld($request)
+    {
+        if (!$this->getUser()->isAuthenticated()) {
+            $this->redirect('user/login');
+        }
+
+        $user = $this->getUser();
+        $this->isStaff = $user->isAdministrator() || $user->hasCredential('editor');
+        $this->limit = self::JSONLD_WEB_LIMIT;
+        $this->repositories = QubitRepository::getAll();
+
+        if (!$request->isMethod('post')) {
+            return;
+        }
+
+        $this->loadExportService();
+        $type = (string) $request->getParameter('type');
+        $vocabulary = (string) $request->getParameter('vocabulary');
+        if (!in_array($type, \AhgMetadataExport\Services\JsonLdBulkExportService::TYPES, true)
+            || !in_array($vocabulary, \AhgMetadataExport\Services\JsonLdBulkExportService::VOCABULARIES, true)) {
+            $this->getUser()->setFlash('error', $this->getContext()->getI18N()->__('Choose what to export and a vocabulary.'));
+
+            return;
+        }
+
+        $userId = $user->getAttribute('user_id');
+        $service = new \AhgMetadataExport\Services\JsonLdBulkExportService($userId ? (int) $userId : null, $this->isStaff);
+        $repositoryId = 'descriptions' === $type ? ((int) $request->getParameter('repository_id') ?: null) : null;
+        $ids = $service->candidateIds($type, $repositoryId, (bool) $request->getParameter('include_drafts'), self::JSONLD_WEB_LIMIT + 1);
+
+        if (0 === count($ids)) {
+            $this->getUser()->setFlash('error', $this->getContext()->getI18N()->__('Nothing to export: no records you may export match.'));
+
+            return;
+        }
+        if (count($ids) > self::JSONLD_WEB_LIMIT) {
+            $this->getUser()->setFlash('error', $this->getContext()->getI18N()->__('More than %1% records match. Choose one repository, or ask an administrator for the command-line export.', ['%1%' => self::JSONLD_WEB_LIMIT]));
+
+            return;
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'jsonld');
+        $handle = fopen($path, 'w');
+        $count = $service->write($handle, $type, $vocabulary, $ids);
+        fclose($handle);
+        $content = file_get_contents($path);
+        unlink($path);
+
+        (new \AhgMetadataExport\Services\ExportService())->logExport(
+            'jsonld-'.$vocabulary,
+            'bulk-'.$type,
+            null,
+            '',
+            strlen($content),
+            $userId ? (int) $userId : null
+        );
+
+        $filename = sprintf('%s_%s_%s.jsonld', $type, $vocabulary, date('Ymd_His'));
+        $this->response->setContentType('application/ld+json; charset=utf-8');
+        $this->response->setHttpHeader('Content-Disposition', 'attachment; filename="'.$filename.'"');
+        $this->response->setHttpHeader('X-Record-Count', (string) $count);
+        $this->response->setContent($content);
+
+        return sfView::NONE;
+    }
+
+    /**
      * Get recent exports from log
      *
      * @param int $limit
@@ -380,5 +454,6 @@ class metadataExportActions extends AhgController
         require_once $pluginDir.'/lib/Exporters/AbstractXmlExporter.php';
         require_once $pluginDir.'/lib/Exporters/AbstractRdfExporter.php';
         require_once $pluginDir.'/lib/Services/ExportService.php';
+        require_once $pluginDir.'/lib/Services/JsonLdBulkExportService.php';
     }
 }

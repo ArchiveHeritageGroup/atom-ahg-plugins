@@ -40,6 +40,7 @@ $rdfFormats = $taxonomyService->getRdfFormats(false);
         <form action="<?php echo url_for('metadataExport/bulk?format='.$format) ?>" method="post">
 
           <input type="hidden" name="format" value="<?php echo $format ?>">
+          <input type="hidden" name="_ahg_csrf_token" value="<?php echo htmlspecialchars(class_exists('\AtomFramework\Services\CsrfService') ? \AtomFramework\Services\CsrfService::generateToken() : '', ENT_QUOTES) ?>">
 
           <div class="mb-3">
             <label for="repository_id" class="form-label"><?php echo __('Repository') ?> <span class="text-danger">*</span></label>

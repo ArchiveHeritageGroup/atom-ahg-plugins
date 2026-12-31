@@ -44,7 +44,7 @@ class linkedDataActions extends AhgController
         }
 
         // Generate JSON-LD
-        $jsonld = $this->generateJsonLd($resource, 'informationobject');
+        $jsonld = $this->generateJsonLd($resource, 'informationobject', $request);
 
         return $this->sendJsonLdResponse($jsonld);
     }
@@ -67,7 +67,7 @@ class linkedDataActions extends AhgController
         }
 
         // Generate JSON-LD
-        $jsonld = $this->generateJsonLd($resource, 'repository');
+        $jsonld = $this->generateJsonLd($resource, 'repository', $request);
 
         return $this->sendJsonLdResponse($jsonld);
     }
@@ -90,7 +90,7 @@ class linkedDataActions extends AhgController
         }
 
         // Generate JSON-LD
-        $jsonld = $this->generateJsonLd($resource, 'actor');
+        $jsonld = $this->generateJsonLd($resource, 'actor', $request);
 
         return $this->sendJsonLdResponse($jsonld);
     }
@@ -396,20 +396,49 @@ class linkedDataActions extends AhgController
     }
 
     /**
-     * Generate JSON-LD for a resource
+     * Generate JSON-LD for a resource: schema.org by default, RiC-O with
+     * ?vocabulary=rico (#297). The schema.org exporter works from the row id;
+     * the RiC-O one reads the Qubit object. Both answer as a signed-out visitor:
+     * no children, no accessions, and a parent only when the public may see it.
      */
-    protected function generateJsonLd($resource, string $type): string
+    protected function generateJsonLd($resource, string $type, $request = null): string
     {
         $this->loadExporter();
 
-        $exporter = new \AhgMetadataExport\Exporters\SchemaOrgExporter();
-        $exporter->setOutputFormat('jsonld');
-
-        return $exporter->export($resource, [
+        $rico = $request && 'rico' === $request->getParameter('vocabulary');
+        $options = [
             'includeDigitalObjects' => true,
+            'includeChildren' => false,
+            'includeDrafts' => false,
+            'includeAccessions' => false,
             'prettyPrint' => true,
             'includeContext' => true,
-        ]);
+            'allowedParent' => function (int $parentId): bool {
+                return $this->isPublished($parentId) && !in_array($parentId, $this->hiddenFromPublic(), true);
+            },
+        ];
+
+        if ($rico) {
+            $classes = ['informationobject' => 'QubitInformationObject', 'repository' => 'QubitRepository', 'actor' => 'QubitActor'];
+            $object = $classes[$type]::getById((int) $resource->id);
+            if (!$object) {
+                $this->forward404();
+            }
+            $exporter = new \AhgMetadataExport\Exporters\RicoExporter();
+
+            return $exporter->export($object, $options + ['outputFormat' => 'jsonld']);
+        }
+
+        $exporter = new \AhgMetadataExport\Exporters\SchemaOrgExporter();
+        $exporter->setOutputFormat('jsonld');
+        if ('informationobject' !== $type) {
+            // The exporter tells the type by class; the bare row it gets here would
+            // otherwise be read as a description (#297).
+            $classes = ['repository' => 'QubitRepository', 'actor' => 'QubitActor'];
+            $resource = $classes[$type]::getById((int) $resource->id) ?: $resource;
+        }
+
+        return $exporter->export($resource, $options);
     }
 
     /**
@@ -540,5 +569,6 @@ class linkedDataActions extends AhgController
         require_once $pluginDir . '/lib/Contracts/ExporterInterface.php';
         require_once $pluginDir . '/lib/Exporters/AbstractRdfExporter.php';
         require_once $pluginDir . '/lib/Exporters/SchemaOrgExporter.php';
+        require_once $pluginDir . '/lib/Exporters/RicoExporter.php';
     }
 }

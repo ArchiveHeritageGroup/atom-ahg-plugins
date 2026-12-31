@@ -47,7 +47,8 @@
         "linkedData"
     ],
     "tasks": [
-        "metadataExportTask"
+        "metadataExportTask",
+        "metadataExportJsonldTask"
     ],
     "database": {
         "install": "database/install.sql",
@@ -163,6 +164,8 @@
                 "record": "/{slug}.jsonld",
                 "repository": "/repository/{slug}.jsonld",
                 "actor": "/actor/{slug}.jsonld",
+                "vocabulary": "add ?vocabulary=rico for RiC-O instead of schema.org",
+                "bulk": "/metadataExport/jsonld (descriptions, authorities, repositories)",
                 "sitemap": "/sitemap-ld.xml"
             },
             "contentNegotiation": {
@@ -189,6 +192,18 @@
                     "--rdf-format",
                     "--list",
                     "--preview"
+                ]
+            },
+            {
+                "name": "metadata:export-jsonld",
+                "description": "Descriptions, authority records or repositories as one JSON-LD file (schema.org or RiC-O)",
+                "options": [
+                    "--type",
+                    "--vocabulary",
+                    "--repository",
+                    "--output",
+                    "--staff",
+                    "--include-drafts"
                 ]
             }
         ]

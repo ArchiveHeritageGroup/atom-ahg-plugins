@@ -108,6 +108,28 @@ abstract class AbstractRdfExporter implements ExporterInterface
     }
 
     /**
+     * The graph node for one resource, without serialising it, so a bulk export
+     * can gather many nodes into one JSON-LD @graph (#297).
+     */
+    public function buildNode($resource, array $options = []): array
+    {
+        $this->options = $this->validateOptions($options);
+        $this->graph = [];
+
+        return $this->buildGraph($resource);
+    }
+
+    /**
+     * The JSON-LD @context this exporter writes (a URL or a prefix map).
+     *
+     * @return array|string
+     */
+    public function getContext()
+    {
+        return $this->context;
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function exportBatch(array $resources, array $options = []): \Generator
