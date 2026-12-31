@@ -45,9 +45,11 @@ class narssaActions extends AhgController
         $this->dueCount = count($svc->due());
         $this->shared = $svc->sharedStorage();
         $this->sharedAllowed = $svc->sharedAllowed();
+        $this->sharedPaths = implode("\n", $svc->sharedPaths());
         if ($request->isMethod('post')) {
             $this->step(function () use ($request) {
                 \AtomExtensions\Services\AhgSettingsService::set('narssa_shared_storage_confirmed', $request->getParameter('confirmed') ? '1' : '0', 'narssa');
+                \AtomExtensions\Services\AhgSettingsService::set('narssa_shared_storage_paths', implode("\n", DisposalService::parsePaths((string) $request->getParameter('shared_paths'))), 'narssa');
                 \AtomExtensions\Services\AhgSettingsService::set('narssa_stub_visibility', 'public' === $request->getParameter('visibility') ? 'public' : 'staff', 'narssa');
             }, 'Settings saved', '@narssa_index');
         }
@@ -132,6 +134,8 @@ class narssaActions extends AhgController
                         return "Package {$p['reference']} built: {$p['item_count']} item(s), {$p['digital_objects']} file(s), SHA-256 {$p['package_sha256']}. Server path: {$p['package_path']}";
                     }, '', $back);
                     // no break
+                case 'withhold': $this->step(fn () => $svc->withhold($id, (int) $request->getParameter('item'), (string) $request->getParameter('reason'), $uid), 'Item withheld: the record is kept', $back);
+                    // no break
                 case 'dispose':
                     $this->step(function () use ($svc, $id, $m, $request, $uid) {
                         if (trim((string) $request->getParameter('confirm')) !== $m->manifest_number) {
@@ -150,6 +154,7 @@ class narssaActions extends AhgController
         $this->m = $m;
         $this->items = $svc->items($id);
         $this->blocked = $svc->blocked($m, $uid);
+        $this->refusals = 'replied' === $m->status ? $svc->refusals($id) : [];
         $this->visibility = \AtomExtensions\Services\AhgSettingsService::get('narssa_stub_visibility', 'staff');
     }
 
@@ -181,26 +186,36 @@ class narssaActions extends AhgController
         return $this->download(file_get_contents($m->letter_path), 'application/pdf', $m->manifest_number.'-letter.pdf');
     }
 
-    /** The list for NARSSA, as CSV or PDF. */
+    /** The list for NARSSA (CSV or PDF), the files disposal would delete (CSV), or the disposal certificate (PDF). */
     public function executeExport($request)
     {
         $svc = $this->start($request);
-        $m = $svc->manifest((int) $request->getParameter('id'));
+        try {
+            $m = $svc->manifest((int) $request->getParameter('id'));
+        } catch (\RuntimeException $e) {
+            $this->forward404();
+        }
+        if ('files' === $request->getParameter('format')) {
+            return $this->download($this->csv(['No', 'Reference', 'Title', 'File', 'Real path', 'Checksum', 'Bytes', 'On shared storage'], $svc->deletionList((int) $m->id)),
+                'text/csv; charset=utf-8', $m->manifest_number.'-files.csv');
+        }
+        if ('certificate' === $request->getParameter('format')) {
+            try {
+                $c = $svc->certificate((int) $m->id);
+            } catch (\RuntimeException $e) {
+                $this->getUser()->setFlash('error', $e->getMessage());
+                $this->redirect('@narssa_manifest?id='.(int) $m->id);
+            }
+
+            return $this->download($this->pdf($this->certificateHtml($c), 'portrait'), 'application/pdf', $m->manifest_number.'-certificate.pdf');
+        }
         $head = ['No', 'Reference', 'Title', 'Dates', 'Schedule', 'Disposal due', 'Files', 'Bytes', 'Decision', 'Reason'];
         $rows = [];
         foreach ($svc->items((int) $m->id) as $n => $i) {
             $rows[] = [$n + 1, $i->reference, $i->title, $i->dates, $i->schedule_code, $i->disposal_due, $i->file_count, $i->file_bytes, 'pending' === $i->decision ? '' : $i->decision, $i->decision_reason];
         }
         if ('pdf' !== $request->getParameter('format')) {
-            $fp = fopen('php://temp', 'r+');
-            fputcsv($fp, $head);
-            foreach ($rows as $r) {
-                // A leading = + - @ would run as a formula in a spreadsheet.
-                fputcsv($fp, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, $r));
-            }
-            rewind($fp);
-
-            return $this->download(stream_get_contents($fp), 'text/csv; charset=utf-8', $m->manifest_number.'.csv');
+            return $this->download($this->csv($head, $rows), 'text/csv; charset=utf-8', $m->manifest_number.'.csv');
         }
         $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         $html = '<style>body{font-family:DejaVu Sans;font-size:9px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:3px}th{background:#10373E;color:#fff}</style>'
@@ -216,12 +231,63 @@ class narssaActions extends AhgController
             }
         }
         $html .= '</tr></table><p>Approved by (NARSSA): ____________________  Signature: ____________________  Date: ____________</p>';
+
+        return $this->download($this->pdf($html, 'landscape'), 'application/pdf', $m->manifest_number.'.pdf');
+    }
+
+    private function csv(array $head, array $rows): string
+    {
+        $fp = fopen('php://temp', 'r+');
+        fputcsv($fp, $head);
+        foreach ($rows as $r) {
+            // A leading = + - @ would run as a formula in a spreadsheet.
+            fputcsv($fp, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, $r));
+        }
+        rewind($fp);
+
+        return stream_get_contents($fp);
+    }
+
+    private function pdf(string $html, string $orientation): string
+    {
         $pdf = new \Dompdf\Dompdf(['isRemoteEnabled' => false]);
         $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper('A4', 'landscape');
+        $pdf->setPaper('A4', $orientation);
         $pdf->render();
 
-        return $this->download($pdf->output(), 'application/pdf', $m->manifest_number.'.pdf');
+        return $pdf->output();
+    }
+
+    /** Certificate of disposal: authority, method, witness, and each record with its stub hash. */
+    private function certificateHtml(array $c): string
+    {
+        $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $m = $c['m'];
+        $transfer = 'transfer' === $m->action_type;
+        $methods = array_unique(array_map(fn ($s) => str_replace('_', ' ', $s->method), $c['stubs']));
+        $witnesses = array_unique(array_filter(array_map(fn ($s) => $s->witness, $c['stubs'])));
+        $html = '<style>body{font-family:DejaVu Sans;font-size:10px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:3px;vertical-align:top}th{background:#10373E;color:#fff;font-weight:bold}h1{font-size:16px}</style>'
+            .'<h1>'.($transfer ? 'Certificate of transfer to the National Archives' : 'Certificate of destruction').'</h1>'
+            .'<p>'.$h(\sfConfig::get('app_siteTitle', '')).'</p><table>'
+            .'<tr><th>Disposal manifest</th><td>'.$h($m->manifest_number.' - '.$m->title).'</td></tr>'
+            .'<tr><th>Disposal authority number</th><td>'.$h($m->authority_number).'</td></tr>'
+            .'<tr><th>Date of authority</th><td>'.$h($m->authority_date).'</td></tr>'
+            .'<tr><th>Submitted</th><td>'.$h($m->submitted_at.' by '.$c['submitted_by']).'</td></tr>'
+            .'<tr><th>Reply recorded</th><td>'.$h($m->replied_at.' by '.$c['replied_by']).'</td></tr>'
+            .'<tr><th>Method</th><td>'.$h(implode(', ', $methods)).'</td></tr>'
+            .'<tr><th>Witness</th><td>'.$h(implode(', ', $witnesses) ?: '-').'</td></tr>'
+            .'<tr><th>List SHA-256 (as submitted)</th><td>'.$h($m->list_sha256).'</td></tr>'
+            .'<tr><th>NARSSA letter SHA-256</th><td>'.$h($m->letter_sha256 ?: '-').'</td></tr>'
+            .'</table><h2>Records '.($transfer ? 'transferred' : 'destroyed').'</h2><table><tr><th>No</th><th>Reference</th><th>Title</th><th>Dates</th><th>Files removed</th><th>Disposed</th><th>By</th><th>Stub SHA-256</th></tr>';
+        foreach ($c['stubs'] as $n => $s) {
+            $html .= '<tr><td>'.($n + 1).'</td><td>'.$h($s->reference).'</td><td>'.$h($s->title).'</td><td>'.$h($s->dates).'</td><td>'
+                .count(json_decode((string) $s->files, true) ?: []).'</td><td>'.$h($s->disposed_at).'</td><td>'.$h($s->username).'</td><td style="font-size:7px">'.$h($s->record_hash).'</td></tr>';
+        }
+
+        return $html.'</table><p>Certificate produced '.$h(date('Y-m-d H:i')).'. The records above were '.($transfer ? 'transferred' : 'destroyed')
+            .' under the disposal authority named. Only a stub of each is kept.</p>'
+            .'<p>Responsible officer: ____________________  Signature: ____________________  Date: ____________</p>'
+            .'<p>Witness: ____________________  Signature: ____________________  Date: ____________</p>';
     }
 
     private function download(string $body, string $type, string $name)

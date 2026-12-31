@@ -88,3 +88,26 @@ Setup on each site:
 4. `uploads/narssa` must be writable by www-data and not served by nginx.
 
 Disposal strips the record and never deletes it. If `uploads/r` is outside the AtoM folder it is blocked until an administrator confirms that no other system uses the files. The audit log and backups are not changed.
+
+## Shared storage, deletion list and certificate (0.3.0, #287)
+
+- **Shared storage paths** (Settings on the NARSSA disposal page, empty by default):
+  one folder per line. Disposal refuses any record whose master or derivative files
+  lie under one of them, names the files on the item, and writes
+  `narssa_disposal_refused_shared_storage` to the audit log. Nothing is touched. PSIS
+  would list `/mnt/nas/heratio/archive` (the target of its `uploads/r`).
+- Listing a path replaces the old all-or-nothing block: with `uploads/r` outside the
+  AtoM folder, disposal starts once a path is listed or the "no other system uses
+  these files" box is ticked.
+- **Files disposal would delete** (CSV, from a submitted or replied manifest): every
+  file per item with its real path, checksum, size and whether it is on shared
+  storage. It is the hand-off list for the owner of the shared storage.
+- **Withhold** a refused item, with a reason, to keep the record and let the
+  manifest close.
+- **Disposal certificate** (PDF, once an item is disposed of): authority number and
+  date, method, witness, list and letter SHA-256, and each disposed record with its
+  stub SHA-256.
+- The refusal is the safe default. A hand-off flow (the other system's owner
+  confirms, then disposal continues) is a later choice for Dr Johan Pieterse.
+- Checks: `php testing/shared-storage-check.php` (no database) and the role test
+  plan in `testing/role-matrix.md`.
