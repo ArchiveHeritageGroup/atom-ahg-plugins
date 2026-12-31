@@ -368,11 +368,121 @@ class DisposalService
         if ($m->list_sha256 !== $this->listHash((int) $m->id)) {
             return 'The item list has changed since it was submitted';
         }
-        if ($this->sharedStorage() && !$this->sharedAllowed()) {
-            return 'Files are on storage outside this AtoM (shared storage). Confirm in Settings that no other system uses them';
+        if ($this->sharedStorage() && !$this->sharedAllowed() && !$this->sharedPaths()) {
+            return 'Files are on storage outside this AtoM. In Settings, list the shared storage paths (files there are refused item by item), or confirm that no other system uses these files';
         }
 
         return null;
+    }
+
+    /** Shared storage paths from Settings: files under them are never deleted. */
+    public function sharedPaths(): array
+    {
+        return self::parsePaths((string) \AtomExtensions\Services\AhgSettingsService::get('narssa_shared_storage_paths', ''));
+    }
+
+    /** One absolute path per line; anything else is ignored. Resolved, so a symlinked uploads folder matches its target. */
+    public static function parsePaths(string $raw): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/', $raw) as $p) {
+            $p = trim($p);
+            if ('' !== $p && '/' === $p[0] && false === strpos($p, "\0")) {
+                $out[] = rtrim(realpath($p) ?: $p, '/');
+            }
+        }
+
+        return array_values(array_unique(array_filter($out)));
+    }
+
+    /** The files (as listed) that lie under one of the shared paths. */
+    public static function onShared(array $files, array $paths): array
+    {
+        $hit = [];
+        foreach ($files as $f) {
+            $file = (string) ($f['file'] ?? '');
+            $real = self::resolve($file);
+            foreach ($paths as $p) {
+                if ('' !== $file && ($real === $p || 0 === strpos($real, $p.'/'))) {
+                    $hit[] = $file;
+
+                    break;
+                }
+            }
+        }
+
+        return array_values(array_unique($hit));
+    }
+
+    /** Real path of a file, or of its folder when the file is already gone. */
+    private static function resolve(string $file): string
+    {
+        if ($r = realpath($file)) {
+            return $r;
+        }
+        $dir = realpath(dirname($file));
+
+        return $dir ? $dir.'/'.basename($file) : $file;
+    }
+
+    private static function nameFiles(array $files): string
+    {
+        $shown = array_slice($files, 0, 10);
+
+        return implode(', ', $shown).(count($files) > 10 ? ' and '.(count($files) - 10).' more' : '');
+    }
+
+    /** Approved items not yet disposed of whose files lie on shared storage: item id => files. */
+    public function refusals(int $id): array
+    {
+        $paths = $this->sharedPaths();
+        if (!$paths) {
+            return [];
+        }
+        $out = [];
+        foreach ($this->items($id) as $i) {
+            if ('approved' === $i->decision && 'disposed' !== $i->disposal_status && ($hit = self::onShared($this->fileList((int) $i->information_object_id), $paths))) {
+                $out[$i->id] = $hit;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Every file disposal would delete, item by item: the hand-off list for the
+     * owner of shared storage. Items refused or already disposed of are left out.
+     */
+    public function deletionList(int $id): array
+    {
+        $paths = $this->sharedPaths();
+        $rows = [];
+        foreach ($this->items($id) as $n => $i) {
+            if (in_array($i->decision, ['refused', 'retained'], true) || 'disposed' === $i->disposal_status) {
+                continue;
+            }
+            foreach ($this->fileList((int) $i->information_object_id) as $f) {
+                $rows[] = [$n + 1, $i->reference, $i->title, $f['file'], self::resolve($f['file']), $f['checksum'] ?? '', $f['bytes'],
+                    self::onShared([$f], $paths) ? 'yes' : 'no'];
+            }
+        }
+
+        return $rows;
+    }
+
+    /** The disposal certificate: the manifest, and each completed stub with who disposed of it. */
+    public function certificate(int $id): array
+    {
+        $m = $this->manifest($id);
+        $stubs = DB::table('narssa_disposal_stub as s')->leftJoin('user as u', 'u.id', '=', 's.disposed_by')
+            ->where('s.manifest_id', $id)->where('s.status', 'complete')->orderBy('s.id')
+            ->get(['s.*', 'u.username'])->all();
+        if (!$stubs) {
+            throw new \RuntimeException('No item on this manifest has been disposed of yet');
+        }
+        $names = DB::table('user')->whereIn('id', array_filter([(int) $m->submitted_by, (int) $m->replied_by]))->pluck('username', 'id')->all();
+
+        return ['m' => $m, 'stubs' => $stubs, 'submitted_by' => $names[$m->submitted_by] ?? '', 'replied_by' => $names[$m->replied_by] ?? ''];
     }
 
     public function sharedStorage(): bool
@@ -426,12 +536,33 @@ class DisposalService
                 ++$failed;
             }
         }
-        $left = DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('decision', 'approved')->where('disposal_status', '!=', 'disposed')->exists();
+        $left = DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('decision', 'approved')->whereNotIn('disposal_status', ['disposed', 'withheld'])->exists();
         if (!$left) {
             DB::table('narssa_manifest')->where('id', $id)->update(['status' => 'closed', 'closed_at' => date('Y-m-d H:i:s')]);
         }
 
         return ['disposed' => $done, 'failed' => $failed];
+    }
+
+    /** Keep an approved item (for example one refused for shared storage) so the manifest can close. The record stays as it is. */
+    public function withhold(int $id, int $itemId, string $reason, int $userId): void
+    {
+        $reason = trim($reason);
+        if ('' === $reason) {
+            throw new \RuntimeException('Give the reason for withholding the item');
+        }
+        DB::connection()->transaction(function () use ($id, $itemId, $reason, $userId) {
+            $this->inStatus($id, ['replied']);
+            $n = DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('id', $itemId)->where('decision', 'approved')
+                ->whereIn('disposal_status', ['none', 'failed'])->update(['disposal_status' => 'withheld', 'disposal_error' => mb_substr($reason, 0, 1000)]);
+            if (!$n) {
+                throw new \RuntimeException('Only an approved item that has not been disposed of can be withheld');
+            }
+            $this->audit('narssa_disposal_withheld', $id, $userId, ['item' => $itemId, 'reason' => $reason]);
+            if (!DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('decision', 'approved')->whereNotIn('disposal_status', ['disposed', 'withheld'])->exists()) {
+                DB::table('narssa_manifest')->where('id', $id)->update(['status' => 'closed', 'closed_at' => date('Y-m-d H:i:s')]);
+            }
+        });
     }
 
     private function disposeItem(object $m, object $item, array $opt, int $userId): void
@@ -453,6 +584,14 @@ class DisposalService
         $stub = DB::table('narssa_disposal_stub')->where('information_object_id', $io)->first();
         if ($stub && (int) $stub->manifest_item_id !== (int) $item->id) {
             throw new \RuntimeException('The record was already disposed of on another manifest');
+        }
+        // Shared storage: refuse before anything is touched, and record the refusal.
+        $files = array_merge($this->fileList($io), $stub ? (json_decode($stub->files, true) ?: []) : []);
+        if ($shared = self::onShared($files, $this->sharedPaths())) {
+            $this->audit('narssa_disposal_refused_shared_storage', (int) $m->id, $userId, ['information_object_id' => $io, 'files' => $shared]);
+
+            throw new \RuntimeException('Refused: files on shared storage, which another system may use: '.self::nameFiles($shared)
+                .'. Download the deletion list for the owner of that storage, or withhold the item');
         }
         if (!$stub) {
             $now = date('Y-m-d H:i:s');

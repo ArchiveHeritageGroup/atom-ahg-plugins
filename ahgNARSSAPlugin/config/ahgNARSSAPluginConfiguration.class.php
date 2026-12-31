@@ -10,7 +10,7 @@
 class ahgNARSSAPluginConfiguration extends sfPluginConfiguration
 {
     public static $summary = 'South African NARSSA Act 1996 transfer manifest generator';
-    public static $version = '0.2.0';
+    public static $version = '0.3.0';
 
     public function initialize(): void
     {
@@ -42,7 +42,7 @@ class ahgNARSSAPluginConfiguration extends sfPluginConfiguration
         $r->any('narssa_stubs', '/admin/narssa/stubs', 'stubs');
         $r->any('narssa_manifest', '/admin/narssa/manifest/:id', 'manifest', ['id' => '\d+']);
         $r->any('narssa_letter', '/admin/narssa/manifest/:id/letter', 'letter', ['id' => '\d+']);
-        $r->any('narssa_export', '/admin/narssa/manifest/:id/export/:format', 'export', ['id' => '\d+', 'format' => 'csv|pdf']);
+        $r->any('narssa_export', '/admin/narssa/manifest/:id/export/:format', 'export', ['id' => '\d+', 'format' => 'csv|pdf|files|certificate']);
         $r->register($event->getSubject());
     }
 

@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS narssa_manifest_item (
     file_bytes              BIGINT UNSIGNED NOT NULL DEFAULT 0,
     decision                VARCHAR(20) NOT NULL DEFAULT 'pending' COMMENT 'pending, approved, refused, retained',
     decision_reason         TEXT NULL,
-    disposal_status         VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none, working, disposed, failed',
+    disposal_status         VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none, working, disposed, failed, withheld',
     disposal_error          TEXT NULL,
     disposed_by             INT NULL,
     disposed_at             DATETIME NULL,

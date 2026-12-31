@@ -11,5 +11,8 @@
 <form method="post" action="<?php echo url_for('@narssa_index'); ?>"><input type="hidden" name="_ahg_csrf_token" value="<?php echo $h($token); ?>">
 <div class="mb-2"><label class="form-label" for="visibility"><?php echo __('Stubs are normally seen by'); ?></label>
 <select class="form-select" id="visibility" name="visibility"><option value="staff"><?php echo __('Staff only'); ?></option><option value="public" <?php echo 'public' === $visibility ? 'selected' : ''; ?>><?php echo __('Public'); ?></option></select></div>
+<div class="mb-2"><label class="form-label" for="shared_paths"><?php echo __('Shared storage paths'); ?></label>
+<textarea class="form-control" id="shared_paths" name="shared_paths" rows="3" aria-describedby="shared_paths_help"><?php echo $h($sharedPaths); ?></textarea>
+<div id="shared_paths_help" class="form-text"><?php echo __('One folder per line, for example the folder your uploads/r points to. Files under these folders are used by another system as well, so disposal refuses any record with files there and names the files. Leave empty if no storage is shared.'); ?></div></div>
 <?php if ($shared) { ?><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="confirmed" name="confirmed" value="1" <?php echo $sharedAllowed ? 'checked' : ''; ?>><label class="form-check-label" for="confirmed"><?php echo __('Files are on storage outside this AtoM. No other system uses these files.'); ?></label></div><?php } ?>
 <button class="btn atom-btn-outline-success"><?php echo __('Save'); ?></button></form>
