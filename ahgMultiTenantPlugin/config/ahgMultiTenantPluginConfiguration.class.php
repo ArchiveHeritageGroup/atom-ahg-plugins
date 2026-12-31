@@ -11,7 +11,7 @@
 class ahgMultiTenantPluginConfiguration extends sfPluginConfiguration
 {
     public static $summary = 'Multi-tenancy with domain routing, dedicated tenant tables, and user hierarchy';
-    public static $version = '1.2.0';
+    public static $version = '1.4.0';
 
     public function initialize(): void
     {
@@ -39,6 +39,75 @@ class ahgMultiTenantPluginConfiguration extends sfPluginConfiguration
         // to accession browse (#217)
         $this->dispatcher->connect('controller.change_action', [$this, 'enforceAccessionAccess']);
         $this->dispatcher->connect('accession.hidden_ids', [$this, 'filterHiddenAccessionIds']);
+
+        // Files under /uploads/r of other tenants' descriptions (#284)
+        $this->dispatcher->connect('controller.change_action', [$this, 'enforceFileAccess']);
+    }
+
+    /**
+     * Refuse a file under /uploads/r (routed to digitalobject/view) when every
+     * description holding it is hidden from the user (#284). Same refusal as a
+     * hidden description. nginx must route masters through AtoM for this to
+     * run; files it serves statically never reach PHP.
+     */
+    public function enforceFileAccess(sfEvent $event): void
+    {
+        if ('digitalobject' !== ($event['module'] ?? '') || 'view' !== ($event['action'] ?? '')) {
+            return;
+        }
+        $context = sfContext::getInstance();
+        $userId = (int) $context->getUser()->getAttribute('user_id');
+        $request = $context->getRequest();
+        if (!$userId || $request->getAttribute('ahg_tenant_file_checked')) {
+            return;
+        }
+        $request->setAttribute('ahg_tenant_file_checked', true);
+
+        $uri = str_replace('/digitalobject/view', '', $request->getPathInfo());
+        $slash = strrpos($uri, '/');
+        try {
+            $refuse = false !== $slash
+                && \AhgMultiTenant\Services\TenantScope::fileHidden($userId, substr($uri, 0, $slash + 1), substr($uri, $slash + 1));
+        } catch (\Throwable $e) {
+            error_log('tenant.file_check_failed: ' . $e->getMessage());
+            $refuse = true; // fail closed
+        }
+        if (!$refuse) {
+            return;
+        }
+        $request->setAttribute('ahg_hide_title', true);
+        $context->getController()->forward('accessFilter', 'denied');
+
+        throw new sfStopException();
+    }
+
+    /**
+     * Symfony's view cache (menus, "popular this week") is shared by every user
+     * and keyed only by host and URI, so a fragment built for one tenant's user
+     * could be shown to another (#284). Users scoped to a tenant neither read
+     * nor write it; everyone else keeps it. If the check fails, the cache is
+     * skipped too.
+     *
+     * ponytail: per-user bypass rather than a tenant-keyed cache key
+     * (sf_cache_namespace_callable), because keyed entries would escape the
+     * wildcard removals base runs when menus change. Revisit if scoped users
+     * become most of the traffic.
+     */
+    private static function bypassViewCacheForScopedUser(): void
+    {
+        if (!sfConfig::get('sf_cache') || !sfContext::hasInstance()) {
+            return;
+        }
+        try {
+            $userId = (int) sfContext::getInstance()->getUser()->getAttribute('user_id');
+            $scoped = $userId && null !== \AhgMultiTenant\Services\TenantScope::allowedRepositoryIds($userId);
+        } catch (\Throwable $e) {
+            error_log('tenant.cache_scope_failed: ' . $e->getMessage());
+            $scoped = true;
+        }
+        if ($scoped) {
+            sfConfig::set('sf_cache', false);
+        }
     }
 
     /**
@@ -123,7 +192,7 @@ class ahgMultiTenantPluginConfiguration extends sfPluginConfiguration
      * page (view, edit, delete, exports) leave them out. Registered here, once
      * the framework is loaded, and once per process.
      */
-    private static function registerIsolation(): void
+    public static function registerIsolation(): void
     {
         static $done = false;
         $filter = '\\AtomExtensions\\Services\\Search\\SearchAccessFilterService';
@@ -288,6 +357,7 @@ class ahgMultiTenantPluginConfiguration extends sfPluginConfiguration
             }
 
             self::registerIsolation();
+            self::bypassViewCacheForScopedUser();
 
             // Initialize resolver with configuration
             \AhgMultiTenant\Services\TenantResolver::initialize([

@@ -1,6 +1,6 @@
 # ahgMultiTenantPlugin
 
-**Version:** 1.3.0
+**Version:** 1.4.0
 **Category:** Security
 **Status:** Active Development
 
@@ -31,6 +31,38 @@ security classification honours tenancy too.
 - Membership of a suspended tenant still scopes the user but grants nothing.
 - Repository pages themselves stay visible; their holdings lists are filtered.
 - Check: `testing/tenant-isolation-check.js` (Playwright, against a test instance).
+
+## Uploads, search and caches per tenant (v1.4.0, #284)
+
+Preview: the plugin stays off until an administrator enables it.
+
+- **Uploads.** Base AtoM files every new master under `/uploads/r/<repository slug>/`,
+  and a tenant is bound to one repository, so that is the tenant's folder; the plugin
+  does not change where base writes. Files stay behind when a record moves to another
+  repository (or sit in `r/null/` when it had none at upload).
+  `php symfony tenant:uploads` lists them; `--apply` moves each folder and repoints
+  its digital object rows (folders shared with another record are skipped; back up
+  first; rebuild IIIF and media caches afterwards). Existing files are untouched
+  unless `--apply` is given.
+- **Files.** A file under `/uploads/r/` is refused (403, as a hidden description) to
+  a tenant user when every description holding it is hidden from them. This runs in
+  AtoM's `digitalobject/view`, so nginx must route masters through AtoM. Thumbnails
+  and reference images of published records stay open, as they are to visitors.
+- **Search.** One filter, not one index per tenant: other tenants' descriptions join
+  the framework's `SearchAccessFilterService` restriction list, which every search,
+  browse, API and GraphQL path already applies for embargo and classification. Index
+  aliases per tenant would need base `QubitSearch` to choose an index per request,
+  and base is locked; the filter is enforced wherever access rules already are.
+- **Caches.** Symfony's view cache (menus, "popular this week") is keyed only by host
+  and URI. Users scoped to a tenant neither read nor write it. The plugin's own
+  caches are per request and keyed by user. The APCu caches elsewhere (browse
+  counts, the thumbnail gate) serve signed-out visitors only, who are never scoped.
+- **Leak test.** On a test instance with the plugin enabled:
+  `php symfony tenant:leak-test --setup --password=...`, then `--check`, then
+  `testing/tenant-leak-check.js` (HTTP: record, edit page, file, search,
+  autocomplete, home page after an administrator warmed the caches), then
+  `--teardown`. Run it there before any production tenant is enabled.
+- No-database check: `php testing/tenant-uploads-check.php`.
 
 ## What's New in v1.1.0
 

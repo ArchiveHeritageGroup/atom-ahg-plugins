@@ -170,6 +170,39 @@ class TenantScope
         return $ranges;
     }
 
+    /**
+     * Whether a file under /uploads/r is hidden from this user: true when every
+     * description holding it (the file can be shared by identical uploads) is
+     * hidden. Files of actors, or not known to the database, are left to AtoM.
+     */
+    public static function fileHidden(?int $userId, string $path, string $name): bool
+    {
+        $hidden = self::hiddenObjectIds($userId);
+        if (!$hidden) {
+            return false;
+        }
+        $holders = DB::table('digital_object as d')
+            ->leftJoin('digital_object as master', 'master.id', '=', 'd.parent_id')
+            ->where('d.path', $path)->where('d.name', $name)
+            ->get(['d.object_id', 'master.object_id as master_object_id']);
+        $ids = [];
+        foreach ($holders as $h) {
+            $ids[] = (int) ($h->object_id ?: $h->master_object_id);
+        }
+        $ids = array_filter($ids);
+        if (!$ids) {
+            return false;
+        }
+        $hidden = array_flip($hidden);
+        foreach ($ids as $id) {
+            if (!isset($hidden[$id])) {
+                return false; // a visible description, or an actor's file
+            }
+        }
+
+        return true;
+    }
+
     /** Forget cached results (after assignments change, and in tests). */
     public static function clearCache(): void
     {
