@@ -151,6 +151,13 @@ $langs = isset($v['languages']) && is_array($v['languages']) ? $v['languages'] :
     </ul>
   </form>
 
+  <form method="post" action="<?php echo url_for(['module' => 'batchEdit', 'action' => 'grid']); ?>" class="mb-3">
+    <?php echo get_partial('batchEdit/carry', ['slugs' => $slugs, 'values' => []]); ?>
+    <p class="mb-1"><?php echo __('To give each description its own value, edit them in a table instead.'); ?></p>
+    <button class="btn atom-btn-outline-light" type="submit"><?php echo __('Edit in a grid'); ?></button>
+    <a class="btn atom-btn-outline-light" href="<?php echo url_for(['module' => 'batchEdit', 'action' => 'history']); ?>"><?php echo __('Batch history and rollback'); ?></a>
+  </form>
+
   <h2 class="h5"><?php echo __('Selected descriptions'); ?></h2>
   <ul>
     <?php foreach ($records as $r) { ?>

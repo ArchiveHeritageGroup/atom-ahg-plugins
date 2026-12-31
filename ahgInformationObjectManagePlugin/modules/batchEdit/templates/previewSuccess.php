@@ -4,6 +4,7 @@ $rows = $sf_data->getRaw('rows');
 $fieldLabels = $sf_data->getRaw('fieldLabels');
 $slugs = $sf_data->getRaw('slugs');
 $values = $sf_data->getRaw('values');
+$headings = ['batch' => __('Batch edit - preview'), 'grid' => __('Grid edit - preview')];
 $changing = $unchanged = $skipped = 0;
 foreach ($rows as $row) {
     if ($row['skip']) {
@@ -17,7 +18,7 @@ foreach ($rows as $row) {
 ?>
 
 <?php slot('title'); ?>
-  <h1><?php echo __('Batch edit - preview'); ?></h1>
+  <h1><?php echo $headings[$mode]; ?></h1>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>
@@ -47,10 +48,10 @@ foreach ($rows as $row) {
     </tbody>
   </table>
 
-  <form method="post" action="<?php echo url_for(['module' => 'batchEdit', 'action' => 'batch']); ?>" class="d-inline">
+  <form method="post" action="<?php echo url_for(['module' => 'batchEdit', 'action' => $formAction]); ?>" class="d-inline">
     <?php echo get_partial('batchEdit/carry', ['slugs' => $slugs, 'values' => $values]); ?>
     <ul class="actions mb-3 nav gap-2">
-      <li><button class="btn atom-btn-outline-light" type="submit" name="step" value="form"><?php echo __('Back'); ?></button></li>
+      <li><button class="btn atom-btn-outline-light" type="submit" name="step" value="<?php echo esc_entities($backStep); ?>"><?php echo __('Back'); ?></button></li>
       <?php if ($changing) { ?>
         <li><button class="btn atom-btn-outline-success" type="submit" name="step" value="apply"><?php echo __('Apply to %1% description(s)', ['%1%' => $changing]); ?></button></li>
       <?php } ?>

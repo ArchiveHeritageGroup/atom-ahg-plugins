@@ -24,5 +24,7 @@
     "dependencies": [
         "ahgCorePlugin"
     ],
-    "tables": []
+    "tables": [
+        "io_batch_edit_log"
+    ]
 }

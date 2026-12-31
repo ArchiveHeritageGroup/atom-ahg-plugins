@@ -72,6 +72,10 @@ class ahgInformationObjectManagePluginConfiguration extends sfPluginConfiguratio
         // prepended, so base AtoM's /:slug/:module/:action cannot claim it.
         $batch = new \AtomFramework\Routing\RouteLoader('batchEdit');
         $batch->any('io_batch_edit', '/informationobject/batchEdit/run', 'batch');
+        // Grid editing (#289), rollback and batch history (#293).
+        $batch->any('io_batch_grid', '/informationobject/batchEdit/grid', 'grid');
+        $batch->any('io_batch_rollback', '/informationobject/batchEdit/rollback', 'rollback');
+        $batch->any('io_batch_history', '/informationobject/batchEdit/history', 'history');
         $batch->register($event->getSubject());
     }
 }
