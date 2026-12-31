@@ -421,7 +421,7 @@ listed last because nothing else waits on them.
 | [`ahgSubtreeExportPlugin`](ahgSubtreeExportPlugin/) | 0 | Export a record and the next N descriptions in tree order, with their digital objects, to external storage. CLI only |
 | [`ahgTranslationPlugin`](ahgTranslationPlugin/) | 3 | On-prem translation integration for AtoM via local MT endpoint (supports Afrikaans/Dutch and SA languages -> English depending on MT service) |
 
-Totals: 124 plugins - 1 generated prerequisite, 1 core, 110 dependent, 12 independent.
+Totals: 126 plugins - 1 generated prerequisite, 1 core, 111 dependent, 13 independent.
 
 ---
 
