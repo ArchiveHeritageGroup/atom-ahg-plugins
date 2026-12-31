@@ -60,21 +60,31 @@ class VisualRedactionService
     public function saveRegion(array $data, ?int $userId = null): int
     {
         $coordinates = $data['coordinates'] ?? [];
-        if (is_array($coordinates)) {
-            $coordinates = json_encode($coordinates);
+        if (is_string($coordinates)) {
+            $coordinates = json_decode($coordinates, true);
         }
+        $coordinates = self::normaliseCoordinates(is_array($coordinates) ? $coordinates : []);
+        if (null === $coordinates) {
+            throw new \InvalidArgumentException('A redaction region has no area.');
+        }
+
+        // Everything below came from the browser. Only the shape is the
+        // client's to choose; source and status are the server's, so a posted
+        // region cannot mark itself 'rejected' (and drop out of the copy) or
+        // 'imported' (and survive the next save).
+        $colour = (string) ($data['color'] ?? '#000000');
 
         $record = [
             'object_id' => (int)$data['object_id'],
-            'digital_object_id' => $data['digital_object_id'] ?? null,
-            'page_number' => (int)($data['page_number'] ?? 1),
-            'region_type' => $data['region_type'] ?? 'rectangle',
-            'coordinates' => $coordinates,
-            'normalized' => (int)($data['normalized'] ?? 1),
-            'source' => $data['source'] ?? 'manual',
-            'label' => $data['label'] ?? null,
-            'color' => $data['color'] ?? '#000000',
-            'status' => $data['status'] ?? 'pending',
+            'digital_object_id' => isset($data['digital_object_id']) ? (int) $data['digital_object_id'] : null,
+            'page_number' => max(1, (int)($data['page_number'] ?? 1)),
+            'region_type' => 'rectangle',
+            'coordinates' => json_encode($coordinates),
+            'normalized' => 1,
+            'source' => 'manual',
+            'label' => isset($data['label']) ? mb_substr(trim((string) $data['label']), 0, 255) : null,
+            'color' => preg_match('/^#[0-9a-fA-F]{6}$/', $colour) ? $colour : '#000000',
+            'status' => 'pending',
             'created_by' => $userId,
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s'),
@@ -86,6 +96,34 @@ class VisualRedactionService
         $this->invalidateCache((int)$data['object_id']);
 
         return $id;
+    }
+
+    /**
+     * Clamp a region to the page, in normalised 0-1 coordinates.
+     *
+     * Returns null for a region with no area left inside the page.
+     */
+    public static function normaliseCoordinates(array $coords): ?array
+    {
+        $x = (float) ($coords['x'] ?? 0);
+        $y = (float) ($coords['y'] ?? 0);
+        $x2 = $x + (float) ($coords['width'] ?? 0);
+        $y2 = $y + (float) ($coords['height'] ?? 0);
+
+        // A rectangle dragged up or left arrives with a negative size.
+        [$x, $x2] = [min($x, $x2), max($x, $x2)];
+        [$y, $y2] = [min($y, $y2), max($y, $y2)];
+
+        $x = max(0.0, min(1.0, $x));
+        $y = max(0.0, min(1.0, $y));
+        $x2 = max(0.0, min(1.0, $x2));
+        $y2 = max(0.0, min(1.0, $y2));
+
+        if ($x2 - $x <= 0 || $y2 - $y <= 0) {
+            return null;
+        }
+
+        return ['x' => $x, 'y' => $y, 'width' => $x2 - $x, 'height' => $y2 - $y];
     }
 
     /**
@@ -164,25 +202,44 @@ class VisualRedactionService
     /**
      * Batch save regions for an object/page
      */
-    public function batchSaveRegions(int $objectId, int $pageNumber, array $regions, ?int $userId = null): array
+    /**
+     * Replace the object's manual regions with the set the editor posted.
+     *
+     * The editor holds every region of the document, on every page, and posts
+     * them all. This used to delete only the current page's regions and then
+     * write every posted region onto the current page, so saving on page 2
+     * copied page 1's regions onto page 2, and the next save on page 1 deleted
+     * the originals: content the archivist had covered came back uncovered.
+     * Each region now keeps its own page, and the replace is one transaction.
+     *
+     * $defaultPage is used only for a region that does not say its page.
+     */
+    public function batchSaveRegions(int $objectId, int $defaultPage, array $regions, ?int $userId = null, ?int $pageCount = null): array
     {
-        $savedIds = [];
+        return DB::connection()->transaction(function () use ($objectId, $defaultPage, $regions, $userId, $pageCount) {
+            DB::table('redaction_region')
+                ->where('object_id', $objectId)
+                ->where('source', 'manual')
+                ->delete();
 
-        // Delete existing manual regions for this page
-        DB::table('redaction_region')
-            ->where('object_id', $objectId)
-            ->where('page_number', $pageNumber)
-            ->where('source', 'manual')
-            ->delete();
+            $savedIds = [];
+            foreach ($regions as $region) {
+                if (!is_array($region)) {
+                    continue;
+                }
+                $page = (int) ($region['page_number'] ?? $defaultPage);
+                if ($page < 1 || (null !== $pageCount && $page > $pageCount)) {
+                    throw new \InvalidArgumentException('A redaction region names a page the document does not have.');
+                }
+                $region['object_id'] = $objectId;
+                $region['page_number'] = $page;
+                $savedIds[] = $this->saveRegion($region, $userId);
+            }
 
-        // Save new regions
-        foreach ($regions as $region) {
-            $region['object_id'] = $objectId;
-            $region['page_number'] = $pageNumber;
-            $savedIds[] = $this->saveRegion($region, $userId);
-        }
+            $this->invalidateCache($objectId);
 
-        return $savedIds;
+            return $savedIds;
+        });
     }
 
     // =====================
@@ -277,10 +334,12 @@ class VisualRedactionService
             return ['success' => false, 'error' => 'Document not found'];
         }
 
-        // Get all approved/pending regions
+        // Every region still in force. 'applied' must be included: leaving it
+        // out meant that adding one region after an apply produced a copy with
+        // only the new region, and everything redacted before came back.
         $regions = DB::table('redaction_region')
             ->where('object_id', $objectId)
-            ->whereIn('status', ['pending', 'approved'])
+            ->whereIn('status', ['pending', 'approved', 'applied'])
             ->get();
 
         if ($regions->isEmpty()) {
@@ -288,7 +347,7 @@ class VisualRedactionService
         }
 
         // Check cache
-        $regionsHash = hash('sha256', $regions->pluck('id')->sort()->implode(','));
+        $regionsHash = hash('sha256', $regions->sortBy('id')->map(static fn ($r) => $r->id.':'.$r->page_number.':'.$r->coordinates.':'.$r->color)->implode('|'));
         $cached = DB::table('redaction_cache')
             ->where('object_id', $objectId)
             ->where('regions_hash', $regionsHash)
@@ -345,46 +404,67 @@ class VisualRedactionService
      */
     protected function applyPdfRedactions(string $inputPath, string $outputPath, Collection $regions): array
     {
-        $script = \sfConfig::get('sf_plugins_dir') . '/ahgRedactionPlugin/lib/python/pdf_redactor.py';
+        // Beside this file, not under sf_plugins_dir: the plugin may be a symlink
+        // or a real directory, and the test script runs with no Symfony at all.
+        $script = dirname(__DIR__).'/python/pdf_redactor.py';
 
-        // Group regions by page
-        $regionsByPage = $regions->groupBy('page_number');
-
-        // Prepare regions JSON
         $regionsData = [];
-        foreach ($regionsByPage as $page => $pageRegions) {
-            foreach ($pageRegions as $region) {
-                $coords = json_decode($region->coordinates, true);
-                $regionsData[] = [
-                    'page' => (int)$page,
-                    'x' => (float)($coords['x'] ?? 0),
-                    'y' => (float)($coords['y'] ?? 0),
-                    'width' => (float)($coords['width'] ?? 0),
-                    'height' => (float)($coords['height'] ?? 0),
-                    'color' => $region->color ?? '#000000',
-                    'normalized' => (bool)$region->normalized,
-                ];
+        foreach ($regions as $region) {
+            $coords = json_decode($region->coordinates, true);
+            if (!is_array($coords)) {
+                return ['success' => false, 'error' => 'Region '.$region->id.' has unreadable coordinates.'];
             }
+            $regionsData[] = [
+                'page' => (int) $region->page_number,
+                'x' => (float) ($coords['x'] ?? 0),
+                'y' => (float) ($coords['y'] ?? 0),
+                'width' => (float) ($coords['width'] ?? 0),
+                'height' => (float) ($coords['height'] ?? 0),
+                'color' => $region->color ?? '#000000',
+                'normalized' => (bool) $region->normalized,
+            ];
         }
 
-        $regionsJson = escapeshellarg(json_encode($regionsData));
-        $escapedInput = escapeshellarg($inputPath);
-        $escapedOutput = escapeshellarg($outputPath);
-
-        $cmd = "{$this->pythonPath} {$script} {$escapedInput} {$escapedOutput} {$regionsJson} --regions 2>&1";
-        $output = shell_exec($cmd);
-
-        $result = @json_decode($output, true);
-        if ($result && isset($result['success'])) {
-            return $result;
+        $dir = dirname($outputPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
         }
 
-        // Fallback: check if output file was created
-        if (file_exists($outputPath)) {
-            return ['success' => true, 'output' => $output];
+        // stdout and stderr kept apart: they were merged with 2>&1, so any
+        // warning broke the JSON, and the fallback then reported success just
+        // because an output file existed.
+        $process = proc_open(
+            [$this->pythonPath, $script, $inputPath, $outputPath, json_encode($regionsData), '--regions'],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        if (!is_resource($process)) {
+            return ['success' => false, 'error' => 'Could not start the PDF redactor.'];
+        }
+        $stdout = stream_get_contents($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        proc_close($process);
+
+        $result = json_decode((string) $stdout, true);
+        if (!is_array($result) || empty($result['success'])) {
+            @unlink($outputPath);
+
+            return ['success' => false, 'error' => $result['error'] ?? trim($stderr ?: (string) $stdout) ?: 'The PDF redactor failed.'];
         }
 
-        return ['success' => false, 'error' => $output ?? 'Unknown error'];
+        // Every region asked for must have been applied, or the copy is not safe
+        // to hand out.
+        if ((int) ($result['regions_applied'] ?? -1) !== count($regionsData) || !is_file($outputPath)) {
+            @unlink($outputPath);
+
+            return ['success' => false, 'error' => 'Not every region could be applied; no redacted copy was kept.'];
+        }
+
+        unset($result['input'], $result['output']);
+
+        return $result;
     }
 
     /**
@@ -433,17 +513,21 @@ class VisualRedactionService
         foreach ($regions as $region) {
             $coords = json_decode($region->coordinates, true);
             if (!is_array($coords)) {
-                continue;
+                imagedestroy($image);
+
+                return ['success' => false, 'error' => 'Region '.$region->id.' has unreadable coordinates.'];
             }
 
             // Coordinates are stored normalised 0-1 so they survive any resize.
             $scaleX = !empty($region->normalized) ? $width : 1;
             $scaleY = !empty($region->normalized) ? $height : 1;
 
-            $x1 = (int) round(((float) ($coords['x'] ?? 0)) * $scaleX);
-            $y1 = (int) round(((float) ($coords['y'] ?? 0)) * $scaleY);
-            $x2 = $x1 + (int) round(((float) ($coords['width'] ?? 0)) * $scaleX);
-            $y2 = $y1 + (int) round(((float) ($coords['height'] ?? 0)) * $scaleY);
+            // Floor the start and ceil the end, so a pixel the region only
+            // partly covers is painted too rather than left at the edge.
+            $x1 = (int) floor(((float) ($coords['x'] ?? 0)) * $scaleX);
+            $y1 = (int) floor(((float) ($coords['y'] ?? 0)) * $scaleY);
+            $x2 = (int) ceil(((float) ($coords['x'] ?? 0) + (float) ($coords['width'] ?? 0)) * $scaleX) - 1;
+            $y2 = (int) ceil(((float) ($coords['y'] ?? 0) + (float) ($coords['height'] ?? 0)) * $scaleY) - 1;
 
             // Clamp, so a region drawn slightly past the edge still paints.
             $x1 = max(0, min($width - 1, $x1));
@@ -451,8 +535,10 @@ class VisualRedactionService
             $x2 = max(0, min($width - 1, $x2));
             $y2 = max(0, min($height - 1, $y2));
 
-            if ($x2 <= $x1 || $y2 <= $y1) {
-                continue;
+            if ($x2 < $x1 || $y2 < $y1) {
+                imagedestroy($image);
+
+                return ['success' => false, 'error' => 'Region '.$region->id.' has no area inside the image.'];
             }
 
             $hex = ltrim((string) ($region->color ?? '#000000'), '#');
@@ -486,7 +572,7 @@ class VisualRedactionService
             return ['success' => false, 'error' => 'Could not write the redacted image.'];
         }
 
-        return ['success' => true, 'regions_applied' => $painted, 'output' => $outputPath];
+        return ['success' => true, 'regions_applied' => $painted];
     }
 
     // =====================

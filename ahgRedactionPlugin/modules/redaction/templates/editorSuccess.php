@@ -10,9 +10,8 @@ $object = $sf_data->getRaw('object');
 $docInfo = $sf_data->getRaw('docInfo');
 $regions = $sf_data->getRaw('regions') ?? [];
 
-// IIIF Configuration
-// Fabric.js is vendored in this plugin, so the editor does not depend on any
-// other plugin shipping a viewer.
+// Fabric.js and PDF.js come from ahgCorePlugin's vendor folder (a required
+// core plugin), loaded at the foot of this template.
 $viewerId = 'redaction-viewer-' . $objectId;
 ?>
 
@@ -102,13 +101,17 @@ $viewerId = 'redaction-viewer-' . $objectId;
                     </div>
 
                     <div class="d-flex gap-2 align-items-center">
-                        <span class="text-muted small" id="status-text">Ready - Click "Draw Redaction" to start</span>
+                        <span class="text-muted small" id="status-text" role="status" aria-live="polite">Ready - Click "Draw Redaction" to start</span>
                         <button type="button" class="btn btn-primary" id="btn-save-redactions">
                             <i class="fas fa-save me-1"></i>Save Redactions
                         </button>
                         <button type="button" class="btn btn-warning" id="btn-apply-redactions">
-                            <i class="fas fa-check-double me-1"></i>Apply & Generate
+                            <i class="fas fa-check-double me-1" aria-hidden="true"></i><?php echo __('Apply & Generate'); ?>
                         </button>
+                        <a href="<?php echo url_for(['module' => 'redaction', 'action' => 'download', 'id' => (int) $objectId]); ?>"
+                           class="btn btn-success<?php echo empty($hasRedactedCopy) ? ' d-none' : ''; ?>" id="btn-download-redacted">
+                            <i class="fas fa-download me-1" aria-hidden="true"></i><?php echo __('Download redacted copy'); ?>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -124,12 +127,12 @@ $viewerId = 'redaction-viewer-' . $objectId;
                             <!-- PDF Viewer with text selection -->
                             <div id="pdf-redaction-container" class="rd-relative">
                                 <div class="pdf-toolbar bg-dark text-white p-2 d-flex gap-2 align-items-center">
-                                    <button class="btn btn-sm btn-outline-light" id="pdf-prev"><i class="fas fa-chevron-left"></i></button>
-                                    <span id="pdf-page-info">Page 1 of <?php echo $docInfo['page_count']; ?></span>
-                                    <button class="btn btn-sm btn-outline-light" id="pdf-next"><i class="fas fa-chevron-right"></i></button>
+                                    <button type="button" class="btn btn-sm btn-outline-light" id="pdf-prev" aria-label="<?php echo __('Previous page'); ?>"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                                    <span id="pdf-page-info" aria-live="polite">Page 1 of <?php echo $docInfo['page_count']; ?></span>
+                                    <button type="button" class="btn btn-sm btn-outline-light" id="pdf-next" aria-label="<?php echo __('Next page'); ?>"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
                                     <div class="ms-auto">
-                                        <button class="btn btn-sm btn-outline-light" id="pdf-zoom-out"><i class="fas fa-search-minus"></i></button>
-                                        <button class="btn btn-sm btn-outline-light" id="pdf-zoom-in"><i class="fas fa-search-plus"></i></button>
+                                        <button type="button" class="btn btn-sm btn-outline-light" id="pdf-zoom-out" aria-label="<?php echo __('Zoom out'); ?>"><i class="fas fa-search-minus" aria-hidden="true"></i></button>
+                                        <button type="button" class="btn btn-sm btn-outline-light" id="pdf-zoom-in" aria-label="<?php echo __('Zoom in'); ?>"><i class="fas fa-search-plus" aria-hidden="true"></i></button>
                                     </div>
                                 </div>
                                 <div id="pdf-viewer-area" class="rd-pdf-scroll">
@@ -185,11 +188,8 @@ $viewerId = 'redaction-viewer-' . $objectId;
                                             <?php endif; ?>
                                         </div>
                                         <div class="btn-group btn-group-sm">
-                                            <button class="btn btn-outline-light btn-select-region" title="Select">
-                                                <i class="fas fa-crosshairs"></i>
-                                            </button>
-                                            <button class="btn btn-outline-danger btn-delete-region" title="Delete">
-                                                <i class="fas fa-trash"></i>
+                                            <button type="button" class="btn btn-outline-danger btn-delete-region" data-id="<?php echo (int) $region->id; ?>" title="<?php echo __('Delete'); ?>" aria-label="<?php echo __('Delete region %1%', ['%1%' => $idx + 1]); ?>">
+                                                <i class="fas fa-trash" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     </div>
@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const isPdf = <?php echo $docInfo['is_pdf'] ? 'true' : 'false'; ?>;
     const pageCount = <?php echo $docInfo['page_count'] ?? 1; ?>;
     const documentUrl = '<?php echo addslashes($docInfo['url'] ?? ''); ?>';
-    const existingRegions = <?php echo json_encode($regions); ?>;
+    const existingRegions = <?php echo json_encode(array_values(is_array($regions) ? $regions : (method_exists($regions, 'all') ? $regions->all() : [])), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
     console.log('Config:', { objectId, isPdf, pageCount, documentUrl });
 
@@ -667,11 +667,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div>
                             <strong class="text-danger">#${idx + 1}</strong>
                             ${isPdf ? '<small class="text-muted ms-2">Page ' + region.page_number + '</small>' : ''}
-                            <br><small>${region.label || 'Redaction'}</small>
+                            <br><small>${escapeHtml(region.label || 'Redaction')}</small>
                         </div>
                         <div class="btn-group btn-group-sm">
-                            <button class="btn btn-outline-danger btn-delete-region" data-id="${region.id}" title="Delete">
-                                <i class="fas fa-trash"></i>
+                            <button type="button" class="btn btn-outline-danger btn-delete-region" data-id="${escapeHtml(region.id)}" title="Delete" aria-label="Delete region ${idx + 1}">
+                                <i class="fas fa-trash" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -687,8 +687,18 @@ document.addEventListener('DOMContentLoaded', function() {
         updateRegionCount();
     }
 
+    // Labels are typed by users; never put them into innerHTML raw.
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    }
+
+    // Bind delete on the list as first rendered by the server.
+    document.querySelectorAll('#region-list .btn-delete-region').forEach(btn => {
+        btn.addEventListener('click', () => deleteRegionById(btn.dataset.id));
+    });
+
     function deleteSelected() {
-        if (isPdf && fabricCanvas) {
+        if (fabricCanvas) {
             const active = fabricCanvas.getActiveObjects();
             active.forEach(obj => {
                 if (obj.regionData) {
@@ -732,11 +742,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return true;
         }
 
-        if (regions.length === 0) {
-            updateStatus('No regions to save');
-            return true;
-        }
-
+        // An empty list is a valid save: it is how Clear All reaches the server.
         updateStatus('Saving...');
         console.log('Saving regions:', regions);
 
@@ -809,7 +815,7 @@ document.addEventListener('DOMContentLoaded', function() {
             await saveRedactions();
         }
 
-        if (!confirm('Apply all redactions?\n\nThis will mark all regions as applied. When users view this document, the marked areas will be blacked out automatically.')) return;
+        if (!confirm('Generate a redacted copy?\n\nThe covered areas are removed from the copy (text and pixels, not just hidden). The original file is not changed, and the copy is not published: download it from this page.')) return;
 
         updateStatus('Applying redactions...');
 
@@ -843,16 +849,13 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             if (data.success) {
-                updateStatus(data.message || 'Redactions applied!');
-                alert((data.message || 'Redactions applied!') + '\n\nUsers will now see the redacted version when viewing this document.');
-
-                // Offer to view the record
-                if (data.view_url && confirm('Would you like to view the record now?')) {
-                    window.location.href = data.view_url;
-                } else {
-                    // Reload regions to show applied status
-                    setTimeout(() => location.reload(), 500);
+                const link = document.getElementById('btn-download-redacted');
+                if (data.download_url && link) {
+                    link.href = data.download_url;
+                    link.classList.remove('d-none');
+                    link.focus();
                 }
+                updateStatus(data.download_url ? 'Redacted copy generated - use Download redacted copy' : (data.message || 'Nothing to apply'));
             } else {
                 updateStatus('Error: ' + (data.error || 'Apply failed'));
                 alert('Error: ' + (data.error || 'Apply failed'));
