@@ -7,3 +7,10 @@
 all:
   is_secure:   true
   credentials: [[ administrator ]]
+
+# The shared-storage owner need not be an administrator. Any signed-in user reaches
+# the page; narssaActions::executeHandoff refuses everyone but the owner named in
+# Settings, administrators included.
+handoff:
+  is_secure:   true
+  credentials: []

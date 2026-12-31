@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS narssa_manifest_item (
     file_bytes              BIGINT UNSIGNED NOT NULL DEFAULT 0,
     decision                VARCHAR(20) NOT NULL DEFAULT 'pending' COMMENT 'pending, approved, refused, retained',
     decision_reason         TEXT NULL,
-    disposal_status         VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none, working, disposed, failed, withheld',
+    disposal_status         VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none, working, disposed, failed, withheld, awaiting_owner',
     disposal_error          TEXT NULL,
     disposed_by             INT NULL,
     disposed_at             DATETIME NULL,
@@ -121,4 +121,29 @@ CREATE TABLE IF NOT EXISTS narssa_disposal_stub (
     PRIMARY KEY (id),
     UNIQUE KEY uq_nds_io (information_object_id),
     KEY idx_nds_manifest (manifest_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------
+-- Shared-storage hand-off (0.4.0, #287): in hand-off mode the named owner of
+-- the shared storage confirms an item's files before disposal deletes them.
+-- A new table, so existing installs gain it from the same idempotent run.
+-- ------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS narssa_disposal_handoff (
+    id                      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    manifest_id             BIGINT UNSIGNED NOT NULL,
+    manifest_item_id        BIGINT UNSIGNED NOT NULL,
+    information_object_id   INT NOT NULL,
+    status                  VARCHAR(20) NOT NULL DEFAULT 'awaiting' COMMENT 'awaiting, confirmed, declined, changed, withdrawn',
+    owner_id                INT NULL COMMENT 'Shared-storage owner when the request was made (user.id)',
+    requested_by            INT NULL,
+    requested_at            DATETIME NOT NULL,
+    confirmed_files         LONGTEXT NULL COMMENT 'JSON: real path, SHA-256 and size of each file the owner confirmed',
+    decided_by              INT NULL COMMENT 'Who confirmed, declined or withdrew',
+    decided_at              DATETIME NULL,
+    reason                  TEXT NULL COMMENT 'Decline or withdraw reason, or what changed after confirmation',
+    updated_at              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_ndh_item (manifest_item_id),
+    KEY idx_ndh_status (status),
+    KEY idx_ndh_manifest (manifest_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

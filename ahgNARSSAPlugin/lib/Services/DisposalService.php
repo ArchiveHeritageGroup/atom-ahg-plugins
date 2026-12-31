@@ -16,6 +16,8 @@ class DisposalService
 {
     public const DECISIONS = ['approved', 'refused', 'retained'];
     public const METHODS = ['secure_wipe', 'shredding', 'incineration', 'pulping', 'transfer', 'other'];
+    /** What disposal does with an item whose files lie on shared storage. */
+    public const SHARED_MODES = ['refuse', 'handoff'];
 
     /** Rows holding the record's content, removed on disposal: table => key column. */
     private const CONTENT_IO = [
@@ -381,6 +383,84 @@ class DisposalService
         return self::parsePaths((string) \AtomExtensions\Services\AhgSettingsService::get('narssa_shared_storage_paths', ''));
     }
 
+    /** refuse (the default) or handoff: the shared-storage owner confirms the files before they are deleted. */
+    public function sharedMode(): string
+    {
+        return self::mode((string) \AtomExtensions\Services\AhgSettingsService::get('narssa_shared_storage_mode', 'refuse'));
+    }
+
+    /** Anything but "handoff" means refuse, so a missing or mistyped setting fails safe. */
+    public static function mode(string $raw): string
+    {
+        return 'handoff' === trim($raw) ? 'handoff' : 'refuse';
+    }
+
+    /** The user an administrator named as owner of the shared storage, or 0. */
+    public function sharedOwner(): int
+    {
+        return max(0, (int) \AtomExtensions\Services\AhgSettingsService::get('narssa_shared_storage_owner', '0'));
+    }
+
+    /** Only the named owner confirms or declines; being an administrator does not count. */
+    public static function mayConfirm(int $userId, int $ownerId): bool
+    {
+        return $ownerId > 0 && $userId === $ownerId;
+    }
+
+    /**
+     * Real path, SHA-256 and size of each file, read from disk now. A listed file
+     * that is not there is kept with a null checksum, so its later return counts
+     * as a change. Sorted by real path, so the same files always give the same list.
+     */
+    public static function hashFiles(array $files): array
+    {
+        $out = [];
+        foreach ($files as $f) {
+            $file = (string) ($f['file'] ?? '');
+            if ('' === $file) {
+                continue;
+            }
+            $real = self::resolve($file);
+            clearstatcache(true, $real);
+            $there = is_file($real);
+            $out[$real] = ['file' => $file, 'real' => $real, 'sha256' => $there ? hash_file('sha256', $real) : null, 'bytes' => $there ? filesize($real) : null];
+        }
+        ksort($out);
+
+        return array_values($out);
+    }
+
+    /**
+     * Why the files now differ from the confirmed ones (changed, added, missing), or
+     * null when they match. $missingOk is for a run that already began deleting.
+     */
+    public static function filesChanged(array $confirmed, array $current, bool $missingOk = false): ?string
+    {
+        $was = array_column($confirmed, null, 'real');
+        $now = array_column($current, null, 'real');
+        $why = [];
+        foreach ($was as $real => $f) {
+            if (!isset($now[$real]) || (null !== $f['sha256'] && null === $now[$real]['sha256'])) {
+                if (!$missingOk) {
+                    $why[] = 'missing: '.$real;
+                }
+            } elseif ($now[$real]['sha256'] !== $f['sha256']) {
+                $why[] = (null === $f['sha256'] ? 'added: ' : 'changed: ').$real;
+            }
+        }
+        foreach (array_diff_key($now, $was) as $real => $f) {
+            $why[] = 'added: '.$real;
+        }
+
+        return $why ? implode('; ', $why) : null;
+    }
+
+    /** Ties a confirmation to the exact list the owner was shown. */
+    public static function digest(array $hashed): string
+    {
+        return hash('sha256', json_encode($hashed));
+    }
+
     /** One absolute path per line; anything else is ignored. Resolved, so a symlinked uploads folder matches its target. */
     public static function parsePaths(string $raw): array
     {
@@ -474,9 +554,16 @@ class DisposalService
     public function certificate(int $id): array
     {
         $m = $this->manifest($id);
-        $stubs = DB::table('narssa_disposal_stub as s')->leftJoin('user as u', 'u.id', '=', 's.disposed_by')
-            ->where('s.manifest_id', $id)->where('s.status', 'complete')->orderBy('s.id')
-            ->get(['s.*', 'u.username'])->all();
+        $q = DB::table('narssa_disposal_stub as s')->leftJoin('user as u', 'u.id', '=', 's.disposed_by')
+            ->where('s.manifest_id', $id)->where('s.status', 'complete')->orderBy('s.id');
+        $cols = ['s.*', 'u.username'];
+        if ($this->has('narssa_disposal_handoff')) {
+            // Hand-off items: who confirmed the shared files, and when.
+            $q->leftJoin('narssa_disposal_handoff as h', fn ($j) => $j->on('h.manifest_item_id', '=', 's.manifest_item_id')->where('h.status', '=', 'confirmed'))
+                ->leftJoin('user as hu', 'hu.id', '=', 'h.decided_by');
+            $cols = array_merge($cols, ['hu.username as handoff_by', 'h.decided_at as handoff_at']);
+        }
+        $stubs = $q->get($cols)->all();
         if (!$stubs) {
             throw new \RuntimeException('No item on this manifest has been disposed of yet');
         }
@@ -497,7 +584,7 @@ class DisposalService
         return \AtomExtensions\Services\AhgSettingsService::getBool('narssa_shared_storage_confirmed', false);
     }
 
-    /** @return array{disposed:int, failed:int} */
+    /** @return array{disposed:int, failed:int, awaiting:int} */
     public function dispose(int $id, array $opt, int $userId): array
     {
         $m = $this->manifest($id);
@@ -516,7 +603,7 @@ class DisposalService
         $items = DB::table('narssa_manifest_item as i')->leftJoin('information_object as io', 'io.id', '=', 'i.information_object_id')
             ->where('i.manifest_id', $id)->where('i.decision', 'approved')->whereIn('i.disposal_status', ['none', 'failed', 'working'])
             ->orderByDesc('io.lft')->select('i.*')->get();
-        $done = $failed = 0;
+        $done = $failed = $awaiting = 0;
         foreach ($items as $item) {
             // One worker per item: a second click, or a second administrator, finds it taken.
             $mine = DB::table('narssa_manifest_item')->where('id', $item->id)
@@ -530,6 +617,9 @@ class DisposalService
                 $this->disposeItem($m, $item, $opt, $userId);
                 DB::table('narssa_manifest_item')->where('id', $item->id)->update(['disposal_status' => 'disposed', 'disposed_by' => $userId, 'disposed_at' => date('Y-m-d H:i:s')]);
                 ++$done;
+            } catch (HandoffRequested $e) {
+                DB::table('narssa_manifest_item')->where('id', $item->id)->update(['disposal_status' => 'awaiting_owner', 'disposal_error' => mb_substr($e->getMessage(), 0, 1000)]);
+                ++$awaiting;
             } catch (\Throwable $e) {
                 DB::table('narssa_manifest_item')->where('id', $item->id)->update(['disposal_status' => 'failed', 'disposal_error' => mb_substr($e->getMessage(), 0, 1000)]);
                 $this->audit('narssa_disposal_failed', $id, $userId, ['item' => $item->id, 'error' => $e->getMessage()]);
@@ -541,7 +631,7 @@ class DisposalService
             DB::table('narssa_manifest')->where('id', $id)->update(['status' => 'closed', 'closed_at' => date('Y-m-d H:i:s')]);
         }
 
-        return ['disposed' => $done, 'failed' => $failed];
+        return ['disposed' => $done, 'failed' => $failed, 'awaiting' => $awaiting];
     }
 
     /** Keep an approved item (for example one refused for shared storage) so the manifest can close. The record stays as it is. */
@@ -552,16 +642,137 @@ class DisposalService
             throw new \RuntimeException('Give the reason for withholding the item');
         }
         DB::connection()->transaction(function () use ($id, $itemId, $reason, $userId) {
-            $this->inStatus($id, ['replied']);
-            $n = DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('id', $itemId)->where('decision', 'approved')
-                ->whereIn('disposal_status', ['none', 'failed'])->update(['disposal_status' => 'withheld', 'disposal_error' => mb_substr($reason, 0, 1000)]);
+            $this->withholdItem($id, $itemId, $reason, $userId, ['none', 'failed', 'awaiting_owner']);
+            // An administrator who stops waiting for the owner closes the request too.
+            if ($this->has('narssa_disposal_handoff')) {
+                DB::table('narssa_disposal_handoff')->where('manifest_item_id', $itemId)->where('status', 'awaiting')
+                    ->update(['status' => 'withdrawn', 'decided_by' => $userId, 'decided_at' => date('Y-m-d H:i:s'), 'reason' => mb_substr($reason, 0, 1000)]);
+            }
+        });
+    }
+
+    private function withholdItem(int $id, int $itemId, string $reason, int $userId, array $from): void
+    {
+        $this->inStatus($id, ['replied']);
+        $n = DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('id', $itemId)->where('decision', 'approved')
+            ->whereIn('disposal_status', $from)->update(['disposal_status' => 'withheld', 'disposal_error' => mb_substr($reason, 0, 1000)]);
+        if (!$n) {
+            throw new \RuntimeException('Only an approved item that has not been disposed of can be withheld');
+        }
+        $this->audit('narssa_disposal_withheld', $id, $userId, ['item' => $itemId, 'reason' => $reason]);
+        if (!DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('decision', 'approved')->whereNotIn('disposal_status', ['disposed', 'withheld'])->exists()) {
+            DB::table('narssa_manifest')->where('id', $id)->update(['status' => 'closed', 'closed_at' => date('Y-m-d H:i:s')]);
+        }
+    }
+
+    // ---- shared-storage hand-off ------------------------------------
+
+    /** Ask the named owner to confirm the files of an item on shared storage. Nothing is deleted. */
+    private function requestHandoff(object $m, object $item, int $io, array $shared, int $userId): string
+    {
+        if (!$this->has('narssa_disposal_handoff')) {
+            throw new \RuntimeException('The hand-off table is missing. Run the plugin schema installer. Nothing was deleted');
+        }
+        $owner = $this->sharedOwner();
+        $name = $owner ? DB::table('user')->where('id', $owner)->value('username') : null;
+        if (!$name) {
+            throw new \RuntimeException('Refused: files on shared storage, and no shared-storage owner is chosen in Settings. Nothing was deleted');
+        }
+        DB::table('narssa_disposal_handoff')->updateOrInsert(['manifest_item_id' => $item->id], [
+            'manifest_id' => $m->id, 'information_object_id' => $io, 'status' => 'awaiting', 'owner_id' => $owner,
+            'requested_by' => $userId, 'requested_at' => date('Y-m-d H:i:s'),
+            'confirmed_files' => null, 'decided_by' => null, 'decided_at' => null, 'reason' => null,
+        ]);
+        $this->audit('narssa_disposal_handoff_requested', (int) $m->id, $userId, ['information_object_id' => $io, 'item' => $item->id, 'owner' => $owner, 'files' => $shared]);
+
+        return "Waiting for the shared-storage owner ({$name}) to confirm the files: ".self::nameFiles($shared).'. Nothing was deleted';
+    }
+
+    /** Requests waiting for the owner, newest manifest last. */
+    public function handoffs(): array
+    {
+        if (!$this->has('narssa_disposal_handoff')) {
+            return [];
+        }
+
+        return DB::table('narssa_disposal_handoff as h')->join('narssa_manifest_item as i', 'i.id', '=', 'h.manifest_item_id')
+            ->join('narssa_manifest as m', 'm.id', '=', 'h.manifest_id')
+            ->where('h.status', 'awaiting')->where('i.disposal_status', 'awaiting_owner')->where('m.status', 'replied')
+            ->orderBy('h.id')->select('h.*', 'i.reference', 'i.title', 'm.manifest_number', 'm.authority_number', 'm.action_type')->get()->all();
+    }
+
+    /** Every file of the record as it is on disk now, with its checksum and whether it is on shared storage. */
+    public function handoffFiles(int $io): array
+    {
+        $paths = $this->sharedPaths();
+
+        return array_map(fn ($f) => $f + ['shared' => (bool) self::onShared([$f], $paths)], self::hashFiles($this->itemFiles($io)));
+    }
+
+    /** The record's files plus any listed on an unfinished stub, as disposal sees them. */
+    private function itemFiles(int $io): array
+    {
+        $stub = DB::table('narssa_disposal_stub')->where('information_object_id', $io)->value('files');
+
+        return array_merge($this->fileList($io), $stub ? (json_decode($stub, true) ?: []) : []);
+    }
+
+    private function waiting(int $handoffId, int $userId): object
+    {
+        if (!self::mayConfirm($userId, $this->sharedOwner())) {
+            throw new \RuntimeException('Only the shared-storage owner named in the NARSSA settings may confirm or decline');
+        }
+        if ('handoff' !== $this->sharedMode()) {
+            throw new \RuntimeException('Hand-off is switched off in the NARSSA settings');
+        }
+        $h = $this->has('narssa_disposal_handoff') ? DB::table('narssa_disposal_handoff')->where('id', $handoffId)->lockForUpdate()->first() : null;
+        if (!$h || 'awaiting' !== $h->status) {
+            throw new \RuntimeException('This request is no longer waiting for you');
+        }
+
+        return $h;
+    }
+
+    /**
+     * The owner confirms the files may go. The checksums confirmed are kept, and
+     * disposal checks them again before anything is deleted.
+     */
+    public function confirmHandoff(int $handoffId, string $digest, int $userId): void
+    {
+        $h = $this->waiting($handoffId, $userId);
+        $files = $this->handoffFiles((int) $h->information_object_id);
+        if (!hash_equals(self::digest($files), $digest)) {
+            throw new \RuntimeException('The files have changed since this page was opened. Check the list again before confirming');
+        }
+        DB::connection()->transaction(function () use ($handoffId, $userId, $files) {
+            $h = $this->waiting($handoffId, $userId);
+            $this->inStatus((int) $h->manifest_id, ['replied']);
+            $n = DB::table('narssa_manifest_item')->where('id', $h->manifest_item_id)->where('disposal_status', 'awaiting_owner')
+                ->update(['disposal_status' => 'none', 'disposal_error' => null]);
             if (!$n) {
-                throw new \RuntimeException('Only an approved item that has not been disposed of can be withheld');
+                throw new \RuntimeException('This request is no longer waiting for you');
             }
-            $this->audit('narssa_disposal_withheld', $id, $userId, ['item' => $itemId, 'reason' => $reason]);
-            if (!DB::table('narssa_manifest_item')->where('manifest_id', $id)->where('decision', 'approved')->whereNotIn('disposal_status', ['disposed', 'withheld'])->exists()) {
-                DB::table('narssa_manifest')->where('id', $id)->update(['status' => 'closed', 'closed_at' => date('Y-m-d H:i:s')]);
-            }
+            DB::table('narssa_disposal_handoff')->where('id', $h->id)->update(['status' => 'confirmed', 'confirmed_files' => json_encode($files),
+                'decided_by' => $userId, 'decided_at' => date('Y-m-d H:i:s')]);
+            $this->audit('narssa_disposal_handoff_confirmed', (int) $h->manifest_id, $userId, ['information_object_id' => (int) $h->information_object_id,
+                'item' => (int) $h->manifest_item_id, 'files' => array_column($files, 'sha256', 'real')]);
+        });
+    }
+
+    /** The owner declines: the item is withheld with the owner's reason and the record is kept. */
+    public function declineHandoff(int $handoffId, string $reason, int $userId): void
+    {
+        $reason = trim($reason);
+        if ('' === $reason) {
+            throw new \RuntimeException('Give the reason for declining');
+        }
+        DB::connection()->transaction(function () use ($handoffId, $reason, $userId) {
+            $h = $this->waiting($handoffId, $userId);
+            DB::table('narssa_disposal_handoff')->where('id', $h->id)->update(['status' => 'declined', 'reason' => mb_substr($reason, 0, 1000),
+                'decided_by' => $userId, 'decided_at' => date('Y-m-d H:i:s')]);
+            $this->audit('narssa_disposal_handoff_declined', (int) $h->manifest_id, $userId, ['information_object_id' => (int) $h->information_object_id,
+                'item' => (int) $h->manifest_item_id, 'reason' => $reason]);
+            $this->withholdItem((int) $h->manifest_id, (int) $h->manifest_item_id, 'Declined by the shared-storage owner: '.$reason, $userId, ['awaiting_owner']);
         });
     }
 
@@ -585,13 +796,28 @@ class DisposalService
         if ($stub && (int) $stub->manifest_item_id !== (int) $item->id) {
             throw new \RuntimeException('The record was already disposed of on another manifest');
         }
-        // Shared storage: refuse before anything is touched, and record the refusal.
+        // Shared storage: refuse, or ask the owner, before anything is touched.
         $files = array_merge($this->fileList($io), $stub ? (json_decode($stub->files, true) ?: []) : []);
         if ($shared = self::onShared($files, $this->sharedPaths())) {
-            $this->audit('narssa_disposal_refused_shared_storage', (int) $m->id, $userId, ['information_object_id' => $io, 'files' => $shared]);
+            $h = 'handoff' === $this->sharedMode() && $this->has('narssa_disposal_handoff')
+                ? DB::table('narssa_disposal_handoff')->where('manifest_item_id', $item->id)->first() : null;
+            if ('handoff' === $this->sharedMode() && !($h && 'confirmed' === $h->status)) {
+                throw new HandoffRequested($this->requestHandoff($m, $item, $io, $shared, $userId));
+            }
+            if ('handoff' !== $this->sharedMode()) {
+                $this->audit('narssa_disposal_refused_shared_storage', (int) $m->id, $userId, ['information_object_id' => $io, 'files' => $shared]);
 
-            throw new \RuntimeException('Refused: files on shared storage, which another system may use: '.self::nameFiles($shared)
-                .'. Download the deletion list for the owner of that storage, or withhold the item');
+                throw new \RuntimeException('Refused: files on shared storage, which another system may use: '.self::nameFiles($shared)
+                    .'. Download the deletion list for the owner of that storage, or withhold the item');
+            }
+            // Confirmed by the owner: read every file again now, the last step before deleting.
+            // An unfinished stub means an earlier run passed this check and began deleting, so files already gone are expected.
+            if ($why = self::filesChanged(json_decode((string) $h->confirmed_files, true) ?: [], self::hashFiles($files), (bool) $stub)) {
+                DB::table('narssa_disposal_handoff')->where('id', $h->id)->update(['status' => 'changed', 'reason' => mb_substr($why, 0, 1000)]);
+                $this->audit('narssa_disposal_refused_files_changed', (int) $m->id, $userId, ['information_object_id' => $io, 'item' => $item->id, 'detail' => $why]);
+
+                throw new \RuntimeException('Refused: files changed after confirmation ('.mb_substr($why, 0, 300).'). Nothing was deleted in this run. Run disposal again to ask the shared-storage owner afresh, or withhold the item');
+            }
         }
         if (!$stub) {
             $now = date('Y-m-d H:i:s');
@@ -794,4 +1020,9 @@ class DisposalService
             error_log('narssa audit: '.$e->getMessage());
         }
     }
+}
+
+/** Disposal of an item waits for the shared-storage owner; it is not a failure. */
+class HandoffRequested extends \RuntimeException
+{
 }

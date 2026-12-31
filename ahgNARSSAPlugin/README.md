@@ -5,7 +5,7 @@ South African National Archives and Records Service Act 1996 compliance - genera
 | | |
 |---|---|
 | Machine name | `ahgNARSSAPlugin` |
-| Version | 0.1.0 |
+| Version | 0.4.0 |
 | Category | compliance |
 | Licence | AGPL-3.0-or-later |
 | Author | The Archive and Heritage Group (Pty) Ltd |
@@ -107,7 +107,47 @@ Disposal strips the record and never deletes it. If `uploads/r` is outside the A
 - **Disposal certificate** (PDF, once an item is disposed of): authority number and
   date, method, witness, list and letter SHA-256, and each disposed record with its
   stub SHA-256.
-- The refusal is the safe default. A hand-off flow (the other system's owner
-  confirms, then disposal continues) is a later choice for Dr Johan Pieterse.
+- The refusal is the safe default. Hand-off (below) is the alternative.
 - Checks: `php testing/shared-storage-check.php` (no database) and the role test
   plan in `testing/role-matrix.md`.
+
+## Shared-storage hand-off (0.4.0, #287)
+
+Settings on the NARSSA disposal page gain two fields. **Files on shared storage**
+stays on "Refuse the item" unless an administrator changes it; any value other than
+`handoff` is read as refuse. **Shared-storage owner** names the one user who may
+confirm, and hand-off cannot be saved without one.
+
+In hand-off mode a disposal run deletes nothing for an item with files under a
+shared path. The item goes to `awaiting_owner`, a request is stored in
+`narssa_disposal_handoff`, and `narssa_disposal_handoff_requested` is logged. The
+manifest stays open.
+
+The owner signs in on the same site and opens `/narssa/handoff` (linked from the
+settings and from the manifest page; the plugin has no notification channel of its
+own, so the administrator passes the link on). The owner need not be an
+administrator, and an administrator who is not the named owner cannot confirm. Each
+item lists every file disposal would delete with its real path, SHA-256 (read from
+disk when the page opens) and size.
+
+- **Confirm** stores who, when and the checksums shown, and logs
+  `narssa_disposal_handoff_confirmed`. If the files changed while the page was open,
+  the confirmation is refused. The item returns to the disposal queue; an
+  administrator runs disposal again (the separation-of-duty rule still applies).
+- Immediately before deleting, disposal reads every file again. A changed checksum,
+  an added file or a missing file refuses the item with "files changed after
+  confirmation", logs `narssa_disposal_refused_files_changed` and deletes nothing.
+  The next disposal run asks the owner afresh.
+- **Decline** needs a reason. The item is withheld with that reason through the
+  normal withhold path, and `narssa_disposal_handoff_declined` plus
+  `narssa_disposal_withheld` are logged.
+- An administrator can still withhold a waiting item; the request is then closed as
+  withdrawn.
+- The disposal certificate has a "Shared storage confirmed by" column with the
+  owner and the time of confirmation for hand-off items.
+- Schema: the new table comes from the same idempotent `database/install.sql`, so
+  re-running the plugin schema installer upgrades an existing site. The settings live
+  in `ahg_settings` (`narssa_shared_storage_mode`, `narssa_shared_storage_owner`).
+- Checks: `php testing/handoff-check.php` runs the whole flow on an in-memory
+  SQLite database (needs atom-framework's vendor folder and pdo_sqlite, no site
+  database).

@@ -28,7 +28,9 @@ $open = fn ($do) => '<input type="hidden" name="_ahg_csrf_token" value="'.$h($to
 <?php if ('transfer' === $m->action_type && in_array($m->status, ['submitted', 'replied'], true)) { ?><form method="post" action="<?php echo $url; ?>" class="mb-2"><?php echo $open('package'); ?><button class="btn atom-btn-white"><?php echo __('Build transfer package'); ?></button></form><?php } ?>
 <?php if ('replied' === $m->status) { ?>
 <h2><?php echo __('Dispose of approved items'); ?></h2>
-<?php if ($refused) { ?><div class="alert alert-warning" role="alert"><p><?php echo __('These items have files on shared storage and will be refused. Hand the deletion list to the owner of that storage, or withhold the item to keep the record.'); ?></p>
+<?php if ($refused) { ?><div class="alert alert-warning" role="alert"><p><?php echo $handoffMode
+    ? __('These items have files on shared storage. Disposal sends them to the shared-storage owner (%1%) to confirm on %2% and deletes nothing until then. Once confirmed, run disposal again: every file is checked again first. You can also withhold an item to keep the record.', ['%1%' => $h($sf_data->getRaw('ownerName') ?: '?'), '%2%' => '<a href="'.url_for('@narssa_handoff').'">'.$h(url_for('@narssa_handoff', true)).'</a>'])
+    : __('These items have files on shared storage and will be refused. Hand the deletion list to the owner of that storage, or withhold the item to keep the record.'); ?></p>
 <?php foreach ($list as $i) { if (isset($refused[$i->id])) { ?>
 <form method="post" action="<?php echo $url; ?>" class="mb-2"><?php echo $open('withhold'); ?><input type="hidden" name="item" value="<?php echo (int) $i->id; ?>">
 <p class="mb-1"><strong><?php echo $h($i->reference.' '.$i->title); ?></strong>: <?php echo $h(implode(', ', array_slice($refused[$i->id], 0, 10)).(count($refused[$i->id]) > 10 ? ' ...' : '')); ?></p>

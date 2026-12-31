@@ -5,19 +5,19 @@ use AtomFramework\Http\Controllers\AhgController;
 use AtomFramework\Services\CsrfService;
 use Illuminate\Database\Capsule\Manager as DB;
 
-/** NARSSA disposal: due list, manifests, reply, disposal and stubs. Administrators only. */
+/** NARSSA disposal: due list, manifests, reply, disposal and stubs. Administrators only, except the shared-storage owner's hand-off page. */
 class narssaActions extends AhgController
 {
-    private function start($request): DisposalService
+    private function start($request, bool $adminOnly = true): DisposalService
     {
         $user = $this->getUser();
-        if (!$user->isAuthenticated() || !$user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID)) {
+        if (!$user->isAuthenticated() || ($adminOnly && !$user->hasGroup(\AtomExtensions\Constants\AclConstants::ADMINISTRATOR_ID))) {
             \AtomExtensions\Services\AclService::forwardUnauthorized();
         }
         // Disposal cannot be undone, so the token is checked here whatever the site's CSRF mode is.
         if ($request->isMethod('post') && !CsrfService::validateToken((string) CsrfService::getTokenFromRequest())) {
             $this->getUser()->setFlash('error', 'Your session has expired. Please try again.');
-            $this->redirect('@narssa_index');
+            $this->redirect($adminOnly ? '@narssa_index' : '@narssa_handoff');
         }
         $this->token = CsrfService::generateToken();
         require_once dirname(__DIR__, 3).'/lib/Services/DisposalService.php';
@@ -46,8 +46,21 @@ class narssaActions extends AhgController
         $this->shared = $svc->sharedStorage();
         $this->sharedAllowed = $svc->sharedAllowed();
         $this->sharedPaths = implode("\n", $svc->sharedPaths());
+        $this->sharedMode = $svc->sharedMode();
+        $this->sharedOwner = $svc->sharedOwner();
+        $this->users = DB::table('user')->where('active', 1)->whereNotNull('username')->orderBy('username')->get(['id', 'username', 'email'])->all();
         if ($request->isMethod('post')) {
             $this->step(function () use ($request) {
+                $mode = DisposalService::mode((string) $request->getParameter('shared_mode'));
+                $owner = (int) $request->getParameter('shared_owner');
+                if ($owner && !DB::table('user')->where('id', $owner)->where('active', 1)->exists()) {
+                    throw new \InvalidArgumentException('Choose an active user as the shared-storage owner');
+                }
+                if ('handoff' === $mode && !$owner) {
+                    throw new \InvalidArgumentException('Choose the shared-storage owner before switching to hand-off');
+                }
+                \AtomExtensions\Services\AhgSettingsService::set('narssa_shared_storage_mode', $mode, 'narssa');
+                \AtomExtensions\Services\AhgSettingsService::set('narssa_shared_storage_owner', (string) $owner, 'narssa');
                 \AtomExtensions\Services\AhgSettingsService::set('narssa_shared_storage_confirmed', $request->getParameter('confirmed') ? '1' : '0', 'narssa');
                 \AtomExtensions\Services\AhgSettingsService::set('narssa_shared_storage_paths', implode("\n", DisposalService::parsePaths((string) $request->getParameter('shared_paths'))), 'narssa');
                 \AtomExtensions\Services\AhgSettingsService::set('narssa_stub_visibility', 'public' === $request->getParameter('visibility') ? 'public' : 'staff', 'narssa');
@@ -143,11 +156,12 @@ class narssaActions extends AhgController
                         }
                         set_time_limit(0);
                         $r = $svc->dispose($id, $request->getPostParameters(), $uid);
+                        $waiting = $r['awaiting'] ? ", {$r['awaiting']} waiting for the shared-storage owner to confirm" : '';
                         if ($r['failed']) {
-                            throw new \RuntimeException("{$r['disposed']} disposed of, {$r['failed']} failed. See the reason next to each item, then run it again.");
+                            throw new \RuntimeException("{$r['disposed']} disposed of{$waiting}, {$r['failed']} failed. See the reason next to each item, then run it again.");
                         }
 
-                        return "{$r['disposed']} item(s) disposed of";
+                        return "{$r['disposed']} item(s) disposed of{$waiting}";
                     }, '', $back);
             }
         }
@@ -155,7 +169,40 @@ class narssaActions extends AhgController
         $this->items = $svc->items($id);
         $this->blocked = $svc->blocked($m, $uid);
         $this->refusals = 'replied' === $m->status ? $svc->refusals($id) : [];
+        $this->handoffMode = 'handoff' === $svc->sharedMode();
+        $this->ownerName = (string) DB::table('user')->where('id', $svc->sharedOwner())->value('username');
         $this->visibility = \AtomExtensions\Services\AhgSettingsService::get('narssa_stub_visibility', 'staff');
+    }
+
+    /**
+     * The shared-storage owner's page: items waiting for them, each file with its
+     * real path, SHA-256 and size, and confirm or decline per item. Signed-in users
+     * reach it; only the owner named in Settings may confirm or decline.
+     */
+    public function executeHandoff($request)
+    {
+        $svc = $this->start($request, false);
+        $uid = (int) $this->getUser()->getAttribute('user_id');
+        $this->isOwner = DisposalService::mayConfirm($uid, $svc->sharedOwner());
+        if (!$this->isOwner) {
+            \AtomExtensions\Services\AclService::forwardUnauthorized();
+        }
+        if ($request->isMethod('post')) {
+            $hid = (int) $request->getParameter('handoff');
+            if ('confirm' === $request->getParameter('do')) {
+                $this->step(fn () => $svc->confirmHandoff($hid, (string) $request->getParameter('digest'), $uid), 'Confirmed. An administrator can now run disposal for this item; the files are checked again first', '@narssa_handoff');
+            }
+            if ('decline' === $request->getParameter('do')) {
+                $this->step(fn () => $svc->declineHandoff($hid, (string) $request->getParameter('reason'), $uid), 'Declined: the item is withheld and the record is kept', '@narssa_handoff');
+            }
+            $this->redirect('@narssa_handoff');
+        }
+        $this->mode = $svc->sharedMode();
+        $this->rows = [];
+        foreach ($svc->handoffs() as $h) {
+            $files = $svc->handoffFiles((int) $h->information_object_id);
+            $this->rows[] = ['h' => $h, 'files' => $files, 'digest' => DisposalService::digest($files)];
+        }
     }
 
     private function letter($request, int $id): ?array
@@ -278,10 +325,11 @@ class narssaActions extends AhgController
             .'<tr><th>Witness</th><td>'.$h(implode(', ', $witnesses) ?: '-').'</td></tr>'
             .'<tr><th>List SHA-256 (as submitted)</th><td>'.$h($m->list_sha256).'</td></tr>'
             .'<tr><th>NARSSA letter SHA-256</th><td>'.$h($m->letter_sha256 ?: '-').'</td></tr>'
-            .'</table><h2>Records '.($transfer ? 'transferred' : 'destroyed').'</h2><table><tr><th>No</th><th>Reference</th><th>Title</th><th>Dates</th><th>Files removed</th><th>Disposed</th><th>By</th><th>Stub SHA-256</th></tr>';
+            .'</table><h2>Records '.($transfer ? 'transferred' : 'destroyed').'</h2><table><tr><th>No</th><th>Reference</th><th>Title</th><th>Dates</th><th>Files removed</th><th>Disposed</th><th>By</th><th>Shared storage confirmed by</th><th>Stub SHA-256</th></tr>';
         foreach ($c['stubs'] as $n => $s) {
+            $owner = empty($s->handoff_by) ? '-' : $s->handoff_by.' '.$s->handoff_at;
             $html .= '<tr><td>'.($n + 1).'</td><td>'.$h($s->reference).'</td><td>'.$h($s->title).'</td><td>'.$h($s->dates).'</td><td>'
-                .count(json_decode((string) $s->files, true) ?: []).'</td><td>'.$h($s->disposed_at).'</td><td>'.$h($s->username).'</td><td style="font-size:7px">'.$h($s->record_hash).'</td></tr>';
+                .count(json_decode((string) $s->files, true) ?: []).'</td><td>'.$h($s->disposed_at).'</td><td>'.$h($s->username).'</td><td>'.$h($owner).'</td><td style="font-size:7px">'.$h($s->record_hash).'</td></tr>';
         }
 
         return $html.'</table><p>Certificate produced '.$h(date('Y-m-d H:i')).'. The records above were '.($transfer ? 'transferred' : 'destroyed')
