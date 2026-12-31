@@ -10,7 +10,7 @@ $statusLabel = ['updated' => __('Updated'), 'unchanged' => __('No change'), 'ski
 ?>
 
 <?php slot('title'); ?>
-  <h1><?php echo __('Batch edit - done'); ?></h1>
+  <h1><?php echo ['batch' => __('Batch edit - done'), 'grid' => __('Grid edit - done'), 'rollback' => __('Rollback - done')][$mode]; ?></h1>
 <?php end_slot(); ?>
 
 <?php slot('content'); ?>
@@ -31,7 +31,14 @@ $statusLabel = ['updated' => __('Updated'), 'unchanged' => __('No change'), 'ski
     </tbody>
   </table>
 
+  <?php if ($rollbackAvailable && $count['updated']) { ?>
+    <p><?php echo __('This save can be rolled back as one step while the records stay as it left them.'); ?></p>
+  <?php } ?>
   <ul class="actions mb-3 nav gap-2">
     <li><a class="btn atom-btn-outline-light" href="<?php echo url_for(['module' => 'clipboard', 'action' => 'view']); ?>"><?php echo __('Back to clipboard'); ?></a></li>
+    <?php if ($rollbackAvailable && $count['updated']) { ?>
+      <li><a class="btn atom-btn-outline-warning" href="<?php echo url_for(['module' => 'batchEdit', 'action' => 'rollback', 'batch' => $batchId]); ?>"><?php echo __('Roll back this save'); ?></a></li>
+    <?php } ?>
+    <li><a class="btn atom-btn-outline-light" href="<?php echo url_for(['module' => 'batchEdit', 'action' => 'history']); ?>"><?php echo __('Batch history'); ?></a></li>
   </ul>
 <?php end_slot(); ?>
