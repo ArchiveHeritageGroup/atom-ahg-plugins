@@ -54,7 +54,9 @@ class PhysicalObjectEditAction extends AhgEditController
                 // heratio#145 follow-up - apply strongroom assignment if requested.
                 $this->applyStrongroomAssignment($request);
 
-                if (null !== $next = $this->form->getValue('next')) {
+                // Only a path on this site: never a full or protocol-relative address.
+                $next = (string) $this->form->getValue('next');
+                if ('' !== $next && '/' === $next[0] && !str_starts_with($next, '//') && !str_contains($next, '\\')) {
                     $this->redirect($next);
                 }
 
