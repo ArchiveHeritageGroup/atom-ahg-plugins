@@ -103,11 +103,8 @@ class WebhookService
             return ['success' => false, 'error' => 'Invalid URL format'];
         }
 
-        // Ensure HTTPS for security (unless localhost for testing)
-        $parsedUrl = parse_url($data['url']);
-        $isLocalhost = in_array($parsedUrl['host'] ?? '', ['localhost', '127.0.0.1']);
-        if (!$isLocalhost && ($parsedUrl['scheme'] ?? '') !== 'https') {
-            return ['success' => false, 'error' => 'Webhook URL must use HTTPS'];
+        if ($problem = self::urlProblem($data['url'])) {
+            return ['success' => false, 'error' => $problem];
         }
 
         // Validate events
@@ -188,10 +185,8 @@ class WebhookService
             if (!filter_var($data['url'], FILTER_VALIDATE_URL)) {
                 return ['success' => false, 'error' => 'Invalid URL format'];
             }
-            $parsedUrl = parse_url($data['url']);
-            $isLocalhost = in_array($parsedUrl['host'] ?? '', ['localhost', '127.0.0.1']);
-            if (!$isLocalhost && ($parsedUrl['scheme'] ?? '') !== 'https') {
-                return ['success' => false, 'error' => 'Webhook URL must use HTTPS'];
+            if ($problem = self::urlProblem($data['url'])) {
+                return ['success' => false, 'error' => $problem];
             }
             $updateData['url'] = $data['url'];
         }
@@ -549,65 +544,59 @@ class WebhookService
      * @param int $webhookId Webhook ID (for User-Agent)
      * @return array Result with success, status_code, body, error
      */
-    protected static function sendRequest(string $url, string $payload, string $signature, int $webhookId): array
+    /**
+     * Why a webhook URL cannot be saved, or null. HTTPS only, and never an
+     * internal or metadata address (#294): delivery refuses those anyway, so say
+     * so when the webhook is saved rather than on every failed delivery.
+     */
+    public static function urlProblem(string $url): ?string
     {
-        // SSRF protection: validate target URL before sending
         $parsed = parse_url($url);
-        $host = $parsed['host'] ?? '';
-
-        // Block cloud metadata endpoints
-        $blockedHosts = ['169.254.169.254', 'metadata.google.internal', 'metadata.internal'];
-        if (in_array(strtolower($host), $blockedHosts, true)) {
-            return ['success' => false, 'status_code' => null, 'body' => null, 'error' => 'Blocked host (metadata endpoint)'];
+        if (($parsed['scheme'] ?? '') !== 'https') {
+            return 'Webhook URL must use HTTPS';
         }
-
-        // DNS pre-resolution to prevent DNS rebinding attacks
-        $resolvedIps = @gethostbynamel($host);
-        if ($resolvedIps === false) {
-            return ['success' => false, 'status_code' => null, 'body' => null, 'error' => 'DNS resolution failed'];
-        }
-
-        foreach ($resolvedIps as $ip) {
-            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
-                return ['success' => false, 'status_code' => null, 'body' => null, 'error' => 'Target resolves to private IP'];
+        $host = (string) ($parsed['host'] ?? '');
+        $policy = \AtomFramework\Services\OutboundPolicy::class;
+        if (class_exists($policy)) {
+            $verdict = $policy::check($host, $policy::resolve($host), ['configuredTarget' => true]);
+            if ('refused' === $verdict['decision']) {
+                return 'Webhook URL refused: '.$verdict['reason'];
             }
         }
 
-        $ch = curl_init($url);
+        return null;
+    }
 
-        $port = $parsed['port'] ?? (($parsed['scheme'] ?? 'https') === 'https' ? 443 : 80);
-
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $payload,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'X-Webhook-Signature: ' . $signature,
-                'X-Webhook-ID: ' . $webhookId,
-                'User-Agent: AtoM-Webhook/1.0',
-            ],
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_FOLLOWLOCATION => false, // Disable auto-redirect to prevent SSRF via redirect
-            CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $resolvedIps[0]], // Pin resolved IP
+    protected static function sendRequest(string $url, string $payload, string $signature, int $webhookId): array
+    {
+        // Outbound policy (#294): the webhook's own configuration allows its host, so
+        // the allow list is skipped, but internal and metadata addresses are always
+        // refused, the connection is pinned to the checked address, redirects are not
+        // followed and the call is logged.
+        $resp = \AtomFramework\Services\HttpClientService::post($url, $payload, [
+            'Content-Type' => 'application/json',
+            'X-Webhook-Signature' => $signature,
+            'X-Webhook-ID' => (string) $webhookId,
+            'User-Agent' => 'AtoM-Webhook/1.0',
+        ], [
+            'timeout' => 30,
+            'connectTimeout' => 10,
+            'followRedirects' => false,
+            'maxSize' => 1024 * 1024,
+            'configuredTarget' => true,
+            'caller' => 'ahgAPIPlugin webhook '.$webhookId,
         ]);
 
-        $body = curl_exec($ch);
-        $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
-        curl_close($ch);
-
-        if ($error) {
+        if (null !== $resp['error']) {
             return [
                 'success' => false,
-                'status_code' => null,
+                'status_code' => $resp['status'] ?: null,
                 'body' => null,
-                'error' => $error,
+                'error' => $resp['error'],
             ];
         }
+        $statusCode = (int) $resp['status'];
+        $body = (string) $resp['body'];
 
         // Consider 2xx status codes as success
         $success = $statusCode >= 200 && $statusCode < 300;
