@@ -35,7 +35,7 @@
 <div class="tab-content mb-3" id="treeview-content">
 
   <?php if ('sidebar' == $treeviewType) { ?>
-    <div class="tab-pane fade show active" id="treeview" role="tabpanel" aria-labelledby="treeview-tab" data-current-id="<?php echo $resource->id; ?>" data-sortable="<?php echo empty($sortable) ? 'false' : 'true'; ?>">
+    <div class="tab-pane fade show active" id="treeview" role="tabpanel" aria-labelledby="treeview-tab" data-current-id="<?php echo $resource->id; ?>" data-sortable="<?php echo empty($sortable) ? 'false' : 'true'; ?>" data-move-parent="<?php echo empty($canMoveParent) ? 'false' : 'true'; ?>">
 
       <ul class="list-group rounded-0">
 
@@ -128,7 +128,8 @@
         data-opened-text="<?php echo sfConfig::get('app_ui_label_fullTreeviewCollapseOpenedButtonText'); ?>"
         data-closed-text="<?php echo sfConfig::get('app_ui_label_fullTreeviewCollapseClosedButtonText'); ?>"
         data-items-per-page="<?php echo $itemsPerPage; ?>"
-        data-enable-dnd="<?php echo $sf_user->isAuthenticated() ? 'yes' : 'no'; ?>">
+        data-enable-dnd="<?php echo $sf_user->isAuthenticated() ? 'yes' : 'no'; ?>"
+        data-move-parent="<?php echo empty($canMoveParent) ? 'false' : 'true'; ?>">
       </span>
     </div>
   <?php } ?>
@@ -148,3 +149,24 @@
   </div>
 
 </div>
+
+<?php if (!empty($canMoveParent)) { ?>
+  <?php // Drag and drop to a new parent (#290). The Move form stays the way to do this without dragging. ?>
+  <dialog id="ahg-tv-move-dialog" class="border rounded p-3" aria-labelledby="ahg-tv-move-title" aria-describedby="ahg-tv-move-text"
+    data-csrf="<?php echo htmlspecialchars(\AtomFramework\Services\CsrfService::generateToken(), ENT_QUOTES); ?>"
+    data-grip-label="<?php echo __('Drag onto another unit to move it there'); ?>"
+    data-question="<?php echo htmlspecialchars(__('Move "%1%" so that it sits under "%2%"?'), ENT_QUOTES); ?>"
+    data-working="<?php echo __('Starting the move...'); ?>"
+    data-failed="<?php echo __('The move could not be started.'); ?>"
+    data-jobs-label="<?php echo __('Check the move job'); ?>">
+    <h2 class="h5" id="ahg-tv-move-title"><?php echo __('Move to a new parent'); ?></h2>
+    <p id="ahg-tv-move-text"></p>
+    <p id="ahg-tv-move-status" role="status" aria-live="polite" class="small mb-2"></p>
+    <p class="small text-muted"><?php echo __('You can also do this without dragging: use the Move button on the unit\'s page.'); ?></p>
+    <div class="d-flex gap-2 justify-content-end">
+      <button type="button" class="btn btn-sm atom-btn-white" id="ahg-tv-move-cancel"><?php echo __('Cancel'); ?></button>
+      <button type="button" class="btn btn-sm btn-success" id="ahg-tv-move-confirm"><?php echo __('Move'); ?></button>
+    </div>
+  </dialog>
+  <script defer src="/plugins/ahgDisplayPlugin/web/js/treeview-move.js?v=1" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
+<?php } ?>

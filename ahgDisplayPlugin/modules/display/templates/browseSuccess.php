@@ -78,6 +78,18 @@ $discoveryMode = $sf_data->getRaw('discoveryMode') ?: false;
 $discoveryExpanded = $sf_data->getRaw('discoveryExpanded') ?: null;
 $discoveryMeta = $sf_data->getRaw('discoveryMeta') ?: [];
 
+// Why a result ranks where it does (#292): a button per result, opened on demand only.
+$explainQuery = (string) ($sf_data->getRaw('queryFilter') ?? '');
+$explainOn = $sf_data->getRaw('explainRankOn') && '' !== trim($explainQuery);
+$explainBtn = function ($obj, $extra = '') use ($explainOn) {
+    if (!$explainOn) {
+        return '';
+    }
+    $title = $obj->title ?: __('Untitled');
+
+    return '<button type="button" class="btn btn-outline-secondary btn-sm ahg-explain-rank'.$extra.'" data-id="'.(int) $obj->id.'" data-title="'.esc_entities($title).'" aria-haspopup="dialog" aria-label="'.esc_entities(__('Why is "%1%" here?', ['%1%' => $title])).'" title="'.__('Why is this result here?').'"><i class="fas fa-question-circle" aria-hidden="true"></i></button>';
+};
+
 // Separate broken records (no slug) - admin-only diagnostics
 $isAdmin = $sf_user->isAuthenticated() && $sf_user->isAdministrator();
 $brokenItems = [];
@@ -846,6 +858,7 @@ function getItemUrl($obj) {
                   <div class="d-flex flex-column gap-1">
                     <a href="<?php echo getItemUrl($obj) ?>" class="btn btn-outline-success btn-sm" aria-label="<?php echo __('View'); ?>"><i class="fas fa-eye"></i></a>
                     <button class="btn btn-outline-success btn-sm clipboard" data-clipboard-slug="<?php echo $obj->slug; ?>" data-clipboard-type="informationObject" data-tooltip="true" data-title="Add to clipboard" data-alt-title="Remove from clipboard" aria-label="<?php echo __('Add to clipboard'); ?>"><i class="fas fa-paperclip"></i></button>
+                    <?php echo $explainBtn($obj); ?>
                   </div>
                 </td>
               </tr>
@@ -872,6 +885,7 @@ function getItemUrl($obj) {
               </div>
               <div class="card-body p-2">
                 <a href="<?php echo getItemUrl($obj) ?>" class="text-success text-decoration-none small d-block text-truncate"><?php echo esc_entities($obj->title ?: '[Untitled]') ?></a>
+                <?php echo $explainBtn($obj, ' mt-1'); ?>
               </div>
             </div>
           </div>
@@ -900,6 +914,7 @@ function getItemUrl($obj) {
                 <?php if ($obj->identifier): ?><p class="card-text"><strong><?php echo __('Identifier'); ?>:</strong> <?php echo esc_entities($obj->identifier) ?></p><?php endif ?>
                 <?php if ($obj->scope_and_content): ?><p class="card-text text-muted"><?php echo esc_entities(mb_substr($obj->scope_and_content, 0, 500)) ?>...</p><?php endif ?>
                 <a href="<?php echo getItemUrl($obj) ?>" class="btn btn-success"><?php echo __('View'); ?></a>
+                <?php echo $explainBtn($obj, ' ms-1'); ?>
               </div>
             </div>
           </div>
@@ -938,7 +953,7 @@ function getItemUrl($obj) {
               </div>
             </div>
             <div class="col-md-1 d-flex flex-column align-items-center justify-content-center border-start gap-1">
-              <a href="<?php echo getItemUrl($obj) ?>" class="btn btn-outline-success btn-sm" aria-label="<?php echo __('View'); ?>"><i class="fas fa-eye"></i></a><button class="btn btn-outline-success btn-sm clipboard" data-clipboard-slug="<?php echo $obj->slug; ?>" data-clipboard-type="informationObject" data-tooltip="true" data-title="Add to clipboard" data-alt-title="Remove from clipboard" aria-label="<?php echo __('Add to clipboard'); ?>"><i class="fas fa-paperclip"></i></button>
+              <a href="<?php echo getItemUrl($obj) ?>" class="btn btn-outline-success btn-sm" aria-label="<?php echo __('View'); ?>"><i class="fas fa-eye"></i></a><button class="btn btn-outline-success btn-sm clipboard" data-clipboard-slug="<?php echo $obj->slug; ?>" data-clipboard-type="informationObject" data-tooltip="true" data-title="Add to clipboard" data-alt-title="Remove from clipboard" aria-label="<?php echo __('Add to clipboard'); ?>"><i class="fas fa-paperclip"></i></button><?php echo $explainBtn($obj); ?>
             </div>
           </div>
           <?php if ($discoveryMode && isset($discoveryMeta[$obj->id])): ?>
@@ -1360,4 +1375,18 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
+<?php if ($explainOn): ?>
+<dialog id="ahg-explain-dialog" class="border rounded p-3" aria-labelledby="ahg-explain-title"
+  data-url="<?php echo url_for(['module' => 'display', 'action' => 'explainRank']); ?>"
+  data-query="<?php echo esc_entities($explainQuery); ?>"
+  data-sort="<?php echo esc_entities((string) $sf_data->getRaw('sort')); ?>"
+  data-loading="<?php echo __('Working it out...'); ?>"
+  data-failed="<?php echo __('The explanation could not be loaded.'); ?>">
+  <h2 class="h5" id="ahg-explain-title"><?php echo __('Why this result is here'); ?></h2>
+  <p class="fw-semibold mb-2" id="ahg-explain-record"></p>
+  <div id="ahg-explain-body" role="status" aria-live="polite"></div>
+  <div class="text-end mt-2"><button type="button" class="btn btn-sm atom-btn-white" id="ahg-explain-close"><?php echo __('Close'); ?></button></div>
+</dialog>
+<script defer src="/plugins/ahgDisplayPlugin/web/js/explain-rank.js?v=1" <?php $n = sfConfig::get('csp_nonce', ''); echo $n ? preg_replace('/^nonce=/', 'nonce="', $n).'"' : ''; ?>></script>
+<?php endif; ?>
 <?php end_slot(); ?>

@@ -103,6 +103,11 @@ $router->match(['GET', 'POST'], '/glam/resetBrowseSettings', $bridge)
     ->setDefaults(['_module' => 'display', '_action' => 'resetBrowseSettings'])
     ->name('glam_reset_browse_settings');
 
+// Why a result ranks where it does (#292)
+$router->get('/glam/explainRank', $bridge)
+    ->setDefaults(['_module' => 'display', '_action' => 'explainRank'])
+    ->name('glam_explain_rank');
+
 // ---------------------------------------------------------------------------
 // Cite these results (catalogue#321)
 // ---------------------------------------------------------------------------
@@ -132,3 +137,9 @@ $router->match(['GET', 'POST'], '/{slug}/treeViewSort', $bridge)
     ->setDefaults(['_module' => 'treeview', '_action' => 'sort'])
     ->where('slug', '[a-zA-Z0-9_-]+')
     ->name('treeview_sort_override');
+
+// Drag and drop to a new parent (#290)
+$router->post('/{slug}/treeViewMoveParent', $bridge)
+    ->setDefaults(['_module' => 'treeview', '_action' => 'moveParent'])
+    ->where('slug', '[a-zA-Z0-9_-]+')
+    ->name('treeview_move_parent_override');
