@@ -1,0 +1,7 @@
+# Reparative description review is a staff function. Without this file the
+# module would inherit is_secure: false. Term management and the AI setting are
+# further limited to administrators in the actions; every record action also
+# checks the user's rights on that record.
+all:
+  is_secure:   true
+  credentials: [[ editor, administrator ]]

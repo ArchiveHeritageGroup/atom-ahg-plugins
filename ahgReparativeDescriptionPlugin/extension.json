@@ -1,0 +1,24 @@
+{
+    "name": "Reparative Description Review",
+    "machine_name": "ahgReparativeDescriptionPlugin",
+    "version": "0.1.0",
+    "status": "source",
+    "description": "Harmful-language review of archival descriptions: a configurable term list with a sourced starter list, a scan run from the command line, a review queue where reviewers add a context note or a revision with the original kept, and a log of every decision. Optional AI suggestions through the AHG AI gateway, off by default. No description is changed automatically.",
+    "author": "The Archive and Heritage Group",
+    "license": "AGPL-3.0-or-later",
+    "requires": {
+        "atom_framework": ">=2.19.75",
+        "atom": ">=2.8",
+        "php": ">=8.1"
+    },
+    "dependencies": [],
+    "tables": [
+        "reparative_term",
+        "reparative_scan_run",
+        "reparative_match",
+        "reparative_review",
+        "reparative_decision"
+    ],
+    "shared_tables": [],
+    "category": "compliance"
+}
