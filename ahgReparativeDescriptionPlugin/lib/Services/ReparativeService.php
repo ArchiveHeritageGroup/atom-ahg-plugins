@@ -201,7 +201,8 @@ class ReparativeService
         $q = DB::table('reparative_match as m')
             ->join('reparative_term as t', 't.id', '=', 'm.term_id')
             ->leftJoin('information_object_i18n as i', static function ($j) {
-                $j->on('i.id', '=', 'm.object_id')->on('i.culture', '=', 'm.culture');
+                // BINARY: core tables and this plugin's may differ in collation.
+                $j->on('i.id', '=', 'm.object_id')->whereRaw('i.culture = BINARY m.culture');
             })
             ->leftJoin('slug as s', 's.object_id', '=', 'm.object_id')
             ->where('m.status', $filters['status'] ?? 'open');
